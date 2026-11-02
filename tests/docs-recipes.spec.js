@@ -114,3 +114,91 @@ test.describe("recipe frames", () => {
 		});
 	}
 });
+
+test.describe("recipe page", () => {
+	const recipes = require("../docs/src/_data/recipes.js");
+	const widths = /** @type {const} */ (["narrow", "medium", "wide"]);
+
+	/** @type {import("node:http").Server} */
+	let server;
+	/** @type {string} */
+	let origin;
+
+	test.beforeAll(async () => {
+		assertDocsBuilt("docs-recipes.spec");
+		server = createServer();
+		origin = await startServer(server);
+	});
+
+	test.afterAll(() => {
+		server.close();
+	});
+
+	/**
+	 * The stage's width, and the width it would have at Wide.
+	 * @param {import("@playwright/test").Page} page
+	 */
+	const stageWidths = (page) =>
+		page.locator(".docs-recipe-stage").evaluate((stage) => ({
+			stage: stage.getBoundingClientRect().width,
+			// The container lays its children on a content column (it is a
+			// grid, for breakouts): a full-width sibling measures that column.
+			available: /** @type {HTMLElement} */ (document.querySelector(".docs-recipe-meta")).getBoundingClientRect().width,
+			overflow: stage.scrollWidth - stage.clientWidth,
+		}));
+
+	/** @param {import("@playwright/test").Page} page @param {string} width */
+	const chooseWidth = (page, width) => page.locator(`input[name="recipe-width"][value="${width}"]`).check();
+
+	test("preview and source are the same markup", async ({ page }) => {
+		for (const recipe of recipes.ready) {
+			await page.goto(`${origin}/recipes/${recipe.slug}/`);
+			const snippet = fs.readFileSync(path.join(demosDir, `${recipe.demo}.html`), "utf8").trim();
+			await expect(page.locator(".docs-recipe-stage .docs-demo-source code"), recipe.slug).toHaveText(snippet);
+			await expect(page.locator(".docs-recipe-stage .docs-demo-preview > *").first(), recipe.slug).toBeAttached();
+		}
+	});
+
+	test("width control resizes the stage", async ({ page }) => {
+		await page.goto(`${origin}/recipes/${recipes.ready[0].slug}/`);
+		await chooseWidth(page, "narrow");
+		expect((await stageWidths(page)).stage).toBe(360);
+		await chooseWidth(page, "medium");
+		expect((await stageWidths(page)).stage).toBe(768);
+		await chooseWidth(page, "wide");
+		const wide = await stageWidths(page);
+		expect(wide.stage).toBe(wide.available);
+	});
+
+	test("no recipe overflows its stage", async ({ page }) => {
+		for (const recipe of recipes.ready) {
+			await page.goto(`${origin}/recipes/${recipe.slug}/`);
+			for (const width of widths) {
+				await chooseWidth(page, width);
+				expect((await stageWidths(page)).overflow, `${recipe.slug} at ${width}`).toBeLessThanOrEqual(0);
+			}
+		}
+	});
+
+	test("width control works without scripting", async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto(`${origin}/recipes/${recipes.ready[0].slug}/`);
+		await chooseWidth(page, "narrow");
+		expect((await stageWidths(page)).stage).toBe(360);
+		await context.close();
+	});
+
+	test("standalone links resolve", async ({ page, request }) => {
+		const [recipe] = recipes.ready;
+		await page.goto(`${origin}/recipes/${recipe.slug}/`);
+		const hrefs = await page.locator(".docs-recipe-standalone a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+		expect(hrefs).toEqual([
+			`/lab/recipes/${recipe.slug}/default/default/`,
+			`/lab/recipes/${recipe.slug}/scoped/default/`,
+		]);
+		for (const href of hrefs) {
+			expect((await request.get(`${origin}${href}`)).status(), String(href)).toBe(200);
+		}
+	});
+});

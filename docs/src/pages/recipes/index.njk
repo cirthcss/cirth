@@ -1,0 +1,13 @@
+---
+layout: base.njk
+bodyClass: docs-recipes-page
+title: Recipes
+---
+<main id="main-content" class="container docs-showcase-page" data-pagefind-body>
+	<h1>Recipes</h1>
+	{% for section in recipes.sections %}
+		<section id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
+			<h2 id="{{ section.id }}-title">{{ section.title }}</h2>
+		</section>
+	{% endfor %}
+</main>

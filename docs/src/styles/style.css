@@ -2533,6 +2533,41 @@ fieldset.docs-choice {
   color: var(--cirth-muted-color);
 }
 
+/* Recipe page. The width control sizes the stage around the live example,
+   never the example: the stage is what a narrow column or a phone would
+   give the recipe. Radios and :has(), so no script is involved. */
+.docs-recipe-width {
+  margin-block-end: var(--cirth-space-4);
+}
+
+.docs-recipe-stage {
+  max-inline-size: 100%;
+}
+
+.docs-recipe-page:has(input[name="recipe-width"][value="narrow"]:checked) .docs-recipe-stage {
+  max-inline-size: 360px;
+}
+
+.docs-recipe-page:has(input[name="recipe-width"][value="medium"]:checked) .docs-recipe-stage {
+  max-inline-size: 768px;
+}
+
+.docs-recipe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cirth-space-1) var(--cirth-space-3);
+  font-size: var(--cirth-font-size-sm);
+}
+
+.docs-recipe-meta > span {
+  color: var(--cirth-muted-color);
+}
+
+.docs-recipe-related {
+  margin-block-start: var(--cirth-space-10);
+}
+
 .docs-showcase-page .docs-build-comparison {
   margin-block-start: 0;
 }

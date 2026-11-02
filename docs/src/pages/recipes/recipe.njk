@@ -1,0 +1,73 @@
+---
+layout: base.njk
+bodyClass: docs-recipe-page
+pagination:
+  data: recipes.ready
+  size: 1
+  alias: recipe
+permalink: "/recipes/{{ recipe.slug }}/index.html"
+eleventyComputed:
+  title: "{{ recipe.title }} recipe"
+  description: "{{ recipe.summary }}"
+---
+{#- One recipe: what it is for, the live result at three widths, its exact
+    source, and the documented elements it is built from. The preview is the
+    site's own default build and follows the header's theme and preset; the
+    standalone links show it in each build with nothing of the docs. The
+    width control is radios and :has() in style.css, so it needs no script. -#}
+{%- set section = null -%}
+{%- for candidate in recipes.sections -%}
+	{%- if candidate.id == recipe.section -%}{%- set section = candidate -%}{%- endif -%}
+{%- endfor -%}
+<main id="main-content" class="container docs-showcase-page" data-pagefind-body>
+	<nav aria-label="breadcrumb">
+		<ol>
+			<li><a href="/recipes/">Recipes</a></li>
+			<li><a href="/recipes/#{{ section.id }}">{{ section.title }}</a></li>
+			<li><a href="/recipes/{{ recipe.slug }}/" aria-current="page">{{ recipe.title }}</a></li>
+		</ol>
+	</nav>
+	<header class="docs-showcase-intro">
+		<h1>{{ recipe.title }}</h1>
+		<p>{{ recipe.summary }}</p>
+	</header>
+
+	<fieldset class="segmented docs-recipe-width">
+		<legend>Preview width</legend>
+		<label><input type="radio" name="recipe-width" value="narrow"> Narrow</label>
+		<label><input type="radio" name="recipe-width" value="medium"> Medium</label>
+		<label><input type="radio" name="recipe-width" value="wide" checked> Wide</label>
+	</fieldset>
+
+	<div class="docs-recipe-stage">
+		{% demo recipe.demo %}
+	</div>
+
+	<p class="docs-recipe-meta docs-recipe-standalone">
+		<span>Open on its own</span>
+		<a href="/lab/recipes/{{ recipe.slug }}/default/default/">Default build</a>
+		<a href="/lab/recipes/{{ recipe.slug }}/scoped/default/">Scoped build</a>
+	</p>
+	<p class="docs-recipe-meta">
+		<span>Built from</span>
+		{% for use in recipe.uses %}<a href="{{ use.link }}">{{ use.text }}</a>{% endfor %}
+	</p>
+
+	{%- set related = [] -%}
+	{%- for other in section.recipes -%}
+		{%- if other.slug != recipe.slug -%}{%- set related = (related.push(other), related) -%}{%- endif -%}
+	{%- endfor %}
+	{% if related.length %}
+	<section class="docs-recipe-related" aria-labelledby="related-title">
+		<h2 id="related-title">More {{ section.title | lower }} recipes</h2>
+		<ul>
+			{% for other in related %}
+				<li>
+					{% if other.status == "ready" %}<a href="/recipes/{{ other.slug }}/">{{ other.title }}</a>
+					{% else %}{{ other.title }} <small>Coming soon</small>{% endif %}
+				</li>
+			{% endfor %}
+		</ul>
+	</section>
+	{% endif %}
+</main>
