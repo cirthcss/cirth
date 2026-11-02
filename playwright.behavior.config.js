@@ -20,6 +20,7 @@ module.exports = defineConfig({
 		"docs-home.spec.js",
 		"docs-integrations.spec.js",
 		"docs-navigation.spec.js",
+		"docs-recipes.spec.js",
 		"docs-stack.spec.js",
 		"date-input-group.spec.js",
 		"exclusion.spec.js",

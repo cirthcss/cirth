@@ -349,12 +349,15 @@ module.exports = (eleventyConfig) => {
 	// A live example and its source from content/demos. The shortcode emits a
 	// placeholder that survives Markdown (a blank line in a snippet would end
 	// the HTML block) and the transform swaps in the HTML after rendering.
-	const buildDemo = (src, frame) => {
+	const readSnippet = (src) => {
 		const file = path.join(demosFolder, `${src}.html`);
 		if (!fs.existsSync(file)) {
 			throw new Error(`[demo] missing snippet: ${src}.html`);
 		}
-		const html = fs.readFileSync(file, "utf8").trim();
+		return fs.readFileSync(file, "utf8").trim();
+	};
+	const buildDemo = (src, frame) => {
+		const html = readSnippet(src);
 		const frameClass = frame === "narrow" ? " docs-demo-narrow" : "";
 		return `<figure class="docs-demo${frameClass}">
 <div class="docs-demo-preview">${html}</div>
@@ -377,6 +380,10 @@ module.exports = (eleventyConfig) => {
 
 	// `frame`: "narrow" sizes the stage, never the example inside it.
 	eleventyConfig.addShortcode("demo", (src, frame = "") => `<!--cirth-demo:${src}${frame ? `:${frame}` : ""}-->`);
+
+	// The snippet alone, with no stage or source band: a standalone render of
+	// a recipe (/lab/recipes/) is the snippet and nothing of the docs.
+	eleventyConfig.addShortcode("snippet", readSnippet);
 
 	eleventyConfig.addTransform("cirth-demos", (content, outputPath) => {
 		if (!outputPath?.endsWith(".html")) return content;

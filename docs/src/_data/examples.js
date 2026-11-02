@@ -43,7 +43,7 @@ module.exports = [
 				],
 			},
 			{
-				demo: "example-data-table",
+				demo: "recipe-data-table",
 				title: "Data table",
 				summary: "A filterable table with a caption, row headers, a footer total and pagination.",
 				uses: [
@@ -61,7 +61,7 @@ module.exports = [
 		summary: "The screens people fill in: signing in, changing settings, paying.",
 		items: [
 			{
-				demo: "example-sign-in",
+				demo: "recipe-sign-in",
 				title: "Sign in",
 				summary: "A card with a title band, two fields, a switch and a footer link.",
 				frame: "narrow",
@@ -111,7 +111,7 @@ module.exports = [
 				],
 			},
 			{
-				demo: "example-pricing",
+				demo: "recipe-pricing",
 				title: "Pricing",
 				summary: "Three plan cards that wrap onto one column on a phone.",
 				uses: [
@@ -121,7 +121,7 @@ module.exports = [
 				],
 			},
 			{
-				demo: "example-profile",
+				demo: "recipe-profile",
 				title: "Profile",
 				summary: "A description list of account details and a share popover with no script.",
 				uses: [
@@ -130,7 +130,7 @@ module.exports = [
 				],
 			},
 			{
-				demo: "example-faq",
+				demo: "recipe-faq",
 				title: "FAQ",
 				summary: "An exclusive accordion: open one answer and the others close, by the browser.",
 				uses: [use("Accordion", "/components/accordion")],
