@@ -46,11 +46,26 @@ const entries = [
 		doc: "/components/card",
 		recipes: [
 			{
+				slug: "card-vertical",
+				title: "Vertical card",
+				summary: "An image in a figure above a title, a short description and one action.",
+				contexts: ["marketing", "blog"],
+				uses: [
+					use("Card", "/components/card"),
+					use("Figure", "/content/figure"),
+					use("Button", "/content/button"),
+				],
+			},
+			{
 				slug: "card-horizontal",
 				title: "Horizontal card",
 				summary: "The image beside the text, stacking above it when the card is narrow.",
 				contexts: ["marketing", "blog"],
-				uses: [use("Card", "/components/card"), use("Row", "/layout/row")],
+				uses: [
+					use("Card", "/components/card"),
+					use("Row", "/layout/row"),
+					use("Figure", "/content/figure"),
+				],
 			},
 			{
 				slug: "card-article",
