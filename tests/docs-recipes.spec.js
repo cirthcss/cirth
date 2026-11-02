@@ -282,3 +282,39 @@ test.describe("recipes index", () => {
 		}
 	});
 });
+
+test.describe("examples and builds", () => {
+	/** @type {import("node:http").Server} */
+	let server;
+	/** @type {string} */
+	let origin;
+
+	test.beforeAll(async () => {
+		assertDocsBuilt("docs-recipes.spec");
+		server = createServer();
+		origin = await startServer(server);
+	});
+
+	test.afterAll(() => {
+		server.close();
+	});
+
+	test("examples page announces the CRUD example and links to recipes", async ({ page }) => {
+		await page.goto(`${origin}/examples/`);
+		const main = page.locator("main");
+		await expect(main.locator('a[href="/recipes/"]')).not.toHaveCount(0);
+		await expect(main.locator('a[href$="/issues/153"]')).toHaveCount(1);
+		await expect(main.locator(".docs-demo")).toHaveCount(0);
+	});
+
+	test("package page shows the four builds", async ({ page }) => {
+		await page.goto(`${origin}/package/`);
+		await expect(page.locator('.docs-build-comparison iframe[src^="/lab/"]')).toHaveCount(4);
+	});
+
+	test("the header and footer lead to recipes", async ({ page }) => {
+		await page.goto(`${origin}/`);
+		await expect(page.locator('header a[href="/recipes"]').first()).toBeVisible();
+		await expect(page.locator('footer a[href="/recipes"]')).toHaveCount(1);
+	});
+});

@@ -9,6 +9,7 @@ const siteDescription =
 // the repository, the one link here that leaves the site.
 const topNav = [
 	{ text: "Docs", link: "/why-cirth" },
+	{ text: "Recipes", link: "/recipes" },
 	{ text: "Examples", link: "/examples" },
 	{ text: "Source", link: "https://github.com/cirthcss/cirth", external: true },
 ];
@@ -242,6 +243,7 @@ const footerLinks = [
 		items: [
 			{ text: "Get started", link: "/installation" },
 			{ text: "Why Cirth", link: "/why-cirth" },
+			{ text: "Recipes", link: "/recipes" },
 			{ text: "Examples", link: "/examples" },
 			{ text: "Customization", link: "/customization" },
 		],

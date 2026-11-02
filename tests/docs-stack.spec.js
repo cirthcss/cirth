@@ -125,8 +125,8 @@ test("homepage keeps the source and authentic output comparison focused on mobil
 		hero.getByRole("button", { name: "Get started" }),
 	).toHaveAttribute("href", "/installation");
 	await expect(
-		hero.getByRole("button", { name: "Examples", exact: true }),
-	).toHaveAttribute("href", "/examples");
+		hero.getByRole("button", { name: "Recipes", exact: true }),
+	).toHaveAttribute("href", "/recipes");
 
 	// The result is the page's own Cirth rendering the card, not an image
 	// or a frame, and it is a picture of the output rather than a form on
@@ -1980,7 +1980,7 @@ test("no shell chapter rule or margin lands on a heading inside a live example",
 }) => {
 	for (const url of [
 		"/installation/",
-		"/examples/",
+		"/recipes/data-table/",
 		"/layout/landmarks/",
 		"/colors/",
 	]) {

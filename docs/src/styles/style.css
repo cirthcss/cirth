@@ -2447,92 +2447,6 @@ fieldset.docs-choice {
   margin: 1.5rem 0;
 }
 
-/* Category chips. */
-.docs-chip-nav ul {
-  flex-wrap: wrap;
-  gap: var(--cirth-space-2);
-  margin: 0;
-}
-
-.docs-chip-nav li {
-  padding: 0;
-  list-style: none;
-}
-
-/* Control radius, not container radius (specs/radius-relations.md). */
-.docs-chip-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  margin: 0;
-  padding: 0 var(--cirth-space-4);
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-  border-radius: var(--cirth-border-radius);
-  background: var(--cirth-card-background-color);
-  color: var(--cirth-ink);
-  font-size: var(--cirth-font-size-sm);
-  text-decoration: none;
-}
-
-.docs-chip-nav a:hover {
-  border-color: var(--cirth-primary-border);
-}
-
-.docs-example-category {
-  padding-block-start: var(--cirth-space-10);
-}
-
-.docs-example-category > header {
-  max-inline-size: 48rem;
-  margin-block-end: var(--cirth-space-6);
-  padding-block-start: var(--cirth-space-4);
-  border-block-start: var(--cirth-border-width) solid
-    var(--cirth-muted-border-color);
-}
-
-.docs-example-category > header > h2 {
-  margin-block-end: var(--cirth-space-2);
-}
-
-.docs-example-category > header > p {
-  margin: 0;
-  color: var(--cirth-muted-color);
-}
-
-.docs-example-block {
-  margin-block-end: var(--cirth-space-12);
-}
-
-.docs-example-block > header {
-  max-inline-size: 48rem;
-}
-
-.docs-example-block > header > h3 {
-  margin-block-end: var(--cirth-space-1);
-}
-
-.docs-example-block > header > p {
-  margin-block-end: var(--cirth-space-2);
-  color: var(--cirth-secondary-text);
-}
-
-.docs-example-block .docs-demo {
-  margin-block-start: var(--cirth-space-4);
-}
-
-/* What an example is built from, as links into the reference. */
-.docs-example-uses {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cirth-space-1) var(--cirth-space-3);
-  font-size: var(--cirth-font-size-sm);
-}
-
-.docs-example-uses > span {
-  color: var(--cirth-muted-color);
-}
-
 /* Recipe page. The width control sizes the stage around the live example,
    never the example: the stage is what a narrow column or a phone would
    give the recipe. Radios and :has(), so no script is involved. */
@@ -2666,10 +2580,6 @@ fieldset.docs-choice {
   padding: var(--cirth-space-4);
   transform: scale(0.4);
   transform-origin: 0 0;
-}
-
-.docs-showcase-page .docs-build-comparison {
-  margin-block-start: 0;
 }
 
 .docs-showcase-next {

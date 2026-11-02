@@ -212,5 +212,5 @@ Review [Compatibility](/compatibility) for environment limits and
   coexistence constraints.
 - [Installation](/installation/) adds the default build and verifies that it
   loaded.
-- [Examples](/examples) shows complete interfaces made from documented
-  patterns.
+- [Recipes](/recipes/) shows pieces of interfaces made from documented
+  patterns, ready to copy.

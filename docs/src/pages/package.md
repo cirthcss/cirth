@@ -116,6 +116,16 @@ The npm tarball also contains `package.json`, `README.md`,
 `LICENSE.md` and `NOTICE.md`. Source SCSS remains in the repository and
 is not part of the published package.
 
+<div class="docs-build-comparison">
+<div>
+<figure><figcaption><strong>Default</strong><code>cirth.min.css</code></figcaption><iframe tabindex="-1" title="Default Cirth build example" src="/lab/default/?theme=light"></iframe></figure>
+<figure><figcaption><strong>Classless</strong><code>cirth.classless.min.css</code></figcaption><iframe tabindex="-1" title="Classless Cirth build example" src="/lab/classless/?theme=light"></iframe></figure>
+<figure><figcaption><strong>Scoped</strong><code>cirth.scoped.min.css</code></figcaption><iframe tabindex="-1" title="Scoped Cirth build example" src="/lab/scoped/?theme=dark"></iframe></figure>
+<figure><figcaption><strong>Scoped + classless</strong><code>cirth.classless.scoped.min.css</code></figcaption><iframe tabindex="-1" title="Scoped classless Cirth build example" src="/lab/scoped-classless/?theme=dark"></iframe></figure>
+</div>
+<footer>The same sign-in form under each build. Every frame is isolated from this site and loads a stylesheet compiled from <code>src/</code> with the switches of the real entry point.</footer>
+</div>
+
 Expanded CSS is useful for inspection and debugging. The named package
 exports intentionally resolve to minified CSS for normal consumption.
 
