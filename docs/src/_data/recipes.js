@@ -46,6 +46,13 @@ const entries = [
 		doc: "/components/card",
 		recipes: [
 			{
+				slug: "card-horizontal",
+				title: "Horizontal card",
+				summary: "The image beside the text, stacking above it when the card is narrow.",
+				contexts: ["marketing", "blog"],
+				uses: [use("Card", "/components/card"), use("Row", "/layout/row")],
+			},
+			{
 				slug: "card-article",
 				title: "Article card",
 				summary: "A post's title, byline and excerpt, with its reading time in the footer band.",
@@ -124,6 +131,13 @@ const entries = [
 				summary: "A brand, the current section and an account menu in one bar.",
 				contexts: ["application", "marketing"],
 				uses: [use("Nav", "/components/nav"), use("Dropdown", "/components/dropdown")],
+			},
+			{
+				slug: "sidebar",
+				title: "Sidebar",
+				summary: "A vertical list of sections with the current one marked, in an aside.",
+				contexts: ["application"],
+				uses: [use("Nav", "/components/nav"), use("Landmarks", "/layout/landmarks")],
 			},
 		],
 	},
