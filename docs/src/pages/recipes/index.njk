@@ -2,12 +2,64 @@
 layout: base.njk
 bodyClass: docs-recipes-page
 title: Recipes
+description: Pieces of interfaces built from semantic HTML and Cirth alone, by component, from cards and forms to navigation. Every recipe shows its exact source.
 ---
+{#- A showcase, not a documentation page: no sidebar, no pager. Sections
+    follow the component a recipe is built around; the context filter is a
+    radio group and :has() rules in style.css, so it needs no script.
+    tests/docs-recipes.spec.js checks every context, so a context added to
+    the data without its rules fails there. -#}
 <main id="main-content" class="container docs-showcase-page" data-pagefind-body>
-	<h1>Recipes</h1>
+	<header class="docs-showcase-intro">
+		<h1>Recipes</h1>
+		<p>
+			Pieces of interfaces built from the elements documented on this site
+			and nothing else: no recipe adds a stylesheet of its own. Copy one
+			whole and keep it as it is.
+		</p>
+		<p>
+			Every recipe works in the default and scoped builds, in every preset,
+			light and dark. Recipes use classes, so the classless builds are not
+			covered.
+		</p>
+	</header>
+
+	<fieldset class="segmented docs-recipes-filter">
+		<legend>Show recipes for</legend>
+		<label><input type="radio" name="recipe-context" value="all" checked> All</label>
+		{% for context in recipes.contexts %}
+			<label><input type="radio" name="recipe-context" value="{{ context.id }}"> {{ context.label }}</label>
+		{% endfor %}
+	</fieldset>
+
 	{% for section in recipes.sections %}
-		<section id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
-			<h2 id="{{ section.id }}-title">{{ section.title }}</h2>
+		<section class="docs-recipe-section" id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
+			<header>
+				<h2 id="{{ section.id }}-title">{{ section.title }}</h2>
+				<p>
+					{{ section.recipes.length }} {{ "recipe" if section.recipes.length == 1 else "recipes" }}
+					· <a href="{{ section.doc }}">{{ section.title }} reference</a>
+				</p>
+			</header>
+			<ul class="docs-recipe-grid">
+				{% for recipe in section.recipes %}
+					<li class="docs-recipe-card" data-contexts="{{ recipe.contexts | join(' ') }}">
+						{% if recipe.status == "ready" %}
+							{% demo recipe.demo, "thumb" %}
+							<h3><a href="/recipes/{{ recipe.slug }}/">{{ recipe.title }}</a></h3>
+						{% else %}
+							<h3>{{ recipe.title }}</h3>
+							<p><strong>Coming soon</strong> · <a href="https://github.com/cirthcss/cirth/issues/{{ recipe.issue }}">Why it is not here yet</a></p>
+						{% endif %}
+						<p>{{ recipe.summary }}</p>
+						<p class="docs-recipe-contexts">
+							{%- for id in recipe.contexts %}
+								{%- for context in recipes.contexts %}{% if context.id == id %}<span>{{ context.label }}</span>{% endif %}{% endfor %}
+							{%- endfor %}
+						</p>
+					</li>
+				{% endfor %}
+			</ul>
 		</section>
 	{% endfor %}
 </main>

@@ -29,6 +29,7 @@ const templates = given.length > 0 ? [] : ["docs/src/_includes/home.njk"];
 const containers = new Set([
 	"docs-demo",
 	"docs-demo-preview",
+	"docs-recipe-thumb",
 	"docs-hero-render",
 	"docs-story-result",
 	"docs-theme-sample",

@@ -358,6 +358,12 @@ module.exports = (eleventyConfig) => {
 	};
 	const buildDemo = (src, frame) => {
 		const html = readSnippet(src);
+		// A thumbnail is a picture of the result: the real markup, scaled down
+		// by style.css, out of the tab order and the accessibility tree, and
+		// with no source band.
+		if (frame === "thumb") {
+			return `<div class="docs-recipe-thumb" inert aria-hidden="true"><div>${html}</div></div>`;
+		}
 		const frameClass = frame === "narrow" ? " docs-demo-narrow" : "";
 		return `<figure class="docs-demo${frameClass}">
 <div class="docs-demo-preview">${html}</div>

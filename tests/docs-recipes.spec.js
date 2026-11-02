@@ -202,3 +202,83 @@ test.describe("recipe page", () => {
 		}
 	});
 });
+
+test.describe("recipes index", () => {
+	const recipes = require("../docs/src/_data/recipes.js");
+
+	/** @type {import("node:http").Server} */
+	let server;
+	/** @type {string} */
+	let origin;
+
+	test.beforeAll(async () => {
+		assertDocsBuilt("docs-recipes.spec");
+		server = createServer();
+		origin = await startServer(server);
+	});
+
+	test.afterAll(() => {
+		server.close();
+	});
+
+	/** @param {import("@playwright/test").Page} page @param {string} context */
+	const expectFiltered = async (page, context) => {
+		await page.locator(`input[name="recipe-context"][value="${context}"]`).check();
+		const cards = await page.locator(".docs-recipe-card").evaluateAll((elements) =>
+			elements.map((card) => ({
+				contexts: (card.getAttribute("data-contexts") ?? "").split(" "),
+				visible: card.checkVisibility(),
+			})),
+		);
+		for (const card of cards) {
+			expect(card.visible, card.contexts.join(" ")).toBe(context === "all" || card.contexts.includes(context));
+		}
+		const sections = await page.locator(".docs-recipe-section").evaluateAll((elements) =>
+			elements.map((section) => ({
+				id: section.id,
+				visible: section.checkVisibility(),
+				cards: [...section.querySelectorAll(".docs-recipe-card")].filter((card) => card.checkVisibility()).length,
+			})),
+		);
+		for (const section of sections) {
+			expect(section.visible, section.id).toBe(section.cards > 0);
+		}
+	};
+
+	test("every ready recipe is linked", async ({ page }) => {
+		await page.goto(`${origin}/recipes/`);
+		for (const recipe of recipes.ready) {
+			await expect(page.locator(`.docs-recipe-card a[href="/recipes/${recipe.slug}/"]`), recipe.slug).toHaveCount(1);
+		}
+	});
+
+	test("every context filter hides other contexts and empty sections", async ({ page }) => {
+		await page.goto(`${origin}/recipes/`);
+		for (const { id } of recipes.contexts) await expectFiltered(page, id);
+		await expectFiltered(page, "all");
+	});
+
+	test("filter works without scripting", async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto(`${origin}/recipes/`);
+		await expectFiltered(page, "blog");
+		await context.close();
+	});
+
+	test("index has unique ids", async ({ page }) => {
+		await page.goto(`${origin}/recipes/`);
+		const ids = await page.locator("[id]").evaluateAll((elements) => elements.map((element) => element.id));
+		expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+	});
+
+	test("thumbnails are pictures", async ({ page }) => {
+		await page.goto(`${origin}/recipes/`);
+		const thumbs = page.locator(".docs-recipe-thumb");
+		await expect(thumbs).toHaveCount(recipes.ready.length);
+		for (const thumb of await thumbs.all()) {
+			await expect(thumb).toHaveAttribute("inert", "");
+			await expect(thumb).toHaveAttribute("aria-hidden", "true");
+		}
+	});
+});
