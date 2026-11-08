@@ -7,6 +7,18 @@
 | Baseline | `ed959bcf9e5d4d90d99a9e26cc70d91bafc72385` on `design/technical-language-system` |
 | Breaking | Yes: default heading sizes and weight, default radii, and interactive motion change; no public selector or token is removed or renamed |
 
+Follow-up, 2026-11-04:
+[component rhythm and card composition](component-rhythm-and-card-composition.md)
+is a new draft for component geometry, while the
+[documentation work plan](../docs/design-refinement-plan.md) separates reading
+hierarchy from compact navigation and live examples. The compact content
+ladder here remains the library default, not a required size for docs page
+titles. Descriptions of quiet or flat surfaces do not prohibit reconsidering
+card composition under that draft. Its palette freeze uses the current
+0.17.0 source, including the 132-degree neutrals; the 120-degree reference
+below describes this refresh's historical baseline. No earlier acceptance
+result is claimed as a fresh verification of the follow-up.
+
 Implementation and local verification are complete, and the work is
 integrated on `develop`.
 

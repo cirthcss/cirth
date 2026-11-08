@@ -7,6 +7,15 @@
 | Baseline | `806fea7a` on `design/technical-language-system` |
 | Breaking | Yes: default weights, sizes and inks of headings, labels, legends, table headers and code change; two tracking tokens are replaced |
 
+Follow-up, 2026-11-04: the
+[documentation work plan](../docs/design-refinement-plan.md) assigns reading
+page titles and section hierarchy to docs-scoped styling. It does not reopen
+the global heading ladder to fix a documentation page. Any component-level
+rhythm change is specified in
+[component rhythm and card composition](component-rhythm-and-card-composition.md).
+This note makes no new rendered verification claim and leaves the historical
+ledger and outstanding census unchanged.
+
 Type is assigned by role, not by element or by habit. Eight roles (display,
 heading, title, body, label, group, meta, code/data) each own a size, a
 weight, a line height, a tracking rule and an ink step, and every role

@@ -7,6 +7,11 @@
 | Baseline | `e53192ce3` on `feat/v0.17-finish` |
 | Breaking | Yes: `.grid` columns are wider and at most three; `.row` wraps by the width of its items instead of switching at 768px |
 
+Follow-up, 2026-11-05: [card collections and the page introduction](card-collections-and-page-intro.md)
+puts the footer of a card in a `.grid` on the card's bottom edge; cells
+still take their row's height. Column counts and widths below are unchanged;
+the measurements remain attached to their original artifacts.
+
 Cirth has two layout classes, and each was asked to do the other's job.
 `.grid` made as many 12rem columns as fit, so cards came out 211px wide on a
 wide page, six to a row; used for a form, it kept its columns aligned, so two

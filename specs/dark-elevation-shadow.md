@@ -7,6 +7,15 @@
 | Baseline | `204e0319` on `develop` |
 | Breaking | No |
 
+Historical scope clarification, 2026-11-04: the no-card-shadow statements
+below describe this change's baseline. They were superseded by
+[surface-depth](surface-depth.md), which gives default cards a separate
+contact shadow and replaces the overlay tuning. They are not a present-day
+requirement to keep cards shadowless. The new
+[component rhythm and card composition](component-rhythm-and-card-composition.md)
+draft preserves the distinction between content and overlay elevation.
+This clarification does not re-run or relabel the historical evidence.
+
 `--cirth-box-shadow`, the elevation that dropdown menus and popovers paint
 (through `--cirth-dropdown-box-shadow` and `--cirth-popover-box-shadow`), used
 one alpha ramp for both schemes. On the paper canvas that ramp is a visible

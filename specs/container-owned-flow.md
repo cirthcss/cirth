@@ -7,6 +7,19 @@
 | Baseline | `806fea7a` on `design/technical-language-system` |
 | Breaking | 💥 Yes: every flow element loses its own outer margin |
 
+Follow-up, 2026-11-04:
+[component rhythm and card composition](component-rhythm-and-card-composition.md)
+reviews the rendered application of this model at Cirth 0.17.0. Its draft
+preserves the relation grammar; it does not supersede the values below until
+an isolated comparison establishes and records a specific change. The
+[documentation work plan](../docs/design-refinement-plan.md) owns site-only
+section and demo-stage spacing. Historical measurements below remain attached
+to their original artifacts and have not been re-run for the follow-up.
+
+Follow-up, 2026-11-05: [card collections and the page introduction](card-collections-and-page-intro.md)
+adds one relation, `main > header + *` at the section step. The five steps,
+the relation table below and the rejected container `display: flex` stand.
+
 Space between two things is decided by what the two things are to each
 other and by the container they sit in, never by one of them carrying a
 margin. Today every block, field and button carries a bottom margin

@@ -9,6 +9,15 @@
 | Supersedes | The tuning column of [surface-and-edge-model](surface-and-edge-model.md). Its grammar (four levels, three edges, one input) stands |
 | Decisions | 2026-09-30, maintainer: the light canvas reads too dark, the dark canvas too light, and the levels too close; the ratios recorded in surface-and-edge-model are not evidence that the page works |
 
+Follow-up, 2026-11-04:
+[component rhythm and card composition](component-rhythm-and-card-composition.md)
+reviews card geometry and grouping while preserving the current palette and
+surface derivations. The surface and contact-shadow contract remains in
+force. The maintainer's report of flat-looking cards does not establish that
+the shadow is absent or authorize another canvas/palette retuning. The new
+draft must record any selected component treatment before implementation;
+the measurements below remain historical.
+
 The light page moves toward white and the dark page toward black, and the
 levels above and below each canvas are rebuilt around the new ends. In
 light the canvas rises from L 0.959 to 0.978, a card becomes an almost
