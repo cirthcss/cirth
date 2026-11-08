@@ -381,3 +381,78 @@ test("the footer sits its buttons in the middle of its band", async ({
 
 	expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
 });
+
+// The documented footer: a cancel button and a submit button inside a
+// method="dialog" form. The form is a block, so the submit used to sit under
+// the cancel with no space between them (specs/dialog-footer-actions.md).
+/**
+ * @param {import("@playwright/test").Page} page
+ * @param {string} footer
+ * @param {"ltr" | "rtl"} [dir]
+ */
+const openFooter = async (page, footer, dir = "ltr") => {
+	await setContent(page, `<style>${css}</style><dialog id="sheet" dir="${dir}"><article><header><strong>Delete this item?</strong></header><p>Body copy.</p>${footer}</article></dialog>`);
+	return page.evaluate(() => {
+		/** @type {HTMLDialogElement} */ (document.getElementById("sheet")).showModal();
+		const footer = /** @type {Element} */ (document.querySelector("footer"));
+		const style = getComputedStyle(footer);
+		const band = footer.getBoundingClientRect();
+		return {
+			buttons: [...footer.querySelectorAll("button")].map((button) => {
+				const box = button.getBoundingClientRect();
+				return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+			}),
+			contentLeft: band.left + Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.borderLeftWidth),
+			contentRight: band.right - Number.parseFloat(style.paddingRight) - Number.parseFloat(style.borderRightWidth),
+		};
+	});
+};
+
+const documented = `<footer><button type="button" class="secondary">Cancel</button><form method="dialog"><button type="submit" class="danger" value="confirm">Delete</button></form></footer>`;
+
+test("footer actions share a line at the end of the band", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const { buttons: [cancel, confirm], contentRight } = await openFooter(page, documented);
+	expect(Math.abs(cancel.top - confirm.top)).toBeLessThan(1);
+	expect(confirm.left - cancel.right).toBeGreaterThanOrEqual(7);
+	expect(confirm.right).toBeCloseTo(contentRight, 0);
+});
+
+test("footer actions end at the inline end in a right-to-left dialog", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const { buttons: [cancel, confirm], contentLeft } = await openFooter(page, documented, "rtl");
+	expect(Math.abs(cancel.top - confirm.top)).toBeLessThan(1);
+	expect(cancel.left - confirm.right).toBeGreaterThanOrEqual(7);
+	expect(confirm.left).toBeCloseTo(contentLeft, 0);
+});
+
+test("footer actions that do not fit wrap with a gap between the lines", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	const { buttons: [cancel, confirm] } = await openFooter(
+		page,
+		`<footer><button type="button" class="secondary">Keep editing this item</button><form method="dialog"><button type="submit" class="danger" value="confirm">Delete it permanently</button></form></footer>`,
+	);
+	expect(confirm.top).toBeGreaterThan(cancel.top);
+	expect(confirm.top - cancel.bottom).toBeGreaterThanOrEqual(7);
+});
+
+test("two buttons inside one form keep their space, two forms stay on one line", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const inForm = await openFooter(page, `<footer><form method="dialog"><button value="cancel" class="secondary">Cancel</button><button value="confirm">Confirm</button></form></footer>`);
+	expect(inForm.buttons[1].left - inForm.buttons[0].right).toBeGreaterThanOrEqual(7);
+	const twoForms = await openFooter(page, `<footer><form method="dialog"><button value="cancel" class="secondary">Cancel</button></form><form method="dialog"><button value="confirm">Confirm</button></form></footer>`);
+	expect(Math.abs(twoForms.buttons[0].top - twoForms.buttons[1].top)).toBeLessThan(1);
+});
+
+test("a footer that holds text as well as an action keeps the block flow", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await setContent(page, `<style>${css}</style><dialog id="sheet"><article><p>Body.</p><footer><p id="note">A closing note.</p><button id="ok" type="button">OK</button></footer></article></dialog>`);
+	const { note, ok } = await page.evaluate(() => {
+		/** @type {HTMLDialogElement} */ (document.getElementById("sheet")).showModal();
+		return {
+			note: /** @type {Element} */ (document.getElementById("note")).getBoundingClientRect().bottom,
+			ok: /** @type {Element} */ (document.getElementById("ok")).getBoundingClientRect().top,
+		};
+	});
+	expect(ok).toBeGreaterThanOrEqual(note);
+});

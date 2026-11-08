@@ -119,6 +119,45 @@
           margin-inline-start: calc(var(--cirth-spacing) * 0.5);
         }
       }
+
+      // A footer of nothing but actions, a submit button in a
+      // method="dialog" form among them, is one line that wraps with a
+      // gap; the form would otherwise drop its button onto a line of its
+      // own (specs/dialog-footer-actions.md).
+      &:not(
+        :has(
+          > :not(
+            button,
+            [type="submit"],
+            [type="reset"],
+            [type="button"],
+            [role="button"],
+            form
+          )
+        )
+      ) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: calc(var(--cirth-spacing) * 0.5);
+
+        // The gap spaces the footer's own members; buttons inside a form
+        // keep their inline margin, and no member keeps a flow margin.
+        > * {
+          margin-block: 0;
+        }
+
+        > :is(
+          button,
+          [type="submit"],
+          [type="reset"],
+          [type="button"],
+          [role="button"]
+        ) {
+          margin-inline-start: 0;
+        }
+      }
     }
 
     // Close icon: a 1rem glyph in a target as tall as a control, the extra
