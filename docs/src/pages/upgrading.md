@@ -13,6 +13,67 @@ documentation: the selector in the header switches between them.
 After 1.0 the same boundary becomes a major release, and this page keeps
 working the way it already does.
 
+## Next release, from v0.17.x
+
+These changes are on the development line and not yet in a published
+version. Each one that a consumer can observe has a spec in the
+repository's `specs/` directory.
+
+### Card composition
+
+Cards now use 24px padding instead of 20px. Their direct header and footer
+use 16px vertical insets instead of 12px and keep the body's inline alignment.
+The header no longer draws a separator; the footer still does. Palette,
+band colours, contact shadows and global flow distances stay the same.
+
+To keep the previous geometry, set both `--cirth-block-spacing-horizontal`
+and `--cirth-block-spacing-vertical` to `var(--cirth-space-5)` on your article.
+To retain the header separator too:
+
+```css
+article > header {
+  border-bottom: var(--cirth-border-width) solid var(--cirth-card-border-color);
+}
+```
+
+The [flush-card pattern](/components/card#a-flush-card) still accepts zero
+padding tokens. Band padding is clamped at zero rather than becoming negative.
+
+### Media in a card's header
+
+A card's direct `header` that holds only a `figure` of an image no longer
+frames it in the band: the image meets the card's top and side edges. A
+bare image alone in the header, such as a logo, an image inside a link, and
+a header with an image and a heading keep the band's padding. To frame a
+figure again, wrap it in a `div`.
+
+### Dialog footers
+
+A dialog's card footer that holds only actions, such as a cancel button and
+a submit button inside a `method="dialog"` form, now keeps them on one line
+at the end of the band and wraps them with a gap. The submit button used to
+drop onto a line of its own under the other one. A footer that also holds
+another element, such as a paragraph, is unchanged.
+
+### Cards in a grid and the page introduction
+
+A card that is a direct child of `.grid` and has a direct `footer` now puts
+that footer on its bottom edge, so the cards of a row end on the same line
+instead of each footer ending where its card's content ends. Such a card
+lays out its children in a column: text or a link written straight into the
+article, without a paragraph, takes a line of its own, and a direct button
+or image is as wide as the card. Wrap them in a `p` or a `figure`, or keep
+the previous flow with `.grid > article { display: block; }`. Cards without a footer, and cards
+inside a list item (`.grid > li > article`), are unchanged.
+
+The element right after a page's introduction, `main > header`, now starts
+48px below it (the section step), the space a block already takes before an
+`h2`. It used to touch the header. A dialog or a popover there keeps its own
+margins, and a script or another element that is never rendered in between
+is stepped over. If you spaced the introduction yourself,
+remove that margin, or zero the new relation with
+`main > header + * { margin-block-start: 0; }`.
+
 ## To v0.17.0, from v0.16.x
 
 No class or selector is renamed; the defaults move. The accent turns magenta and the
