@@ -4,6 +4,12 @@
 
 $visible-group-item: ':not([hidden], input[type="hidden"])';
 
+// A visually hidden label, such as the one that names a search field, is not
+// a member of the row either: the field after it starts the group.
+@if $enable-classes {
+  $visible-group-item: ':not([hidden], input[type="hidden"], .sr-only)';
+}
+
 /**
    * Group (.group in the classes build, [role="group"]:not(fieldset) in
    * the classless build, see $group-selector in config; [role="search"])

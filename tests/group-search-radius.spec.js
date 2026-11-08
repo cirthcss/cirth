@@ -126,3 +126,32 @@ for (const build of builds) {
 		expect(focused.endStart).toBe(reference.endStart);
 	});
 }
+
+// The documented search group names its field with a visually hidden label
+// before it. The label is not a member of the row: the field starts the
+// group, at its inline start, with the group's start corners.
+for (const build of builds.filter((entry) => entry.name !== "classless")) {
+	test(`a visually hidden label does not take the search group's first place (${build.name} build)`, async ({ page }) => {
+		const css = fs.readFileSync(path.join(projectRoot, build.file), "utf8");
+		const form = `<form id="labelled-search" role="search" aria-label="Documentation">
+			<label class="sr-only" for="labelled-query">Search documentation</label>
+			<input id="labelled-query" type="search" name="q">
+			<button id="labelled-submit" type="submit">Search</button>
+		</form>`;
+		await setContent(page, `<style>${css}</style>${build.scope ? `<div class="${build.scope}">${form}</div>` : form}`);
+		const measured = await page.evaluate(() => {
+			const box = (/** @type {string} */ id) => /** @type {Element} */ (document.getElementById(id)).getBoundingClientRect();
+			const input = getComputedStyle(/** @type {Element} */ (document.getElementById("labelled-query")));
+			const button = getComputedStyle(/** @type {Element} */ (document.getElementById("labelled-submit")));
+			return {
+				inset: box("labelled-query").left - box("labelled-search").left,
+				inputStart: input.borderStartStartRadius,
+				buttonEnd: button.borderStartEndRadius,
+				labelPosition: getComputedStyle(/** @type {Element} */ (document.querySelector("#labelled-search label"))).position,
+			};
+		});
+		expect(Math.round(measured.inset)).toBe(0);
+		expect(measured.inputStart).toBe(measured.buttonEnd);
+		expect(measured.labelPosition).toBe("absolute");
+	});
+}
