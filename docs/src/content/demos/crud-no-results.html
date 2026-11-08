@@ -1,0 +1,30 @@
+<header class="container">
+  <nav aria-label="Atlas">
+    <ul>
+      <li><strong>Atlas</strong></li>
+    </ul>
+    <ul>
+      <li><a href="/examples/crud/" aria-current="page">Projects</a></li>
+      <li><a href="/examples/">About this example</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="container">
+  <header>
+    <h1>Projects</h1>
+    <p>Four projects across two teams.</p>
+  </header>
+  <form role="search" aria-label="Projects" action="/examples/crud/no-results/">
+    <label class="sr-only" for="project-query">Search projects</label>
+    <input id="project-query" type="search" name="q">
+    <button type="submit">Search</button>
+  </form>
+  <article>
+    <h2>No projects match your search</h2>
+    <p>Check the spelling, or search for a project's name or its owner.</p>
+    <p><a href="/examples/crud/" role="button" class="secondary">Show every project</a></p>
+  </article>
+</main>
+<footer class="container">
+  <small>A walkthrough of a server-rendered application, built with Cirth alone. <a href="/examples/">How it is built</a></small>
+</footer>

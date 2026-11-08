@@ -2585,6 +2585,22 @@ fieldset.docs-choice {
   justify-content: center;
 }
 
+/* Examples: a live, inert frame of one Atlas screen. */
+.docs-example-frame {
+  margin-block: var(--cirth-flow-element);
+  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border-radius: var(--cirth-card-border-radius);
+  overflow: clip;
+}
+
+.docs-example-frame iframe {
+  display: block;
+  width: 100%;
+  height: 32rem;
+  border: 0;
+  background: var(--cirth-background-color);
+}
+
 /* A page kept only to forward an old address. */
 .docs-moved {
   max-inline-size: 40rem;

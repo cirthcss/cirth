@@ -1,0 +1,55 @@
+<header class="container">
+  <nav aria-label="Atlas">
+    <ul>
+      <li><strong>Atlas</strong></li>
+    </ul>
+    <ul>
+      <li><a href="/examples/crud/" aria-current="page">Projects</a></li>
+      <li><a href="/examples/">About this example</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="container">
+  <nav aria-label="breadcrumb">
+    <ul>
+      <li><a href="/examples/crud/">Projects</a></li>
+      <li><a href="/examples/crud/new/" aria-current="page">New project</a></li>
+    </ul>
+  </nav>
+  <header>
+    <h1>New project</h1>
+    <p>Name the project and choose who owns it.</p>
+  </header>
+  <article>
+    <form action="/examples/crud/created/">
+      <label>
+        Name
+        <input type="text" name="name" value="Design review" required>
+      </label>
+      <label>
+        Owner email
+        <input id="owner" type="email" name="owner" value="grace@example.com" autocomplete="email" aria-describedby="owner-help">
+        <small id="owner-help">Messages about the project go to this address.</small>
+      </label>
+      <label>
+        Status
+        <select name="status">
+          <option selected>Planning</option>
+          <option>Active</option>
+          <option>Paused</option>
+        </select>
+      </label>
+      <label>
+        Description
+        <textarea name="description" rows="3">Review the new components before they ship.</textarea>
+      </label>
+      <p class="row">
+        <button type="submit">Create project</button>
+        <a href="/examples/crud/" role="button" class="secondary">Cancel</a>
+      </p>
+    </form>
+  </article>
+</main>
+<footer class="container">
+  <small>A walkthrough of a server-rendered application, built with Cirth alone. <a href="/examples/">How it is built</a></small>
+</footer>

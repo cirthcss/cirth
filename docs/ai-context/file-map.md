@@ -76,15 +76,15 @@ Use this to choose first files. Verify identifiers against current source.
 
 - Primary: `docs/src/content/demos/<name>.html`
 - Related: `docs/eleventy.config.js`, `docs/src/styles/style.css`, the calling page
-- Locate and preserve: `demo`, `buildDemo`, `adoptListing`, `.docs-demo*`; one source produces preview and listing, and docs CSS cannot restyle the preview.
+- Locate and preserve: `demo`, `buildDemo`, `refuseListings`, `.docs-demo*`; one snippet produces preview and source, and a listing right after a demo fails the build, and docs CSS cannot restyle the preview.
 - Verify: `scripts/check-demo-boundary.js`, `tests/docs-boundary.spec.js`, `tests/docs-stack.spec.js`
 
 ## Examples and isolated build comparison
 
-- Primary: `docs/src/pages/examples.njk`
-- Related: `docs/src/_data/examples.js`, `docs/src/_includes/lab-ui.njk`, `docs/src/pages/lab/*.njk`, `scripts/build-docs.js`
-- Locate and preserve: `.docs-example-block`, `.docs-build-comparison`, `labStylesheet`, `labScoped`, `labClassless`; frames load authentic builds and remain inert.
-- Verify: `tests/docs-boundary.spec.js`, `tests/visual.spec.js`
+- Primary: `docs/src/pages/examples.njk` (the Atlas example), `docs/src/pages/package.md` (build comparison)
+- Related: `docs/src/_data/crud.js`, `docs/src/pages/examples/crud.njk`, `docs/src/content/demos/crud-*.html`, `docs/src/_includes/lab-ui.njk`, `docs/src/pages/lab/*.njk`, `scripts/build-docs.js`
+- Locate and preserve: the `source` shortcode, `.docs-build-comparison`, `labStylesheet`, `labScoped`, `labClassless`; Atlas screens and lab frames load authentic builds only; `listPages` skips `examples/crud`, which `scripts/check-a11y.js` audits directly.
+- Verify: `tests/docs-recipes.spec.js` (Atlas), `tests/docs-boundary.spec.js`, `tests/visual.spec.js`, `npm run check:a11y`
 
 ## Home page interactions
 

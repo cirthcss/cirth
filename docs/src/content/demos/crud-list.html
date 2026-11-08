@@ -1,0 +1,60 @@
+<header class="container">
+  <nav aria-label="Atlas">
+    <ul>
+      <li><strong>Atlas</strong></li>
+    </ul>
+    <ul>
+      <li><a href="/examples/crud/" aria-current="page">Projects</a></li>
+      <li><a href="/examples/">About this example</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="container">
+  <header>
+    <h1>Projects</h1>
+    <p>Four projects across two teams.</p>
+  </header>
+  <form role="search" aria-label="Projects" action="/examples/crud/no-results/">
+    <label class="sr-only" for="project-query">Search projects</label>
+    <input id="project-query" type="search" name="q">
+    <button type="submit">Search</button>
+  </form>
+  <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="projects-caption">
+    <table>
+      <caption id="projects-caption" class="sr-only">Projects</caption>
+      <thead>
+        <tr>
+          <th scope="col">Project</th>
+          <th scope="col">Owner</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><a href="/examples/crud/edit/">Atlas website</a></th>
+          <td>Ada Lovelace</td>
+          <td>Active</td>
+        </tr>
+        <tr>
+          <th scope="row">Billing migration</th>
+          <td>Grace Hopper</td>
+          <td>Planning</td>
+        </tr>
+        <tr>
+          <th scope="row">Mobile onboarding</th>
+          <td>Katherine Johnson</td>
+          <td>Active</td>
+        </tr>
+        <tr>
+          <th scope="row">Search relevance</th>
+          <td>Alan Turing</td>
+          <td>Paused</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="/examples/crud/new/" role="button">New project</a></p>
+</main>
+<footer class="container">
+  <small>A walkthrough of a server-rendered application, built with Cirth alone. <a href="/examples/">How it is built</a></small>
+</footer>

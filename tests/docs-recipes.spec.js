@@ -330,6 +330,31 @@ test.describe("examples and builds", () => {
 		await expect(main.locator(".docs-demo")).toHaveCount(0);
 	});
 
+	test("the Atlas example: every screen is Cirth alone, linked and shown as its source", async ({ page }) => {
+		const { screens } = require("../docs/src/_data/crud.js");
+		await page.goto(`${origin}/examples/`);
+		const main = page.locator("main");
+		for (const screen of screens) {
+			await expect(main.locator(`a[href="/examples/crud/${screen.path}"]`).first()).toBeVisible();
+		}
+		const sources = await main.locator("details > pre > code").allTextContents();
+		expect(sources).toHaveLength(screens.length);
+		for (const [index, screen] of screens.entries()) {
+			const snippet = fs.readFileSync(path.join(__dirname, `../docs/src/content/demos/${screen.file}.html`), "utf8").trim();
+			expect(sources[index].trim(), `${screen.file}: source shown`).toBe(snippet);
+			await page.goto(`${origin}/examples/crud/${screen.path}`);
+			// One stylesheet, Cirth's default build; nothing of the docs.
+			const sheets = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+			expect(sheets, screen.path).toEqual(["/styles/generated/cirth-lab-default.css"]);
+			await expect(page.locator("style, [style], script")).toHaveCount(0);
+			await expect(page.locator("main h1")).toHaveCount(1);
+			// Reflow at 320 CSS pixels: the page never scrolls sideways.
+			await page.setViewportSize({ width: 320, height: 800 });
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${screen.path} at 320px`).toBe(true);
+			await page.setViewportSize({ width: 1280, height: 800 });
+		}
+	});
+
 	test("package page shows the four builds", async ({ page }) => {
 		await page.goto(`${origin}/package/`);
 		await expect(page.locator('.docs-build-comparison iframe[src^="/lab/"]')).toHaveCount(4);

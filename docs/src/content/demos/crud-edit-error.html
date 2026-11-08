@@ -1,0 +1,63 @@
+<header class="container">
+  <nav aria-label="Atlas">
+    <ul>
+      <li><strong>Atlas</strong></li>
+    </ul>
+    <ul>
+      <li><a href="/examples/crud/" aria-current="page">Projects</a></li>
+      <li><a href="/examples/">About this example</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="container">
+  <nav aria-label="breadcrumb">
+    <ul>
+      <li><a href="/examples/crud/">Projects</a></li>
+      <li><a href="/examples/crud/edit/" aria-current="page">Atlas website</a></li>
+    </ul>
+  </nav>
+  <header>
+    <h1>Atlas website</h1>
+    <p>Edit the project's details. Everyone on the project sees the changes.</p>
+  </header>
+  <article role="alert" aria-labelledby="error-title">
+    <header>
+      <strong id="error-title">One field needs a change</strong>
+    </header>
+    <ul>
+      <li><a href="#owner">Owner email: enter the full address, like ada@example.com</a></li>
+    </ul>
+  </article>
+  <article>
+    <form action="/examples/crud/saved/">
+      <label>
+        Name
+        <input type="text" name="name" value="Atlas website" required>
+      </label>
+      <label>
+        Owner email
+        <input id="owner" type="email" name="owner" value="ada@example" autocomplete="email" aria-invalid="true" aria-describedby="owner-error">
+        <small id="owner-error">Enter the full address, like ada@example.com.</small>
+      </label>
+      <label>
+        Status
+        <select name="status">
+          <option>Planning</option>
+          <option selected>Active</option>
+          <option>Paused</option>
+        </select>
+      </label>
+      <label>
+        Description
+        <textarea name="description" rows="3">The public site for the Atlas product, rebuilt on the new design system.</textarea>
+      </label>
+      <p class="row">
+        <button type="submit">Save changes</button>
+        <a href="/examples/crud/" role="button" class="secondary">Cancel</a>
+      </p>
+    </form>
+  </article>
+</main>
+<footer class="container">
+  <small>A walkthrough of a server-rendered application, built with Cirth alone. <a href="/examples/">How it is built</a></small>
+</footer>

@@ -827,9 +827,10 @@ test("the three facts are a section of their own: a heading, its argument and th
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto(`${origin}/`, { waitUntil: "networkidle" });
 
-	// Between the hero and the story, named by a visible heading.
+	// After the hero and the finished interface, before the story, named by
+	// a visible heading.
 	const order = await page.locator("main > section").evaluateAll((sections) => sections.map((section) => section.className.split(" ")[0]));
-	expect(order.slice(0, 3)).toEqual(["docs-hero", "docs-facts-section", "docs-story"]);
+	expect(order.slice(0, 4)).toEqual(["docs-hero", "docs-home-example", "docs-facts-section", "docs-story"]);
 	const section = page.locator(".docs-facts-section");
 	await expect(section).toHaveAttribute("aria-labelledby", "facts-title");
 	await expect(section.locator("h2#facts-title")).toHaveText("One stylesheet. Three facts.");
@@ -1710,8 +1711,8 @@ test("the home page states its argument in one heading outline", async ({
 		).toBeLessThanOrEqual(1);
 	}
 
-	// Eight sections, in order: the claim and its proof, the figures that
-	// follow from it, what the browser does and what Cirth adds, the markup measured against a
+	// Nine sections, in order: the claim and its proof, a finished
+	// interface built with it, the figures that follow from it, what the browser does and what Cirth adds, the markup measured against a
 	// utility-first version of it, a theme of the reader's own, the
 	// presets, the stacks, and the close.
 	const sections = await page
@@ -1719,6 +1720,7 @@ test("the home page states its argument in one heading outline", async ({
 		.evaluateAll((items) => items.map((item) => item.className.split(" ")[0]));
 	expect(sections).toEqual([
 		"docs-hero",
+		"docs-home-example",
 		"docs-facts-section",
 		"docs-story",
 		"docs-bench",
@@ -1730,6 +1732,7 @@ test("the home page states its argument in one heading outline", async ({
 	expect(
 		await page.locator("main > section h2[id]").evaluateAll((headings) => headings.map((heading) => heading.textContent?.trim())),
 	).toEqual([
+		"A finished interface, in plain HTML",
 		"One stylesheet. Three facts.",
 		"Built on HTML, not around it.",
 		"Less markup to maintain.",

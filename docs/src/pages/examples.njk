@@ -2,37 +2,67 @@
 layout: base.njk
 bodyClass: docs-examples-page
 title: Examples
-description: Complete applications built with Cirth and a server that returns HTML. The first, a CRUD application with htmx, is in progress.
+description: Complete interfaces built with Cirth alone. Atlas, a project tracker, walks through a list, a form, a server's error, a confirmation and the messages after each action.
 ---
-{#- The home of complete applications: whole pages, where Recipes has the
-    pieces. Until the first one lands (gh#153) this page says what it will
-    show and sends readers to the recipes. -#}
+{#- The home of complete interfaces: whole pages, where Recipes has the
+    pieces. Atlas is static: each screen is the page a server would return,
+    and links and forms move between them (docs/src/_data/crud.js). -#}
 <main id="main-content" class="container docs-showcase-page" data-pagefind-body>
 	<header class="docs-showcase-intro">
 		<h1>Examples</h1>
 		<p>
-			Complete applications built with Cirth, where you can see the whole
-			page first and then find the piece you need.
+			Complete interfaces built with Cirth alone, where you can see the
+			whole page first and then find the piece you need.
 		</p>
 	</header>
 
-	<article>
-		<header><strong>In progress</strong></header>
-		<h2>A server-rendered CRUD application with htmx</h2>
+	<section aria-labelledby="crud-title">
+		<h2 id="crud-title">Atlas: projects you can search, edit and delete</h2>
 		<p>
-			A record list with filters, sorting and pagination, a detail form,
-			validation errors returned by the server, and deletion with a
-			confirmation, all swapped in as HTML fragments. It shows which part
-			Cirth draws (the states, <code>aria-busy</code>, the feedback) and
-			which part htmx and the server do (requests, swaps and data).
+			A small project tracker, as a server would render it: a list with a
+			search, a form, an error the server returns, a confirmation before
+			deleting, and a message after each action. Every screen is a page
+			that loads nothing but Cirth's default build; links and forms move
+			between the screens where a server would answer.
 		</p>
-		<footer>
-			<a href="https://github.com/cirthcss/cirth/issues/153">Follow the work on GitHub</a>
-		</footer>
-	</article>
+		<p>
+			Because nothing runs on a server, each form leads to one answer:
+			saving the project returns the error a server would send for its
+			owner's address, which lacks a domain, and saving again shows it
+			saved; the new-project form comes filled in, any search finds
+			nothing, and only Atlas website opens from the list.
+		</p>
+		<figure class="docs-example-frame" inert>
+			<iframe src="/examples/crud/edit-error/" title="Atlas: the edit form returned with an error" loading="lazy" tabindex="-1"></iframe>
+		</figure>
+		<p class="docs-hero-actions">
+			<a href="/examples/crud/" role="button">Start with the project list</a>
+		</p>
+		<p>
+			The markup under each screen below is that screen's whole body. Put
+			it in a page whose <code>head</code> loads Cirth, like the
+			<a href="/installation/#quickstart">quickstart</a> page.
+		</p>
+		<div class="grid">
+			{%- for screen in crud.screens %}
+			<article>
+				<h3><a class="contrast" href="/examples/crud/{{ screen.path }}">{{ screen.title }}</a></h3>
+				<p>{{ screen.summary }}</p>
+				<details>
+					<summary>HTML</summary>
+					{% source screen.file %}
+				</details>
+			</article>
+			{%- endfor %}
+		</div>
+		<p>
+			An htmx version, which swaps the same markup in as fragments, is
+			tracked in <a href="https://github.com/cirthcss/cirth/issues/153">gh#153</a>.
+		</p>
+	</section>
 
 	<footer class="docs-showcase-next">
-		<p>The pieces are ready now: cards, forms, tables and navigation, each with its source.</p>
+		<p>The pieces are ready too: cards, forms, tables and navigation, each with its source.</p>
 		<p class="docs-hero-actions">
 			<a href="/recipes/" role="button">Browse recipes</a>
 		</p>

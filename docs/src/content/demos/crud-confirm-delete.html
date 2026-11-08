@@ -1,0 +1,33 @@
+<header class="container">
+  <nav aria-label="Atlas">
+    <ul>
+      <li><strong>Atlas</strong></li>
+    </ul>
+    <ul>
+      <li><a href="/examples/crud/" aria-current="page">Projects</a></li>
+      <li><a href="/examples/">About this example</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="container">
+  <nav aria-label="breadcrumb">
+    <ul>
+      <li><a href="/examples/crud/">Projects</a></li>
+      <li><a href="/examples/crud/edit/">Atlas website</a></li>
+      <li><a href="/examples/crud/confirm-delete/" aria-current="page">Delete</a></li>
+    </ul>
+  </nav>
+  <header>
+    <h1>Delete Atlas website?</h1>
+    <p>This removes the project and its history for everyone on it. It cannot be undone.</p>
+  </header>
+  <form action="/examples/crud/deleted/">
+    <p class="row">
+      <button type="submit" class="danger">Delete project</button>
+      <a href="/examples/crud/edit/" role="button" class="secondary">Keep the project</a>
+    </p>
+  </form>
+</main>
+<footer class="container">
+  <small>A walkthrough of a server-rendered application, built with Cirth alone. <a href="/examples/">How it is built</a></small>
+</footer>

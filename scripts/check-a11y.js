@@ -106,6 +106,8 @@ const viewport = { width: 1440, height: 900 };
 const concurrency = 4;
 const frameworkSpecimens = ["default", ...listPresetNames(), "blue"];
 const surfaceSpecimens = ["default", ...listPresetNames(), "probe"];
+/** @type {{ path: string }[]} */
+const crudScreens = require("../docs/src/_data/crud.js").screens;
 
 try {
 	assertDocsBuilt("check-a11y");
@@ -390,6 +392,36 @@ const run = async () => {
 		}
 	}
 
+	// The Atlas example's screens (docs/src/_data/crud.js): shell-free pages
+	// that load Cirth's default build and nothing else.
+	for (const screen of crudScreens) {
+		for (const mode of modes) {
+			const context = await browser.newContext({
+				...mode.options,
+				reducedMotion: "reduce",
+				viewport,
+			});
+			const page = await context.newPage();
+			await page.goto(`${origin}/examples/crud/${screen.path}`, {
+				waitUntil: "load",
+			});
+			const results = await analyze(
+				page,
+				/** @type {Finding["mode"]} */ (mode.name),
+			);
+			for (const violation of results.violations) {
+				found.push({
+					page: `examples/crud/${screen.path}index.html`,
+					theme: "default",
+					mode: /** @type {Finding["mode"]} */ (mode.name),
+					state: "default",
+					violation,
+				});
+			}
+			await context.close();
+		}
+	}
+
 	await browser.close();
 	server.close();
 	return found;
@@ -443,7 +475,7 @@ run()
 					`themes × ${modes.length} modes plus ${openStates.length} open states and ` +
 					`${frameworkSpecimens.length} shell-free specimens and state matrices ` +
 					`and ${surfaceSpecimens.length} surface matrices ` +
-					`per theme/mode. Fix them or, ` +
+					`per theme/mode, and ${crudScreens.length} Atlas screens. Fix them or, ` +
 					`if accepted deliberately, run ` +
 					`\`node scripts/check-a11y.js --update-baseline\`.`,
 			);
@@ -455,7 +487,8 @@ run()
 				`${pages.length} pages × ${themeVariants.length} themes × ` +
 				`${modes.length} modes plus ${openStates.length} open states per ` +
 				`theme/mode, ${frameworkSpecimens.length} shell-free specimens/state matrices ` +
-				`and ${surfaceSpecimens.length} surface matrices` +
+				`and ${surfaceSpecimens.length} surface matrices, ` +
+				`${crudScreens.length} Atlas screens per mode` +
 				(baseline.size > 0 ? ` (${baseline.size} baselined)` : "") +
 				".",
 		);

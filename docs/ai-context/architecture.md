@@ -34,7 +34,10 @@ or `styles/` according to their role; `public/` is under `docs/`.
   guide pages, the framework index, compatibility, the home orbit and logo
   attribution. The `frameworkGuide` filter adds each guide's only `h1`,
   project card, numbered steps and evidence note.
-- `examples.js` maps showcase entries to demo files. `themeDemo.js` owns
+- `crud.js` lists the Atlas example's screens: each a snippet in
+  `content/demos/crud-*.html`, published shell-free at `/examples/crud/` by
+  `pages/examples/crud.njk` and printed as source on the Examples page by
+  the `source` shortcode. `themeDemo.js` owns
   the home theme sequence. `versions.js` owns documentation lines and
   unreleased-preview state.
 - Eleventy global data reads canonical project sources for build and token
@@ -109,12 +112,18 @@ no JavaScript; these scripts belong to docs chrome or maintained specimens.
 ## Demo and isolated rendering
 
 - Demo source lives once in `docs/src/content/demos/<name>.html`. The
-  shortcode injects the same bytes into the preview and source. An immediately
-  following HTML listing replaces the disclosure, avoiding duplicate source.
+  shortcode injects the same bytes into the preview and the source band, so
+  the copied code reproduces the preview. Options are space-separated:
+  `narrow` changes stage padding, never the example; `open` shows the source
+  expanded; an unknown option fails the build. An HTML listing written right
+  after a demo fails the build too (`refuseListings`): the markup belongs in
+  the snippet, so preview and source cannot diverge.
 - `.docs-demo` provides the recessed stage; `.docs-demo-preview` restores
-  Cirth rhythm. `frame="narrow"` changes stage padding, never the example.
-- `examples.njk` renders `examples.js` through the same shortcode. Its
-  build comparison uses layout-free `/lab/` pages. `lab-ui.njk` loads one
+  Cirth rhythm. `tests/docs-boundary.spec.js` copies every demo's source
+  through its copy button and compares it with the preview under
+  `dist/cirth.min.css`.
+- `examples.njk` presents the Atlas screens and their sources. The build
+  comparison on the Package page uses layout-free `/lab/` pages. `lab-ui.njk` loads one
   authentic build, wraps scoped variants in `.cirth`, omits `.container`
   for classless variants and keeps the iframe body inert.
 - Home preset and theme comparisons use declarative shadow roots and scoped

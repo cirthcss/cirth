@@ -1,0 +1,24 @@
+---
+layout: false
+pagination:
+  data: crud.screens
+  size: 1
+  alias: screen
+permalink: "/examples/crud/{{ screen.path }}index.html"
+eleventyExcludeFromCollections: true
+---
+{#- One screen of the Atlas example: the snippet and Cirth's default build,
+    nothing of the docs, so what you see is what the markup and Cirth draw.
+    The Examples page prints the same snippet as this screen's source. -#}
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{{ screen.title }} · Atlas, a Cirth example</title>
+		<link rel="stylesheet" href="/styles/generated/cirth-lab-default.css" />
+	</head>
+	<body>
+{% snippet screen.file %}
+	</body>
+</html>

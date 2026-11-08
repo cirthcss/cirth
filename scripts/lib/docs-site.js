@@ -189,6 +189,14 @@ const listPages = (dir = docsDist, prefix = "") => {
 			if (prefix === "" && excludedTopLevel.test(entry.name)) {
 				continue;
 			}
+			// The Atlas screens are shell-free pages, Cirth and the example's
+			// markup alone, with no preset controls for a page audit to wait
+			// for. scripts/check-a11y.js audits them with axe in every mode and
+			// tests/docs-recipes.spec.js checks their stylesheet and their
+			// reflow at 320px (docs/src/_data/crud.js).
+			if (relative === "examples/crud") {
+				continue;
+			}
 
 			pages.push(...listPages(path.join(dir, entry.name), relative));
 		} else if (
