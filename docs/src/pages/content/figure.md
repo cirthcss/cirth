@@ -10,15 +10,7 @@ refer to as one unit. Images are common, but a figure may also contain a
 table, diagram, quotation, or code sample. Put its caption inside
 `<figcaption>`.
 
-{% demo "figure" %}
-
-```html
-<figure>
-  <img src="quarterly-revenue.png"
-       alt="Revenue increased from 420 thousand dollars in Q1 to 610 thousand in Q4">
-  <figcaption>Figure 1. Revenue by quarter in 2026.</figcaption>
-</figure>
-```
+{% demo "figure", "open" %}
 
 ## Native structure
 

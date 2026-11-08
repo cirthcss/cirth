@@ -9,19 +9,7 @@ Use `.breakout` on a direct child of `.container` when that item needs more
 room than the reading measure. Wide tables, diagrams, and media are typical
 examples.
 
-{% demo "breakout" %}
-
-```html
-<main class="container">
-  <p>Regular content stays inside the reading measure.</p>
-  <figure class="breakout">
-    <img src="report-chart.png"
-         alt="Revenue rose in every quarter of 2026">
-    <figcaption>Quarterly revenue for 2026.</figcaption>
-  </figure>
-  <p>The following content returns to the reading measure.</p>
-</main>
-```
+{% demo "breakout", "open" %}
 
 ## How it works
 

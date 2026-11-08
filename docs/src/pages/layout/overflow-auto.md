@@ -9,33 +9,7 @@ Use `.overflow-auto` around content that may be wider than its container. A
 wide table is the most common case. The wrapper scrolls when necessary instead
 of making the whole page overflow.
 
-{% demo "overflow-auto" %}
-
-```html
-<div class="overflow-auto"
-     tabindex="0"
-     role="region"
-     aria-label="Feature comparison">
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Plan</th>
-        <th scope="col">Storage</th>
-        <th scope="col">Projects</th>
-        <th scope="col">Support</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row">Team</th>
-        <td>500 GB</td>
-        <td>Unlimited</td>
-        <td>Priority</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-```
+{% demo "overflow-auto", "open" %}
 
 ## Anatomy
 

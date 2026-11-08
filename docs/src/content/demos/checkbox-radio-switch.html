@@ -1,31 +1,25 @@
+<label>
+  <input type="checkbox" name="terms" value="accepted" required>
+  I accept the terms
+</label>
+<label>
+  <input type="checkbox" name="receipt" value="email" checked>
+  Send the receipt by email
+</label>
+
 <fieldset>
-  <legend>Checkboxes</legend>
+  <legend>Delivery</legend>
   <label>
-    <input type="checkbox" name="options" value="checked" checked>
-    Checked
+    <input type="radio" name="delivery" value="standard" checked>
+    Standard
   </label>
   <label>
-    <input type="checkbox" name="options" value="unchecked">
-    Unchecked
+    <input type="radio" name="delivery" value="express">
+    Express
   </label>
 </fieldset>
 
-<fieldset>
-  <legend>Radios</legend>
-  <label>
-    <input type="radio" name="radio" value="a" checked>
-    Option A
-  </label>
-  <label>
-    <input type="radio" name="radio" value="b">
-    Option B
-  </label>
-</fieldset>
-
-<fieldset>
-  <legend>Switch</legend>
-  <label>
-    <input type="checkbox" name="notifications" role="switch" checked>
-    Enable notifications
-  </label>
-</fieldset>
+<label>
+  <input type="checkbox" name="notifications" role="switch" checked>
+  Email notifications
+</label>

@@ -28,7 +28,7 @@ A production URL should identify immutable bytes. The CDN snippets use an
 exact package version:
 
 ```text
-https://cdn.jsdelivr.net/npm/@cirthcss/cirth@0.16.0/dist/cirth.min.css
+https://cdn.jsdelivr.net/npm/@cirthcss/cirth@{{ release.version }}/dist/cirth.min.css
 ```
 
 For self-hosting, keep the version in the path or add a content hash to the
@@ -155,7 +155,7 @@ application's static assets. Keep its license and notice with your
 distribution as required by the Apache 2.0 license.
 
 ```html
-<link rel="stylesheet" href="/assets/cirth-0.16.0.min.css">
+<link rel="stylesheet" href="/assets/cirth-{{ release.version }}.min.css">
 ```
 
 Use the asset mechanism provided by your framework when it fingerprints

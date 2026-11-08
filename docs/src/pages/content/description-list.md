@@ -10,16 +10,7 @@ description: Associate terms, names, or keys with one or more descriptions using
 product specifications, a detail panel, a glossary. It arrives finished: no
 class, no wrapper required.
 
-{% demo "description-list" %}
-
-```html
-<dl>
-  <dt>Order</dt>
-  <dd>#1042</dd>
-  <dt>Placed</dt>
-  <dd>3 March 2026</dd>
-</dl>
-```
+{% demo "description-list", "open" %}
 
 ## Native structure
 
@@ -56,20 +47,7 @@ group a box that can participate in a layout. Combine it with
 Use [`.grid`](/layout/grid) instead when many pairs should line up in
 columns.
 
-{% demo "description-list-row" %}
-
-```html
-<dl class="row">
-  <div>
-    <dt>Order</dt>
-    <dd>#1042</dd>
-  </div>
-  <div>
-    <dt>Placed</dt>
-    <dd>3 March 2026</dd>
-  </div>
-</dl>
-```
+{% demo "description-list-row", "open" %}
 
 Cirth deliberately puts **no** margin on that wrapper. A framework margin
 there would land on the row's items and pull every pair after the first out

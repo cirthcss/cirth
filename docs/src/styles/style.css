@@ -27,7 +27,7 @@ html {
     var(--cirth-radius-sm)
   );
   --docs-shell-max: 92rem;
-  --docs-reading-max: 48rem;
+  --docs-reading-max: 44rem;
   /* One size for every index title: sidebar, outline, menu, footer. */
   --docs-index-title-size: 0.9375rem;
   --docs-rail-width: 15rem;
@@ -1236,6 +1236,14 @@ pre > button.copy.copied::before {
   min-width: 100%;
 }
 
+/* An identifier in a table breaks at its hyphens and spaces, never inside a
+   word: the column keeps the width of its longest word and the region
+   scrolls instead. Cirth's own `anywhere` keeps prose from overflowing,
+   but in a cell it lets the column shrink to a single letter. */
+.docs-table-scroll :is(td, th) :is(code, samp) {
+  overflow-wrap: break-word;
+}
+
 
 /* Brand and color pages */
 
@@ -1359,7 +1367,10 @@ pre > button.copy.copied::before {
 /* Content column */
 
 /* Not :first-child: the outline disclosure often takes that slot. */
-.docs-content > h1 {
+.docs-content > h1,
+.docs-showcase-intro > h1 {
+  --cirth-font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+
   margin-block: 0 clamp(var(--cirth-space-4), 2.5vw, var(--cirth-space-6));
 }
 
@@ -1370,25 +1381,14 @@ pre > button.copy.copied::before {
   font-size: var(--cirth-font-size-lg);
 }
 
-/* Guides (docsKind in eleventy.config.js) lead with rhythm: a larger lead
-   and space between chapters. Reference pages rule every chapter. */
-.docs-content[data-docs-kind="guide"] > h1 + p {
-  font-size: var(--cirth-font-size-xl);
-}
-
 /* Direct children only: a heading inside a live example or a plate keeps
    its own spacing. */
 .docs-content > h2 {
-  margin-block-start: clamp(var(--cirth-space-10), 5vw, var(--cirth-space-16));
-  padding-block-start: var(--cirth-space-3);
-  border-block-start: var(--cirth-border-width) solid
-    var(--cirth-muted-border-color);
+  margin-block-start: clamp(var(--cirth-space-10), 4vw, var(--cirth-space-12));
 }
 
 .docs-content[data-docs-kind="guide"] > h2 {
-  margin-block-start: clamp(var(--cirth-space-12), 6vw, var(--cirth-space-20));
-  padding-block-start: 0;
-  border-block-start: 0;
+  margin-block-start: clamp(var(--cirth-space-12), 5vw, var(--cirth-space-16));
 }
 
 .docs-content > h3 {
@@ -1418,8 +1418,8 @@ pre > button.copy.copied::before {
 
   padding: clamp(
     var(--cirth-spacing),
-    3vw,
-    calc(var(--cirth-spacing) * 2)
+    2vw,
+    calc(var(--cirth-spacing) * 1.5)
   );
   line-height: var(--cirth-line-height);
 }
@@ -1427,35 +1427,36 @@ pre > button.copy.copied::before {
 /* Narrow stage: only the stage's padding grows. */
 .docs-demo-narrow .docs-demo-preview {
   padding-inline: max(
-    clamp(var(--cirth-spacing), 3vw, calc(var(--cirth-spacing) * 2)),
+    clamp(var(--cirth-spacing), 2vw, calc(var(--cirth-spacing) * 1.5)),
     (100% - 28rem) / 2
   );
 }
 
-/* The modal demo keeps a non-modal open dialog inside its stage. */
-.docs-modal-stage {
-  position: relative;
-  min-block-size: 22rem;
-  overflow: hidden;
-}
-
-.docs-modal-stage > dialog:not(:modal) {
-  position: absolute;
-}
-
-/* Source band: an adopted listing (eleventy.config.js) or a disclosure. */
+/* Source band: the snippet's full source, expanded ("open") or in a
+   disclosure (eleventy.config.js). */
 .docs-demo-source {
   border: 0;
   border-block-start: var(--cirth-border-width) solid
     var(--cirth-muted-border-color);
-  background: transparent;
+  background: var(--cirth-background-color);
 }
 
 div.docs-demo-source > pre {
   padding: var(--cirth-space-4);
   border: 0;
   border-radius: 0;
-  background: none;
+  background-color: transparent;
+}
+
+/* The copy button's fade, in the band's own colour, so a long first line
+   does not run under the button. */
+.docs-demo-source pre {
+  background-image: linear-gradient(
+    to left,
+    var(--cirth-background-color) 0%,
+    var(--cirth-background-color) 40%,
+    transparent 100%
+  );
 }
 
 details.docs-demo-source > summary {
@@ -1474,7 +1475,7 @@ details.docs-demo-source pre {
   border-block-start: var(--cirth-border-width) solid
     var(--cirth-muted-border-color);
   border-radius: 0;
-  background: none;
+  background-color: transparent;
 }
 
 details.docs-demo-source[open] > summary {
@@ -1514,7 +1515,7 @@ details.docs-demo-source > :not(summary) {
 }
 
 .docs-nav-group > summary {
-  min-block-size: 2.25rem;
+  min-block-size: 2.5rem;
   padding: 0.375rem var(--cirth-space-2) 0.375rem var(--cirth-space-3);
   border-radius: var(--docs-chrome-radius);
   font-size: var(--docs-index-title-size);
@@ -1623,12 +1624,12 @@ details.docs-demo-source > :not(summary) {
     var(--cirth-muted-border-color);
 }
 
-/* Index rows: 36px, and the whole row is the link. */
+/* Index rows: 40px, and the whole row is the link. */
 .docs-nav-group a,
 .docs-toc a {
   display: flex;
   align-items: center;
-  min-block-size: 2.25rem;
+  min-block-size: 2.5rem;
   margin: 0;
   margin-inline-start: calc(var(--cirth-border-width-2) * -1);
   padding-block: 0.375rem;
@@ -1752,16 +1753,14 @@ details.docs-demo-source > :not(summary) {
 /* Framed grids of cells divided by hairlines, not cards: the gap shows the
    container edge colour painted behind the cells. */
 .docs-brand-grid,
-.docs-build-comparison,
-.docs-facts {
+.docs-build-comparison {
   border: var(--cirth-border-width) solid var(--cirth-card-border-color);
   border-radius: var(--cirth-card-border-radius);
   overflow: clip;
 }
 
 .docs-brand-grid,
-.docs-build-comparison > div,
-.docs-facts {
+.docs-build-comparison > div {
   gap: var(--cirth-border-width);
   background: var(--cirth-card-border-color);
 }
@@ -2281,32 +2280,6 @@ details.docs-demo-source > :not(summary) {
   line-height: 1;
 }
 
-/* Facts grid, divided by its gap. */
-.docs-facts {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  margin: var(--cirth-space-6) 0 var(--cirth-space-8);
-}
-
-.docs-facts > div {
-  display: grid;
-  align-content: start;
-  gap: var(--cirth-space-1);
-  padding: var(--cirth-space-3) var(--cirth-space-4);
-  background: var(--cirth-card-background-color);
-}
-
-.docs-facts dt {
-  color: var(--cirth-muted-color);
-  font-size: var(--cirth-font-size-sm);
-  font-weight: var(--cirth-font-weight-regular);
-}
-
-.docs-facts dd {
-  color: var(--cirth-contrast-text);
-  font-weight: var(--cirth-font-weight-medium);
-  line-height: var(--cirth-line-height-snug);
-}
-
 /* Package manager switch (install.njk). Without :has() every command is listed. */
 .docs-install {
   margin-block: var(--cirth-space-4) var(--cirth-space-6);
@@ -2429,14 +2402,20 @@ fieldset.docs-choice {
     var(--cirth-space-16);
 }
 
+/* The space after the introduction is Cirth's main > header relation. */
 .docs-showcase-intro {
-  max-inline-size: 48rem;
-  margin-block-end: var(--cirth-space-8);
+  max-inline-size: var(--docs-reading-max);
 }
 
 .docs-showcase-intro > p {
   color: var(--cirth-secondary-text);
   font-size: var(--cirth-font-size-lg);
+}
+
+.docs-showcase-intro > .docs-showcase-note {
+  margin-block-start: var(--cirth-space-4);
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-font-size-sm);
 }
 
 .docs-hero-actions {
@@ -2450,12 +2429,18 @@ fieldset.docs-choice {
 /* Recipe page. The width control sizes the stage around the live example,
    never the example: the stage is what a narrow column or a phone would
    give the recipe. Radios and :has(), so no script is involved. */
+/* The width control belongs to the stage it sizes, so it sits just above
+   it; the introduction keeps Cirth's distance above the control. */
 .docs-recipe-width {
-  margin-block-end: var(--cirth-space-4);
+  margin-block-end: 0;
 }
 
 .docs-recipe-stage {
   max-inline-size: 100%;
+}
+
+.docs-recipe-stage > .docs-demo {
+  margin-block-start: var(--cirth-space-3);
 }
 
 .docs-recipe-page:has(input[name="recipe-width"][value="narrow"]:checked) .docs-recipe-stage {
@@ -2511,14 +2496,32 @@ fieldset.docs-choice {
 }
 
 .docs-recipe-section {
-  padding-block-start: var(--cirth-space-8);
+  margin-block-start: var(--cirth-space-12);
+}
+
+/* Every section lays its cards out in the columns of a full one, so a
+   section with one or two recipes does not stretch them across the page.
+   The track copies src/layout/_grid.scss with auto-fill instead of
+   auto-fit; keep the two in step. The grids inside the thumbnails are the
+   recipes' own and keep auto-fit. */
+.docs-recipe-section > .grid {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      max(
+        min(100%, var(--cirth-grid-min-column)),
+        calc(
+          (100% - (var(--cirth-grid-max-columns) - 1) * var(--cirth-grid-column-gap)) /
+            var(--cirth-grid-max-columns)
+        )
+      ),
+      1fr
+    )
+  );
 }
 
 .docs-recipe-section > header {
-  margin-block-end: var(--cirth-space-4);
-  padding-block-start: var(--cirth-space-4);
-  border-block-start: var(--cirth-border-width) solid
-    var(--cirth-muted-border-color);
+  margin-block-end: var(--cirth-space-6);
 }
 
 .docs-recipe-section > header > h2 {
@@ -2530,56 +2533,44 @@ fieldset.docs-choice {
   color: var(--cirth-muted-color);
 }
 
-.docs-recipe-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: var(--cirth-space-4);
-  margin: 0;
-  padding: 0;
-}
-
-.docs-recipe-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cirth-space-2);
-  margin: 0;
-  padding: var(--cirth-space-3);
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-  border-radius: var(--cirth-card-border-radius);
-  list-style: none;
-}
-
-.docs-recipe-card > h3 {
-  margin: 0;
-  font-size: var(--cirth-font-size-lg);
-}
-
-.docs-recipe-card > p {
-  margin: 0;
-  color: var(--cirth-secondary-text);
-  font-size: var(--cirth-font-size-sm);
-}
-
-.docs-recipe-contexts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cirth-space-1) var(--cirth-space-3);
-}
-
 /* A thumbnail lays the recipe out at two and a half times the card's width
    and scales it to fit, so it is the recipe as it renders, smaller. */
 .docs-recipe-thumb {
-  block-size: 10rem;
+  --cirth-surface: var(--cirth-surface-recessed);
+  --docs-recipe-preview-height: 12rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: start center;
+  block-size: var(--docs-recipe-preview-height);
   overflow: hidden;
-  border-radius: var(--cirth-border-radius);
-  background: var(--cirth-surface);
+  background: var(--cirth-surface-recessed);
 }
 
 .docs-recipe-thumb > div {
   inline-size: 250%;
-  padding: var(--cirth-space-4);
+  max-inline-size: 64rem;
+  padding: var(--cirth-space-6);
+  /* Half the stage minus half the scaled source height (0.4 / 2).
+     Tall recipes start at zero; short ones sit in the stage's centre. */
+  translate: 0 max(0px, calc(var(--docs-recipe-preview-height) / 2 - 20%));
   transform: scale(0.4);
-  transform-origin: 0 0;
+  transform-origin: 50% 0;
+}
+
+/* On a phone the card is too narrow for a desktop layout at 0.4: the recipe
+   is laid out at 1.6 times the stage, a phone's width, and scaled to 0.625,
+   so its type stays large enough to recognise the interface. */
+.docs-recipe-thumb {
+  container-type: inline-size;
+}
+
+@container (width < 20rem) {
+  .docs-recipe-thumb > div {
+    inline-size: 160%;
+    translate: 0 max(0px, calc(var(--docs-recipe-preview-height) / 2 - 31.25%));
+    transform: scale(0.625);
+  }
 }
 
 .docs-showcase-next {

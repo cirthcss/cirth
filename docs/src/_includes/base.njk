@@ -157,6 +157,25 @@
 					applyPreset(presetSelect.value);
 				});
 			}
+
+			// Live examples open dialogs with button commands, which are newer
+			// than Cirth's browser floor. Where a browser lacks them, the docs
+			// carry out a dialog command from a live example, so the example
+			// still works here; the markup a reader copies is unchanged.
+			if (!("command" in HTMLButtonElement.prototype)) {
+				document.addEventListener("click", (event) => {
+					const button = event.target instanceof Element ? event.target.closest(".docs-demo-preview button[commandfor][command]") : null;
+					const dialog = button ? document.getElementById(button.getAttribute("commandfor") ?? "") : null;
+					if (!(dialog instanceof HTMLDialogElement)) return;
+					const command = button?.getAttribute("command");
+					if (command === "show-modal" && !dialog.open) dialog.showModal();
+					if (command === "close") dialog.close();
+					if (command === "request-close") {
+						if (typeof dialog.requestClose === "function") dialog.requestClose();
+						else dialog.close();
+					}
+				});
+			}
 		</script>
 	</body>
 </html>

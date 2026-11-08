@@ -70,7 +70,7 @@ const entries = [
 			{
 				slug: "card-article",
 				title: "Article card",
-				summary: "A post's title, byline and excerpt, with its reading time in the footer band.",
+				summary: "A post's title, byline and excerpt, with its reading time under the excerpt.",
 				contexts: ["blog"],
 				uses: [use("Card", "/components/card"), use("Typography", "/content/typography")],
 			},

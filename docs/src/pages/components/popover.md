@@ -9,18 +9,7 @@ description: Present non-modal transient content with the native popover attribu
 content. The browser can place the open element in the top layer, dismiss it and
 connect it to an invoking button. Cirth styles its overlay surface.
 
-{% demo "popover" %}
-
-```html
-<button type="button" popovertarget="passphrase-hint"
-        aria-describedby="passphrase-hint">
-  Passphrase requirements
-</button>
-
-<span id="passphrase-hint" popover>
-  Use at least twelve characters.
-</span>
-```
+{% demo "popover", "open" %}
 
 `popovertarget` points to the popover's `id`. Activating the native button
 toggles the popover with pointer or keyboard input. `aria-describedby` points

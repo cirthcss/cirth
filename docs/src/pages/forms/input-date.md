@@ -8,24 +8,7 @@ description: Use native date, time, month, week and local date-time inputs with 
 Date and time input types ask the browser for a platform picker while keeping a
 machine-readable form value.
 
-{% demo "input-date" %}
-
-```html
-<label>
-  Start date
-  <input type="date" name="start-date" required>
-</label>
-
-<label>
-  Start time
-  <input type="time" name="start-time" step="900">
-</label>
-
-<label>
-  Local date and time
-  <input type="datetime-local" name="starts-at">
-</label>
-```
+{% demo "input-date", "open" %}
 
 Use `date` for a calendar date, `time` for a time of day,
 `datetime-local` for a date and time without a time-zone offset, `month` for a

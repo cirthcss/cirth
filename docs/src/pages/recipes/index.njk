@@ -17,7 +17,7 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 			and nothing else: no recipe adds a stylesheet of its own. Copy one
 			whole and keep it as it is.
 		</p>
-		<p>
+		<p class="docs-showcase-note">
 			Every recipe works in the default and scoped builds, in every preset,
 			light and dark. Recipes use classes, so the classless builds are not
 			covered.
@@ -41,25 +41,23 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 					· <a href="{{ section.doc }}">{{ section.title }} reference</a>
 				</p>
 			</header>
-			<ul class="docs-recipe-grid">
+			<div class="grid">
 				{% for recipe in section.recipes %}
-					<li class="docs-recipe-card" data-contexts="{{ recipe.contexts | join(' ') }}">
+					<article class="docs-recipe-card" data-recipe="{{ recipe.slug }}" data-contexts="{{ recipe.contexts | join(' ') }}">
 						{% if recipe.status == "ready" %}
-							{% demo recipe.demo, "thumb" %}
-							<h3><a href="/recipes/{{ recipe.slug }}/">{{ recipe.title }}</a></h3>
+							<header>{% demo recipe.demo, "thumb" %}</header>
+						{% endif %}
+						{% if recipe.status == "ready" %}
+							<h3><a class="contrast" href="/recipes/{{ recipe.slug }}/">{{ recipe.title }}</a></h3>
 						{% else %}
 							<h3>{{ recipe.title }}</h3>
 							<p><strong>Coming soon</strong> · <a href="https://github.com/cirthcss/cirth/issues/{{ recipe.issue }}">Why it is not here yet</a></p>
 						{% endif %}
 						<p>{{ recipe.summary }}</p>
-						<p class="docs-recipe-contexts">
-							{%- for id in recipe.contexts %}
-								{%- for context in recipes.contexts %}{% if context.id == id %}<span>{{ context.label }}</span>{% endif %}{% endfor %}
-							{%- endfor %}
-						</p>
-					</li>
+						<p><small>{% for id in recipe.contexts %}{% if not loop.first %} · {% endif %}{% for context in recipes.contexts %}{% if context.id == id %}{{ context.label }}{% endif %}{% endfor %}{% endfor %}</small></p>
+					</article>
 				{% endfor %}
-			</ul>
+			</div>
 		</section>
 	{% endfor %}
 </main>

@@ -15,12 +15,17 @@ WCAG means Web Content Accessibility Guidelines. Its success criteria give
 teams testable requirements for contrast, focus and target size, but meeting
 them does not by itself make a complete interface accessible.
 
-<dl class="grid docs-facts">
-<div><dt>Contrast</dt><dd>WCAG 2.2 AA in both schemes and every shipped preset</dd></div>
-<div><dt>Focus</dt><dd>Always visible, including under forced colors</dd></div>
-<div><dt>Targets</dt><dd>44px buttons and controls, 40px inside a nav bar</dd></div>
-<div><dt>Preferences</dt><dd>Increased contrast, forced colors, reduced motion</dd></div>
-</dl>
+<div class="overflow-auto docs-table-scroll" tabindex="0" role="region" aria-label="Accessibility baseline">
+<table>
+<caption>Accessibility baseline</caption>
+<tbody>
+<tr><th scope="row">Contrast</th><td>WCAG 2.2 AA in both schemes and every shipped preset</td></tr>
+<tr><th scope="row">Focus</th><td>Always visible, including under forced colors</td></tr>
+<tr><th scope="row">Targets</th><td>44px buttons and controls, 40px inside a nav bar</td></tr>
+<tr><th scope="row">Preferences</th><td>Increased contrast, forced colors, reduced motion</td></tr>
+</tbody>
+</table>
+</div>
 
 ## The baseline
 

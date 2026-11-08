@@ -9,37 +9,7 @@ Use `select` when a form value must come from a known list. The browser opens
 the list and provides its keyboard, touch and platform-specific picker
 behavior. Cirth makes the closed control match adjacent fields.
 
-{% demo "forms-select" %}
-
-```html
-<label>
-  Country
-  <select name="country" autocomplete="country" required>
-    <option value="" selected disabled>Choose a country…</option>
-    <option value="it">Italy</option>
-    <option value="fr">France</option>
-    <option value="de">Germany</option>
-  </select>
-</label>
-
-<label>
-  Time zone
-  <select name="timezone">
-    <optgroup label="Europe">
-      <option value="Europe/Rome">Rome</option>
-      <option value="Europe/London" selected>London</option>
-    </optgroup>
-  </select>
-</label>
-
-<label>
-  Notify me about
-  <select name="topics" multiple size="4">
-    <option value="releases" selected>Releases</option>
-    <option value="security">Security advisories</option>
-  </select>
-</label>
-```
+{% demo "forms-select", "open" %}
 
 Each `option` has a visible label and a submitted `value`. If `value` is
 omitted, the option text is submitted. `optgroup` gives a labelled visual group

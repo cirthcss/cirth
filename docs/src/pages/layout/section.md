@@ -9,18 +9,7 @@ Use `<section>` for a distinct subject within a page when that subject needs a
 heading. The element adds semantic structure; Cirth adds the vertical spacing
 between it and the content around it.
 
-{% demo "section" %}
-
-```html
-<section>
-  <h2>Profile</h2>
-  <p>Update the name and photo shown to other members.</p>
-</section>
-<section>
-  <h2>Security</h2>
-  <p>Manage your password and active sessions.</p>
-</section>
-```
+{% demo "section", "open" %}
 
 ## Native meaning
 
@@ -42,7 +31,9 @@ A section that follows another flow element receives
 `--cirth-flow-section`, which defaults to three times `--cirth-spacing`.
 Consecutive top-level sections that are direct children of `<main>` use the
 larger `--cirth-flow-chapter` step, which defaults to five times the base
-spacing.
+spacing. The first section after a page's introduction, a `header` that is a
+direct child of `<main>`, takes `--cirth-flow-section`: the same distance an
+`h2` keeps from the paragraph before it when there are no sections.
 
 The space belongs to the relationship between adjacent elements. A section at
 the start of its container has no artificial gap above it.

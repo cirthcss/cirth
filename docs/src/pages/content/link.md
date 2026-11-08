@@ -10,12 +10,13 @@ to another page, file, or location. The `href` is the destination. Use a
 native `<button>` instead when the control performs an action on the current
 page.
 
-{% demo "links" %}
+{% demo "links", "open" %}
 
-```html
-<p><a href="/installation/">Install Cirth</a></p>
-<p><a href="/compatibility" class="secondary">Check compatibility</a></p>
-```
+A visited link takes `--cirth-link-visited-color`. Follow
+<a href="/content/button/">this link to the Button page</a> and come back:
+it will be painted in
+<span class="docs-visited-swatch">--cirth-link-visited-color</span>, the
+colour shown here.
 
 ## Native browser behavior
 

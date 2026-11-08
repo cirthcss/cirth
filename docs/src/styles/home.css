@@ -87,7 +87,7 @@
 
 .docs-hero-grid {
   display: grid;
-  gap: clamp(2.5rem, 5vw, 4.5rem);
+  gap: clamp(2rem, 4vw, 3rem);
   align-items: center;
 }
 
@@ -176,15 +176,13 @@
   }
 }
 
-/* The rendered card overlaps the source. Elevation belongs to this wrapper,
-   so the card itself is exactly what Cirth draws. */
+/* The rendered card overlaps the source and keeps Cirth's contact shadow. */
 .docs-hero-render {
   position: relative;
   z-index: 1;
   margin-block-start: calc(var(--cirth-space-3) * -1);
   margin-inline: var(--cirth-space-6) 0;
   border-radius: var(--cirth-card-border-radius);
-  box-shadow: var(--cirth-box-shadow);
 }
 
 /* From 48rem the card sits in a second track that starts past the source's
@@ -1152,12 +1150,12 @@
   initial-value: 50%;
 }
 
-/* As tall as the tallest preset makes the form (Metro, 377px at 320px), so
-   changing preset never moves what follows. */
+/* Reserve room for the tallest preset's form, including wrapped labels,
+   so changing preset never moves what follows. */
 .docs-compare-frame {
   display: grid;
   position: relative;
-  min-block-size: 24.5rem;
+  min-block-size: 25rem;
   border: var(--cirth-border-width) solid var(--cirth-card-border-color);
   border-radius: var(--cirth-card-border-radius);
   overflow: clip;
@@ -1419,7 +1417,7 @@
    at least one window tall below the header, content centred. Last, so
    this padding wins. */
 @media screen and (width >= 64rem) and (height >= 38rem) {
-  .docs-home > :is(.docs-hero, .docs-presets, .docs-agnostic, .docs-pure),
+  .docs-home > :is(.docs-presets, .docs-agnostic, .docs-pure),
   .docs-home:not([data-stage="held"]) > :is(.docs-facts-section, .docs-bench, .docs-theme) {
     display: grid;
     align-content: center;

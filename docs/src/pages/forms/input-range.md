@@ -8,15 +8,7 @@ description: Use Cirth's native range input for an approximate value within a kn
 Use `input type="range"` when a person can choose a value on a bounded scale
 and exact text entry is not the main task.
 
-{% demo "input-range" %}
-
-```html
-<label>
-  Volume
-  <input type="range" name="volume" min="0" max="100"
-         step="1" value="60">
-</label>
-```
+{% demo "input-range", "open" %}
 
 `min` and `max` define the scale, `step` defines permitted increments, and
 `value` supplies the initial and submitted value. The browser owns pointer,

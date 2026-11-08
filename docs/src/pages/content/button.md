@@ -10,25 +10,11 @@ Use a native `<button>` for an action, such as saving a form, opening a menu,
 or dismissing a message. Use a link when activating the text navigates to a
 destination. Cirth styles buttons directly, so no `.btn` class is required.
 
-{% demo "buttons" %}
-
-```html
-<p>
-  <button type="button">Primary</button>
-  <button type="button" class="secondary">Secondary</button>
-  <button type="button" class="contrast">Contrast</button>
-  <button type="button" class="danger">Danger</button>
-</p>
-<p>
-  <button type="button" class="outline">Primary outline</button>
-  <button type="button" class="ghost">Primary ghost</button>
-  <button type="button" disabled>Disabled</button>
-</p>
-```
+{% demo "buttons", "open" %}
 
 Buttons in a row share a line and carry no margin of their own: a row of
-actions is a paragraph, a card footer or a `.grid`, and the space around it
-is that block's.
+actions is a paragraph, a card footer or a [`.row`](/layout/row), and the
+space around it is that block's.
 
 ## Anatomy and button types
 

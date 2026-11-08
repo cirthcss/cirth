@@ -677,6 +677,7 @@ test("Installation is a linear quickstart, with guides kept separate", async ({ 
 	await page.goto(`${origin}/installation/`, { waitUntil: "networkidle" });
 	const content = page.locator(".docs-content");
 	await expect(content.locator(":scope > h2")).toHaveText([
+		/Quickstart/,
 		/Prerequisites/,
 		/Choose a loading method/,
 		/CDN/,
@@ -689,7 +690,8 @@ test("Installation is a linear quickstart, with guides kept separate", async ({ 
 		/Common problems/,
 		/Next steps/,
 	]);
-	// One rendered result and one complete page source.
+	// The quickstart comes first: one rendered result and one complete page
+	// source, which the later sections explain rather than repeat.
 	await expect(content.locator(".docs-demo")).toHaveCount(1);
 	await expect(content.locator("pre", { hasText: "<!doctype html>" })).toHaveCount(1);
 	// One CDN snippet on the page.

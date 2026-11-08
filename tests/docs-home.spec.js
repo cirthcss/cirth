@@ -489,7 +489,7 @@ test("your theme's card is live: every control answers the pointer and the keybo
 	expect(await state()).toBe(settled);
 });
 
-test("every scene is a frame of about one window at desktop and laptop sizes, and nothing in it is cut", async ({ page }) => {
+test("held scenes fit the window and the content-sized hero clips nothing", async ({ page }) => {
 	// Three windows, ten scroll positions each.
 	test.setTimeout(180_000);
 	await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -517,7 +517,18 @@ test("every scene is a frame of about one window at desktop and laptop sizes, an
 			expect(section, `${selector} at ${width}x${height}`).toBeGreaterThanOrEqual(frame - 2);
 			expect(section, `${selector} at ${width}x${height}`).toBeLessThanOrEqual(Math.max(frame, content) + 2);
 		}
-		expect(await page.locator(".docs-hero").evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(frame - 2);
+		// The hero follows its content rather than reserving a full window.
+		// Both the source and its real specimen must remain within the section.
+		const hero = await page.locator(".docs-hero").evaluate(element => {
+			const section = element.getBoundingClientRect();
+			return { minimum: getComputedStyle(element).minBlockSize,
+				contained: [...element.querySelectorAll("h1, pre, article, figcaption")].every(child => {
+					const box = child.getBoundingClientRect();
+					return box.top >= section.top - 1 && box.bottom <= section.bottom + 1;
+				}) };
+		});
+		expect(["auto", "0px"]).toContain(hero.minimum);
+		expect(hero.contained).toBe(true);
 		// The held scenes: at every point of their scroll, everything they
 		// draw is between the header and the bottom of the window.
 		// The comparison is held for under half a window more than a window.

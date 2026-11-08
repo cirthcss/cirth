@@ -212,20 +212,11 @@ test("the home page's specimen cards all share one card contract", async ({
 	});
 	const first = await styleOf(page.locator("#probe-card"), properties);
 
-	// The hero's card is the library's card, shadow included. It is laid
-	// over the source, so the overlay's elevation is cast by the wrapper
-	// around it, never by the article.
+	// The hero's card keeps the library's contact shadow. Overlapping the
+	// source is a layout choice and adds no second elevation on its wrapper.
 	const hero = await styleOf(page.locator(".docs-hero-render > article"), properties);
-	const overlay = await page.evaluate(() => {
-		const probe = document.createElement("div");
-		probe.style.boxShadow = "var(--cirth-box-shadow)";
-		document.body.append(probe);
-		const value = getComputedStyle(probe).boxShadow;
-		probe.remove();
-		return value;
-	});
 	expect(hero).toEqual(first);
-	expect(await page.locator(".docs-hero-render").evaluate((element) => getComputedStyle(element).boxShadow)).toBe(overlay);
+	expect(await page.locator(".docs-hero-render").evaluate((element) => getComputedStyle(element).boxShadow)).toBe("none");
 
 	// A card casts the card token's single contact layer and nothing a
 	// shell added (specs/surface-depth.md).
@@ -648,5 +639,30 @@ test("navigation links reserve the accent for position, while header chrome uses
 			sample.contrast,
 			`${variant}: the current header link is not above the resting ink`,
 		).not.toBe(sample.muted);
+	}
+});
+
+// A reading title has a site role; specimens keep the library's hierarchy.
+test("reading titles outrank sections without overflowing narrow viewports", async ({ page }) => {
+	for (const width of [1440, 390, 320]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(`${origin}/components/card/`, { waitUntil: "networkidle" });
+		const hierarchy = await page.evaluate(() => {
+			const h1 = document.querySelector(".docs-content > h1");
+			const h2 = document.querySelector(".docs-content > h2");
+			if (!h1 || !h2) throw new Error("reading hierarchy is missing");
+			const heading = getComputedStyle(h1);
+			const section = getComputedStyle(h2);
+			return { title: parseFloat(heading.fontSize), section: parseFloat(section.fontSize),
+				rule: parseFloat(section.borderTopWidth), overflow: document.documentElement.scrollWidth > innerWidth };
+		});
+		expect(hierarchy.title / hierarchy.section).toBeGreaterThanOrEqual(1.3);
+		expect(hierarchy.rule).toBe(0);
+		expect(hierarchy.overflow).toBe(false);
+		const actions = await page.locator(".docs-demo-preview article footer button").evaluateAll(buttons => {
+			const [first, second] = buttons.map(button => button.getBoundingClientRect());
+			return { sameLine: Math.abs(first.top - second.top) < 1, gap: second.top - first.bottom };
+		});
+		if (!actions.sameLine) expect(actions.gap).toBeGreaterThan(0);
 	}
 });

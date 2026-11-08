@@ -10,36 +10,12 @@ continues with the page. The native `dialog` element supplies modal semantics,
 focus behavior, keyboard dismissal and the browser's top layer. Cirth supplies
 the backdrop and card presentation.
 
-{% demo "modal" %}
+{% demo "modal", "open" %}
 
-```html
-<button id="open-confirm-delete" type="button"
-        commandfor="confirm-delete" command="show-modal">
-  Delete item
-</button>
-
-<dialog id="confirm-delete" aria-labelledby="confirm-delete-title">
-  <article>
-    <header>
-      <button type="button" rel="prev" aria-label="Close"
-              commandfor="confirm-delete" command="request-close"></button>
-      <h2 id="confirm-delete-title">Delete this item?</h2>
-    </header>
-    <p>It will be removed for everyone and cannot be restored.</p>
-    <footer>
-      <button id="cancel-confirm-delete" type="button" class="secondary"
-              commandfor="confirm-delete" command="request-close">
-        Cancel
-      </button>
-      <form method="dialog">
-        <button type="submit" class="danger" value="confirm">
-          Delete
-        </button>
-      </form>
-    </footer>
-  </article>
-</dialog>
-```
+The button opens the dialog over this page; Cancel, the close button and
+Escape close it. Your own page needs a browser with button commands, or the
+script in [Opening and closing](#opening-and-closing); this site supplies an
+equivalent script for its live examples.
 
 `aria-labelledby` points to the heading's `id` and gives the dialog an
 accessible name. The `article` is the visible card. The outer `dialog` fills

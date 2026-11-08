@@ -9,31 +9,7 @@ Use a checkbox for an independent yes-or-no choice and radios for one choice
 from a set. Add `role="switch"` to a checkbox when it represents a setting
 that takes effect as soon as it is toggled.
 
-{% demo "checkbox-radio-switch" %}
-
-```html
-<label>
-  <input type="checkbox" name="terms" value="accepted" required>
-  I accept the terms
-</label>
-
-<fieldset>
-  <legend>Delivery</legend>
-  <label>
-    <input type="radio" name="delivery" value="standard" checked>
-    Standard
-  </label>
-  <label>
-    <input type="radio" name="delivery" value="express">
-    Express
-  </label>
-</fieldset>
-
-<label>
-  <input type="checkbox" name="notifications" role="switch" checked>
-  Email notifications
-</label>
-```
+{% demo "checkbox-radio-switch", "open" %}
 
 The shared radio `name` makes the two delivery controls one native group, so
 selecting either one clears the other. Each `value` is the text submitted for
@@ -80,25 +56,7 @@ same structure even though each checkbox remains independent.
 The class-based builds can draw a compact radio group as joined segments. The
 markup stays a real fieldset with labelled radios:
 
-{% demo "segmented" %}
-
-```html
-<fieldset class="segmented">
-  <legend>View</legend>
-  <label>
-    <input type="radio" name="view" value="list" checked>
-    List
-  </label>
-  <label>
-    <input type="radio" name="view" value="grid">
-    Grid
-  </label>
-  <label>
-    <input type="radio" name="view" value="map" disabled>
-    Map
-  </label>
-</fieldset>
-```
+{% demo "segmented", "open" %}
 
 The inputs stay available to keyboards, form submission and assistive
 technology. Arrow keys move through the radio group, and focus appears around

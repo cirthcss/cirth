@@ -40,12 +40,17 @@ Cirth is a semantic-first CSS framework. You write standard HTML and load one
 stylesheet. Cirth supplies a coherent visual system without requiring a
 component runtime or a large class vocabulary.
 
-<dl class="grid docs-facts">
-<div><dt>API</dt><dd>Standard HTML, plus a small set of optional classes</dd></div>
-<div><dt>Runtime</dt><dd>No distributed JavaScript</dd></div>
-<div><dt>Rendering</dt><dd>Client, server and static output</dd></div>
-<div><dt>Customization</dt><dd>CSS custom properties in one cascade layer</dd></div>
-</dl>
+<div class="overflow-auto docs-table-scroll" tabindex="0" role="region" aria-label="Cirth at a glance">
+<table>
+<caption>Cirth at a glance</caption>
+<tbody>
+<tr><th scope="row">API</th><td>Standard HTML, plus a small set of optional classes</td></tr>
+<tr><th scope="row">Runtime</th><td>No distributed JavaScript</td></tr>
+<tr><th scope="row">Rendering</th><td>Client, server and static output</td></tr>
+<tr><th scope="row">Customization</th><td>CSS custom properties in one cascade layer</td></tr>
+</tbody>
+</table>
+</div>
 
 ## HTML is the API
 

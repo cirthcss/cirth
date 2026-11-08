@@ -30,6 +30,7 @@ const containers = new Set([
 	"docs-demo",
 	"docs-demo-preview",
 	"docs-recipe-thumb",
+	"docs-recipe-card",
 	"docs-hero-render",
 	"docs-story-result",
 	"docs-theme-sample",
@@ -48,7 +49,7 @@ const appearance = /^(color|background(-.*)?|border(-.*)?|box-shadow|font(-.*)?|
 /** @type {{ selector: RegExp, property: RegExp, reason: string }[]} */
 const allowed = [
 	{
-		selector: /^\.docs-demo$/,
+		selector: /^\.(docs-demo|docs-recipe-thumb)$/,
 		property: /^--cirth-surface$/,
 		reason: "the stage paints its own background and declares it, as colors.md asks of any container",
 	},
@@ -89,6 +90,9 @@ const audit = (css, source, lineOffset = 0) => {
 			const onContainer = at === compounds.length - 1;
 			for (const property of properties) {
 				if (inside && appearance.test(property)) findings.push(`${source}:${line}  ${selector}  { ${property} }  restyles a component inside a demo`);
+				else if (onContainer && classes(compounds[at]).includes("docs-recipe-card") && appearance.test(property)) {
+					findings.push(`${source}:${line}  ${selector}  { ${property} }  restyles a native catalog card`);
+				}
 				else if (onContainer && property.startsWith("--cirth-")) {
 					if (allowed.some((entry) => entry.selector.test(selector.trim()) && entry.property.test(property))) continue;
 					findings.push(`${source}:${line}  ${selector}  { ${property} }  sets a Cirth token every component in the demo inherits`);

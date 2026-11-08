@@ -9,16 +9,7 @@ Use `.row` for the fields of a form, a line of controls or any short set of
 peers that should fill the line they sit on. The children share each line at
 equal widths and wrap when the line has no room for another one.
 
-{% demo "row" %}
-
-```html
-<div class="row">
-  <label>First name<input name="given-name"></label>
-  <label>Last name<input name="family-name"></label>
-  <label>Email<input name="email" type="email"></label>
-  <label class="full-line">Notes<textarea name="notes" rows="3"></textarea></label>
-</div>
-```
+{% demo "row", "open" %}
 
 The wrapper controls presentation. The direct children retain their own HTML
 meaning.

@@ -9,20 +9,7 @@ Set `aria-busy="true"` while an element is being updated. Cirth adds a visible
 spinner, while the ARIA state tells assistive technology that the content is
 not ready.
 
-{% demo "loading" %}
-
-```html
-<button type="button" aria-busy="true" disabled>
-  Saving…
-</button>
-
-<button type="button" class="secondary" aria-busy="true"
-        aria-label="Saving" disabled></button>
-
-<section aria-busy="true" aria-label="Account activity">
-  <p>Loading recent activity…</p>
-</section>
-```
+{% demo "loading", "open" %}
 
 `aria-busy` communicates status but does not prevent activation. The buttons
 also use the native `disabled` attribute so they cannot be submitted twice.

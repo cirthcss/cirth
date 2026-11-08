@@ -10,23 +10,10 @@ regions of a document. Browsers and assistive technologies use these semantic
 elements for navigation. Cirth adds spacing and, in the classless build, a
 content measure.
 
-{% demo "landmarks" %}
+{% demo "landmarks", "open" %}
 
-```html
-<body>
-  <header>
-    <nav aria-label="Primary">...</nav>
-  </header>
-  <main>
-    <h1>Account</h1>
-    <p>Manage your profile and security settings.</p>
-  </main>
-  <footer>
-    <small>Copyright 2026 Example Ltd.</small>
-  </footer>
-</body>
-```
-
+In a page, `header`, `main` and `footer` are direct children of `<body>`;
+the example shows the same three inside this page's own content.
 `<main>` contains the page's primary content and should normally appear once.
 A page-level `<header>` introduces the site or page. A page-level `<footer>`
 contains closing information such as legal links or authorship. Headers and

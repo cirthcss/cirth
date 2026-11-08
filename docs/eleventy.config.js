@@ -356,46 +356,70 @@ module.exports = (eleventyConfig) => {
 		}
 		return fs.readFileSync(file, "utf8").trim();
 	};
-	const buildDemo = (src, frame) => {
+	const buildDemo = (src, options = "") => {
 		const html = readSnippet(src);
+		const flags = new Set(options.split(" ").filter(Boolean));
+		for (const flag of flags) {
+			if (!["narrow", "open", "thumb"].includes(flag)) throw new Error(`[demo] ${src}: unknown option "${flag}"`);
+		}
 		// A thumbnail is a picture of the result: the real markup, scaled down
 		// by style.css, out of the tab order and the accessibility tree, and
 		// with no source band.
-		if (frame === "thumb") {
+		if (flags.has("thumb")) {
 			return `<div class="docs-recipe-thumb" inert aria-hidden="true"><div>${html}</div></div>`;
 		}
-		const frameClass = frame === "narrow" ? " docs-demo-narrow" : "";
+		const frameClass = flags.has("narrow") ? " docs-demo-narrow" : "";
+		// The source band always prints the snippet the preview renders, so
+		// copying it reproduces the preview. "open" shows it expanded.
+		const code = `<pre tabindex="0"><code class="hljs language-html">${
+			hljs.highlight(html, { language: "html", ignoreIllegals: true }).value
+		}</code></pre>`;
+		const source = flags.has("open")
+			? `<div class="docs-demo-source">${code}</div>`
+			: `<details class="docs-demo-source">\n<summary>HTML</summary>\n${code}\n</details>`;
 		return `<figure class="docs-demo${frameClass}">
 <div class="docs-demo-preview">${html}</div>
-<details class="docs-demo-source">
-<summary>HTML</summary>
-<pre tabindex="0"><code class="hljs language-html">${
-			hljs.highlight(html, { language: "html", ignoreIllegals: true }).value
-		}</code></pre>
-</details>
-</figure>`;
+${source}
+</figure><!--cirth-demo-end:${src}-->`;
 	};
 
-	// An HTML listing written right after a demo becomes its source band,
-	// replacing the disclosure, so the code is shown once.
-	const adoptListing = (content) =>
-		content.replace(
-			/<details class="docs-demo-source">[\s\S]*?<\/details>\n<\/figure>\s*(<pre[^>]*><code class="hljs language-html">[\s\S]*?<\/code><\/pre>)/g,
-			(_, listing) => `<div class="docs-demo-source">${listing}</div>\n</figure>`,
-		);
+	// The preview and its source are one snippet. A markup listing written
+	// right after a demo (HTML, XML, SVG or no language) would read as that
+	// source while showing other markup, so the build refuses it: put the
+	// markup in the snippet, and pass "open" to show the source expanded.
+	const refuseListings = (content) =>
+		content.replace(/<!--cirth-demo-end:([\w-]+)-->(\s*<pre[^>]*><code(?: class="hljs language-(?:html|xml|svg|xhtml)")?>)?/g, (_, src, listing) => {
+			if (listing) {
+				throw new Error(`[demo] ${src}: an HTML listing right after the demo would stand in for its source; move the markup into docs/src/content/demos/${src}.html and pass "open"`);
+			}
+			return "";
+		});
 
-	// `frame`: "narrow" sizes the stage, never the example inside it.
-	eleventyConfig.addShortcode("demo", (src, frame = "") => `<!--cirth-demo:${src}${frame ? `:${frame}` : ""}-->`);
+	// Options, space-separated: "narrow" sizes the stage, never the example
+	// inside it; "open" shows the full source expanded.
+	eleventyConfig.addShortcode("demo", (src, options = "") => `<!--cirth-demo:${src}${options ? `:${options}` : ""}-->`);
 
 	// The snippet alone, with no stage or source band: a standalone render of
 	// a recipe (/lab/recipes/) is the snippet and nothing of the docs.
 	eleventyConfig.addShortcode("snippet", readSnippet);
 
+	// A snippet's full source, highlighted, for a page that shows it apart
+	// from its render (the Examples page and its screens).
+	eleventyConfig.addShortcode(
+		"source",
+		(src) =>
+			`<pre tabindex="0"><code class="hljs language-html">${
+				hljs.highlight(readSnippet(src), { language: "html", ignoreIllegals: true }).value
+			}</code></pre>`,
+	);
+
 	eleventyConfig.addTransform("cirth-demos", (content, outputPath) => {
 		if (!outputPath?.endsWith(".html")) return content;
-		return adoptListing(
-			content.replace(/<!--cirth-demo:([\w-]+)(?::(\w+))?-->/g, (_, src, frame) => buildDemo(src, frame)),
+		const built = refuseListings(
+			content.replace(/<!--cirth-demo:([\w-]+)(?::([^>]*?))?-->/g, (_, src, options) => buildDemo(src, options)),
 		);
+		if (built.includes("<!--cirth-demo")) throw new Error(`[demo] ${outputPath}: a demo marker was left unrendered`);
+		return built;
 	});
 
 	eleventyConfig.addShortcode("icon", (name, size = 20, className = "") => {

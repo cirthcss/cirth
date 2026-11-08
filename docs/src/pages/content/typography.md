@@ -10,34 +10,7 @@ type scale, spacing, colors, and readable defaults. Choose an element for what
 the content means, not for the size or style that a browser happens to give
 it.
 
-{% demo "typography" %}
-
-```html
-<article>
-  <hgroup>
-    <h1>Deploying a web service</h1>
-    <p>A short checklist for a safe first release.</p>
-  </hgroup>
-
-  <h2>Before deployment</h2>
-  <ul>
-    <li>Run the automated tests.</li>
-    <li>Back up the production database.</li>
-  </ul>
-
-  <h2>Deployment order</h2>
-  <ol>
-    <li>Apply database migrations.</li>
-    <li>Deploy the application.</li>
-    <li>Verify the health endpoint.</li>
-  </ol>
-
-  <blockquote>
-    <p>Make each change small enough to understand and reverse.</p>
-    <footer><cite>Operations handbook</cite></footer>
-  </blockquote>
-</article>
-```
+{% demo "typography", "open" %}
 
 ## Structure and appearance
 

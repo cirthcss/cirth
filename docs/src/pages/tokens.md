@@ -15,6 +15,13 @@ does not mean every token is intended as a high-level theme control. The
 **kind** column distinguishes theme inputs, derived values, component slots,
 roles and scale steps.
 
+Container padding and flow are independent. An `article` sets both
+`--cirth-block-spacing-horizontal` and `--cirth-block-spacing-vertical` to
+`--cirth-space-6` (24px). Its direct bands follow those same tokens, including
+the bleed to the card edge. Change the padding tokens on the article to tune
+its insets; change `--cirth-spacing` to tune relationships between blocks.
+See [Card](/components/card) for band and flush-card examples.
+
 ## Tokens outside CSS
 
 The package also ships the default theme's tokens as

@@ -13,18 +13,12 @@ Both classes are available in the default build. The classless build applies
 container behavior to the page landmarks instead; see
 [Landmarks](/layout/landmarks).
 
-{% demo "container" %}
+{% demo "container", "open" %}
 
-```html
-<main class="container">
-  <h1>Project overview</h1>
-  <p>This content stays centered and readable on wide screens.</p>
-</main>
-```
-
-The `<main>` element identifies the primary content of the page. The
-`container` class changes only its layout. It does not add or replace the
-meaning supplied by `<main>`.
+In a page, put the class on the element that holds the content, usually
+`<main class="container">`; the example uses a `div` because this page
+already has its `main`. The `container` class changes only the layout. It
+does not add or replace the meaning supplied by `<main>`.
 
 ## How it works
 

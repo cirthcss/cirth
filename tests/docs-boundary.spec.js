@@ -1,3 +1,5 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { assertDocsBuilt, createServer, startServer } = require("../scripts/lib/docs-site");
 
@@ -53,12 +55,47 @@ const properties = [
  *   url: string,
  *   container: string,
  *   surface?: string,
+ *   exclude?: string,
+ *   classes?: string,
+ *   extraProperties?: string[],
  *   targets: { selector: string, states: ("hover" | "active" | "focus" | "click")[] }[],
  * }} Case
  */
 
 /** @type {Case[]} */
 const cases = [
+	{
+		name: "the recipe catalog's native cards",
+		url: "/recipes/",
+		container: ".docs-recipe-section .grid",
+		classes: "grid",
+		extraProperties: ["margin-top", "margin-bottom", "display", "gap"],
+		// Thumbnail scaling belongs to the site. The surrounding article,
+		// bands, headings, description and metadata must be native Cirth.
+		exclude: ".docs-recipe-thumb, .docs-recipe-thumb *",
+		targets: [{ selector: "article > h3 > a", states: ["hover", "focus"] }],
+	},
+	...["card-vertical", "sign-in", "data-table"].map((slug) => ({
+		name: `the recipe gallery's ${slug} thumbnail`,
+		url: "/recipes/",
+		container: `.docs-recipe-card[data-recipe="${slug}"] .docs-recipe-thumb > div`,
+		surface: "var(--cirth-surface-recessed)",
+		targets: [],
+	})),
+	{
+		name: "the copyable catalog card",
+		url: "/components/card/",
+		container: ".docs-demo:has(> .docs-demo-preview > article > header > figure) .docs-demo-preview",
+		surface: "var(--cirth-surface-recessed)",
+		targets: [{ selector: "h3 > a", states: ["hover", "focus"] }],
+	},
+	{
+		name: "the card with header and footer",
+		url: "/components/card/",
+		container: ".docs-demo-preview",
+		surface: "var(--cirth-surface-recessed)",
+		targets: [{ selector: "button", states: ["hover", "focus"] }],
+	},
 	{
 		name: "the story's ticket on the home page",
 		url: "/",
@@ -103,15 +140,17 @@ const cases = [
 /**
  * Every element's look under `root`, in document order.
  * @param {import("@playwright/test").Locator} root
+ * @param {string | undefined} exclude
+ * @param {string[] | undefined} extraProperties
  */
-const lookOf = (root) =>
+const lookOf = (root, exclude, extraProperties) =>
 	root.evaluate(
-		(element, names) =>
-			[...element.querySelectorAll("*")].map((node) => {
+		(element, { names, exclude }) =>
+			[...element.querySelectorAll("*")].filter(node => !exclude || !node.matches(exclude)).map((node) => {
 				const style = getComputedStyle(node);
 				return `${node.tagName.toLowerCase()} ${names.map((name) => `${name}=${style.getPropertyValue(name)}`).join("; ")}`;
 			}),
-		properties,
+		{ names: [...properties, ...(extraProperties ?? [])], exclude },
 	);
 
 /**
@@ -145,6 +184,169 @@ const lookIn = async (page, target, state) => {
 	return look;
 };
 
+// --- The full HTML a reader copies reproduces the preview -----------------
+//
+// The reader's path, not the preview's innerHTML: open the source band,
+// press its copy button, paste what it copied into a page that loads only
+// the distributed dist/cirth.min.css, and compare that page with the
+// preview: the same elements with the same attributes, the same computed
+// look and the same boxes, within a pixel. The pasted code sits in a box as
+// wide as the preview that declares the stage's recessed surface, the one
+// container property a demo states on purpose (see the cases above); the
+// default build at 1280 and 390px, and the scoped build for recipes. Every
+// demo on every page of the built site is covered, and a dialog is compared
+// open too; the build refuses a markup listing written right after a demo
+// (docs/eleventy.config.js).
+
+const siteRoot = path.join(__dirname, "../docs/dist");
+const distributed = fs.readFileSync(path.join(__dirname, "../dist/cirth.min.css"), "utf8");
+const distributedScoped = fs.readFileSync(path.join(__dirname, "../dist/cirth.scoped.min.css"), "utf8");
+const archives = new Set(fs.readdirSync(path.join(__dirname, "../docs/versions")));
+
+/** @param {string} dir @returns {string[]} the URL of every page with a demo */
+const pagesWithDemos = (dir = siteRoot) =>
+	fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const file = path.join(dir, entry.name);
+		const relative = path.relative(siteRoot, file);
+		if (entry.isDirectory()) return archives.has(relative) || relative === "lab" ? [] : pagesWithDemos(file);
+		if (entry.name !== "index.html") return [];
+		return fs.readFileSync(file, "utf8").includes('<figure class="docs-demo') ? [`/${path.dirname(relative)}/`.replace("/./", "/")] : [];
+	});
+
+/**
+ * Every element under `root`: its tag and attributes, its computed look and
+ * its box relative to the root, in document order.
+ * @param {import("@playwright/test").Locator} root
+ */
+const rendered = (root) =>
+	root.evaluate((element, names) => {
+		const origin = element.getBoundingClientRect();
+		const style = getComputedStyle(element);
+		const left = origin.left + Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.borderLeftWidth);
+		const top = origin.top + Number.parseFloat(style.paddingTop) + Number.parseFloat(style.borderTopWidth);
+		return [...element.querySelectorAll("*")].map((node) => {
+			const box = node.getBoundingClientRect();
+			const look = getComputedStyle(node);
+			return {
+				markup: `${node.tagName.toLowerCase()} ${[...node.attributes].map((a) => `${a.name}="${a.value}"`).sort().join(" ")}`,
+				look: names.map((name) => `${name}=${look.getPropertyValue(name)}`).join("; "),
+				// A closed option, a hidden popover or a <style> has no box: its
+				// rectangle is the viewport's origin on both pages, not a place.
+				box: node.getClientRects().length === 0 ? "none" : [box.left - left, box.top - top, box.width, box.height].map(Math.round).join(","),
+			};
+		});
+	}, [...properties, "display", "position", "margin-top", "margin-right", "margin-bottom", "margin-left"]);
+
+/**
+ * The pasted page against the preview: elements, look and boxes.
+ * @param {Awaited<ReturnType<typeof rendered>>} pasted
+ * @param {Awaited<ReturnType<typeof rendered>>} inDocs
+ * @param {string} label
+ */
+const expectSame = (pasted, inDocs, label) => {
+	expect(pasted.map((node) => node.markup), `${label}: elements and attributes`).toEqual(inDocs.map((node) => node.markup));
+	expect(pasted.map((node) => node.look), `${label}: computed look`).toEqual(inDocs.map((node) => node.look));
+	expect(pasted.map((node) => node.box === "none"), `${label}: rendered elements`).toEqual(inDocs.map((node) => node.box === "none"));
+	for (const [position, node] of pasted.entries()) {
+		if (node.box === "none") continue;
+		const [x, y, w, h] = node.box.split(",").map(Number);
+		const [dx, dy, dw, dh] = inDocs[position].box.split(",").map(Number);
+		expect(Math.max(Math.abs(x - dx), Math.abs(y - dy), Math.abs(w - dw), Math.abs(h - dh)), `${label}: box of ${node.markup}`).toBeLessThanOrEqual(1);
+	}
+};
+
+/** @param {import("@playwright/test").Locator} dialog */
+const openModal = (dialog) =>
+	dialog.evaluate((element) => {
+		const box = /** @type {HTMLDialogElement} */ (element);
+		box.showModal();
+		// showModal() focuses the first control; whether its ring shows depends
+		// on how the page was last used, not on the stylesheet, so neither page
+		// keeps that focus for the comparison.
+		/** @type {HTMLElement | null} */ (document.activeElement)?.blur();
+		const rect = box.getBoundingClientRect();
+		return [rect.left, rect.top, rect.width, rect.height].map(Math.round).join(",");
+	});
+
+// Both schemes on a desktop, a phone in light, and, for recipes, which
+// promise the scoped build, that build too.
+/** @typedef {{ scheme: "light" | "dark", width: number, build: "default" | "scoped" }} ParityRun */
+/** @param {string} url @returns {ParityRun[]} */
+const parityRuns = (url) => {
+	/** @type {ParityRun[]} */
+	const runs = [
+		{ scheme: "light", width: 1280, build: "default" },
+		{ scheme: "dark", width: 1280, build: "default" },
+		{ scheme: "light", width: 390, build: "default" },
+	];
+	if (url.startsWith("/recipes/")) runs.push({ scheme: "light", width: 1280, build: "scoped" });
+	return runs;
+};
+
+for (const url of pagesWithDemos().sort()) {
+	for (const { scheme, width: viewport, build } of parityRuns(url)) {
+		test(`the full HTML copied from ${url} reproduces its previews (${scheme}, ${viewport}px, ${build})`, async ({ browser }) => {
+			const context = await browser.newContext({ colorScheme: scheme, reducedMotion: "reduce", viewport: { width: viewport, height: 900 } });
+			await context.addInitScript(() => {
+				/** @type {string[]} */
+				const copied = [];
+				Object.defineProperty(window, "copied", { value: copied });
+				Object.defineProperty(navigator, "clipboard", { value: { writeText: async (/** @type {string} */ text) => void copied.push(text) } });
+			});
+			const docs = await context.newPage();
+			await docs.goto(`${origin}${url}`, { waitUntil: "networkidle" });
+			const alone = await context.newPage();
+			await alone.goto(`${origin}/404.html`, { waitUntil: "load" });
+
+			const figures = docs.locator("figure.docs-demo");
+			const count = await figures.count();
+			expect(count).toBeGreaterThan(0);
+			// One source band per demo, and no hand-written listing after a demo
+			// where it could read as its source (docs/eleventy.config.js).
+			expect(await docs.locator("figure.docs-demo > .docs-demo-source").count()).toBe(count);
+			expect(await docs.locator("figure.docs-demo + pre:has(> code.language-html)").count()).toBe(0);
+			for (let index = 0; index < count; index += 1) {
+				const figure = figures.nth(index);
+				const disclosure = figure.locator("details.docs-demo-source");
+				if (await disclosure.count()) await disclosure.locator("summary").click();
+				await figure.locator(".docs-demo-source pre > button.copy").click();
+				const code = await docs.evaluate(() => /** @type {any} */ (window).copied.at(-1));
+				const preview = figure.locator(".docs-demo-preview");
+				const width = await preview.evaluate((element) => {
+					const style = getComputedStyle(element);
+					return element.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+				});
+
+				await alone.setContent(
+					build === "scoped"
+						? `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${distributedScoped}</style></head><body><div class="cirth" data-theme="${scheme}"><main><div id="root" style="inline-size: ${width}px; --cirth-surface: var(--cirth-surface-recessed)">${code}</div></main></div></body></html>`
+						: `<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><style>${distributed}</style></head><body><main><div id="root" style="inline-size: ${width}px; --cirth-surface: var(--cirth-surface-recessed)">${code}</div></main></body></html>`,
+					{ waitUntil: "load" },
+				);
+				const inDocs = await rendered(preview);
+				const pasted = await rendered(alone.locator("#root"));
+				const label = `${url} demo ${index + 1}`;
+				expectSame(pasted, inDocs, label);
+
+				// A dialog is compared open as well: in the top layer, over the
+				// viewport, both pages draw the same card in the same place.
+				if (await preview.locator("dialog").count()) {
+					const docsDialog = preview.locator("dialog").first();
+					const pastedDialog = alone.locator("#root dialog").first();
+					// The pointer, left where the copy button was, must not hover
+					// what the dialog opens under it on one page only.
+					await docs.mouse.move(0, 0);
+					await alone.mouse.move(0, 0);
+					expect(await openModal(pastedDialog), `${label}: open dialog box`).toBe(await openModal(docsDialog));
+					expectSame(await rendered(pastedDialog), await rendered(docsDialog), `${label} (open)`);
+					await docsDialog.evaluate((element) => /** @type {HTMLDialogElement} */ (element).close());
+				}
+			}
+			await context.close();
+		});
+	}
+}
+
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
 	for (const entry of cases) {
 		test(`${entry.name} looks as Cirth alone draws it (${scheme})`, async ({ browser }) => {
@@ -154,19 +356,20 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 			const container = docs.locator(entry.container).first();
 			const { html, width } = await container.evaluate((element) => ({
 				html: element.innerHTML,
-				width: element.getBoundingClientRect().width - Number.parseFloat(getComputedStyle(element).paddingLeft) - Number.parseFloat(getComputedStyle(element).paddingRight),
+				// clientWidth measures the CSS layout before thumbnail scaling.
+				width: element.clientWidth - Number.parseFloat(getComputedStyle(element).paddingLeft) - Number.parseFloat(getComputedStyle(element).paddingRight),
 			}));
 
 			const alone = await context.newPage();
 			await alone.goto(`${origin}/404.html`, { waitUntil: "load" });
 			await alone.setContent(
-				`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><link rel="stylesheet" href="${origin}/styles/generated/cirth-docs.css"></head><body><main><div id="root" style="inline-size: ${width}px${entry.surface ? `; --cirth-surface: ${entry.surface}` : ""}">${html}</div></main></body></html>`,
+				`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><link rel="stylesheet" href="${origin}/styles/generated/cirth-docs.css"></head><body><main><div id="root" class="${entry.classes ?? ""}" style="inline-size: ${width}px${entry.surface ? `; --cirth-surface: ${entry.surface}` : ""}">${html}</div></main></body></html>`,
 				{ waitUntil: "load" },
 			);
 			const root = alone.locator("#root");
 
 			// At rest, element by element.
-			expect(await lookOf(root)).toEqual(await lookOf(container));
+			expect(await lookOf(root, entry.exclude, entry.extraProperties)).toEqual(await lookOf(container, entry.exclude, entry.extraProperties));
 
 			// In each state, on both pages the same way.
 			for (const target of entry.targets) {

@@ -2241,110 +2241,24 @@ test("the shell's flush panels are cards with their knobs moved", async ({
 	expect(search.headerInset).toBeCloseTo(1, 1);
 });
 
-// A facts panel is `.grid` plus a <dl>, which is what the framework tells
-// readers to do. Its cells are divided by the grid gap with the container's
-// colour showing through, which holds at any column count.
-test("the metrics panels are gridded description lists divided by their gap", async ({
-	page,
-}) => {
-	/**
-	 * @param {string} url
-	 * @param {string} selector
-	 */
-	const readPanel = async (url, selector) => {
-		await page.goto(`${origin}${url}`);
-		return page.evaluate((selector) => {
-			const panel = /** @type {HTMLElement} */ (
-				document.querySelector(selector)
-			);
-			const style = getComputedStyle(panel);
-			const cells = [...panel.children].map((cell) => {
-				const cellStyle = getComputedStyle(cell);
-				return {
-					tag: cell.tagName,
-					background: cellStyle.backgroundColor,
-					borders: [
-						cellStyle.borderTopWidth,
-						cellStyle.borderRightWidth,
-						cellStyle.borderBottomWidth,
-						cellStyle.borderLeftWidth,
-					].join(" "),
-					pairs: cell.querySelectorAll("dt, dd").length,
-				};
-			});
-			return {
-				tag: panel.tagName,
-				classes: panel.className,
-				display: style.display,
-				gap: style.gap,
-				// The stroke the plate's own frame is drawn with, so the gap and
-				// the frame are compared as rendered.
-				strokeWidth: Number.parseFloat(style.borderTopWidth) || 1,
-				background: style.backgroundColor,
-				cells,
-			};
-		}, selector);
-	};
-
-	for (const [url, selector] of [
-		["/why-cirth/", ".docs-facts"],
-		["/guides/accessibility/", ".docs-facts"],
+// Facts are label/value rows, so their layout never reserves empty cells.
+test("fact summaries keep four named rows at every reading width", async ({ page }) => {
+	for (const [url, caption, labels] of [
+		["/why-cirth/", "Cirth at a glance", ["API", "Runtime", "Rendering", "Customization"]],
+		["/guides/accessibility/", "Accessibility baseline", ["Contrast", "Focus", "Targets", "Preferences"]],
 	]) {
-		const panel = await readPanel(url, selector);
-		expect(panel.tag, selector).toBe("DL");
-		expect(panel.classes.split(/\s+/), selector).toContain("grid");
-		expect(panel.display, selector).toBe("grid");
-		// The gap is the divider: one stroke, the same on both axes.
-		const gaps = new Set(panel.gap.split(" "));
-		expect(gaps.size, selector).toBe(1);
-		expect(Number.parseFloat([...gaps][0]), selector).toBeCloseTo(
-			panel.strokeWidth,
-			1,
-		);
-		// Which only draws a line because the container paints under it.
-		expect(panel.background, selector).not.toBe("rgba(0, 0, 0, 0)");
-		expect(panel.cells.length, selector).toBeGreaterThan(2);
-		for (const cell of panel.cells) {
-			expect(cell.tag, selector).toBe("DIV");
-			// No cell draws its own divider, at any position in the grid.
-			expect(cell.borders, selector).toBe("0px 0px 0px 0px");
-			expect(cell.background, selector).not.toBe("rgba(0, 0, 0, 0)");
-			expect(cell.pairs, selector).toBeGreaterThan(1);
-		}
-	}
-});
-
-// The divider grid holds when the column count changes, which is the whole
-// point of spending it through the gap: the ladder it replaced had to be
-// re-derived by hand in a media query, and got it wrong in one direction.
-test("a divider grid keeps one stroke at every column count", async ({
-	page,
-}) => {
-	for (const width of [1440, 900, 640, 390]) {
-		await page.setViewportSize({ width, height: 900 });
-		await page.goto(`${origin}/why-cirth/`);
-		const reading = await page.evaluate(() => {
-			const panel = /** @type {HTMLElement} */ (
-				document.querySelector(".docs-facts")
-			);
-			return {
-				columns: getComputedStyle(panel).gridTemplateColumns.split(" ").length,
-				divider: getComputedStyle(panel).backgroundColor,
-				frame: getComputedStyle(panel).borderTopColor,
-				cellBorders: [...panel.children].map((cell) =>
-					[
-						getComputedStyle(cell).borderTopWidth,
-						getComputedStyle(cell).borderRightWidth,
-						getComputedStyle(cell).borderBottomWidth,
-						getComputedStyle(cell).borderLeftWidth,
-					].join(" "),
-				),
-			};
-		});
-		// One stroke: the divider between cells is the frame around them.
-		expect(reading.divider, `at ${width}px`).toBe(reading.frame);
-		for (const borders of reading.cellBorders) {
-			expect(borders, `at ${width}px`).toBe("0px 0px 0px 0px");
+		for (const width of [1440, 900, 390, 320]) {
+			await page.setViewportSize({ width: Number(width), height: 900 });
+			await page.goto(`${origin}${url}`);
+			const table = page.locator(".docs-content table").first();
+			await expect(table.locator("caption")).toHaveText(caption);
+			await expect(table.locator("tbody > tr")).toHaveCount(4);
+			await expect(table.locator('th[scope="row"]')).toHaveText(labels);
+			for (const row of await table.locator("tbody > tr").all()) {
+				await expect(row.locator("th, td")).toHaveCount(2);
+				await expect(row.locator("td")).not.toBeEmpty();
+			}
+			expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 		}
 	}
 });
@@ -2382,7 +2296,9 @@ test("the demo stage follows the preset's spacing knob", async ({ page }) => {
 				document.querySelector(".docs-demo-preview")
 			);
 			return {
-				padding: Number.parseFloat(getComputedStyle(stage).paddingLeft),
+				// A narrow stage centers its example with extra inline inset.
+				// Block padding still follows the preset's spacing knob.
+				padding: Number.parseFloat(getComputedStyle(stage).paddingTop),
 				spacing: getComputedStyle(document.documentElement)
 					.getPropertyValue("--cirth-spacing")
 					.trim(),

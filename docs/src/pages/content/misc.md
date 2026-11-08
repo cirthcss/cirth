@@ -8,17 +8,7 @@ description: Use thematic breaks and native hidden states with the small normali
 Cirth normalizes two small pieces of native HTML: the `<hr>` thematic break
 and the `hidden` attribute.
 
-{% demo "misc" %}
-
-```html
-<section>
-  <h2>Current plan</h2>
-  <p>Team, billed monthly.</p>
-  <hr>
-  <h2>Payment method</h2>
-  <p>Visa ending in 4242.</p>
-</section>
-```
+{% demo "misc", "open" %}
 
 ## Thematic break
 

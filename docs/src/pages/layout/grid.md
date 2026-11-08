@@ -9,15 +9,7 @@ Use `.grid` for a collection of peers, such as cards, products or gallery
 items. The columns follow the space available to the grid, not the viewport
 width, and stay aligned from one row to the next.
 
-{% demo "grid" %}
-
-```html
-<div class="grid">
-  <article>Card one</article>
-  <article>Card two</article>
-  <article>Card three</article>
-</div>
-```
+{% demo "grid", "open" %}
 
 The `<article>` elements remain independent pieces of content. `.grid` only
 controls how the direct children are arranged.
@@ -39,6 +31,11 @@ before it.
 A last row with fewer items leaves the rest of it empty, so every card keeps
 the width of its column. Fewer items than columns share the one row. No
 narrow-screen media query is needed.
+
+Every child stretches to the height of its row. A card with a direct
+`footer` keeps that footer on its bottom edge, so the cards of a row end on
+the same line. Set `align-items` on the grid to align its children differently; the
+[Card page](/components/card#cards-in-a-grid) has the details.
 
 The grid also:
 

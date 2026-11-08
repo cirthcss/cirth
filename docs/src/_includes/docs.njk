@@ -136,7 +136,8 @@ layout: base.njk
 		const links = Array.from(document.querySelectorAll("[data-toc-link]"));
 		if (links.length === 0) return;
 		const headings = Array.from(
-			document.querySelectorAll(".docs-content :is(h2, h3)[id]"),
+			// A heading inside a live example belongs to the example, not to the page.
+			document.querySelectorAll(".docs-content :is(h2, h3)[id]:not(.docs-demo-preview *)"),
 		);
 		const toc = document.querySelector("#docs-toc-nav");
 		const marker = toc?.querySelector(".docs-toc-marker");

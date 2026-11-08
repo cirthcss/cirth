@@ -199,7 +199,7 @@ takes one step of the flow scale, chosen by what the two are to each other:
 | `--cirth-flow-line` | 8px | a label and its field, a field and its help text, two list items, a heading and what follows it |
 | `--cirth-flow-element` | 16px | two blocks: paragraphs, lists, tables, fields |
 | `--cirth-flow-group` | 32px | a block and an `h3` to `h6`; a fieldset and its neighbours; two articles |
-| `--cirth-flow-section` | 48px | a block and an `h1` or `h2`; two sections |
+| `--cirth-flow-section` | 48px | a block and an `h1` or `h2`; two sections; a page's `main > header` and what follows it |
 | `--cirth-flow-chapter` | 80px | two top-level sections of `main` |
 
 Every step is a multiple of `--cirth-spacing`, so changing it retimes all

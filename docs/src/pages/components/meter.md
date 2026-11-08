@@ -8,20 +8,7 @@ description: Present a scalar measurement inside a known range with the native m
 Use `meter` for a measurement within a known range, such as storage used,
 capacity, a score or a quality reading.
 
-{% demo "meter" %}
-
-```html
-<label>
-  Storage used: 70%
-  <meter value="0.7">70%</meter>
-</label>
-
-<label>
-  Air quality: good, 9 of 10
-  <meter value="9" min="0" max="10"
-         low="3" high="7" optimum="9">9 of 10</meter>
-</label>
-```
+{% demo "meter", "open" %}
 
 The first meter uses the native default range from 0 to 1. The second declares
 its range and thresholds. `low` and `high` divide the range into regions;

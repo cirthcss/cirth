@@ -9,20 +9,7 @@ Use `nav` for a major set of links that helps people move through a site or
 application. Put the links in a list so their number and relationship remain
 clear without the visual layout.
 
-{% demo "nav" %}
-
-```html
-<nav aria-label="Primary">
-  <ul>
-    <li><strong>Product</strong></li>
-  </ul>
-  <ul>
-    <li><a href="/features">Features</a></li>
-    <li><a href="/pricing" aria-current="page">Pricing</a></li>
-    <li><a href="/signup">Sign up</a></li>
-  </ul>
-</nav>
-```
+{% demo "nav", "open" %}
 
 The browser exposes `nav` as a navigation landmark. Use `aria-label` when a
 page has several navigation landmarks and their purposes are not already named
@@ -34,17 +21,7 @@ Cirth gives it a visible position marker.
 A breadcrumb records the ordered path to the current page. Use an `ol` because
 the sequence has meaning, and name the navigation landmark.
 
-{% demo "nav-breadcrumb" %}
-
-```html
-<nav aria-label="breadcrumb">
-  <ol>
-    <li><a href="/docs">Docs</a></li>
-    <li><a href="/components">Components</a></li>
-    <li><a href="/components/nav" aria-current="page">Nav</a></li>
-  </ol>
-</nav>
-```
+{% demo "nav-breadcrumb", "open" %}
 
 Cirth inserts `--cirth-nav-breadcrumb-divider` between items and removes pointer
 interaction from the current-page link. The default divider mirrors in a
@@ -85,19 +62,7 @@ It is not treated as page chrome.
 A nav inside `aside` or inside a `details` disclosure becomes a stacked
 navigation list.
 
-{% demo "nav-vertical" %}
-
-```html
-<aside>
-  <nav aria-label="Documentation">
-    <ul>
-      <li><a href="/docs" aria-current="page">Overview</a></li>
-      <li><a href="/docs/get-started">Get started</a></li>
-      <li><a href="/docs/customization">Customization</a></li>
-    </ul>
-  </nav>
-</aside>
-```
+{% demo "nav-vertical", "open" %}
 
 The list and items stack, and the horizontal gutter a bar uses drops to zero,
 so hover surfaces and the current-page edge stay inside a clipped or

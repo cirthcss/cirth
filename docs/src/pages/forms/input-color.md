@@ -8,14 +8,7 @@ description: Use the browser's native colour input with Cirth field styling and 
 Use `input type="color"` when a person should choose a colour with the
 platform picker.
 
-{% demo "input-color" %}
-
-```html
-<label>
-  Accent color
-  <input type="color" name="accent" value="#0172ad">
-</label>
-```
+{% demo "input-color", "open" %}
 
 `value` provides the initial colour and is submitted as a colour string. The
 exact picker interface depends on the browser and operating system.

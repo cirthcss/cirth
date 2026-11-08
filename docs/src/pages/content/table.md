@@ -9,29 +9,7 @@ Use a table for data whose meaning depends on rows and columns. Do not use it
 to arrange general page content. Cirth styles the native elements directly and
 provides optional `.striped` and `.controls` variants in class-enabled builds.
 
-{% demo "table" %}
-
-```html
-<table>
-  <caption>Deployments this week</caption>
-  <thead>
-    <tr>
-      <th scope="col">Service</th>
-      <th scope="col">Region</th>
-      <th scope="col">Duration</th>
-      <th scope="col">Result</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">checkout-api</th>
-      <td>eu-west</td>
-      <td>3 min 12 s</td>
-      <td>Live</td>
-    </tr>
-  </tbody>
-</table>
-```
+{% demo "table", "open" %}
 
 ## Anatomy
 
@@ -72,15 +50,7 @@ The main table tokens are `--cirth-table-border-color` and
 
 ## Striped
 
-{% demo "table-striped" %}
-
-```html
-<table class="striped">
-  <caption>Monthly usage</caption>
-  <thead>...</thead>
-  <tbody>...</tbody>
-</table>
-```
+{% demo "table-striped", "open" %}
 
 `.striped` gives odd body rows an alternate background. It does not replace
 row or column headers. The variant is available only in class-enabled builds.
@@ -109,30 +79,7 @@ Use `table.controls` when cells contain editable fields or buttons directly.
 Cirth reduces the cell padding around those controls while keeping their
 borders, focus indicators, states, and target size.
 
-{% demo "table-controls" %}
-
-```html
-<table class="controls">
-  <caption>Inventory</caption>
-  <thead>
-    <tr>
-      <th scope="col" id="stock-item">Item</th>
-      <th scope="col" id="stock-qty">Quantity</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row" id="stock-apples">Apples</th>
-      <td>
-        <input type="number"
-               name="apple_quantity"
-               value="12"
-               aria-labelledby="stock-qty stock-apples">
-      </td>
-    </tr>
-  </tbody>
-</table>
-```
+{% demo "table-controls", "open" %}
 
 Table headers describe data cells, but they do not automatically provide an
 accessible name for a form control. `aria-labelledby` accepts a space-separated

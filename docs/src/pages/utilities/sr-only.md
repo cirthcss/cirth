@@ -8,14 +8,7 @@ description: Hide explanatory text visually while keeping it available to assist
 Use `.sr-only` for text that should remain in the accessibility tree but does
 not need to be visible. An icon-only button is a common example:
 
-{% demo "sr-only" %}
-
-```html
-<button type="button">
-  <span aria-hidden="true">&times;</span>
-  <span class="sr-only">Close</span>
-</button>
-```
+{% demo "sr-only", "open" %}
 
 The multiplication symbol is visible but hidden from assistive technology.
 The `.sr-only` text supplies the button's accessible name. Keep the visible

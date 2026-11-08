@@ -9,18 +9,7 @@ Use `progress` for a task that is running toward completion. Provide `value`
 and `max` when completion can be measured; omit `value` when the amount is not
 known.
 
-{% demo "progress" %}
-
-```html
-<label id="upload-label" for="upload-progress">File upload</label>
-<progress id="upload-progress" aria-labelledby="upload-label"
-          value="25" max="100">25%</progress>
-
-<label id="import-label" for="import-progress">Importing records</label>
-<progress id="import-progress" aria-labelledby="import-label">
-  In progress
-</progress>
-```
+{% demo "progress", "open" %}
 
 `aria-labelledby` points to the visible label's `id` and gives the progress
 indicator an accessible name. The same label also uses its native `for`

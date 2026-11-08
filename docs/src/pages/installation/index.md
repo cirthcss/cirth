@@ -6,9 +6,50 @@ description: Add Cirth from a CDN or package manager, load its global CSS, verif
 
 # Installation
 
-This quickstart loads Cirth's default stylesheet and confirms that it is
-active. It works for a plain HTML page and for projects that bundle global
-CSS.
+This quickstart loads Cirth's default stylesheet from a CDN and shows what
+you should see. Projects that bundle their CSS follow the
+[package manager](#package-manager) section instead, with the same page.
+
+## Quickstart
+
+Save this page as `index.html` and open it in a browser:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cirth quickstart</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@cirthcss/cirth@0.17.0/dist/cirth.min.css"
+      integrity="sha384-nOepR3J7MR5xFmRtPzlbl5vNrfR0CoY/J3mmieajPP1SOI0GHzrZsEpGymO0avwr"
+      crossorigin="anonymous">
+  </head>
+  <body>
+    <main class="container">
+      <article>
+        <header>
+          <h1>Project notes</h1>
+        </header>
+        <p>Cirth is loaded. This article has a surface, spacing and typography.</p>
+        <button type="button">Create note</button>
+      </article>
+    </main>
+  </body>
+</html>
+```
+
+You should see this: a centred content area, a raised article, a clear
+heading and a filled accent button.
+
+{% demo "installation-quickstart" %}
+
+If the page looks like plain browser HTML instead, see
+[Common problems](#common-problems). The rest of this page explains each
+part, how to install from a package manager instead of the CDN, and how to
+check that Cirth is active.
 
 ## Prerequisites
 
@@ -32,22 +73,15 @@ one exact release instead of a moving tag or version range.
 
 ## CDN
 
-Place this `link` element inside the page's `head`:
-
-```html
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@cirthcss/cirth@0.17.0/dist/cirth.min.css"
-  integrity="sha384-nOepR3J7MR5xFmRtPzlbl5vNrfR0CoY/J3mmieajPP1SOI0GHzrZsEpGymO0avwr"
-  crossorigin="anonymous">
-```
+The [quickstart](#quickstart) page loads Cirth from a CDN with the `link`
+element in its `head`. Copy that element into the `head` of your own page.
 
 The `head` is the part of an HTML document that contains metadata and
 resources for the page. It appears before the `body`, which contains the
 visible content.
 
 `rel="stylesheet"` tells the browser that the linked resource is CSS.
-The URL includes `@0.16.0`, so it is pinned to this release.
+The URL includes `@{{ release.version }}`, so it is pinned to this release.
 `integrity` contains a digest of the expected file. The browser refuses a
 different response. `crossorigin="anonymous"` lets the browser perform
 that integrity check for the cross-origin CDN request without sending
@@ -87,44 +121,21 @@ use its [framework guide](/framework-guides) when available.
 
 ## Minimal page
 
-After choosing one loading method, add semantic content:
-
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cirth quickstart</title>
-    <!-- Put the CDN link here, or let your build load the package import. -->
-  </head>
-  <body>
-    <main class="container">
-      <article>
-        <header>
-          <h1>Project notes</h1>
-        </header>
-        <p>Cirth is loaded. This article has a surface, spacing and typography.</p>
-        <button type="button">Create note</button>
-      </article>
-    </main>
-  </body>
-</html>
-```
-
+The quickstart page is the smallest complete page that shows Cirth at work.
 `<!doctype html>` selects modern HTML parsing. The viewport metadata lets
 the layout use the device width on phones. `main` identifies the page's
 primary content, `article` groups the self-contained panel, and
 `.container` is an optional Cirth layout class that limits line length and
 adds responsive side spacing.
 
+With a package manager, leave the `link` element out: the import from the
+previous section loads the same stylesheet through your build.
+
 ## Expected result
 
-{% demo "installation-quickstart" %}
-
-You should see a centred content area, a raised article surface, a clear
-heading and a filled accent button. Those are Cirth styles; the browser's
-unstyled versions look different.
+The page looks like the [quickstart](#quickstart) preview: a centred content
+area, a raised article surface, a clear heading and a filled accent button.
+Those are Cirth styles; the browser's unstyled versions look different.
 
 ## Verify that Cirth is active
 

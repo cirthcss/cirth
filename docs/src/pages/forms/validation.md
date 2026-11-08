@@ -9,26 +9,7 @@ HTML can check simple constraints such as a missing required value or a malforme
 email address. Your application must still validate every submitted value and
 explain errors that HTML cannot decide.
 
-{% demo "forms-validation" %}
-
-```html
-<label>
-  Email
-  <input id="email" name="email" type="email" value="not-an-email"
-         aria-invalid="true" aria-describedby="email-error">
-  <small id="email-error">Enter a valid email address.</small>
-</label>
-
-<label>
-  Reference
-  <input name="reference" type="text" value="INV-1042" readonly>
-</label>
-
-<label>
-  Archived account
-  <input name="archived" type="text" value="Unavailable" disabled>
-</label>
-```
+{% demo "forms-validation", "open" %}
 
 `aria-invalid="true"` tells assistive technology that the value is invalid.
 `aria-describedby` points to the message that explains why. Neither attribute

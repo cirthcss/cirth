@@ -41,6 +41,7 @@ const visualPages = [
 	"markup-comparison/index.html",
 	"package/index.html",
 	"presets/index.html",
+	"recipes/index.html",
 	"themes/index.html",
 	"tokens/index.html",
 	"why-cirth/index.html",

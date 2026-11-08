@@ -281,6 +281,29 @@ test.describe("recipes index", () => {
 			await expect(thumb).toHaveAttribute("aria-hidden", "true");
 		}
 	});
+
+	test("short thumbnails centre while tall recipes keep their leading edge", async ({ page }) => {
+		for (const width of [1440, 390, 320]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto(`${origin}/recipes/`);
+			for (const slug of ["navbar", "card-vertical", "sign-in"]) {
+				const geometry = await page.locator(`[data-recipe="${slug}"] .docs-recipe-thumb`).evaluate(stage => {
+					const frame = stage.getBoundingClientRect();
+					if (!stage.firstElementChild) throw new Error("thumbnail source is missing");
+					const preview = stage.firstElementChild.getBoundingClientRect();
+					return { height: preview.height, available: frame.height,
+						width: preview.width, availableWidth: frame.width,
+						inlineCentre: (preview.left + preview.right - frame.left - frame.right) / 2,
+						top: preview.top - frame.top,
+						centre: (preview.top + preview.bottom - frame.top - frame.bottom) / 2 };
+				});
+				if (geometry.height > geometry.available) expect(Math.abs(geometry.top)).toBeLessThanOrEqual(1);
+				else expect(Math.abs(geometry.centre)).toBeLessThanOrEqual(1);
+				expect(geometry.width).toBeLessThanOrEqual(geometry.availableWidth + 1);
+				expect(Math.abs(geometry.inlineCentre)).toBeLessThanOrEqual(1);
+			}
+		}
+	});
 });
 
 test.describe("examples and builds", () => {

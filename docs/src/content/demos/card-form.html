@@ -1,0 +1,26 @@
+<article>
+  <header>
+    <h3>Workspace settings</h3>
+    <p>Who receives updates about this workspace.</p>
+  </header>
+  <form>
+    <label>
+      Workspace name
+      <input type="text" name="workspace" value="Atlas" required>
+    </label>
+    <label>
+      Contact email
+      <input type="email" name="contact" value="team@example.com" autocomplete="email" aria-describedby="card-form-contact-help">
+      <small id="card-form-contact-help">Receipts and service updates go here.</small>
+    </label>
+    <fieldset>
+      <legend>Notifications</legend>
+      <label><input type="checkbox" name="notify" value="updates" checked> Email updates</label>
+      <label><input type="checkbox" name="notify" value="summary"> Weekly summary</label>
+    </fieldset>
+    <p class="row">
+      <button type="submit">Save changes</button>
+      <button type="reset" class="secondary">Discard</button>
+    </p>
+  </form>
+</article>

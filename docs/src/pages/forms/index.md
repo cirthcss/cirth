@@ -9,39 +9,7 @@ Cirth styles standard form elements. Start with the HTML that describes the
 data you need, then let the browser provide input, keyboard and submission
 behavior.
 
-{% demo "forms-structure" %}
-
-```html
-<form>
-  <fieldset>
-    <legend>Account</legend>
-    <label>
-      Full name
-      <input type="text" name="name" autocomplete="name" required>
-    </label>
-    <label>
-      Email
-      <input type="email" name="email" autocomplete="email"
-             aria-describedby="email-help" required>
-      <small id="email-help">Receipts go here. We never share it.</small>
-    </label>
-  </fieldset>
-
-  <fieldset>
-    <legend>Plan</legend>
-    <label>
-      <input type="radio" name="plan" value="free" checked>
-      Free
-    </label>
-    <label>
-      <input type="radio" name="plan" value="team">
-      Team, billed monthly
-    </label>
-  </fieldset>
-
-  <button type="submit">Create account</button>
-</form>
-```
+{% demo "forms-structure", "open" %}
 
 This form asks for two account values and one plan. The browser collects
 controls that have a `name`. For example, the checked plan produces either
@@ -101,8 +69,9 @@ so they align when placed together.
 ## Layout
 
 - Stack labels in source order for the clearest reading and keyboard order.
-- Use [Grid](/layout/grid) when related fields need to share a row. It wraps
-  when the available width becomes too small.
+- Use [Row](/layout/row) when related fields need to share a line. It wraps
+  when the available width becomes too small. [Grid](/layout/grid) is for
+  collections such as cards.
 - An input with a `size` attribute keeps its native content-based width instead
   of filling the row.
 - Use [Group](/components/group) when a field and button must form one joined

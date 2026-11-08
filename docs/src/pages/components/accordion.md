@@ -9,19 +9,7 @@ Use the native `details` and `summary` elements when a person should reveal or
 hide a section of content. `summary` is the visible control; the remaining
 children are the panel it controls.
 
-{% demo "accordion" %}
-
-```html
-<details>
-  <summary>Standard delivery</summary>
-  <p>Three to five working days, with tracking.</p>
-</details>
-
-<details open>
-  <summary>Express delivery</summary>
-  <p>Next working day if ordered before 14:00.</p>
-</details>
-```
+{% demo "accordion", "open" %}
 
 The `open` Boolean attribute provides the initial open state. The browser adds
 or removes it when the summary is activated. JavaScript and an ARIA
@@ -32,22 +20,7 @@ or removes it when the summary is activated. JavaScript and an ARIA
 Give related `details` elements the same `name` to make an exclusive group.
 Opening one member closes the other open member.
 
-{% demo "accordion-exclusive" %}
-
-```html
-<details name="shipping" open>
-  <summary>Standard delivery</summary>
-  <p>Three to five working days.</p>
-</details>
-<details name="shipping">
-  <summary>Express delivery</summary>
-  <p>Next working day if ordered before 14:00.</p>
-</details>
-<details name="shipping">
-  <summary>Collect in store</summary>
-  <p>Ready within two hours.</p>
-</details>
-```
+{% demo "accordion-exclusive", "open" %}
 
 If the source marks several members of one named group as open, the browser
 keeps only one open. Use exclusivity for alternative views or space management.

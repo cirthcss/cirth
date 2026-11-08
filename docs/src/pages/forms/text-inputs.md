@@ -9,25 +9,7 @@ Choose an input `type` for the value the person will enter. Cirth gives
 single-line fields a shared appearance, but the browser uses `type` to decide
 which editing, keyboard and validation behavior to provide.
 
-{% demo "forms-text-inputs" %}
-
-```html
-<label>
-  Email
-  <input type="email" name="email" autocomplete="email" required>
-</label>
-
-<label>
-  Seats
-  <input type="number" name="seats" value="5" min="1" max="50">
-</label>
-
-<label>
-  Postcode
-  <input type="text" name="postcode" size="8"
-         autocomplete="postal-code">
-</label>
-```
+{% demo "forms-text-inputs", "open" %}
 
 The label names the field. `name` identifies the submitted value, and
 `autocomplete` describes saved data that the browser may offer. `required`
@@ -56,8 +38,9 @@ Text inputs fill their container and share a 44px minimum control height. A
 estimate a width from the expected number of characters. `size` does not limit
 how many characters the field accepts; use `maxlength` for that constraint.
 
-Use [Grid](/layout/grid) to place related fields side by side. The grid can
-wrap them when space is limited.
+Use [Row](/layout/row) to place related fields side by side, as the example
+does. A row fills each line and wraps its fields when space is limited;
+[Grid](/layout/grid) is for collections such as cards.
 
 ## States
 
