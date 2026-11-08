@@ -33,7 +33,10 @@
     --cirth-surface: var(--cirth-card-sectioning-background-color);
 
     margin-inline: calc(var(--cirth-block-spacing-horizontal) * -1);
-    padding: calc(var(--cirth-block-spacing-vertical) - var(--cirth-space-2))
+    padding: max(
+        0px,
+        calc(var(--cirth-block-spacing-vertical) - var(--cirth-space-2))
+      )
       var(--cirth-block-spacing-horizontal);
     background-color: var(--cirth-card-sectioning-background-color);
   }
@@ -41,10 +44,33 @@
   > header {
     margin-top: calc(var(--cirth-block-spacing-vertical) * -1);
     margin-bottom: var(--cirth-block-spacing-vertical);
-    border-bottom: var(--cirth-border-width) solid
-      var(--cirth-card-border-color);
     border-top-right-radius: var(--cirth-card-border-radius);
     border-top-left-radius: var(--cirth-card-border-radius);
+  }
+
+  // A header that holds only a figure of an image (media, unlike a bare
+  // logo or icon) shows it at the card's edges: no band around it, its top
+  // corners clipped to the card's inner corners. A caption keeps the card's
+  // inline padding, in line with the text below.
+  > header:has(> figure:only-child > :is(img, picture)) {
+    padding: 0;
+    overflow: clip;
+    border-top-right-radius: calc(
+      var(--cirth-card-border-radius) - var(--cirth-border-width)
+    );
+    border-top-left-radius: calc(
+      var(--cirth-card-border-radius) - var(--cirth-border-width)
+    );
+
+    > figure > :is(img, picture),
+    > figure > picture > img {
+      display: block;
+      width: 100%;
+    }
+
+    > figure > figcaption {
+      padding-inline: var(--cirth-block-spacing-horizontal);
+    }
   }
 
   > footer {

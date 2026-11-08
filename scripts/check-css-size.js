@@ -50,13 +50,20 @@ const budgets = {
 	// hundred bytes of useful headroom after that deliberate default.
 	// Every main build then takes the print pass, about 690 B gzip once it
 	// compresses with the rest (specs/print-in-main-build.md).
-	"cirth.classless.min.css": 15_400,
-	"cirth.classless.scoped.min.css": 15_550,
+	// Media in a card's header and dialog footers of actions add about 100 B
+	// to every build (specs/component-rhythm-and-card-composition.md,
+	// specs/dialog-footer-actions.md); size does not steer those decisions.
+	"cirth.classless.min.css": 15_700,
+	"cirth.classless.scoped.min.css": 15_850,
 	// The Elena-informed refresh adds one public press role and transform
 	// states for buttons and overlays. The filled icon family then adds the
-	// vector paths described above, and the print pass its 690 B.
-	"cirth.min.css": 17_500,
-	"cirth.scoped.min.css": 17_750,
+	// vector paths described above, and the print pass its 690 B. Card
+	// collections and the page introduction (specs/card-collections-and-page-intro.md)
+	// add about 130 B to these two class builds; the budget keeps a few
+	// hundred bytes above them again, and the maintainer does not want size
+	// to steer a layout decision.
+	"cirth.min.css": 17_800,
+	"cirth.scoped.min.css": 18_050,
 	"presets/plain.min.css": 400,
 	"presets/material.min.css": 1_000,
 	"presets/metro.min.css": 1_000,

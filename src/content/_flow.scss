@@ -73,6 +73,28 @@ $flow-option: "label:has(> [type='checkbox'], > [type='radio'])";
   margin-block-start: var(--cirth-flow-chapter);
 }
 
+// A page's introduction opens its content at the section step, the space a
+// block takes before an h2 without sections, so wrapping chapters in
+// <section> does not move the first heading. Only a header of <main>: card,
+// dialog and section headers keep their own context. `+`, so nothing after
+// the content's first element moves; an overlay keeps its own margins, and
+// one element that is never rendered in between (a script, a closed
+// dialog) is stepped over (specs/card-collections-and-page-intro.md).
+$flow-overlay: "dialog, [popover]";
+$flow-unrendered: "script, template, style, input[type='hidden'], [hidden], #{$flow-overlay}";
+
+#{$parent-selector}
+  :where(main)
+  > :where(header)
+  + :where(:not(#{$flow-overlay})),
+#{$parent-selector}
+  :where(main)
+  > :where(header)
+  + :where(#{$flow-unrendered})
+  + :where(:not(#{$flow-overlay})) {
+  margin-block-start: var(--cirth-flow-section);
+}
+
 // Line: what binds a thing to what belongs to it. Last, so a heading after
 // a heading, or a second option in a list of options, takes the line.
 #{$parent-selector} :where(#{$flow-heading}) + :where(*),

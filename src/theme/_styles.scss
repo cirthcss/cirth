@@ -264,12 +264,12 @@
     --cirth-font-size: var(--cirth-font-size-sm);
   }
 
-  // Card (<article>): one step more generous than the controls inside it
-  // (space-5 against space-4), on the space scale rather than derived from
+  // Card (<article>): room for content around the controls inside it
+  // (space-6 against space-4), on the space scale rather than derived from
   // the flow knob, so the two never cross when a preset moves the knob.
   article {
-    --cirth-block-spacing-vertical: var(--cirth-space-5);
-    --cirth-block-spacing-horizontal: var(--cirth-space-5);
+    --cirth-block-spacing-vertical: var(--cirth-space-6);
+    --cirth-block-spacing-horizontal: var(--cirth-space-6);
   }
 
   // Table: column heads and footers describe the cells, row heads name a

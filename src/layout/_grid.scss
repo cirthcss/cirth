@@ -39,5 +39,26 @@
       min-width: 0;
       margin-block: 0;
     }
+
+    // Cards take the row's height. One with a direct footer lays its
+    // children out in a column, and the last child before the footer takes
+    // the row's spare height as its end margin, so the footer sits on the
+    // bottom edge and keeps its own distance from the body. One element
+    // that is never rendered just before the footer is stepped over. In
+    // the block flow an auto margin is zero, so `display: block` gives the
+    // card back its previous layout. A card without a footer keeps the
+    // block flow. Nothing here weighs more than .grid, so the grid's
+    // align-items reaches every card
+    // (specs/card-collections-and-page-intro.md).
+    $grid-unrendered: "script, template, style, input[type='hidden'], [hidden], dialog, [popover]";
+
+    & > :where(article:has(> footer):not([hidden])) {
+      display: flex;
+      flex-direction: column;
+
+      & > :where(:has(+ footer), :has(+ :is(#{$grid-unrendered}) + footer)) {
+        margin-block-end: auto;
+      }
+    }
   }
 }

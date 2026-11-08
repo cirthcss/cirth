@@ -242,6 +242,131 @@ test("grid: full-line means nothing in a grid", async ({ page }) => {
 	expect(await lines(page)).toEqual([[309, 309, 309]]);
 });
 
+// Cards in a grid share the row's height, and a card with a footer closes
+// on the row's bottom edge: the empty space sits above its footer, never
+// below it. A card without a footer keeps the block flow; the grid's own
+// align-items reaches every card (specs/card-collections-and-page-intro.md).
+const unevenCards = `
+	<article id="banded"><header><h3>Short</h3></header><p>One line.</p><footer><small>Updated today</small></footer></article>
+	<article id="tall"><h3>A title long enough to wrap on a narrow card</h3>${"<p>A paragraph of body copy that makes this card the tallest one.</p>".repeat(3)}</article>
+	<div id="panel">A cell that is not a card</div>
+	<article id="flush" style="--cirth-block-spacing-horizontal: 0; --cirth-block-spacing-vertical: 0"><pre><code>npm install</code></pre><footer><small>Flush</small></footer></article>
+	<article id="long"><h3>The tallest card of its row</h3>${"<p>A paragraph of body copy that makes this card the tallest one.</p>".repeat(4)}<footer><small>Closing line</small></footer></article>
+	<article id="inline"><h3>Inline</h3><a id="inline-a" href="#">Details</a> <small id="inline-small">3 min read</small></article>
+	<article id="skip"><h3>Skip</h3><p id="skip-body">Text.</p><template><p>Template</p></template><footer><small>After a template</small></footer></article>
+	<article id="hidden-card" hidden><p>Hidden</p><footer><small>Hidden</small></footer></article>`;
+
+/**
+ * Each card's height, how far its footer ends from its inner bottom edge,
+ * the space between its body and its footer, and its display.
+ *
+ * @param {import("@playwright/test").Page} page
+ */
+const cardEnds = (page) =>
+	page.evaluate(() => {
+		const element = (/** @type {string} */ selector) => /** @type {Element} */ (document.querySelector(selector));
+		const box = (/** @type {string} */ selector) => element(selector).getBoundingClientRect();
+		/** @param {string} id */
+		const card = (id) => {
+			const article = element(`#${id}`);
+			const footer = article.querySelector(":scope > footer");
+			const inner = box(`#${id}`).bottom - Number.parseFloat(getComputedStyle(article).borderBottomWidth);
+			return {
+				height: box(`#${id}`).height,
+				display: getComputedStyle(article).display,
+				footerToEdge: footer ? inner - footer.getBoundingClientRect().bottom : null,
+				bodyToFooter: footer ? footer.getBoundingClientRect().top - /** @type {Element} */ (footer.previousElementSibling).getBoundingClientRect().bottom : null,
+			};
+		};
+		return {
+			banded: card("banded"),
+			tall: card("tall"),
+			flush: card("flush"),
+			long: card("long"),
+			inline: card("inline"),
+			panelHeight: box("#panel").height,
+			// One line: the two boxes overlap vertically and the second follows
+			// the first (their tops differ with their font sizes).
+			inlineSameLine: box("#inline-small").top < box("#inline-a").bottom && box("#inline-small").left >= box("#inline-a").right,
+			skipFooterToEdge: card("skip").footerToEdge,
+			skipBodyToFooter: box("#skip > footer").top - box("#skip-body").bottom,
+			hiddenDisplay: getComputedStyle(element("#hidden-card")).display,
+			spacing: Number.parseFloat(getComputedStyle(element("#banded")).paddingTop),
+		};
+	});
+
+for (const [build, wrap] of /** @type {const} */ ([
+	["dist/cirth.css", (/** @type {string} */ markup) => markup],
+	["dist/cirth.scoped.css", (/** @type {string} */ markup) => `<div class="cirth">${markup}</div>`],
+])) {
+	for (const width of [960, 600, 390, 320]) {
+		test(`grid (${build}): at ${width}px a card with a footer closes on its bottom edge`, async ({ page }) => {
+			await render(page, wrap(`<div id="layout" class="grid" style="width: ${width}px">${unevenCards}</div>`), read(build));
+			const ends = await cardEnds(page);
+			for (const name of /** @type {const} */ (["banded", "flush", "long"])) {
+				expect(ends[name].footerToEdge, `${name}: footer to edge`).toBeCloseTo(0, 0);
+			}
+			// The tallest card of its row keeps the band's distance from its
+			// body; a stretched one only adds to it.
+			expect(ends.long.bodyToFooter).toBeCloseTo(ends.spacing, 0);
+			expect(ends.banded.bodyToFooter).toBeGreaterThanOrEqual(ends.spacing - 0.5);
+			// Only a card with a footer changes how it lays out its children.
+			expect(ends.banded.display).toBe("flex");
+			expect([ends.tall.display, ends.inline.display]).toEqual(["block", "block"]);
+			expect(ends.inlineSameLine).toBe(true);
+			// An element that is never rendered before the footer does not take
+			// the body's distance from it; a hidden card stays hidden.
+			expect(ends.skipFooterToEdge).toBeCloseTo(0, 0);
+			expect(ends.skipBodyToFooter).toBeGreaterThanOrEqual(ends.spacing - 0.5);
+			expect(ends.hiddenDisplay).toBe("none");
+			if (width === 960) {
+				// One row of three: every cell takes the row's height, and the
+				// short card's empty space sits above its footer.
+				expect(ends.banded.height).toBeCloseTo(ends.tall.height, 0);
+				expect(ends.panelHeight).toBeCloseTo(ends.tall.height, 0);
+				expect(ends.banded.bodyToFooter).toBeGreaterThan(ends.spacing + 50);
+			}
+		});
+	}
+}
+
+for (const [build, wrap] of /** @type {const} */ ([
+	["dist/cirth.css", (/** @type {string} */ markup) => markup],
+	["dist/cirth.scoped.css", (/** @type {string} */ markup) => `<div class="cirth">${markup}</div>`],
+])) {
+	test(`grid (${build}): align-items on the grid reaches its cards`, async ({ page }) => {
+		await render(page, `<style>.grid { align-items: end; }</style>${wrap(`<div id="layout" class="grid" style="width: 960px">${unevenCards}</div>`)}`, read(build));
+		const ends = await cardEnds(page);
+		const bottoms = await page.evaluate(() =>
+			["banded", "tall"].map((id) => /** @type {Element} */ (document.getElementById(id)).getBoundingClientRect().bottom),
+		);
+		// The short card keeps its own height and sits at the end of the row.
+		expect(ends.banded.height).toBeLessThan(ends.tall.height - 50);
+		expect(bottoms[0]).toBeCloseTo(bottoms[1], 0);
+		expect(ends.banded.footerToEdge).toBeCloseTo(0, 0);
+		expect(ends.banded.bodyToFooter).toBeCloseTo(ends.spacing, 0);
+	});
+}
+
+test("grid: display block on a card restores the flow it had before", async ({ page }) => {
+	await render(
+		page,
+		`<style>.grid > article { display: block; }</style><div class="grid" style="width: 960px">
+			<article id="short"><h3>Short</h3><a href="#">Details</a> <small id="meta">3 min read</small><footer id="foot"><small>Closing</small></footer></article>
+			<article><h3>Tall</h3>${"<p>A paragraph of body copy that makes this card the tallest one.</p>".repeat(4)}</article>
+		</div>`,
+	);
+	const gap = await page.evaluate(
+		() =>
+			/** @type {Element} */ (document.getElementById("foot")).getBoundingClientRect().top -
+			/** @type {Element} */ (document.getElementById("meta")).getBoundingClientRect().bottom,
+	);
+	const spacing = await page.evaluate(() => Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById("short"))).paddingTop));
+	// The footer keeps the band's distance after inline content, as in 0.17.0.
+	expect(gap).toBeGreaterThanOrEqual(spacing - 1);
+	expect(gap).toBeLessThan(spacing + 8);
+});
+
 // A line of fields or controls: every child grows from 12rem (192px), all
 // equally, the line always fills, and .full-line takes a line of its own.
 /** @param {number} count */

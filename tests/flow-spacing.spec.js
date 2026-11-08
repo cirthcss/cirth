@@ -102,6 +102,81 @@ for (const [build, css] of builds) {
 		);
 	});
 
+	test(`${build}: a page introduction opens the content at the section step`, async ({ page }) => {
+		await render(
+			page,
+			css,
+			`<header id="intro"><h1>Page title</h1><p>Lead paragraph.</p></header>
+			<section id="first"><h2 id="first-heading">First chapter</h2><p>Text.</p>
+				<article><header><h3>Card</h3></header><p id="card-body">Card body.</p></article>
+				<section><header><h3>Sub</h3></header><p id="section-body">Text.</p></section>
+				<dialog open><article><header><strong>Dialog</strong></header><p id="dialog-body">Body.</p></article></dialog>
+			</section>
+			<section id="chapter"><h2>Second chapter</h2></section>`,
+		);
+		const measured = await page.evaluate(() => {
+			const box = (/** @type {string} */ id) => /** @type {Element} */ (document.getElementById(id)).getBoundingClientRect();
+			const margin = (/** @type {string} */ id) => Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById(id))).marginTop);
+			return {
+				intro: box("first").top - box("intro").bottom,
+				chapter: margin("chapter"),
+				card: margin("card-body"),
+				section: margin("section-body"),
+				dialog: margin("dialog-body"),
+			};
+		});
+		// The block after the introduction opens at the section step, the
+		// space a block takes before an h2 in unsectioned content; chapters
+		// keep theirs, and headers that are not a page's introduction (a
+		// card's band, a section's or a dialog's header) are untouched.
+		expect(measured.intro).toBeCloseTo(await token(page, "#first", "--cirth-flow-section"), 0);
+		expect(measured.chapter).toBeCloseTo(await token(page, "#chapter", "--cirth-flow-chapter"), 1);
+		expect([measured.card, measured.section, measured.dialog]).toEqual([0, 0, 0]);
+
+		// The same h2 without the sectioning wrapper sits at the same distance.
+		await render(page, css, `<h1>Page title</h1><p id="lead">Lead paragraph.</p><h2 id="heading">First chapter</h2>`);
+		const unsectioned = await page.evaluate(
+			() =>
+				/** @type {Element} */ (document.getElementById("heading")).getBoundingClientRect().top -
+				/** @type {Element} */ (document.getElementById("lead")).getBoundingClientRect().bottom,
+		);
+		expect(unsectioned).toBeCloseTo(measured.intro, 0);
+	});
+
+	test(`${build}: the introduction's relation skips what is not in the flow, and reaches one element only`, async ({ page }) => {
+		const gapAfterIntro = async (/** @type {string} */ between) => {
+			await render(page, css, `<header id="intro"><h1>Title</h1><p>Lead.</p></header>${between}<section id="first"><h2>First</h2></section><div id="later">Later</div>`);
+			return page.evaluate(() => ({
+				gap: /** @type {Element} */ (document.getElementById("first")).getBoundingClientRect().top - /** @type {Element} */ (document.getElementById("intro")).getBoundingClientRect().bottom,
+				later: Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById("later"))).marginTop),
+			}));
+		};
+		const step = async () => token(page, "#first", "--cirth-flow-section");
+
+		// A script, or a closed dialog, between the introduction and the
+		// content is not content: the first section still opens at the step.
+		for (const between of ["<script>void 0</script>", "<template><p>t</p></template>", '<input type="hidden" name="t">', "<dialog><p>Dialog</p></dialog>", "<div popover><p>Popover</p></div>"]) {
+			const measured = await gapAfterIntro(between);
+			expect(measured.gap, between).toBeCloseTo(await step(), 0);
+			// `+`, not `~`: an element further on takes nothing from it.
+			expect(measured.later, between).toBe(0);
+		}
+
+		// An overlay right after the introduction keeps its own margins: an
+		// open modal sits where the same dialog sits after a paragraph.
+		const modalTop = async (/** @type {string} */ before) => {
+			await render(page, css, `${before}<dialog id="modal"><article><p>Body.</p></article></dialog>`);
+			return page.evaluate(() => {
+				const dialog = /** @type {HTMLDialogElement} */ (document.getElementById("modal"));
+				dialog.showModal();
+				const { marginTop } = getComputedStyle(dialog);
+				dialog.close();
+				return marginTop;
+			});
+		};
+		expect(await modalTop(`<header><h1>Title</h1></header>`)).toBe(await modalTop(`<p>Paragraph.</p>`));
+	});
+
 	test(`${build}: an open disclosure puts its panel one rhythm step under its trigger`, async ({
 		page,
 	}) => {
@@ -416,5 +491,133 @@ for (const [build, css] of builds) {
 		}
 		expect(gaps.group).toBeGreaterThan(gaps.element);
 		expect(gaps.buttonsShareALine).toBe(0);
+	});
+}
+
+for (const build of ["cirth.scoped", "cirth.classless.scoped"]) {
+	test(`${build}: a page introduction inside the scope opens the content at the section step`, async ({ page }) => {
+		await setContent(
+			page,
+			`<style>${read(`dist/${build}.css`)}</style><div class="cirth"><main><header id="intro"><h1>Title</h1><p>Lead.</p></header><section id="first"><h2>First</h2></section></main></div>`,
+		);
+		const gap = await page.evaluate(
+			() =>
+				/** @type {Element} */ (document.getElementById("first")).getBoundingClientRect().top -
+				/** @type {Element} */ (document.getElementById("intro")).getBoundingClientRect().bottom,
+		);
+		expect(gap).toBeCloseTo(await token(page, "#first", "--cirth-flow-section"), 0);
+	});
+}
+
+// The same card must align its title, body and closing band under every
+// selector mode, preset and supported padding override, including flush.
+for (const build of ["cirth", "cirth.classless", "cirth.scoped", "cirth.classless.scoped"]) {
+	test(`${build}: card bands follow their container insets without losing content`, async ({ page }) => {
+		const css = read(`dist/${build}.min.css`);
+		for (const preset of ["default", "plain", "material", "metro"]) {
+			for (const scheme of ["light", "dark"]) {
+				await page.setViewportSize({ width: 320, height: 900 });
+				const presetCss = preset === "default" ? "" : read(`dist/presets/${preset}.min.css`);
+				// Scoped builds own their scheme on .cirth, independently of html.
+				await setContent(page, `<html data-theme="${scheme}"><style>${css}${presetCss}</style><body><main class="cirth" data-theme="${scheme}">
+					${["", "--cirth-block-spacing-vertical:12px;--cirth-block-spacing-horizontal:32px", "--cirth-block-spacing-vertical:0px;--cirth-block-spacing-horizontal:0px"].map(override =>
+						["both", "header", "footer", "plain"].map(bands => `<article style="${override}">
+							${["both", "header"].includes(bands) ? '<header><h3>A title that wraps on a narrow screen</h3><p>Supporting text stays with its title.</p></header>' : ""}
+							<p data-body>Keep the full text visible even when the container padding is overridden.</p>
+							${["both", "footer"].includes(bands) ? '<footer><p>Closing information that wraps too.</p></footer>' : ""}
+						</article>`).join("")
+					).join("")}</main></body></html>`);
+				await expect(page.locator("main")).toHaveCSS("color-scheme", scheme);
+				const cards = await page.locator("article").evaluateAll(elements => elements.map(card => {
+					const rect = card.getBoundingClientRect();
+					const s = getComputedStyle(card);
+					const content = card.querySelector("[data-body]");
+					if (!content) throw new Error("card body is missing");
+					const body = content.getBoundingClientRect();
+					const children = [...card.children];
+					return {
+						inset: body.left - rect.left - parseFloat(s.borderLeftWidth),
+						padding: parseFloat(s.paddingLeft),
+						first: children[0].getBoundingClientRect().top - rect.top - parseFloat(s.borderTopWidth),
+						last: rect.bottom - parseFloat(s.borderBottomWidth) - children[children.length - 1].getBoundingClientRect().bottom,
+						vertical: parseFloat(s.paddingTop),
+						bands: children.filter(e => /HEADER|FOOTER/.test(e.tagName)).map(band => {
+							const b = band.getBoundingClientRect();
+							if (!band.firstElementChild || !band.lastElementChild) throw new Error("card band content is missing");
+							const content = band.firstElementChild.getBoundingClientRect();
+							return { left: content.left - body.left, right: content.right - body.right,
+								top: content.top - b.top, bottom: b.bottom - band.lastElementChild.getBoundingClientRect().bottom,
+								overflow: band.scrollWidth > band.clientWidth };
+						}),
+					};
+				}));
+				for (const card of cards) {
+					expect(Math.abs(card.inset - card.padding), `${preset}/${scheme}: body aligns`).toBeLessThanOrEqual(1);
+					// A band bleeds to the frame; an ordinary child sits on the inset.
+					expect(Math.min(Math.abs(card.first), Math.abs(card.first - card.vertical))).toBeLessThanOrEqual(1);
+					expect(Math.min(Math.abs(card.last), Math.abs(card.last - card.vertical))).toBeLessThanOrEqual(1);
+					for (const band of card.bands) {
+						expect(Math.abs(band.left)).toBeLessThanOrEqual(1);
+						expect(Math.abs(band.right)).toBeLessThanOrEqual(1);
+						expect(band.top).toBeGreaterThanOrEqual(0);
+						expect(band.bottom).toBeGreaterThanOrEqual(0);
+						expect(band.overflow).toBe(false);
+					}
+				}
+			}
+		}
+	});
+}
+
+// A header that holds only a figure of an image shows it at the card's
+// edges; a bare image (a logo), an image in a link, or an image beside
+// anything else keeps the band's padding
+// (specs/component-rhythm-and-card-composition.md, media in the header band).
+for (const build of ["cirth", "cirth.classless", "cirth.scoped", "cirth.classless.scoped"]) {
+	test(`${build}: an image alone in a card's header meets the card's edges`, async ({ page }) => {
+		const image = `<img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221280%22 height=%22800%22/%3E" width="1280" height="800" alt="">`;
+		await page.setViewportSize({ width: 600, height: 900 });
+		await setContent(page, `<style>${read(`dist/${build}.min.css`)}</style><main class="cirth">
+			<article id="figure-card"><header><figure>${image}</figure></header><h3>Title</h3><p>Text.</p></article>
+			<article id="img-card"><header><figure><picture>${image}</picture></figure></header><p>Text.</p></article>
+			<article id="logo-card"><header>${image}</header><p>Text.</p></article>
+			<article id="linked-card"><header><figure><a href="#">${image}</a></figure></header><p>Text.</p></article>
+			<article id="caption-card"><header><figure>${image}<figcaption id="caption">A caption.</figcaption></figure></header><p id="caption-body">Text.</p></article>
+			<article id="mixed-card"><header>${image}<h3>Title</h3></header><p>Text.</p></article>
+		</main>`);
+		const measured = await page.evaluate(() =>
+			Object.fromEntries(["figure-card", "img-card", "caption-card", "mixed-card", "logo-card", "linked-card"].map((id) => {
+				const card = /** @type {Element} */ (document.getElementById(id));
+				const style = getComputedStyle(card);
+				const box = card.getBoundingClientRect();
+				const inner = {
+					left: box.left + Number.parseFloat(style.borderLeftWidth),
+					right: box.right - Number.parseFloat(style.borderRightWidth),
+					top: box.top + Number.parseFloat(style.borderTopWidth),
+				};
+				const img = /** @type {Element} */ (card.querySelector("img")).getBoundingClientRect();
+				const header = /** @type {Element} */ (card.querySelector(":scope > header")).getBoundingClientRect();
+				return [id, { left: img.left - inner.left, right: inner.right - img.right, top: img.top - inner.top, below: header.bottom - img.bottom, padding: Number.parseFloat(style.paddingLeft) }];
+			})),
+		);
+		for (const id of ["figure-card", "img-card"]) {
+			expect([measured[id].left, measured[id].right, measured[id].top].map(Math.round), id).toEqual([0, 0, 0]);
+			expect(Math.round(measured[id].below), `${id}: no band under the image`).toBe(0);
+		}
+		expect([measured["caption-card"].left, measured["caption-card"].top].map(Math.round)).toEqual([0, 0]);
+		const caption = await page.evaluate(() => {
+			const card = /** @type {Element} */ (document.getElementById("caption-card")).getBoundingClientRect();
+			const figcaption = /** @type {Element} */ (document.getElementById("caption"));
+			const text = figcaption.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(figcaption).paddingLeft);
+			const body = /** @type {Element} */ (document.getElementById("caption-body")).getBoundingClientRect();
+			return { caption: text - card.left, body: body.left - card.left };
+		});
+		// The caption lines up with the card's text.
+		expect(caption.caption).toBeCloseTo(caption.body, 0);
+		// An image beside a heading, a bare image and a linked one keep the
+		// band's padding.
+		for (const id of ["mixed-card", "logo-card", "linked-card"]) {
+			expect(Math.round(measured[id].left), id).toBe(Math.round(measured[id].padding));
+		}
 	});
 }
