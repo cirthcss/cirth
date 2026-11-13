@@ -9,7 +9,7 @@ Use `textarea` for text that may span several lines, such as a message or
 description. Without a `rows` attribute, Cirth opens it at four text lines and
 lets the person resize it vertically.
 
-{% demo "forms-textarea", "open" %}
+{% demo "forms-textarea" %}
 
 Unlike an `input`, a textarea's initial value is written between its opening
 and closing tags. Do not add indentation inside an otherwise empty textarea,

@@ -9,7 +9,7 @@ Cirth styles standard form elements. Start with the HTML that describes the
 data you need, then let the browser provide input, keyboard and submission
 behavior.
 
-{% demo "forms-structure", "open" %}
+{% demo "forms-structure" %}
 
 This form asks for two account values and one plan. The browser collects
 controls that have a `name`. For example, the checked plan produces either

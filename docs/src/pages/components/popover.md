@@ -9,7 +9,7 @@ description: Present non-modal transient content with the native popover attribu
 content. The browser can place the open element in the top layer, dismiss it and
 connect it to an invoking button. Cirth styles its overlay surface.
 
-{% demo "popover", "open" %}
+{% demo "popover" %}
 
 `popovertarget` points to the popover's `id`. Activating the native button
 toggles the popover with pointer or keyboard input. `aria-describedby` points
@@ -31,6 +31,14 @@ manages the invoker relationship and `:popover-open` state.
 `popovertargetaction` can request `show`, `hide` or `toggle`; toggle is the
 default. Application code can alternatively use `showPopover()`,
 `hidePopover()` and `togglePopover()`.
+
+A popover is not a dialog: it does not trap focus or make the page inert,
+and it is not announced as a dialog unless you give it that role. Use a
+[modal](/components/modal) when the reader must answer before going on.
+See MDN on the
+[`popover` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover)
+and the
+[Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API).
 
 ## What else it is for
 

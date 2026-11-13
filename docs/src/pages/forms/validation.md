@@ -9,7 +9,7 @@ HTML can check simple constraints such as a missing required value or a malforme
 email address. Your application must still validate every submitted value and
 explain errors that HTML cannot decide.
 
-{% demo "forms-validation", "open" %}
+{% demo "forms-validation" %}
 
 `aria-invalid="true"` tells assistive technology that the value is invalid.
 `aria-describedby` points to the message that explains why. Neither attribute
@@ -28,7 +28,9 @@ state and message accurate.
 Set `aria-invalid` when the error is shown, not before the person has had an
 opportunity to enter a value. Remove it when the error is resolved. If a
 server rejects a submission, return focus to a useful summary or the first
-invalid field according to the needs of the form.
+invalid field according to the needs of the form. An
+[error summary](/components/notice#an-error-summary) lists the problems at the
+top of the form and links each one to its field.
 
 ## Invalid, found by the browser
 

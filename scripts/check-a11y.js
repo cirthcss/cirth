@@ -107,7 +107,7 @@ const concurrency = 4;
 const frameworkSpecimens = ["default", ...listPresetNames(), "blue"];
 const surfaceSpecimens = ["default", ...listPresetNames(), "probe"];
 /** @type {{ path: string }[]} */
-const crudScreens = require("../docs/src/_data/crud.js").screens;
+const crudScreens = require("../docs/src/_data/crud.js").publishedScreens;
 
 try {
 	assertDocsBuilt("check-a11y");

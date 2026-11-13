@@ -43,6 +43,33 @@ test.describe("recipe data", () => {
 		}
 	});
 
+	// The catalog's previews are pictures taken by scripts/capture-recipes.js.
+	// Each was taken from the snippet and the stylesheet as they are now: a
+	// changed snippet or stylesheet without a new picture fails here, so a
+	// stale preview is never published.
+	test("every ready recipe has a current light and dark preview", () => {
+		const crypto = require("node:crypto");
+		const previews = path.join(__dirname, "../docs/public/images/recipes/previews");
+		const manifest = JSON.parse(fs.readFileSync(path.join(previews, "previews.json"), "utf8"));
+		const sha = (/** @type {string} */ file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+		const stylesheet = sha(path.join(__dirname, "../docs/dist/styles/generated/cirth-lab-default.css"));
+		const stale = [];
+		for (const recipe of recipes.ready) {
+			expect(recipe.preview?.alt, recipe.slug).toBeTruthy();
+			expect(recipe.preview?.width, recipe.slug).toBeLessThanOrEqual(640);
+			for (const scheme of ["light", "dark"]) {
+				const file = path.join(previews, `${recipe.slug}-${scheme}.webp`);
+				expect(fs.existsSync(file), file).toBe(true);
+				// WebP's VP8 header: 800 × 500.
+				const head = fs.readFileSync(file).subarray(0, 30);
+				expect(head.subarray(0, 4).toString("latin1") + head.subarray(8, 12).toString("latin1"), file).toBe("RIFFWEBP");
+			}
+			const entry = manifest[recipe.slug];
+			if (!entry || entry.snippet !== sha(path.join(demosDir, `${recipe.demo}.html`)) || entry.stylesheet !== stylesheet || entry.width !== recipe.preview?.width || entry.viewport !== recipe.preview?.viewport) stale.push(recipe.slug);
+		}
+		expect(stale, "run `node scripts/capture-recipes.js` after `npm run docs:build`").toEqual([]);
+	});
+
 	test("frames cover ready recipes × builds × themes", () => {
 		expect(recipes.frames).toHaveLength(recipes.ready.length * 2 * themeVariants.length);
 	});
@@ -272,37 +299,64 @@ test.describe("recipes index", () => {
 		expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
 	});
 
-	test("thumbnails are pictures", async ({ page }) => {
-		await page.goto(`${origin}/recipes/`);
-		const thumbs = page.locator(".docs-recipe-thumb");
-		await expect(thumbs).toHaveCount(recipes.ready.length);
-		for (const thumb of await thumbs.all()) {
-			await expect(thumb).toHaveAttribute("inert", "");
-			await expect(thumb).toHaveAttribute("aria-hidden", "true");
+	test("a preview is the card's media at its edges, one per scheme, named, with stable dimensions", async ({ page }) => {
+		for (const scheme of /** @type {const} */ (["light", "dark"])) {
+			await page.emulateMedia({ colorScheme: scheme });
+			await page.goto(`${origin}/recipes/`);
+			await expect(page.locator(".docs-recipe-card > header > figure > img")).toHaveCount(recipes.ready.length * 2);
+			const cards = await page.locator(".docs-recipe-card:has(> header)").evaluateAll((elements, wanted) =>
+				elements.map((card) => {
+					const box = card.getBoundingClientRect();
+					const header = /** @type {HTMLElement} */ (card.querySelector(":scope > header"));
+					const shown = [...header.querySelectorAll("img")].filter((img) => img.getClientRects().length > 0);
+					const img = /** @type {HTMLImageElement} */ (shown[0]);
+					const rect = img.getBoundingClientRect();
+					const border = Number.parseFloat(getComputedStyle(card).borderTopWidth);
+					return {
+						slug: /** @type {HTMLElement} */ (card).dataset.recipe,
+						shown: shown.length,
+						scheme: img.dataset.scheme,
+						wanted,
+						alt: img.alt,
+						bleed: [rect.left - box.left - border, box.right - rect.right - border, rect.top - box.top - border].map(Math.round),
+						headerPadding: getComputedStyle(header).padding,
+						ratio: Math.round((rect.width / rect.height) * 100) / 100,
+						dimensions: [img.getAttribute("width"), img.getAttribute("height")],
+					};
+				}),
+				scheme,
+			);
+			for (const card of cards) {
+				expect(card.shown, card.slug).toBe(1);
+				expect(card.scheme, card.slug).toBe(card.wanted);
+				expect(card.alt.length, card.slug).toBeGreaterThan(20);
+				expect(card.bleed, `${card.slug}: no frame inside the card`).toEqual([0, 0, 0]);
+				expect(card.headerPadding, card.slug).toBe("0px");
+				expect(card.ratio, card.slug).toBe(1.6);
+				expect(card.dimensions, card.slug).toEqual(["800", "500"]);
+			}
 		}
 	});
 
-	test("short thumbnails centre while tall recipes keep their leading edge", async ({ page }) => {
-		for (const width of [1440, 390, 320]) {
-			await page.setViewportSize({ width, height: 900 });
-			await page.goto(`${origin}/recipes/`);
-			for (const slug of ["navbar", "card-vertical", "sign-in"]) {
-				const geometry = await page.locator(`[data-recipe="${slug}"] .docs-recipe-thumb`).evaluate(stage => {
-					const frame = stage.getBoundingClientRect();
-					if (!stage.firstElementChild) throw new Error("thumbnail source is missing");
-					const preview = stage.firstElementChild.getBoundingClientRect();
-					return { height: preview.height, available: frame.height,
-						width: preview.width, availableWidth: frame.width,
-						inlineCentre: (preview.left + preview.right - frame.left - frame.right) / 2,
-						top: preview.top - frame.top,
-						centre: (preview.top + preview.bottom - frame.top - frame.bottom) / 2 };
-				});
-				if (geometry.height > geometry.available) expect(Math.abs(geometry.top)).toBeLessThanOrEqual(1);
-				else expect(Math.abs(geometry.centre)).toBeLessThanOrEqual(1);
-				expect(geometry.width).toBeLessThanOrEqual(geometry.availableWidth + 1);
-				expect(Math.abs(geometry.inlineCentre)).toBeLessThanOrEqual(1);
-			}
-		}
+	test("the site's own scheme toggle picks the matching preview", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.goto(`${origin}/recipes/`);
+		await page.locator(".docs-theme-toggle").first().click();
+		const scheme = await page.locator(".docs-recipe-card > header img").evaluateAll((images) => images.filter((img) => img.getClientRects().length > 0).map((img) => /** @type {HTMLElement} */ (img).dataset.scheme));
+		expect(new Set(scheme)).toEqual(new Set(["dark"]));
+	});
+
+	test("on a phone the first recipe's title is reached with less introduction", async ({ browser }) => {
+		const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+		const page = await context.newPage();
+		await page.goto(`${origin}/recipes/`);
+		const top = await page.locator(".docs-recipe-card h3").first().evaluate((heading) => heading.getBoundingClientRect().top + scrollY);
+		// The audit of 2026-11-12 measured the first card at 615.6px and its
+		// title under a 224px header, below the first screen; the title is
+		// now inside it, a whole line of it.
+		expect(top + 40).toBeLessThan(844);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		await context.close();
 	});
 });
 
@@ -328,31 +382,20 @@ test.describe("examples and builds", () => {
 		await expect(main.locator('a[href="/recipes/"]')).not.toHaveCount(0);
 		await expect(main.locator('a[href$="/issues/153"]')).toHaveCount(1);
 		await expect(main.locator(".docs-demo")).toHaveCount(0);
+		await expect(main.getByText("Coming soon", { exact: true })).toBeVisible();
+		await expect(main.locator('iframe, a[href^="/examples/crud/"]')).toHaveCount(0);
 	});
 
-	test("the Atlas example: every screen is Cirth alone, linked and shown as its source", async ({ page }) => {
-		const { screens } = require("../docs/src/_data/crud.js");
-		await page.goto(`${origin}/examples/`);
-		const main = page.locator("main");
+	test("CRUD drafts are retained without publishing their routes", async ({ page }) => {
+		const { screens, publishedScreens } = require("../docs/src/_data/crud.js");
+		expect(publishedScreens).toHaveLength(0);
+		expect(screens.length).toBeGreaterThan(0);
 		for (const screen of screens) {
-			await expect(main.locator(`a[href="/examples/crud/${screen.path}"]`).first()).toBeVisible();
+			expect(fs.existsSync(path.join(demosDir, `${screen.file}.html`)), `${screen.file}: retained draft`).toBe(true);
+			expect(fs.existsSync(path.join(__dirname, `../docs/dist/examples/crud/${screen.path}index.html`)), `${screen.path}: unpublished`).toBe(false);
 		}
-		const sources = await main.locator("details > pre > code").allTextContents();
-		expect(sources).toHaveLength(screens.length);
-		for (const [index, screen] of screens.entries()) {
-			const snippet = fs.readFileSync(path.join(__dirname, `../docs/src/content/demos/${screen.file}.html`), "utf8").trim();
-			expect(sources[index].trim(), `${screen.file}: source shown`).toBe(snippet);
-			await page.goto(`${origin}/examples/crud/${screen.path}`);
-			// One stylesheet, Cirth's default build; nothing of the docs.
-			const sheets = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-			expect(sheets, screen.path).toEqual(["/styles/generated/cirth-lab-default.css"]);
-			await expect(page.locator("style, [style], script")).toHaveCount(0);
-			await expect(page.locator("main h1")).toHaveCount(1);
-			// Reflow at 320 CSS pixels: the page never scrolls sideways.
-			await page.setViewportSize({ width: 320, height: 800 });
-			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${screen.path} at 320px`).toBe(true);
-			await page.setViewportSize({ width: 1280, height: 800 });
-		}
+		await page.goto(`${origin}/`);
+		await expect(page.locator('a[href^="/examples/crud/"], iframe[src^="/examples/crud/"]')).toHaveCount(0);
 	});
 
 	test("package page shows the four builds", async ({ page }) => {

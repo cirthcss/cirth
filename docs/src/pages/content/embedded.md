@@ -9,7 +9,7 @@ Images and other embedded media keep their native browser behavior. Cirth
 adds only the sizing, alignment, border, and color defaults needed for them to
 fit consistently into a page.
 
-{% demo "embedded", "open" %}
+{% demo "embedded" %}
 
 The `width` and `height` attributes give the browser the image's intrinsic
 dimensions before the file finishes loading. The browser can reserve the

@@ -9,7 +9,7 @@ Use the native `details` and `summary` elements when a person should reveal or
 hide a section of content. `summary` is the visible control; the remaining
 children are the panel it controls.
 
-{% demo "accordion", "open" %}
+{% demo "accordion" %}
 
 The `open` Boolean attribute provides the initial open state. The browser adds
 or removes it when the summary is activated. JavaScript and an ARIA
@@ -20,7 +20,7 @@ or removes it when the summary is activated. JavaScript and an ARIA
 Give related `details` elements the same `name` to make an exclusive group.
 Opening one member closes the other open member.
 
-{% demo "accordion-exclusive", "open" %}
+{% demo "accordion-exclusive" %}
 
 If the source marks several members of one named group as open, the browser
 keeps only one open. Use exclusivity for alternative views or space management.
@@ -32,6 +32,13 @@ The browser makes `summary` keyboard-operable, manages the `open` state and
 exposes the disclosure relationship to assistive technology. Keep `summary` as
 the first child of `details` and put a concise description of the hidden
 content inside it.
+
+The `name` attribute makes `details` elements with the same name exclusive:
+opening one closes the others, with no script. Content inside a closed
+`details` is still found by the browser's find-in-page in Chromium, which
+opens it. See MDN on
+[`<details>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details)
+and [`<summary>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/summary).
 
 ## Behavior
 

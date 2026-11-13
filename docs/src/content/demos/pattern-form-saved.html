@@ -1,0 +1,17 @@
+<div class="notice success">
+  <p><strong>Settings saved.</strong> Updates now go to team@atlas.example.</p>
+</div>
+<form method="post" action="/settings">
+  <label for="saved-name">Workspace name</label>
+  <input id="saved-name" name="name" value="Atlas" required>
+  <label for="saved-email">Contact email</label>
+  <input id="saved-email" name="email" type="email" value="team@atlas.example" required>
+  <fieldset>
+    <legend>Plan</legend>
+    <label><input type="radio" name="plan" value="team" required checked> Team</label>
+    <label><input type="radio" name="plan" value="business"> Business</label>
+  </fieldset>
+  <div class="actions">
+    <button type="submit">Save settings</button>
+  </div>
+</form>

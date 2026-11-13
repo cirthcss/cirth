@@ -9,7 +9,7 @@ Use `<details class="dropdown">` for a compact disclosure containing links or
 simple actions. Use a native [select](/forms/select) instead when a person must
 choose and submit a form value.
 
-{% demo "dropdown", "open" %}
+{% demo "dropdown" %}
 
 The browser makes `summary` operable and toggles the parent `details` element's
 `open` state. The list items remain ordinary links with their normal keyboard
@@ -20,7 +20,7 @@ and navigation behavior.
 Put the dropdown inside a navigation list item when it belongs to a header or
 navigation bar.
 
-{% demo "dropdown-nav", "open" %}
+{% demo "dropdown-nav" %}
 
 Cirth makes the dropdown an inline containing block in a nav, aligns the
 trigger to adjacent links and positions the list from that trigger.

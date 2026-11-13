@@ -9,7 +9,7 @@ Use `input type="search"` for a search query. It behaves much like a text
 field, while browsers may add search-specific keyboard hints and a clear
 control.
 
-{% demo "input-search", "open" %}
+{% demo "input-search" %}
 
 `name="q"` identifies the query when the surrounding form is submitted. The
 placeholder gives example topics; the label remains the field's accessible

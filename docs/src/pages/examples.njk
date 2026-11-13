@@ -2,62 +2,24 @@
 layout: base.njk
 bodyClass: docs-examples-page
 title: Examples
-description: Complete interfaces built with Cirth alone. Atlas, a project tracker, walks through a list, a form, a server's error, a confirmation and the messages after each action.
+description: A CRUD application built with Cirth is coming soon. Browse recipes for ready-to-copy interface patterns.
 ---
-{#- The home of complete interfaces: whole pages, where Recipes has the
-    pieces. Atlas is static: each screen is the page a server would return,
-    and links and forms move between them (docs/src/_data/crud.js). -#}
 <main id="main-content" class="container docs-showcase-page" data-pagefind-body>
 	<header class="docs-showcase-intro">
 		<h1>Examples</h1>
 		<p>
-			Complete interfaces built with Cirth alone, where you can see the
-			whole page first and then find the piece you need.
+			Complete interfaces built with Cirth alone. The first example is
+			being revised; ready-to-copy patterns are available in Recipes.
 		</p>
 	</header>
 
 	<section aria-labelledby="crud-title">
-		<h2 id="crud-title">Atlas: projects you can search, edit and delete</h2>
+		<h2 id="crud-title">CRUD application</h2>
+		<p><strong>Coming soon</strong></p>
 		<p>
-			A small project tracker, as a server would render it: a list with a
-			search, a form, an error the server returns, a confirmation before
-			deleting, and a message after each action. Every screen is a page
-			that loads nothing but Cirth's default build; links and forms move
-			between the screens where a server would answer.
-		</p>
-		<p>
-			Because nothing runs on a server, each form leads to one answer:
-			saving the project returns the error a server would send for its
-			owner's address, which lacks a domain, and saving again shows it
-			saved; the new-project form comes filled in, any search finds
-			nothing, and only Atlas website opens from the list.
-		</p>
-		<figure class="docs-example-frame" inert>
-			<iframe src="/examples/crud/edit-error/" title="Atlas: the edit form returned with an error" loading="lazy" tabindex="-1"></iframe>
-		</figure>
-		<p class="docs-hero-actions">
-			<a href="/examples/crud/" role="button">Start with the project list</a>
-		</p>
-		<p>
-			The markup under each screen below is that screen's whole body. Put
-			it in a page whose <code>head</code> loads Cirth, like the
-			<a href="/installation/#quickstart">quickstart</a> page.
-		</p>
-		<div class="grid">
-			{%- for screen in crud.screens %}
-			<article>
-				<h3><a class="contrast" href="/examples/crud/{{ screen.path }}">{{ screen.title }}</a></h3>
-				<p>{{ screen.summary }}</p>
-				<details>
-					<summary>HTML</summary>
-					{% source screen.file %}
-				</details>
-			</article>
-			{%- endfor %}
-		</div>
-		<p>
-			An htmx version, which swaps the same markup in as fragments, is
-			tracked in <a href="https://github.com/cirthcss/cirth/issues/153">gh#153</a>.
+			An example with a list, forms, validation and confirmation flows.
+			Follow its progress in
+			<a href="https://github.com/cirthcss/cirth/issues/153">gh#153</a>.
 		</p>
 	</section>
 

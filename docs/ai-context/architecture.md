@@ -20,8 +20,10 @@ or `styles/` according to their role; `public/` is under `docs/`.
   assets, and composes the header, page content, footer and search dialog.
   `docs.njk` adds navigation, breadcrumbs, pagination and page outlines.
 - The `demo` shortcode emits a marker that survives Markdown. The
-  `cirth-demos` transform replaces it with live markup and highlighted
-  source after rendering.
+  `cirth-demos` transform replaces it with the demo explorer (toolbar, live
+  preview, highlighted code) after rendering, numbering the demos of the
+  page so radio names are unique, and refuses a page where a snippet id is
+  declared twice (`refuseDuplicateIds`).
 - `EleventyHtmlBasePlugin` applies the active `pathPrefix` to root-relative
   URLs. A safe pre-build hook cleans only the reported output; a post-build
   hook creates Pagefind in that same output.
@@ -34,15 +36,31 @@ or `styles/` according to their role; `public/` is under `docs/`.
   guide pages, the framework index, compatibility, the home orbit and logo
   attribution. The `frameworkGuide` filter adds each guide's only `h1`,
   project card, numbered steps and evidence note.
-- `crud.js` lists the Atlas example's screens: each a snippet in
-  `content/demos/crud-*.html`, published shell-free at `/examples/crud/` by
-  `pages/examples/crud.njk` and printed as source on the Examples page by
-  the `source` shortcode. `themeDemo.js` owns
+- `crud.js` retains the draft Atlas screens in `screens`, each a snippet in
+  `content/demos/crud-*.html`. `publishedScreens` is deliberately empty:
+  `pages/examples/crud.njk` paginates only that publication list, so no
+  draft routes are emitted. `check-a11y.js` uses the same publication list.
+  The maintainer will revisit the example. `themeDemo.js` owns
   the home theme sequence. `versions.js` owns documentation lines and
   unreleased-preview state.
 - Eleventy global data reads canonical project sources for build and token
   measurements, browser targets, presets, documented version, brand assets
   and benchmark results. Some measurements are null without root `dist/`.
+- Foundations (`pages/foundations/`, plus `colors.md`) and the Token
+  reference take values from `scripts/lib/token-reference.js`: defaults per
+  scheme from `dist/tokens/*.json` (absent without a build, and the pages
+  say so) and each token's readers from the `var(--cirth-…)` uses in
+  `src/` outside the theme. The `tokenName` and `tokenValue` filters print
+  them; `_data/foundations.js` holds the curated roles, meanings and
+  contexts, and reads each token's kind from the inventory in `tokens.md`,
+  the one place that classifies every token. `tests/surface-derivation.spec.js`
+  holds that inventory to the public builds, so its rows keep the literal
+  token names. `public/tokens.js`, loaded where front matter sets
+  `tokenTools`, adds the inventory filter, the live value in the chosen
+  scheme and preset, and copy buttons; without it every token stays
+  readable and reachable from the outline.
+- Patterns (`pages/patterns/`) teach tasks with server-rendered snippets
+  from `content/demos/pattern-*.html`; Recipes stays the catalogue.
 - `pages/moved.njk` paginates `nav.redirects`. Forwarders preserve mapped
   or unchanged fragments and stay outside search, collections and audits.
 
@@ -101,7 +119,8 @@ or `styles/` according to their role; `public/` is under `docs/`.
 | Sidebar state | `docs.njk` | `docs-nav.njk`, `nav.sidebar`, `cirth-nav-open` |
 | Outline spy | `docs.njk` | `headings` and `outline` filters, `data-toc-*` |
 | Search | `search-dialog.njk`, `public/search.js` | header trigger, Pagefind, `data-pagefind-body` |
-| Copy and package choice | `base.njk` | code blocks, `install.njk`, local storage |
+| Copy and package choice | `base.njk` | code blocks outside demos, `install.njk`, local storage |
+| Demo explorer | `public/explorer.js` | `buildDemo`, the demo's scheme and copy, `data-copy-status`; `base.njk` sets `data-docs-js` before paint |
 | Home scenes | `home.njk` | `home.css`, theme, benchmark and framework data |
 | Specimen controls | owning specimen include | `framework-specimen.njk`, `surface-matrix.njk` |
 
@@ -112,17 +131,54 @@ no JavaScript; these scripts belong to docs chrome or maintained specimens.
 ## Demo and isolated rendering
 
 - Demo source lives once in `docs/src/content/demos/<name>.html`. The
-  shortcode injects the same bytes into the preview and the source band, so
+  shortcode injects the same bytes into the preview and the code panel, so
   the copied code reproduces the preview. Options are space-separated:
-  `narrow` changes stage padding, never the example; `open` shows the source
-  expanded; an unknown option fails the build. An HTML listing written right
-  after a demo fails the build too (`refuseListings`): the markup belongs in
-  the snippet, so preview and source cannot diverge.
-- `.docs-demo` provides the recessed stage; `.docs-demo-preview` restores
-  Cirth rhythm. `tests/docs-boundary.spec.js` copies every demo's source
-  through its copy button and compares it with the preview under
-  `dist/cirth.min.css`.
-- `examples.njk` presents the Atlas screens and their sources. The build
+  `narrow` changes stage padding, never the example; `still`, with a third
+  argument naming the request, shows the page a server would return as an
+  inert preview under that caption (a POST answer the static site cannot
+  give); an unknown option, or a still without its caption, fails the
+  build. An HTML listing written right after a demo fails the build too
+  (`refuseListings`): the markup belongs in the snippet, so preview and
+  source cannot diverge.
+- The explorer (`figure.docs-demo.docs-explorer[data-explorer]`): a toolbar
+  with a View radio group (Preview, Code), a scheme radio group (Auto,
+  Light, Dark) and a copy button; the preview; the code panel on the
+  recessed level. The View switch is radios and `:has()` in `style.css`,
+  so it works without script; the scheme group and the copy button carry
+  `data-explorer-js` and are drawn only when `base.njk` has set
+  `data-docs-js` on the root. `explorer.js` sets `data-theme` on the
+  preview (Cirth's scheme blocks then re-derive every token inside it),
+  never on the root or in storage, and copies the code's `textContent`,
+  announcing the result in `[data-copy-status]`. In print both panels show
+  and the toolbar does not. Design and decisions:
+  [`../demo-explorer-design.md`](../demo-explorer-design.md).
+- A live demo with a form (a dialog's form aside) or with links that only
+  change the query gets a `p.docs-demo-caption.docs-demo-note` under its
+  preview from `demoNote` in the shortcode, saying this site has no server
+  and what using it does here; `tests/docs-boundary.spec.js` reads every
+  built page's DOM for a silent one. A demo that shows a server's response
+  (a page after a request) is a `still` instead; a form shown for its
+  fields stays live, with the note.
+- A Recipes card's media is a picture, two `img` (light, dark) in the
+  card's `header > figure`, which Cirth draws at the card's edges;
+  `style.css` shows the one of the site's scheme. The pictures are taken by
+  `scripts/capture-recipes.js` (`npm run docs:recipe-previews`, after a
+  docs build) from `/lab/recipes/<slug>/default/default/`, framed by
+  `preview: { viewport, width, offset, alt }` in
+  `docs/src/_data/recipes.js`, and recorded in
+  `docs/public/images/recipes/previews/previews.json` with the snippet's and
+  the stylesheet's SHA-256; `tests/docs-recipes.spec.js` fails on a stale
+  one. The catalogue's filter is a plain radio group laid in a wrapping
+  line by `style.css`, not a segmented control: five options in a
+  segmented column took 248px on a phone.
+- `.docs-demo-preview` paints the page canvas of its scheme, declares it
+  through `--cirth-surface` and restores Cirth rhythm.
+  `tests/docs-boundary.spec.js` copies every demo's source through the
+  explorer's copy button and compares it with the preview under
+  `dist/cirth.min.css`; `tests/docs-explorer.spec.js` covers the toolbar.
+- `examples.njk` announces the CRUD application as "Coming soon" and links
+  to Recipes. Atlas is absent from the home and the public route output.
+  The build
   comparison on the Package page uses layout-free `/lab/` pages. `lab-ui.njk` loads one
   authentic build, wraps scoped variants in `.cirth`, omits `.container`
   for classless variants and keeps the iframe body inert.

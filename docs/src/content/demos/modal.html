@@ -1,18 +1,18 @@
-<button id="open-confirm-delete" type="button"
+<button type="button"
         commandfor="confirm-delete" command="show-modal">
   Delete item
 </button>
 
 <dialog id="confirm-delete" aria-labelledby="confirm-delete-title">
-  <article>
+  <section class="card">
     <header>
-      <button type="button" rel="prev" aria-label="Close"
+      <button type="button" class="close" aria-label="Close"
               commandfor="confirm-delete" command="request-close"></button>
       <h2 id="confirm-delete-title">Delete this item?</h2>
     </header>
     <p>It will be removed for everyone and cannot be restored.</p>
     <footer>
-      <button id="cancel-confirm-delete" type="button" class="secondary"
+      <button type="button" class="secondary" autofocus
               commandfor="confirm-delete" command="request-close">
         Cancel
       </button>
@@ -20,5 +20,5 @@
         <button type="submit" class="danger" value="confirm">Delete</button>
       </form>
     </footer>
-  </article>
+  </section>
 </dialog>

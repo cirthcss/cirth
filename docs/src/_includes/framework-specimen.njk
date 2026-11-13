@@ -24,11 +24,11 @@
 			</nav>
 		</header>
 		<main class="container" id="overview">
-			<nav aria-label="Breadcrumb">
-				<ul>
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<ol>
 					<li><a href="#">Workspace</a></li>
 					<li><a href="#" aria-current="page">Release queue</a></li>
-				</ul>
+				</ol>
 			</nav>
 			<div class="grid">
 				<aside>
@@ -43,14 +43,14 @@
 				<section>
 					<h1>Release queue</h1>
 					<p>Review deployment requests, ownership and validation state for the current maintenance window.</p>
-					<p role="group" aria-label="Queue actions">
-						<button type="button">Approve selected</button>
+					<div class="actions">
+						<button type="button">Approve RQ-184</button>
 						<button class="secondary" type="button">Assign</button>
 						<button class="outline" type="button">Export</button>
-					</p>
+					</div>
 
-					<article>
-						<header><strong>Request RQ-184</strong><br /><small>Awaiting review</small></header>
+					<section class="card">
+						<header><h2>Request RQ-184</h2><p><span class="badge warning">Awaiting review</span></p></header>
 						<form>
 							<div class="row">
 								<label>Owner<input name="owner" value="Marta Costa" /></label>
@@ -68,8 +68,8 @@
 								<label><input type="checkbox" role="switch" checked /> Notify maintainers</label>
 							</fieldset>
 						</form>
-						<footer><button type="button">Save review</button> <button class="outline secondary" type="button">Cancel</button></footer>
-					</article>
+						<footer class="actions"><button type="button">Save review</button><button class="outline secondary" type="button">Cancel</button></footer>
+					</section>
 
 					<section id="activity">
 						<h2>Current activity</h2>
@@ -78,9 +78,9 @@
 								<caption>Requests in the current maintenance window</caption>
 								<thead><tr><th scope="col">Request</th><th scope="col">Owner</th><th scope="col">State</th><th scope="col">Progress</th></tr></thead>
 								<tbody>
-									<tr aria-selected="true"><th scope="row">RQ-184</th><td>Marta Costa</td><td>Review</td><td>75%</td></tr>
-									<tr><th scope="row">RQ-183</th><td>Owen Park</td><td>Checks</td><td>42%</td></tr>
-									<tr><th scope="row">RQ-181</th><td>Sam Lee</td><td>Ready</td><td>100%</td></tr>
+									<tr><th scope="row">RQ-184</th><td>Marta Costa</td><td><span class="badge warning">Review</span></td><td>75%</td></tr>
+									<tr><th scope="row">RQ-183</th><td>Owen Park</td><td><span class="badge secondary">Checks</span></td><td>42%</td></tr>
+									<tr><th scope="row">RQ-181</th><td>Sam Lee</td><td><span class="badge success">Ready</span></td><td>100%</td></tr>
 								</tbody>
 							</table>
 						</div>
@@ -88,10 +88,10 @@
 						<progress id="queue-progress" value="68" max="100">68%</progress>
 					</section>
 
-					<blockquote role="status">
-						Automated checks passed. Human approval is still required.
-						<footer>Validated at 14:32 UTC</footer>
-					</blockquote>
+					<div class="notice success">
+						<p><strong>Automated checks passed.</strong> Human approval is still required.</p>
+						<p><small>Validated at 14:32 UTC</small></p>
+					</div>
 
 					<details id="access">
 						<summary>Access and audit requirements</summary>
@@ -161,11 +161,11 @@
 			<section id="controls" aria-labelledby="controls-title">
 				<h2 id="controls-title">Native controls</h2>
 				<p>The browser retains each control's behavior while Cirth supplies a shared hierarchy, geometry, and state language.</p>
-				<article>
+				<div class="card">
 					<form>
 						<search>
 							<label for="specimen-search">Search requests</label>
-							<div role="group">
+							<div class="group">
 								<input id="specimen-search" type="search" name="query" placeholder="Request ID or owner" />
 								<button type="submit">Search</button>
 							</div>
@@ -190,8 +190,8 @@
 						<progress id="completion" max="100" value="72">72%</progress>
 
 						<div class="row">
-							<label>Valid reference<input name="valid-reference" value="RQ-184" aria-invalid="false" /><small>Reference verified.</small></label>
-							<label>Invalid approval<input name="invalid-approval" value="19" aria-invalid="true" /><small>Use the six-digit approval code.</small></label>
+							<div><label for="valid-reference">Valid reference</label><input id="valid-reference" name="valid-reference" value="RQ-184" aria-invalid="false" aria-describedby="valid-reference-help" /><small id="valid-reference-help">Reference verified.</small></div>
+							<div><label for="invalid-approval">Invalid approval</label><input id="invalid-approval" name="invalid-approval" value="19" aria-invalid="true" aria-describedby="invalid-approval-help" /><small id="invalid-approval-help">Use the six-digit approval code.</small></div>
 							<label>Readonly state<input name="readonly-state" value="Locked after approval" readonly /></label>
 							<label>Disabled state<input name="disabled-state" value="Unavailable" disabled /></label>
 						</div>
@@ -204,21 +204,21 @@
 							<label><input type="checkbox" role="switch" /> Notify observers</label>
 						</fieldset>
 					</form>
-				</article>
+				</div>
 			</section>
 
 			<section id="semantic-states" aria-labelledby="semantic-states-title">
 				<h2 id="semantic-states-title">Semantic state adjacency</h2>
-				<p>Hue is never the only cue: actions carry labels, validation has an icon and helper, and state text keeps its own semantics.</p>
+				<p>Hue is never the only cue: actions carry labels, validation has an icon and helper, and a state is named in words.</p>
 				<div role="group" aria-label="Action comparison">
 					<button type="button">Approve request</button>
 					<button class="danger" type="button">Delete request</button>
 					<button class="outline" type="button" data-focus-target>Keyboard focus</button>
 				</div>
 				<div class="grid">
-					<p><strong>Error</strong><br /><del>Approval code rejected.</del></p>
-					<p><strong>Warning</strong><br /><meter min="0" max="100" low="35" high="75" optimum="20" value="68" aria-label="Elevated maintenance risk">68%</meter><small>Maintenance window closes soon.</small></p>
-					<p><strong>Success</strong><br /><ins>Automated checks passed.</ins></p>
+					<p><span class="badge error">Error</span> Approval code rejected.</p>
+					<p><span class="badge warning">Warning</span> <meter min="0" max="100" low="35" high="75" optimum="20" value="68" aria-label="Elevated maintenance risk">68%</meter> <small>Maintenance window closes soon.</small></p>
+					<p><span class="badge success">Success</span> Automated checks passed.</p>
 				</div>
 			</section>
 
@@ -233,11 +233,11 @@
 					<p>Assign the request or open its audit record.</p>
 				</div>
 				<dialog aria-labelledby="confirmation-title">
-					<article>
+					<section class="card">
 						<h2 id="confirmation-title">Confirm approval</h2>
 						<p>This records your identity and releases the request to production.</p>
 						<footer><button type="button" data-close-dialog>Cancel</button> <button type="button">Confirm</button></footer>
-					</article>
+					</section>
 				</dialog>
 			</section>
 		</main>

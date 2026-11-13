@@ -8,7 +8,7 @@ description: Present a scalar measurement inside a known range with the native m
 Use `meter` for a measurement within a known range, such as storage used,
 capacity, a score or a quality reading.
 
-{% demo "meter", "open" %}
+{% demo "meter" %}
 
 The first meter uses the native default range from 0 to 1. The second declares
 its range and thresholds. `low` and `high` divide the range into regions;

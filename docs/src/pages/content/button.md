@@ -10,7 +10,7 @@ Use a native `<button>` for an action, such as saving a form, opening a menu,
 or dismissing a message. Use a link when activating the text navigates to a
 destination. Cirth styles buttons directly, so no `.btn` class is required.
 
-{% demo "buttons", "open" %}
+{% demo "buttons" %}
 
 Buttons in a row share a line and carry no margin of their own: a row of
 actions is a paragraph, a card footer or a [`.row`](/layout/row), and the
@@ -36,6 +36,14 @@ the action performed by a general-purpose button.
 
 Cirth applies the same visual foundation to `button`, the three typed button
 selectors, `[role="button"]`, and a file input's native selector button.
+
+## Several buttons together
+
+Put buttons that belong together in a [line of actions](/layout/actions):
+`class="actions"` keeps each at its own width, 8px apart, and wraps them 8px
+apart. Order them by weight: one default button first, a `.secondary` one
+next, a `.ghost` button or a link last. Written straight into a paragraph,
+buttons wrap with no space between their lines.
 
 ## Color modifiers
 

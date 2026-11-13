@@ -270,7 +270,9 @@ test("the visited rule stands aside for a link wrapping a card", () => {
 			);
 
 		expect(rule, `${build} ships a visited rule`).toBeDefined();
-		expect(rule, `${build} excludes card links`).toContain(":has(article)");
+		// A card is an article or, in the class builds, `.card`
+		// (specs/neutral-card-container.md).
+		expect(rule, `${build} excludes card links`).toMatch(/:has\((?:article|:is\(article, :where\(\.card\)\))\)/);
 	}
 });
 
@@ -577,7 +579,11 @@ test("navigation links reserve the accent for position, while header chrome uses
 			const contrast = getComputedStyle(probe).color;
 			probe.remove();
 
-			const links = [...document.querySelectorAll("nav a:not([aria-current])")];
+			// A breadcrumb's ancestors are links that read as links, in the
+			// accent's text role (specs/localizable-breadcrumbs.md).
+			const links = [...document.querySelectorAll("nav a:not([aria-current])")].filter(
+				(link) => !link.closest('nav.breadcrumb, nav[aria-label="breadcrumb"]'),
+			);
 			const ordinaryLinks = links.filter((link) => !link.closest("header"));
 			const headerLinks = links.filter((link) => link.closest("header"));
 			const currentHeaderLink = document.querySelector(
@@ -605,7 +611,9 @@ test("navigation links reserve the accent for position, while header chrome uses
 			};
 		});
 
-		expect(sample.ordinaryColors.length).toBeGreaterThan(2);
+		// The stacked nav's two resting links; the breadcrumb's are left out
+		// above.
+		expect(sample.ordinaryColors.length).toBeGreaterThanOrEqual(2);
 		for (const color of sample.ordinaryColors) {
 			expect(color, `${variant}: a resting nav link is painted the accent`).not.toBe(
 				sample.accent,

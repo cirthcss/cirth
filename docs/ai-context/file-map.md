@@ -26,8 +26,8 @@ Use this to choose first files. Verify identifiers against current source.
 ## Sidebar and documentation navigation
 
 - Primary: `docs/src/_includes/docs.njk`
-- Related: `docs/src/_includes/docs-nav.njk`, `docs/src/_data/nav.js`, `docs/eleventy.config.js`, `docs/src/styles/style.css`, `src/components/_nav.scss` (stacked nav)
-- Locate and preserve: `.docs-sidebar`, `.docs-mobile-nav`, `navTree`, `hasActiveItem`, `breadcrumb`, `cirth-nav-open`; desktop and mobile share one tree.
+- Related: `docs/src/_includes/docs-nav.njk`, `docs/src/_data/nav.js`, `docs/eleventy.config.js`, `docs/src/styles/style.css`, `src/components/_nav.scss` (stacked nav, breadcrumb)
+- Locate and preserve: `.docs-sidebar`, `.docs-mobile-nav`, `navTree`, `hasActiveItem`, `breadcrumb`, `cirth-nav-open`, `--docs-row` (a summary's padding is the row height less one line, split evenly); desktop and mobile share one tree; the breadcrumb's roles are the library's, the shell sets only its place and size.
 - Verify: `tests/docs-navigation.spec.js`, `tests/docs-stack.spec.js`
 
 ## Table of contents
@@ -41,7 +41,7 @@ Use this to choose first files. Verify identifiers against current source.
 
 - Primary: `docs/public/search.js`
 - Related: `docs/src/_includes/search-dialog.njk`, `docs/src/_includes/site-header.njk`, `scripts/build-pagefind.js`, `docs/src/styles/style.css`
-- Locate and preserve: `data-docs-search-*`, `normalizePagefindQuery`, `loadPagefind`, `data-pagefind-body`; current search excludes version archives.
+- Locate and preserve: `data-docs-search-*`, `normalizePagefindQuery`, `loadPagefind`, `data-pagefind-body`; current search excludes version archives. The dialog's panel is a `section.card` (`.docs-search-dialog > section`), as is the compact menu's (`.docs-drawer > section`).
 - Verify: `tests/shell-overlays.spec.js`, `npm run docs:build`
 
 ## Responsive shell and mobile navigation
@@ -69,22 +69,30 @@ Use this to choose first files. Verify identifiers against current source.
 
 - Primary: `docs/src/_includes/base.njk`
 - Related: `docs/src/_includes/install.njk`, `docs/eleventy.config.js`, `docs/src/styles/style.css`
-- Locate and preserve: `pre > button.copy`, `data-copy-status`, `data-docs-install`, `data-pm`; copy skips demos and package choice is CSS-driven.
+- Locate and preserve: `pre > button.copy`, `data-copy-status`, `data-docs-install`, `data-pm`; the shell's copy skips demos (the explorer copies those) and package choice is CSS-driven.
 - Verify: `tests/docs-stack.spec.js`
 
 ## Live demos and source previews
 
 - Primary: `docs/src/content/demos/<name>.html`
-- Related: `docs/eleventy.config.js`, `docs/src/styles/style.css`, the calling page
-- Locate and preserve: `demo`, `buildDemo`, `refuseListings`, `.docs-demo*`; one snippet produces preview and source, and a listing right after a demo fails the build, and docs CSS cannot restyle the preview.
-- Verify: `scripts/check-demo-boundary.js`, `tests/docs-boundary.spec.js`, `tests/docs-stack.spec.js`
+- Related: `docs/eleventy.config.js`, `docs/public/explorer.js`, `docs/src/_includes/base.njk` (`data-docs-js`), `docs/src/styles/style.css`, the calling page
+- Locate and preserve: `demo`, `buildDemo`, `refuseListings`, `refuseDuplicateIds`, `.docs-demo*`, `.docs-explorer*`, `data-explorer*`; one snippet produces preview and code, a listing right after a demo fails the build, a duplicate snippet id fails the build, and docs CSS cannot restyle the preview.
+- Verify: `scripts/check-demo-boundary.js`, `tests/docs-boundary.spec.js`, `tests/docs-explorer.spec.js`, `tests/docs-stack.spec.js`
+
+## Foundations, Token reference and Patterns
+
+- Primary: `docs/src/pages/foundations/`, `docs/src/pages/tokens.md`, `docs/src/pages/colors.md`, `docs/src/pages/patterns/`
+- Related: `scripts/lib/token-reference.js`, `scripts/lib/measured-theme.js`, `docs/src/_data/foundations.js`, `docs/src/_includes/foundation-specimens.njk`, `docs/public/tokens.js`, `docs/src/content/demos/pattern-*.html`, `docs/eleventy.config.js` (`tokenName`, `tokenValue`, the demo `still` option)
+- Locate and preserve: `## Complete property inventory` and the literal token names in its rows, `tokenTools` front matter, `data-docs-token-filter`, `data-token-live`, `data-token-copy`; values come from `dist/tokens`, never typed into Markdown.
+- Verify: `tests/surface-derivation.spec.js`, `npm run docs:build`, `npm run check:doc-links`
 
 ## Examples and isolated build comparison
 
-- Primary: `docs/src/pages/examples.njk` (the Atlas example), `docs/src/pages/package.md` (build comparison)
+- Primary: `docs/src/pages/examples.njk` (CRUD coming-soon page), `docs/src/pages/package.md` (build comparison)
 - Related: `docs/src/_data/crud.js`, `docs/src/pages/examples/crud.njk`, `docs/src/content/demos/crud-*.html`, `docs/src/_includes/lab-ui.njk`, `docs/src/pages/lab/*.njk`, `scripts/build-docs.js`
-- Locate and preserve: the `source` shortcode, `.docs-build-comparison`, `labStylesheet`, `labScoped`, `labClassless`; Atlas screens and lab frames load authentic builds only; `listPages` skips `examples/crud`, which `scripts/check-a11y.js` audits directly.
-- Verify: `tests/docs-recipes.spec.js` (Atlas), `tests/docs-boundary.spec.js`, `tests/visual.spec.js`, `npm run check:a11y`
+- Locate and preserve: the `source` shortcode, `.docs-build-comparison`, `labStylesheet`, `labScoped`, `labClassless`. Atlas snippets remain drafts: its renderer and `scripts/check-a11y.js` read the empty `crud.publishedScreens` list. `crud.screens` retains the source registry. Lab frames load authentic builds only.
+- Verify: `tests/docs-recipes.spec.js` (CRUD placeholder and unpublished drafts, Recipes previews current), `tests/docs-boundary.spec.js`, `tests/visual.spec.js`, `npm run check:a11y`
+- Recipes previews: `scripts/capture-recipes.js` (`npm run docs:recipe-previews`) writes `docs/public/images/recipes/previews/`; framing in `docs/src/_data/recipes.js` (`preview`).
 
 ## Home page interactions
 

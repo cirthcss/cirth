@@ -1,15 +1,14 @@
 ---
 layout: false
 pagination:
-  data: crud.screens
+  data: crud.publishedScreens
   size: 1
   alias: screen
 permalink: "/examples/crud/{{ screen.path }}index.html"
 eleventyExcludeFromCollections: true
 ---
-{#- One screen of the Atlas example: the snippet and Cirth's default build,
-    nothing of the docs, so what you see is what the markup and Cirth draw.
-    The Examples page prints the same snippet as this screen's source. -#}
+{#- Draft Atlas renderer. The publication list is empty until the maintainer
+    revisits the example; snippets stay available as source files. -#}
 <!doctype html>
 <html lang="en">
 	<head>

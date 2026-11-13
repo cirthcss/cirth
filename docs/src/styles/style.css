@@ -154,7 +154,7 @@ html {
 
 /* Flush card: zero the card's spacing tokens, not its padding, or the
    header bleed keeps reading the old gutter. */
-.docs-search-dialog > article {
+.docs-search-dialog > section {
   --cirth-block-spacing-horizontal: 0;
   --cirth-block-spacing-vertical: 0;
   --cirth-card-sectioning-background-color: transparent;
@@ -164,7 +164,7 @@ html {
   overflow: hidden;
 }
 
-.docs-search-dialog > article > header {
+.docs-search-dialog > section > header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -172,7 +172,7 @@ html {
   padding: 0.5rem 1rem;
 }
 
-.docs-search-dialog > article > header input {
+.docs-search-dialog > section > header input {
   min-block-size: 2.75rem;
   padding-inline: 0;
   border: 0;
@@ -184,36 +184,36 @@ html {
 /* The bare field cannot carry a ring, so its row shows focus as an
    accent edge (an inset shadow, 3:1 on the overlay). The outline is made
    transparent, not removed, so forced colors can repaint it. */
-.docs-search-dialog > article > header input:focus-visible {
+.docs-search-dialog > section > header input:focus-visible {
   outline-color: transparent;
 }
 
-.docs-search-dialog > article > header {
+.docs-search-dialog > section > header {
   box-shadow: inset 0 calc(var(--cirth-border-width) * -1) 0
     var(--cirth-card-border-color);
 }
 
-.docs-search-dialog > article > header:has(input:focus-visible) {
+.docs-search-dialog > section > header:has(input:focus-visible) {
   box-shadow: inset 0 -0.125rem 0 var(--cirth-primary-focus);
 }
 
-.docs-search-dialog > article > header > svg {
+.docs-search-dialog > section > header > svg {
   color: var(--cirth-muted-color);
 }
 
-.docs-search-dialog > article > header:has(input:focus-visible) > svg {
+.docs-search-dialog > section > header:has(input:focus-visible) > svg {
   color: var(--cirth-primary-text);
 }
 
-.docs-search-dialog > article > header,
-.docs-search-dialog > article > header > svg {
+.docs-search-dialog > section > header,
+.docs-search-dialog > section > header > svg {
   transition:
     box-shadow var(--cirth-transition),
     color var(--cirth-transition);
 }
 
 /* A grid item: the library's float does not apply, only its margin. */
-.docs-search-dialog > article > header .close {
+.docs-search-dialog > section > header .close {
   margin: 0;
 }
 
@@ -303,7 +303,7 @@ html {
   overflow-wrap: anywhere;
 }
 
-.docs-search-dialog > article > .docs-search-help {
+.docs-search-dialog > section > .docs-search-help {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -328,7 +328,7 @@ html {
 }
 
 /* Search below 48rem, or on a phone held sideways, fills the screen. The
-   article becomes a grid: the field row cannot scroll away and the
+   panel becomes a grid: the field row cannot scroll away and the
    results row scrolls inside itself. dvh follows the mobile chrome. */
 @media (width < 48rem), (height <= 30rem) {
   .docs-search-dialog {
@@ -338,7 +338,7 @@ html {
 
   /* Named rows: with no query the results row is display: none, and the
      help band must stay at the bottom. */
-  .docs-search-dialog > article {
+  .docs-search-dialog > section {
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     width: 100%;
@@ -349,7 +349,7 @@ html {
   }
 
   /* Safe-area insets keep the close button and caret clear of a notch. */
-  .docs-search-dialog > article > header {
+  .docs-search-dialog > section > header {
     grid-row: 1;
     padding-block-start: calc(0.5rem + env(safe-area-inset-top, 0px));
     padding-inline: calc(1rem + env(safe-area-inset-left, 0px))
@@ -376,7 +376,7 @@ html {
     display: none;
   }
 
-  .docs-search-dialog > article > .docs-search-help {
+  .docs-search-dialog > section > .docs-search-help {
     grid-row: 4;
     justify-content: flex-end;
     padding-block: var(--cirth-space-2);
@@ -541,7 +541,7 @@ html {
 
 /* Slides in from the edge rather than the library's top. Scroll lock comes
    from showModal(). */
-.docs-drawer[open] > article {
+.docs-drawer[open] > section {
   @starting-style {
     transform: translateX(100%);
     opacity: 0;
@@ -549,7 +549,7 @@ html {
 }
 
 /* Flush card, as in the search dialog. */
-.docs-drawer > article {
+.docs-drawer > section {
   --cirth-block-spacing-horizontal: 0;
   --cirth-block-spacing-vertical: 0;
   --cirth-card-sectioning-background-color: transparent;
@@ -569,7 +569,7 @@ html {
 }
 
 /* Title band with the close control. */
-.docs-drawer > article > header {
+.docs-drawer > section > header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -581,12 +581,12 @@ html {
 }
 
 /* A grid item: only the library's margin applies. */
-.docs-drawer > article > header .close {
+.docs-drawer > section > header .close {
   margin: 0;
 }
 
 /* Stacked: the gutter token at zero releases all three of a nav's inline insets. */
-.docs-drawer > article > nav {
+.docs-drawer > section > nav {
   --cirth-nav-element-spacing-horizontal: 0;
 
   display: block;
@@ -596,7 +596,7 @@ html {
 }
 
 /* Two columns, filled row by row, so the tab order is the reading order. */
-.docs-drawer > article > nav > ul {
+.docs-drawer > section > nav > ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
@@ -604,11 +604,11 @@ html {
 }
 
 /* Rows tile: the link carries the whole row height. */
-.docs-drawer > article > nav li {
+.docs-drawer > section > nav li {
   padding: 0;
 }
 
-.docs-drawer > article > nav a {
+.docs-drawer > section > nav a {
   display: block;
   margin-block: 0;
   padding: var(--cirth-space-2) 0;
@@ -1100,10 +1100,10 @@ details.docs-toc-top {
   opacity: 1;
 }
 
-/* Shell code blocks (not those inside a live example) position the copy
-   button over a fade painted as a background, which stays put while the
-   code scrolls. base.njk skips the same subtree. */
-pre:not(.docs-demo-preview *) {
+/* Shell code blocks (not those of a live example, whose toolbar copies
+   them) position the copy button over a fade painted as a background, which
+   stays put while the code scrolls. base.njk skips the same subtree. */
+pre:not(.docs-demo *) {
   position: relative;
   background-image: linear-gradient(
     to left,
@@ -1236,12 +1236,354 @@ pre > button.copy.copied::before {
   min-width: 100%;
 }
 
-/* An identifier in a table breaks at its hyphens and spaces, never inside a
-   word: the column keeps the width of its longest word and the region
-   scrolls instead. Cirth's own `anywhere` keeps prose from overflowing,
-   but in a cell it lets the column shrink to a single letter. */
-.docs-table-scroll :is(td, th) :is(code, samp) {
-  overflow-wrap: break-word;
+/* Code in these tables keeps readable lines through Cirth's own rule for a
+   table in .overflow-auto (specs/table-code-cells.md); the site adds none. */
+
+/* Token pages */
+
+/* A token's readers and its alias sit under it in the meta role. */
+.docs-token-readers {
+  display: block;
+  margin-block-start: var(--cirth-space-1);
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-meta-font-size);
+  line-height: var(--cirth-line-height-snug);
+}
+
+/* A token's kind under its name, only where the Kind column folds. */
+.docs-token-kind {
+  display: none;
+}
+
+/* On a phone the inventory's three columns left a name 136px and broke most
+   names over three to six lines. Below 40rem a token table lays out fixed:
+   the Kind column is 1px wide and visually hidden as .sr-only hides (its
+   text at its own size, clipped by clip-path, nothing painted), so it is
+   still a column read by assistive technology, and the kind shows under
+   the name instead; the cells' inline padding halves; the value column takes
+   7.75rem, the least that keeps a value from breaking inside a word, so the
+   name takes the rest and every name fits two lines at 390px. The table's
+   parts stay table parts, and no table scrolls. */
+@media (width < 40rem) {
+  .docs-token-kind {
+    display: block;
+    margin-block-start: var(--cirth-space-1);
+    color: var(--cirth-muted-color);
+    font-size: var(--cirth-meta-font-size);
+    line-height: var(--cirth-line-height-snug);
+  }
+
+  .docs-table-scroll > table:has(.docs-token-kind) {
+    table-layout: fixed;
+    inline-size: 100%;
+  }
+
+  .docs-table-scroll > table:has(.docs-token-kind) > :is(thead, tbody) > tr > * {
+    padding-inline: calc(var(--cirth-spacing) / 2);
+  }
+
+  .docs-table-scroll
+    > table:has(.docs-token-kind)
+    > :is(thead, tbody)
+    > tr
+    > :nth-child(2) {
+    inline-size: 1px;
+    padding-inline: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .docs-table-scroll > table:has(.docs-token-kind) > thead > tr > :nth-child(3) {
+    inline-size: 7.75rem;
+  }
+}
+
+/* A live sample of a colour token: it paints the token, so it follows the
+   scheme and preset chosen in the header. The ring keeps a pale value
+   visible on the page. */
+.docs-token-swatch {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--cirth-space-2);
+  border-radius: var(--cirth-radius-sm);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-card-border-color);
+  vertical-align: -0.125em;
+}
+
+@media (forced-colors: active) {
+  .docs-token-swatch {
+    forced-color-adjust: none;
+  }
+}
+
+.docs-token-filter {
+  margin-block: var(--cirth-space-6);
+}
+
+.docs-token-filter-status {
+  margin-block-start: var(--cirth-space-2);
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-font-size-sm);
+}
+
+/* Foundations entry: one tile per area, its preview painted by the area's
+   own tokens, so it follows the scheme and preset chosen in the header. */
+.docs-foundation-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--cirth-space-4);
+  margin-block: var(--cirth-space-6);
+  padding: 0;
+  list-style: none;
+}
+
+/* Cirth sets the marker on the item, not the list. */
+.docs-foundation-index > li {
+  margin: 0;
+  list-style: none;
+}
+
+/* Each tile is the library's card inside a link, which keeps the card's
+   ink; the site only lays out its three parts and the link's height. */
+.docs-foundation-index a {
+  display: block;
+  block-size: 100%;
+  text-decoration: none;
+}
+
+.docs-foundation-tile {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: var(--cirth-space-2);
+  block-size: 100%;
+}
+
+.docs-foundation-index a:hover strong {
+  text-decoration: underline;
+}
+
+.docs-foundation-tile > span:last-child {
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-font-size-sm);
+}
+
+.docs-foundation-preview {
+  display: flex;
+  align-items: end;
+  gap: var(--cirth-space-2);
+  block-size: 3.5rem;
+  padding: var(--cirth-space-2);
+  border-radius: var(--cirth-border-radius);
+  background: var(--cirth-surface-recessed);
+}
+
+.docs-foundation-preview-color > span {
+  flex: 1;
+  block-size: 100%;
+  border-radius: var(--cirth-radius-sm);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-card-border-color);
+}
+
+.docs-foundation-preview-color > :nth-child(1) { background: var(--cirth-canvas); }
+.docs-foundation-preview-color > :nth-child(2) { background: var(--cirth-surface-raised); }
+.docs-foundation-preview-color > :nth-child(3) { background: var(--cirth-primary-surface); }
+.docs-foundation-preview-color > :nth-child(4) { background: var(--cirth-success-surface); }
+
+.docs-foundation-preview-type {
+  align-items: center;
+  font-family: var(--cirth-font-family-display);
+  font-weight: var(--cirth-heading-font-weight);
+  font-size: var(--cirth-font-size-3xl);
+  line-height: 1;
+}
+
+.docs-foundation-preview-space {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: var(--cirth-space-1);
+}
+
+.docs-foundation-preview-space > span {
+  block-size: 0.375rem;
+  border-radius: var(--cirth-radius-xs);
+  background: var(--cirth-primary-text);
+}
+
+.docs-foundation-preview-space > :nth-child(1) { inline-size: var(--cirth-flow-line); }
+.docs-foundation-preview-space > :nth-child(2) { inline-size: var(--cirth-flow-group); }
+.docs-foundation-preview-space > :nth-child(3) { inline-size: var(--cirth-flow-chapter); }
+
+.docs-foundation-preview-radius {
+  align-items: center;
+}
+
+.docs-foundation-preview-radius > span {
+  inline-size: 2.5rem;
+  block-size: 2rem;
+  border: var(--cirth-border-width-2) solid var(--cirth-form-element-border-color);
+  background: var(--cirth-surface-raised);
+}
+
+.docs-foundation-preview-radius > :nth-child(1) { border-radius: var(--cirth-border-radius); }
+.docs-foundation-preview-radius > :nth-child(2) { border-radius: var(--cirth-card-border-radius); }
+
+.docs-foundation-preview-depth {
+  align-items: center;
+  justify-content: center;
+}
+
+.docs-foundation-preview-depth > span {
+  inline-size: 60%;
+  block-size: 1.75rem;
+  border-radius: var(--cirth-border-radius);
+  background: var(--cirth-surface-overlay);
+  box-shadow: var(--cirth-box-shadow);
+}
+
+@media (forced-colors: active) {
+  .docs-foundation-preview-color > span,
+  .docs-foundation-preview-space > span {
+    forced-color-adjust: none;
+  }
+}
+
+/* Foundations specimens: the sample column is narrow, the role column
+   takes the room, the value column keeps a value on one line. */
+.docs-specimens th[scope="row"] {
+  font-weight: var(--cirth-font-weight-regular);
+}
+
+.docs-specimens th[scope="row"] > code {
+  font-weight: var(--cirth-font-weight-medium);
+}
+
+.docs-sample-kind {
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-meta-font-size);
+}
+
+.docs-sample-meaning {
+  display: block;
+  margin-block-start: var(--cirth-space-1);
+}
+
+.docs-token-now {
+  display: block;
+  margin-block-start: var(--cirth-space-1);
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-meta-font-size);
+}
+
+/* Each sample paints its token through --docs-sample, set on the element. */
+.docs-sample {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 3rem;
+  min-block-size: 2.5rem;
+  color: var(--cirth-ink);
+}
+
+.docs-sample-fill {
+  border-radius: var(--cirth-radius-sm);
+  background: var(--docs-sample);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-card-border-color);
+}
+
+.docs-sample-ink {
+  color: var(--docs-sample);
+  font-weight: var(--cirth-font-weight-semibold);
+  font-size: var(--cirth-font-size-xl);
+}
+
+.docs-sample-edge {
+  border-radius: var(--cirth-radius-sm);
+  box-shadow: inset 0 0 0 var(--cirth-border-width-2) var(--docs-sample);
+}
+
+.docs-sample-family {
+  font-family: var(--docs-sample);
+  font-size: var(--cirth-font-size-xl);
+}
+
+.docs-sample-size {
+  font-size: var(--docs-sample);
+  line-height: 1;
+}
+
+.docs-sample-weight {
+  font-weight: var(--docs-sample);
+  font-size: var(--cirth-font-size-xl);
+}
+
+.docs-sample-leading {
+  font-size: var(--cirth-font-size-xl);
+  line-height: var(--docs-sample);
+  outline: var(--cirth-border-width) dashed var(--cirth-muted-border-color);
+  min-block-size: 0;
+}
+
+.docs-sample-space {
+  justify-self: start;
+  inline-size: var(--docs-sample);
+  min-inline-size: 0;
+  block-size: 0.75rem;
+  min-block-size: 0;
+  border-radius: var(--cirth-radius-xs);
+  background: var(--cirth-primary-text);
+}
+
+.docs-sample-radius {
+  inline-size: 3rem;
+  border: var(--cirth-border-width-2) solid var(--cirth-form-element-border-color);
+  border-radius: var(--docs-sample);
+  background: var(--cirth-surface-raised);
+}
+
+.docs-sample-stroke {
+  inline-size: 3rem;
+  border: var(--docs-sample) solid var(--cirth-ink);
+  border-radius: var(--cirth-radius-sm);
+}
+
+.docs-sample-shadow {
+  inline-size: 3rem;
+  border-radius: var(--cirth-radius-md);
+  background: var(--cirth-surface-raised);
+  box-shadow: var(--docs-sample);
+}
+
+@media (forced-colors: active) {
+  .docs-sample-fill,
+  .docs-sample-space {
+    forced-color-adjust: none;
+  }
+}
+
+/* The copy control beside a token name in Foundations: the code block's
+   ghost button, inline. */
+button.copy.docs-token-copy {
+  inline-size: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  vertical-align: middle;
+}
+
+button.copy.docs-token-copy:hover {
+  background-color: var(--cirth-muted-border-color);
+}
+
+button.copy.docs-token-copy::before {
+  content: "\29C9";
+  color: var(--cirth-muted-color);
+}
+
+button.copy.docs-token-copy.copied::before {
+  content: "\2713";
+  color: var(--cirth-ins-color);
 }
 
 
@@ -1398,22 +1740,142 @@ pre > button.copy.copied::before {
 
 /* Live examples */
 
-/* Demo stage: a recessed well. It paints its own surface and declares it
-   through --cirth-surface, the contract colors.md documents for a
-   container, so components inside sit on the right level. */
+/* Demo explorer (docs/demo-explorer-design.md): one frame with a toolbar,
+   the preview and the code. The frame and the toolbar are the site's; the
+   preview paints the page canvas of its own scheme and declares it through
+   --cirth-surface, the contract colors.md documents for a container, so
+   the components inside sit on the level they would sit on in a page. */
 .docs-demo {
-  --cirth-surface: var(--cirth-surface-recessed);
+  --docs-demo-inner-radius: calc(
+    var(--cirth-card-border-radius) - var(--cirth-border-width)
+  );
 
   margin-block: var(--cirth-space-8) var(--cirth-space-12);
+  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
   border-radius: var(--cirth-card-border-radius);
-  background: var(--cirth-surface-recessed);
-  overflow: clip;
+  background: var(--cirth-surface-raised);
 }
 
-/* Demo boundary. Padding goes through --cirth-spacing, so a preset re-times
-   the stage; the prose column's line-height is handed back, because it
-   inherits into the example. */
+/* Nothing clips the frame, so a dropdown or a focus ring in the example is
+   whole: its first and last panels take the inner corners instead. */
+.docs-demo > :first-child {
+  border-start-start-radius: var(--docs-demo-inner-radius);
+  border-start-end-radius: var(--docs-demo-inner-radius);
+}
+
+.docs-demo > .docs-demo-source,
+.docs-demo > .docs-demo-note,
+.docs-demo > .docs-demo-preview:not(:has(~ .docs-demo-note)) {
+  border-end-start-radius: var(--docs-demo-inner-radius);
+  border-end-end-radius: var(--docs-demo-inner-radius);
+}
+
+/* The toolbar: the view and the scheme as two small switches, and the copy
+   button. One band, wrapping on a phone. */
+.docs-explorer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cirth-space-2) var(--cirth-space-3);
+  padding: var(--cirth-space-2) var(--cirth-space-3);
+  border-block-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+}
+
+.docs-explorer-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  inline-size: auto;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 2px;
+  border: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+  border-radius: var(--cirth-border-radius);
+  background: var(--cirth-surface-recessed);
+}
+
+.docs-explorer-switch > label {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+  align-items: center;
+  min-block-size: 2rem;
+  margin: 0;
+  padding: 0 var(--cirth-space-3);
+  border-radius: calc(var(--cirth-border-radius) - 2px);
+  color: var(--cirth-muted-color);
+  font-weight: var(--cirth-font-weight-medium);
+  font-size: var(--cirth-font-size-sm);
+  text-indent: 0;
+  cursor: pointer;
+}
+
+/* The radio stays in the accessibility tree and takes the keyboard; the
+   label is what is seen. */
+.docs-explorer-switch > label > input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The chosen segment: the raised fill and the control edge, which reads
+   3:1 or more against the recessed track in both schemes (WCAG 1.4.11),
+   and the strong ink. */
+.docs-explorer-switch > label:has(> input:checked) {
+  background: var(--cirth-surface-raised);
+  box-shadow: 0 0 0 var(--cirth-border-width) var(--cirth-form-element-border-color);
+  color: var(--cirth-ink-strong);
+}
+
+/* :focus, not :focus-visible: WebKit does not match the latter on a radio
+   reached with the arrow keys, and the ring would vanish there. */
+.docs-explorer-switch > label:has(> input:focus) {
+  outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
+  outline-offset: 1px;
+}
+
+/* In forced colours the chosen segment is the system's selection. */
+@media (forced-colors: active) {
+  .docs-explorer-switch > label:has(> input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.docs-explorer-copy {
+  min-block-size: 2.25rem;
+  margin-block: 0;
+  margin-inline: auto 0;
+  padding: 0 var(--cirth-space-3);
+  border-color: var(--cirth-muted-border-color);
+  background: transparent;
+  color: var(--cirth-ink);
+  font-weight: var(--cirth-font-weight-medium);
+  font-size: var(--cirth-font-size-sm);
+}
+
+.docs-explorer-copy:is(:hover, :focus-visible) {
+  background: var(--cirth-surface-recessed);
+}
+
+/* The scheme switch and the copy button need explorer.js; without it they
+   are not drawn (base.njk marks the root before first paint). */
+:root:not([data-docs-js]) [data-explorer-js] {
+  display: none;
+}
+
+/* The preview: the canvas of its scheme, the ink, and Cirth's own rhythm.
+   A local Light or Dark sets data-theme on it (explorer.js), so Cirth's
+   scheme block re-derives every token here; Auto inherits the site's.
+   Padding goes through --cirth-spacing, so a preset re-times the stage; the
+   prose column's line-height is handed back, because it inherits into the
+   example. */
 .docs-demo-preview {
+  --cirth-surface: var(--cirth-canvas);
   --cirth-line-height: var(--docs-cirth-line-height);
 
   padding: clamp(
@@ -1421,7 +1883,12 @@ pre > button.copy.copied::before {
     2vw,
     calc(var(--cirth-spacing) * 1.5)
   );
+  background-color: var(--cirth-canvas);
+  color: var(--cirth-color);
   line-height: var(--cirth-line-height);
+  /* An example wider than its stage (a .breakout table) never widens the
+     page; a dropdown below the stage still shows whole. */
+  overflow-x: clip;
 }
 
 /* Narrow stage: only the stage's padding grows. */
@@ -1432,64 +1899,74 @@ pre > button.copy.copied::before {
   );
 }
 
-/* Source band: the snippet's full source, expanded ("open") or in a
-   disclosure (eleventy.config.js). */
-.docs-demo-source {
-  border: 0;
-  border-block-start: var(--cirth-border-width) solid
-    var(--cirth-muted-border-color);
-  background: var(--cirth-background-color);
+/* The view switch, without script: Code hides the preview and its note and
+   shows the code; Preview the reverse. Both are in the page, so search and
+   print read them. */
+.docs-explorer:has([data-explorer-view] input[value="code"]:checked)
+  > :is(.docs-demo-preview, .docs-demo-note),
+.docs-explorer:not(:has([data-explorer-view] input[value="code"]:checked))
+  > .docs-demo-source {
+  display: none;
 }
 
-div.docs-demo-source > pre {
-  padding: var(--cirth-space-4);
-  border: 0;
-  border-radius: 0;
-  background-color: transparent;
-}
-
-/* The copy button's fade, in the band's own colour, so a long first line
-   does not run under the button. */
-.docs-demo-source pre {
-  background-image: linear-gradient(
-    to left,
-    var(--cirth-background-color) 0%,
-    var(--cirth-background-color) 40%,
-    transparent 100%
-  );
-}
-
-details.docs-demo-source > summary {
-  padding: var(--cirth-space-3) var(--cirth-space-4);
+/* A still: the response to one request, shown but not operable. The caption
+   names the request; the stage keeps the demo's look. */
+.docs-demo-caption {
+  padding: var(--cirth-space-2) var(--cirth-space-4);
   color: var(--cirth-muted-color);
   font-size: var(--cirth-meta-font-size);
+  font-family: var(--cirth-font-family-mono);
 }
 
-details.docs-demo-source[open] {
-  padding-block-end: 0;
+.docs-demo-still > figcaption.docs-demo-caption {
+  border-block-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
 }
 
-details.docs-demo-source pre {
+/* A live example that has no server to answer it says what using it does
+   here, under its preview: prose, not a request line. */
+.docs-demo-note {
+  margin: 0;
+  border-block-start: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+  font-family: inherit;
+}
+
+/* The code: the snippet's full source on the recessed level, distinct from
+   the canvas above it. */
+.docs-demo-source {
+  background: var(--cirth-surface-recessed);
+}
+
+.docs-demo-source > pre {
+  margin: 0;
   padding: var(--cirth-space-4);
   border: 0;
-  border-block-start: var(--cirth-border-width) solid
-    var(--cirth-muted-border-color);
-  border-radius: 0;
+  border-radius: inherit;
   background-color: transparent;
 }
 
-details.docs-demo-source[open] > summary {
-  margin-bottom: 0;
-  background: transparent;
-}
-
-/* The code scrolls with its own inline padding instead of the pre's. */
-details.docs-demo-source > :not(summary) {
-  padding-inline: 0;
+/* The code scrolls, so it takes focus; its ring is drawn inside the panel,
+   not over the frame's edge or the toolbar's rule. */
+.docs-demo-source > pre:focus-visible {
+  outline-offset: calc(var(--cirth-outline-width) * -1);
 }
 
 .docs-demo-source code {
   padding: 0;
+}
+
+/* On paper both panels print, one after the other, and the toolbar does
+   not. */
+@media print {
+  .docs-explorer-toolbar {
+    display: none;
+  }
+
+  .docs-explorer:has([data-explorer-view] input[value="code"]:checked)
+    > :is(.docs-demo-preview, .docs-demo-note),
+  .docs-explorer:not(:has([data-explorer-view] input[value="code"]:checked))
+    > .docs-demo-source {
+    display: block;
+  }
 }
 
 
@@ -1514,9 +1991,17 @@ details.docs-demo-source > :not(summary) {
   margin-block-start: var(--cirth-space-1);
 }
 
+/* A summary is a block, not a flex row, so min-block-size alone leaves the
+   unused height under the line. The block padding is what is left of the
+   row once the line is laid, split evenly, so one line sits on the row's
+   centre at any font size, zoom or text spacing; a wrapped label grows the
+   row instead. */
 .docs-nav-group > summary {
-  min-block-size: 2.5rem;
-  padding: 0.375rem var(--cirth-space-2) 0.375rem var(--cirth-space-3);
+  --docs-row: 2.5rem;
+
+  min-block-size: var(--docs-row);
+  padding-block: max(0px, calc((var(--docs-row) - 1lh) / 2));
+  padding-inline: var(--cirth-space-3) var(--cirth-space-2);
   border-radius: var(--docs-chrome-radius);
   font-size: var(--docs-index-title-size);
   line-height: var(--cirth-line-height-snug);
@@ -1584,9 +2069,12 @@ details.docs-demo-source > :not(summary) {
 }
 
 .docs-nav-category > details > summary {
-  min-block-size: 2.25rem;
-  padding: 0.375rem var(--cirth-space-2) 0.375rem
-    calc(var(--cirth-space-3) + var(--cirth-space-4));
+  --docs-row: 2.25rem;
+
+  min-block-size: var(--docs-row);
+  padding-block: max(0px, calc((var(--docs-row) - 1lh) / 2));
+  padding-inline: calc(var(--cirth-space-3) + var(--cirth-space-4))
+    var(--cirth-space-2);
   border-radius: var(--docs-chrome-radius);
   color: var(--cirth-muted-color);
   font-size: var(--cirth-font-size-sm);
@@ -1622,6 +2110,15 @@ details.docs-demo-source > :not(summary) {
 .docs-toc nav > ul {
   border-inline-start: var(--cirth-border-width-2) solid
     var(--cirth-muted-border-color);
+}
+
+/* An index group's rail starts where its title's text starts, the
+   summary's inline padding in, so the links read as a tree under the title
+   rather than under the edge of its hover box; their text is 14px further
+   in, and the current link's wash starts at the rail. The outline's rail,
+   on the other side of the page, stays where it is. */
+.docs-nav-group > ul {
+  margin-inline-start: var(--cirth-space-3);
 }
 
 /* Index rows: 40px, and the whole row is the link. */
@@ -1719,9 +2216,12 @@ details.docs-demo-source > :not(summary) {
     margin-bottom: 0;
   }
 
-  /* 44px rows for touch. */
+  /* 44px rows for touch; a summary re-centres its line on the taller row. */
   .docs-mobile-nav .docs-nav-group > summary,
-  .docs-mobile-nav .docs-nav-category > details > summary,
+  .docs-mobile-nav .docs-nav-category > details > summary {
+    --docs-row: 2.75rem;
+  }
+
   .docs-mobile-nav .docs-nav-group a {
     min-block-size: 2.75rem;
   }
@@ -2150,26 +2650,11 @@ details.docs-demo-source > :not(summary) {
 }
 
 /* Breadcrumb in the meta role; the library draws the separator. */
+/* Placement and size only: the trail's roles are the library's
+   (specs/localizable-breadcrumbs.md). */
 .docs-content > .docs-breadcrumb {
   margin-block-end: var(--cirth-space-3);
   font-size: var(--cirth-font-size-sm);
-}
-
-.docs-breadcrumb li {
-  color: var(--cirth-muted-color);
-}
-
-.docs-breadcrumb a {
-  color: var(--cirth-secondary-text);
-}
-
-.docs-breadcrumb a:hover {
-  color: var(--cirth-primary-text);
-  text-decoration: underline;
-}
-
-.docs-breadcrumb [aria-current="page"] {
-  color: var(--cirth-ink);
 }
 
 /* Framework guide page (frameworkGuide in eleventy.config.js): the
@@ -2412,12 +2897,6 @@ fieldset.docs-choice {
   font-size: var(--cirth-font-size-lg);
 }
 
-.docs-showcase-intro > .docs-showcase-note {
-  margin-block-start: var(--cirth-space-4);
-  color: var(--cirth-muted-color);
-  font-size: var(--cirth-font-size-sm);
-}
-
 .docs-hero-actions {
   display: flex;
   align-items: center;
@@ -2433,6 +2912,13 @@ fieldset.docs-choice {
    it; the introduction keeps Cirth's distance above the control. */
 .docs-recipe-width {
   margin-block-end: 0;
+}
+
+.docs-recipe-width > legend {
+  margin-block-end: var(--cirth-space-2);
+  color: var(--cirth-muted-color);
+  font-weight: var(--cirth-font-weight-medium);
+  font-size: var(--cirth-font-size-sm);
 }
 
 .docs-recipe-stage {
@@ -2491,8 +2977,17 @@ fieldset.docs-choice {
   display: none;
 }
 
+/* The catalog's filter: native radios laid in a line that wraps, the
+   legend above them. Layout only; each option is the library's radio. */
 .docs-recipes-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cirth-space-2) var(--cirth-space-5);
   margin-block-end: var(--cirth-space-4);
+}
+
+.docs-recipes-filter > label {
+  margin: 0;
 }
 
 .docs-recipe-section {
@@ -2502,8 +2997,7 @@ fieldset.docs-choice {
 /* Every section lays its cards out in the columns of a full one, so a
    section with one or two recipes does not stretch them across the page.
    The track copies src/layout/_grid.scss with auto-fill instead of
-   auto-fit; keep the two in step. The grids inside the thumbnails are the
-   recipes' own and keep auto-fit. */
+   auto-fit; keep the two in step. */
 .docs-recipe-section > .grid {
   grid-template-columns: repeat(
     auto-fill,
@@ -2533,44 +3027,39 @@ fieldset.docs-choice {
   color: var(--cirth-muted-color);
 }
 
-/* A thumbnail lays the recipe out at two and a half times the card's width
-   and scales it to fit, so it is the recipe as it renders, smaller. */
-.docs-recipe-thumb {
-  --cirth-surface: var(--cirth-surface-recessed);
-  --docs-recipe-preview-height: 12rem;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: start center;
-  block-size: var(--docs-recipe-preview-height);
-  overflow: hidden;
-  background: var(--cirth-surface-recessed);
+/* A catalog card's preview is a picture of the recipe (scripts/capture-
+   recipes.js), in the card's own media anatomy: a figure alone in the
+   header meets the card's edges. The picture of the site's scheme is
+   shown; the other is not drawn, and a lazy image that is not drawn is not
+   fetched. */
+.docs-recipe-card img[data-scheme="dark"] {
+  display: none;
 }
 
-.docs-recipe-thumb > div {
-  inline-size: 250%;
-  max-inline-size: 64rem;
-  padding: var(--cirth-space-6);
-  /* Half the stage minus half the scaled source height (0.4 / 2).
-     Tall recipes start at zero; short ones sit in the stage's centre. */
-  translate: 0 max(0px, calc(var(--docs-recipe-preview-height) / 2 - 20%));
-  transform: scale(0.4);
-  transform-origin: 50% 0;
+:root[data-theme="dark"] .docs-recipe-card img[data-scheme="dark"] {
+  display: block;
 }
 
-/* On a phone the card is too narrow for a desktop layout at 0.4: the recipe
-   is laid out at 1.6 times the stage, a phone's width, and scaled to 0.625,
-   so its type stays large enough to recognise the interface. */
-.docs-recipe-thumb {
-  container-type: inline-size;
+:root[data-theme="dark"] .docs-recipe-card img[data-scheme="light"] {
+  display: none;
 }
 
-@container (width < 20rem) {
-  .docs-recipe-thumb > div {
-    inline-size: 160%;
-    translate: 0 max(0px, calc(var(--docs-recipe-preview-height) / 2 - 31.25%));
-    transform: scale(0.625);
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .docs-recipe-card img[data-scheme="dark"] {
+    display: block;
   }
+
+  :root:not([data-theme]) .docs-recipe-card img[data-scheme="light"] {
+    display: none;
+  }
+}
+
+/* What the previews are and which builds the recipes cover, after the
+   catalog and after the filter, quietly. */
+.docs-recipes-about {
+  margin-block: 0 var(--cirth-space-4);
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-font-size-sm);
 }
 
 .docs-showcase-next {
@@ -2583,22 +3072,6 @@ fieldset.docs-choice {
 
 .docs-showcase-next .docs-hero-actions {
   justify-content: center;
-}
-
-/* Examples: a live, inert frame of one Atlas screen. */
-.docs-example-frame {
-  margin-block: var(--cirth-flow-element);
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-  border-radius: var(--cirth-card-border-radius);
-  overflow: clip;
-}
-
-.docs-example-frame iframe {
-  display: block;
-  width: 100%;
-  height: 32rem;
-  border: 0;
-  background: var(--cirth-background-color);
 }
 
 /* A page kept only to forward an old address. */

@@ -10,7 +10,7 @@ regions of a document. Browsers and assistive technologies use these semantic
 elements for navigation. Cirth adds spacing and, in the classless build, a
 content measure.
 
-{% demo "landmarks", "open" %}
+{% demo "landmarks" %}
 
 In a page, `header`, `main` and `footer` are direct children of `<body>`;
 the example shows the same three inside this page's own content.

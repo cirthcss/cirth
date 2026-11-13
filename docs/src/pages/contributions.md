@@ -105,6 +105,26 @@ and behavior test with the implementation.
 
 Edit current pages under `docs/src/pages/`. Put live-example markup in
 `docs/src/content/demos/` so the preview and copyable source stay aligned.
+`{% raw %}{% demo "name" %}{% endraw %}` renders it in the demo explorer: a toolbar to switch
+between the preview and the code, to try the example in the other colour
+scheme and to copy it, the preview on the page canvas and the code below
+it. Every id in a snippet must be unique on its page; the build refuses a
+duplicate. The explorer's script is `docs/public/explorer.js`; the switch
+between preview and code works without it.
+
+The Recipes catalog shows a picture of each ready recipe, taken from its
+standalone render in the default theme. After changing a recipe's snippet,
+its `preview` settings in `docs/src/_data/recipes.js` or anything in
+`src/`, rebuild the docs and take the pictures again:
+
+```sh
+npm run docs:build
+npm run docs:recipe-previews            # or: npm run docs:recipe-previews -- pricing
+```
+
+`tests/docs-recipes.spec.js` compares each picture's recorded snippet and
+stylesheet with the current ones and fails on a stale preview. Look at the
+new pictures before committing them.
 
 Each topic has one authoritative page. Other pages should provide only the
 context needed there and link to the owner. Keep migration-only information

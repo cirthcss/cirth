@@ -96,6 +96,7 @@
 		"docs:dev": "npm run dev --",
 		"docs:build": "npm run docs:assets && eleventy --config=docs/eleventy.config.js && node scripts/check-doc-links.js",
 		"docs:brand-assets": "node scripts/build-brand.js && node scripts/capture-brand-assets.js",
+		"docs:recipe-previews": "node scripts/capture-recipes.js",
 		"check:tree-noise": "node scripts/check-tree-noise.js"
 	},
 	"devDependencies": {

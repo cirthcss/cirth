@@ -6,25 +6,24 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 ---
 {#- A showcase, not a documentation page: no sidebar, no pager. Sections
     follow the component a recipe is built around; the context filter is a
-    radio group and :has() rules in style.css, so it needs no script.
+    radio group and :has() rules in style.css, so it needs no script. A
+    card's preview is a picture per scheme (scripts/capture-recipes.js).
     tests/docs-recipes.spec.js checks every context, so a context added to
     the data without its rules fails there. -#}
 <main id="main-content" class="container docs-showcase-page" data-pagefind-body>
 	<header class="docs-showcase-intro">
 		<h1>Recipes</h1>
 		<p>
-			Pieces of interfaces built from the elements documented on this site
-			and nothing else: no recipe adds a stylesheet of its own. Copy one
-			whole and keep it as it is.
-		</p>
-		<p class="docs-showcase-note">
-			Every recipe works in the default and scoped builds, in every preset,
-			light and dark. Recipes use classes, so the classless builds are not
-			covered.
+			Pieces of interfaces built from Cirth's documented elements and nothing
+			else. Pick one by what you are building, open it, and copy it whole.
 		</p>
 	</header>
 
-	<fieldset class="segmented docs-recipes-filter">
+	{#- Plain radios in a line that wraps: five options as a segmented
+	    control fall into a column on a phone, a 248px block before the
+	    first recipe. The segmented contract is right for that; a catalog
+	    filter wants the options at a glance. -#}
+	<fieldset class="docs-recipes-filter">
 		<legend>Show recipes for</legend>
 		<label><input type="radio" name="recipe-context" value="all" checked> All</label>
 		{% for context in recipes.contexts %}
@@ -37,7 +36,7 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 			<header>
 				<h2 id="{{ section.id }}-title">{{ section.title }}</h2>
 				<p>
-					{{ section.recipes.length }} {{ "recipe" if section.recipes.length == 1 else "recipes" }}
+					{{ section.recipes.length }} {{ "recipe" if section.recipes.length == 1 else "recipes" }} in all
 					· <a href="{{ section.doc }}">{{ section.title }} reference</a>
 				</p>
 			</header>
@@ -45,7 +44,12 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 				{% for recipe in section.recipes %}
 					<article class="docs-recipe-card" data-recipe="{{ recipe.slug }}" data-contexts="{{ recipe.contexts | join(' ') }}">
 						{% if recipe.status == "ready" %}
-							<header>{% demo recipe.demo, "thumb" %}</header>
+							<header>
+								<figure>
+									<img data-scheme="light" src="/images/recipes/previews/{{ recipe.slug }}-light.webp" alt="{{ recipe.preview.alt }}" width="800" height="500" loading="lazy" decoding="async">
+									<img data-scheme="dark" src="/images/recipes/previews/{{ recipe.slug }}-dark.webp" alt="{{ recipe.preview.alt }}" width="800" height="500" loading="lazy" decoding="async">
+								</figure>
+							</header>
 						{% endif %}
 						{% if recipe.status == "ready" %}
 							<h3><a class="contrast" href="/recipes/{{ recipe.slug }}/">{{ recipe.title }}</a></h3>
@@ -60,4 +64,11 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 			</div>
 		</section>
 	{% endfor %}
+
+	<p class="docs-recipes-about">
+		The pictures show each recipe in the default theme; open one to try it
+		live, at any width and in every preset. Every recipe works in the
+		default and scoped builds, in every preset, light and dark. Recipes use
+		classes, so the classless builds are not covered.
+	</p>
 </main>

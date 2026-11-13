@@ -39,12 +39,24 @@ const sidebar = [
 			{ text: "Framework guides", link: "/framework-guides", items: frameworks },
 		],
 	},
+	// What the visual system is made of, shown with its tokens; Customization,
+	// next, is how to change it. Colors keeps its URL.
+	{
+		text: "Foundations",
+		items: [
+			{ text: "Overview", link: "/foundations/" },
+			{ text: "Color and surfaces", link: "/colors" },
+			{ text: "Typography", link: "/foundations/typography" },
+			{ text: "Spacing and layout", link: "/foundations/spacing" },
+			{ text: "Borders and radii", link: "/foundations/borders" },
+			{ text: "Depth and motion", link: "/foundations/depth-and-motion" },
+		],
+	},
 	{
 		text: "Customization",
 		items: [
 			{ text: "Overview", link: "/customization" },
 			{ text: "Token reference", link: "/tokens" },
-			{ text: "Colors", link: "/colors" },
 			{ text: "Themes", link: "/themes" },
 			{ text: "Presets", link: "/presets" },
 		],
@@ -58,6 +70,7 @@ const sidebar = [
 			{ text: "Section", link: "/layout/section" },
 			{ text: "Grid", link: "/layout/grid" },
 			{ text: "Row", link: "/layout/row" },
+			{ text: "Actions", link: "/layout/actions" },
 			{ text: "Overflow auto", link: "/layout/overflow-auto" },
 		],
 	},
@@ -95,15 +108,31 @@ const sidebar = [
 		text: "Components",
 		items: [
 			{ text: "Accordion", link: "/components/accordion" },
+			{ text: "Badge", link: "/components/badge" },
 			{ text: "Card", link: "/components/card" },
 			{ text: "Dropdown", link: "/components/dropdown" },
 			{ text: "Group", link: "/components/group" },
 			{ text: "Loading", link: "/components/loading" },
+			{ text: "Messages", link: "/components/notice" },
 			{ text: "Meter", link: "/components/meter" },
 			{ text: "Modal", link: "/components/modal" },
 			{ text: "Nav", link: "/components/nav" },
 			{ text: "Popover", link: "/components/popover" },
 			{ text: "Progress", link: "/components/progress" },
+		],
+	},
+	// Tasks rather than parts: when to compose which components, and what
+	// the browser, Cirth and the application each do. Recipes is the
+	// catalogue of copyable pieces.
+	{
+		text: "Patterns",
+		items: [
+			{ text: "Overview", link: "/patterns/" },
+			{ text: "Form errors", link: "/patterns/form-errors" },
+			{ text: "Filter, sort and paginate a table", link: "/patterns/data-table" },
+			{ text: "Report an outcome", link: "/patterns/outcomes" },
+			{ text: "Empty, no results, failed to load", link: "/patterns/empty-states" },
+			{ text: "Confirm a destructive action", link: "/patterns/destructive-action" },
 		],
 	},
 	{

@@ -827,10 +827,9 @@ test("the three facts are a section of their own: a heading, its argument and th
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto(`${origin}/`, { waitUntil: "networkidle" });
 
-	// After the hero and the finished interface, before the story, named by
-	// a visible heading.
+	// After the hero, before the story, named by a visible heading.
 	const order = await page.locator("main > section").evaluateAll((sections) => sections.map((section) => section.className.split(" ")[0]));
-	expect(order.slice(0, 4)).toEqual(["docs-hero", "docs-home-example", "docs-facts-section", "docs-story"]);
+	expect(order.slice(0, 3)).toEqual(["docs-hero", "docs-facts-section", "docs-story"]);
 	const section = page.locator(".docs-facts-section");
 	await expect(section).toHaveAttribute("aria-labelledby", "facts-title");
 	await expect(section.locator("h2#facts-title")).toHaveText("One stylesheet. Three facts.");
@@ -1711,8 +1710,8 @@ test("the home page states its argument in one heading outline", async ({
 		).toBeLessThanOrEqual(1);
 	}
 
-	// Nine sections, in order: the claim and its proof, a finished
-	// interface built with it, the figures that follow from it, what the browser does and what Cirth adds, the markup measured against a
+	// Eight sections, in order: the claim and its proof, the figures that
+	// follow from it, what the browser does and what Cirth adds, the markup measured against a
 	// utility-first version of it, a theme of the reader's own, the
 	// presets, the stacks, and the close.
 	const sections = await page
@@ -1720,7 +1719,6 @@ test("the home page states its argument in one heading outline", async ({
 		.evaluateAll((items) => items.map((item) => item.className.split(" ")[0]));
 	expect(sections).toEqual([
 		"docs-hero",
-		"docs-home-example",
 		"docs-facts-section",
 		"docs-story",
 		"docs-bench",
@@ -1732,7 +1730,6 @@ test("the home page states its argument in one heading outline", async ({
 	expect(
 		await page.locator("main > section h2[id]").evaluateAll((headings) => headings.map((heading) => heading.textContent?.trim())),
 	).toEqual([
-		"A finished interface, in plain HTML",
 		"One stylesheet. Three facts.",
 		"Built on HTML, not around it.",
 		"Less markup to maintain.",
@@ -2034,41 +2031,43 @@ test("no shell chapter rule or margin lands on a heading inside a live example",
 // A <pre> inside a preview is the example, and the copy affordance is
 // chrome: the shell's positioning context, its fade and its injected button
 // used to be painted onto the one demo on the site that renders a code
-// block. The listing under that demo keeps its button, because that
-// listing is the shell's.
+// block. A demo's code panel is copied from its explorer's toolbar, so it
+// has no button of its own either; a listing the shell owns, outside any
+// demo, keeps all three.
 test("the shell's code-block chrome stops at the edge of a live example", async ({
 	page,
 }) => {
 	await page.goto(`${origin}/content/code/`);
 
-	const inside = await page.evaluate(() => {
-		const block = /** @type {HTMLElement} */ (
-			document.querySelector(".docs-demo-preview pre")
-		);
-		const style = getComputedStyle(block);
+	const blocks = await page.evaluate(() => {
+		/** @param {string} selector */
+		const read = (selector) => {
+			const block = /** @type {HTMLElement} */ (document.querySelector(selector));
+			const style = getComputedStyle(block);
+			return {
+				position: style.position,
+				backgroundImage: style.backgroundImage,
+				buttons: block.querySelectorAll("button.copy").length,
+			};
+		};
+		const figure = /** @type {HTMLElement} */ (document.querySelector(".docs-demo-source")?.closest("figure"));
 		return {
-			position: style.position,
-			backgroundImage: style.backgroundImage,
-			buttons: block.querySelectorAll("button.copy").length,
+			inside: read(".docs-demo-preview pre"),
+			panel: read(".docs-demo-source pre"),
+			toolbarCopies: figure.querySelectorAll(".docs-explorer-toolbar [data-explorer-copy]").length,
 		};
 	});
-	expect(inside.position).toBe("static");
-	expect(inside.backgroundImage).toBe("none");
-	expect(inside.buttons).toBe(0);
-
-	// And the shell's own listing still has all three.
-	const shellBlock = await page.evaluate(() => {
-		const block = /** @type {HTMLElement} */ (
-			document.querySelector(".docs-demo-source pre")
-		);
-		const style = getComputedStyle(block);
-		return {
-			position: style.position,
-			buttons: block.querySelectorAll("button.copy").length,
-		};
+	// The Code page has no listing of its own; Customization does.
+	await page.goto(`${origin}/customization/`);
+	const shell = await page.evaluate(() => {
+		const block = /** @type {HTMLElement} */ (document.querySelector("pre:not(.docs-demo *)"));
+		return { position: getComputedStyle(block).position, buttons: block.querySelectorAll("button.copy").length };
 	});
-	expect(shellBlock.position).toBe("relative");
-	expect(shellBlock.buttons).toBe(1);
+	expect(blocks.inside).toEqual({ position: "static", backgroundImage: "none", buttons: 0 });
+	expect(blocks.panel.buttons).toBe(0);
+	expect(blocks.panel.backgroundImage).toBe("none");
+	expect(blocks.toolbarCopies).toBe(1);
+	expect(shell).toEqual({ position: "relative", buttons: 1 });
 });
 
 // --- The shell consumes the library's own contracts ---------------------
@@ -2157,8 +2156,8 @@ test("every stacked nav in the shell paints inside its own container", async ({
 	await page.waitForTimeout(300);
 	await assertContained(
 		"drawer",
-		".docs-drawer > article > nav",
-		".docs-drawer > article > nav a",
+		".docs-drawer > section > nav",
+		".docs-drawer > section > nav a",
 	);
 });
 
@@ -2197,7 +2196,7 @@ test("the sidebar rail is a visible edge inside its aside", async ({ page }) => 
 });
 
 // The flush card, dogfooded. The hero's Source panel and both overlay
-// panels are <article>s with the card's knobs moved, not hand-restated card
+// panels are section cards with the card's knobs moved, not hand-restated card
 // contracts, so the frame, the radius, the surface and the header's bleed
 // to the card's edges all arrive from components/_card.scss.
 test("the shell's flush panels are cards with their knobs moved", async ({
@@ -2237,7 +2236,7 @@ test("the shell's flush panels are cards with their knobs moved", async ({
 		trigger.click();
 	});
 	await page.waitForTimeout(400);
-	const search = await readPanel(".docs-search-dialog > article");
+	const search = await readPanel(".docs-search-dialog > section");
 	expect(search.horizontal).toBe("0");
 	expect(search.vertical).toBe("0");
 	expect(search.padding).toBe("0px");
@@ -2389,5 +2388,66 @@ test("each framework guide opens on its project's card, then its h1, and reads a
 		await expect(page.locator(".docs-content > .docs-guide-summary")).toHaveText(
 			new RegExp(`^(Two|Three|Four|Five|Six) steps: `),
 		);
+	}
+});
+
+// The token reference on a phone: every name in the inventory on at most
+// two lines and no table scrolling, with the table's parts still table
+// parts. The Kind column folds to nothing below 40rem and stays a column
+// for assistive technology; the kind shows under the name instead.
+test("token names fit two lines at 390px, and the tables stay tables", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`${origin}/tokens/`, { waitUntil: "networkidle" });
+	const result = await page.evaluate(() => {
+		const inventory = /** @type {HTMLElement} */ (document.getElementById("complete-property-inventory"));
+		const after = (/** @type {Element} */ element) => Boolean(inventory.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+		const tables = [...document.querySelectorAll(".docs-table-scroll > table")].filter(after);
+		const names = [...document.querySelectorAll(".docs-table-scroll tbody td:first-child > code")].filter(after);
+		/** @param {Element} element */
+		const lines = (element) => {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			return new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size;
+		};
+		const kind = /** @type {HTMLElement} */ (tables[0].querySelector("tbody td:first-child .docs-token-kind"));
+		return {
+			names: names.length,
+			overTwo: names.filter((name) => lines(name) > 2).map((name) => name.textContent),
+			scrolling: tables.filter((table) => /** @type {HTMLElement} */ (table.parentElement).scrollWidth > /** @type {HTMLElement} */ (table.parentElement).clientWidth + 1).length,
+			displays: [...new Set(tables.flatMap((table) => [table, ...table.querySelectorAll("thead, tbody, tr, th, td")].map((part) => `${part.tagName}:${getComputedStyle(part).display}`)))].sort(),
+			columns: tables.map((table) => table.querySelectorAll("thead th").length),
+			kindShown: kind ? kind.getClientRects().length > 0 && kind.getAttribute("aria-hidden") === "true" : false,
+			kindText: kind?.textContent ?? null,
+			kindCell: tables[0].querySelector("tbody td:nth-child(2)")?.textContent?.trim(),
+			// The folded column keeps its text at its own size, only clipped.
+			kindCellSize: Number.parseFloat(getComputedStyle(/** @type {HTMLElement} */ (tables[0].querySelector("tbody td:nth-child(2)"))).fontSize),
+		};
+	});
+	expect(result.names).toBeGreaterThan(200);
+	expect(result.overTwo, "names on three lines or more").toEqual([]);
+	expect(result.scrolling, "token tables that scroll").toBe(0);
+	expect(result.displays).toEqual(["TABLE:table", "TBODY:table-row-group", "TD:table-cell", "TH:table-cell", "THEAD:table-header-group", "TR:table-row"]);
+	expect(new Set(result.columns), "three columns, Kind included").toEqual(new Set([3]));
+	expect(result.kindShown, "the kind under the name, hidden from assistive technology").toBe(true);
+	expect(result.kindText).toBe(`Kind: ${result.kindCell}`);
+	expect(result.kindCellSize, "the folded Kind cell's text keeps its size").toBeGreaterThan(10);
+});
+
+// The folded column, as assistive technology gets it: Chromium's own
+// accessibility tree still has a Kind column header and a cell per row
+// with the kind as its text. WebKit and VoiceOver are not inspected here.
+test("the folded Kind column is still in Chromium's accessibility tree", async ({ page, browserName }) => {
+	test.skip(browserName !== "chromium", "The accessibility tree is read through the Chrome DevTools Protocol");
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`${origin}/tokens/`, { waitUntil: "networkidle" });
+	const session = await page.context().newCDPSession(page);
+	const { nodes } = await session.send("Accessibility.getFullAXTree");
+	/** @param {string} role */
+	const named = (role) => nodes.filter((node) => !node.ignored && node.role?.value === role).map((node) => String(node.name?.value ?? "").trim());
+	const headers = named("columnheader");
+	const cells = named("cell");
+	expect(headers.filter((name) => name === "Kind").length, "Kind headers, one per token table").toBeGreaterThanOrEqual(9);
+	for (const kind of ["input", "derived", "role", "slot", "scale"]) {
+		expect(cells, `a ${kind} cell`).toContain(kind);
 	}
 });

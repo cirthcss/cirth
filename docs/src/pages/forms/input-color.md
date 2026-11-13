@@ -8,7 +8,7 @@ description: Use the browser's native colour input with Cirth field styling and 
 Use `input type="color"` when a person should choose a colour with the
 platform picker.
 
-{% demo "input-color", "open" %}
+{% demo "input-color" %}
 
 `value` provides the initial colour and is submitted as a colour string. The
 exact picker interface depends on the browser and operating system.

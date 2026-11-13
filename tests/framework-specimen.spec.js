@@ -115,7 +115,7 @@ for (const specimen of specimens) {
 			.locator('input[name="owner"]')
 			.evaluate((field) => {
 				const style = getComputedStyle(field);
-				const card = document.querySelector("article");
+				const card = field.closest(".card, article");
 				return {
 					bottom: style.borderBottomWidth,
 					cardRadius: Number.parseFloat(
@@ -138,7 +138,7 @@ for (const specimen of specimens) {
 		}
 
 		const buttonGeometry = await page
-			.getByRole("button", { name: "Approve selected" })
+			.getByRole("button", { name: "Approve RQ-184" })
 			.evaluate((button) => {
 				const style = getComputedStyle(button);
 				return {
@@ -339,7 +339,7 @@ test("presets change the dialect, not the grammar", async ({ page }) => {
 		values.push(
 			await page.locator('input[name="owner"]').evaluate((field) => {
 				const style = getComputedStyle(field);
-				const card = document.querySelector("article");
+				const card = field.closest(".card, article");
 				// A button in the page body, not the one in the <nav>: a nav
 				// opts its controls down to a compact 40px band on purpose
 				// (components/_nav.scss), and asserting the 44px floor

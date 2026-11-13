@@ -8,7 +8,7 @@ description: Join related Cirth form controls and buttons into one visual group 
 Use a group when related controls should read as one joined row, such as an
 email field with its submit button.
 
-{% demo "group", "open" %}
+{% demo "group" %}
 
 `role="group"` tells assistive technology that the controls are related.
 `aria-labelledby` points to the `id` of the text that names that group. It
@@ -26,7 +26,7 @@ the component-exclusion boundary.
 `role="search"` creates a search landmark. Cirth uses it as a group trigger in
 every build.
 
-{% demo "group-search", "open" %}
+{% demo "group-search" %}
 
 Use an accessible name such as `aria-label` when the page has more than one
 search landmark. The visually hidden label still names the field itself.

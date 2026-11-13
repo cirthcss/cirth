@@ -20,6 +20,12 @@ A CSS custom property is a named value whose name begins with `--`. Cirth
 reads `--cirth-*` properties throughout its rules. Changing a high-level
 input such as `--cirth-primary` updates the values derived from it.
 
+To see what a token paints before you change it, start from
+[Foundations](/foundations/): each area shows its roles with a sample,
+their meaning and their value in the scheme and preset you have chosen.
+This page is about where to put the override and how it reaches the
+components.
+
 {% demo "customization" %}
 
 ## Put overrides in the right place
@@ -74,9 +80,9 @@ related states. Status inputs feed validation and status roles.
 Derived tokens are calculated from another token:
 
 ```css
---cirth-primary-active: color-mix(
+--cirth-primary-surface-active: color-mix(
   in oklch,
-  var(--cirth-primary) 83.5%,
+  var(--cirth-primary) 91.7%,
   black
 );
 ```

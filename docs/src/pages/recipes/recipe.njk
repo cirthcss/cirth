@@ -32,11 +32,15 @@ eleventyComputed:
 		<p>{{ recipe.summary }}</p>
 	</header>
 
-	<fieldset class="segmented docs-recipe-width">
+	{#- The same quiet switch as the explorer's toolbar below it: a page
+	    control, not part of the recipe. -#}
+	<fieldset class="docs-recipe-width">
 		<legend>Preview width</legend>
-		<label><input type="radio" name="recipe-width" value="narrow"> Narrow</label>
-		<label><input type="radio" name="recipe-width" value="medium"> Medium</label>
-		<label><input type="radio" name="recipe-width" value="wide" checked> Wide</label>
+		<div class="docs-explorer-switch">
+			<label><input type="radio" name="recipe-width" value="narrow"> Narrow</label>
+			<label><input type="radio" name="recipe-width" value="medium"> Medium</label>
+			<label><input type="radio" name="recipe-width" value="wide" checked> Wide</label>
+		</div>
 	</fieldset>
 
 	<div class="docs-recipe-stage">

@@ -9,7 +9,7 @@ Use `select` when a form value must come from a known list. The browser opens
 the list and provides its keyboard, touch and platform-specific picker
 behavior. Cirth makes the closed control match adjacent fields.
 
-{% demo "forms-select", "open" %}
+{% demo "forms-select" %}
 
 Each `option` has a visible label and a submitted `value`. If `value` is
 omitted, the option text is submitted. `optgroup` gives a labelled visual group

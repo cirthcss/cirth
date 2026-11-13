@@ -29,6 +29,10 @@
 		{#- Page-specific stylesheets, loaded after the shared shell. -#}
 		{% for sheet in stylesheets %}<link rel="stylesheet" href="/styles/{{ sheet }}" />{% endfor %}
 		<script>
+			// Script runs: the demo explorer's script-only controls are drawn
+			// from the first paint (style.css), so nothing shifts when they work.
+			document.documentElement.setAttribute("data-docs-js", "");
+
 			// Set data-theme before first paint to avoid a light-mode flash.
 			(function () {
 				var stored = localStorage.getItem("cirth-theme");
@@ -70,6 +74,10 @@
 		{% include "site-footer.njk" %}
 		{% include "search-dialog.njk" %}
 		<div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-copy-status></div>
+		{%- if tokenTools %}
+		<script type="module" src="/tokens.js"></script>
+		{%- endif %}
+		<script type="module" src="/explorer.js"></script>
 		<script>
 			// A copy button for every code block the shell owns, announced in
 			// the live region above. It copies what is on screen (innerText),
@@ -83,9 +91,10 @@
 				});
 			};
 
-			// A <pre> inside a live example is part of the example: no button.
+			// A <pre> inside a live example is part of the example, and a demo's
+			// code is copied from its explorer's toolbar: no button for either.
 			for (const pre of document.querySelectorAll("pre")) {
-				if (pre.closest(".docs-demo-preview")) continue;
+				if (pre.closest(".docs-demo")) continue;
 				if (pre.querySelector(":scope > button.copy")) continue;
 				const code = pre.querySelector("code");
 				if (!code?.textContent) continue;

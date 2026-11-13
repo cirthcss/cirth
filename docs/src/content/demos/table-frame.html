@@ -1,0 +1,63 @@
+<div class="table-frame">
+  <div>
+    <hgroup>
+      <h3 id="deployments-title">Deployments</h3>
+      <p>Every release of the last seven days, newest first.</p>
+    </hgroup>
+    <search>
+      <form method="get">
+        <label for="deployments-state">State</label>
+        <div class="group">
+          <select id="deployments-state" name="state">
+            <option value="">All states</option>
+            <option value="live">Live</option>
+            <option value="rolled-back">Rolled back</option>
+          </select>
+          <button type="submit" class="secondary">Filter</button>
+        </div>
+      </form>
+    </search>
+  </div>
+  <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="deployments-title">
+    <table aria-labelledby="deployments-title">
+      <thead>
+        <tr>
+          <th scope="col">Service</th>
+          <th scope="col">State</th>
+          <th scope="col" class="numeric">Duration</th>
+          <th scope="col" class="numeric">Errors</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><a href="#">checkout-api</a></th>
+          <td><span class="badge success">Live</span></td>
+          <td class="numeric">3 min 12 s</td>
+          <td class="numeric">0</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="#">billing-worker</a></th>
+          <td><span class="badge error">Rolled back</span></td>
+          <td class="numeric">2 min 05 s</td>
+          <td class="numeric">1,284</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="#">notifications</a></th>
+          <td><span class="badge secondary">Canary</span></td>
+          <td class="numeric">1 min 57 s</td>
+          <td class="numeric">7</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <p>Page 1 of 2</p>
+    <nav aria-label="Deployments pages">
+      <ul>
+        <li><a href="?page=1" aria-current="page">1</a></li>
+        <li><a href="?page=2">2</a></li>
+        <li><a href="?page=2">Next</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>

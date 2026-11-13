@@ -12,6 +12,7 @@ const { brotliSize, gzipSize } = require("../scripts/lib/compressed-size");
 const { listPresetNames, presetLabel } = require("../scripts/lib/presets");
 const { docsPathPrefix } = require("../scripts/lib/docs-site");
 const { measuredTheme } = require("../scripts/lib/measured-theme");
+const { tokenReference } = require("../scripts/lib/token-reference");
 // Brand data comes from the generators. A running dev server reloads this
 // file but keeps required modules cached, so they are dropped first.
 for (const id of ["../scripts/build-brand", "../scripts/lib/brand-mark"]) {
@@ -242,6 +243,43 @@ module.exports = (eleventyConfig) => {
 	// Theme measurements from dist/tokens for the Brand and Colors pages; null
 	// without a build, where the pages print token names only.
 	eleventyConfig.addGlobalData("measured", measuredTheme(path.join(docsRoot, "..")));
+
+	// The Token reference and the Foundations pages: each token's default in
+	// both schemes from dist/tokens, and the partials of src/ that read it.
+	// Without a build the values are absent and the pages say so.
+	const tokens = tokenReference(path.join(docsRoot, ".."));
+	eleventyConfig.addGlobalData("tokenValuesMeasured", tokens.measured);
+	// A token name that may break after a hyphen instead of anywhere, so a
+	// long name wraps at a word, plus the parts of the library that read it.
+	// Given the row's kind, it repeats it under the name for a phone, where
+	// style.css folds the Kind column; the column stays in the table for
+	// assistive technology, so the copy is hidden from it.
+	eleventyConfig.addFilter("tokenName", (/** @type {string} */ token, /** @type {string} */ kind = "") => {
+		const { readers } = tokens.lookup(token);
+		const name = escapeHtml(token).replace(/(?<=[a-z0-9])-/g, "-<wbr>");
+		const kindCopy = kind ? `<small class="docs-token-kind" aria-hidden="true">Kind: ${escapeHtml(kind)}</small>` : "";
+		const readBy = readers.length ? `<small class="docs-token-readers">Read by ${readers.map((reader) => escapeHtml(reader.label)).join(", ")}</small>` : "";
+		return `<code>${name}</code>${kindCopy}${readBy}`;
+	});
+	// The default value, light · dark when the schemes differ, with a live
+	// swatch for a colour: the swatch paints the token itself, so it shows
+	// the scheme and preset chosen in the header.
+	eleventyConfig.addFilter("tokenValue", (/** @type {string} */ token) => {
+		const entry = tokens.lookup(token);
+		if (!entry.measured) return "";
+		if (!entry.light || !entry.dark || (!entry.light.value && !entry.light.css && !entry.light.alias)) {
+			return entry.declared ? "" : "<small>Set per element</small>";
+		}
+		/** @param {{ value: string | null, css: string | null }} side */
+		const text = (side) => side.value ?? (side.css && side.css.length <= 48 ? side.css : side.css ? "a calc() expression" : "");
+		const light = text(entry.light);
+		const dark = text(entry.dark);
+		const isColor = /^#/.test(entry.light.value ?? "");
+		const swatch = isColor ? `<span class="docs-token-swatch" style="background: var(${escapeHtml(token)})" aria-hidden="true"></span>` : "";
+		const values = light === dark ? `<code>${escapeHtml(light)}</code>` : `<code>${escapeHtml(light)}</code> · <code>${escapeHtml(dark)}</code>`;
+		const follows = entry.light.alias ? `<small class="docs-token-readers">Follows <code>--cirth-${escapeHtml(entry.light.alias)}</code></small>` : "";
+		return `${swatch}${values}${follows}`;
+	});
 	// The scale steps the brand files are painted with.
 	eleventyConfig.addGlobalData("brandMark", brand.palette());
 	// The icons' URLs, each with a hash of the file's content. Browsers keep
@@ -356,48 +394,105 @@ module.exports = (eleventyConfig) => {
 		}
 		return fs.readFileSync(file, "utf8").trim();
 	};
-	const buildDemo = (src, options = "") => {
+	// A live example with a form, or with links that only change the query,
+	// reloads this page (or posts to it) when used and looks as if it worked:
+	// there is no server here to answer it. Such an example says so in a
+	// note under its preview; a dialog's form works as it is, and a still
+	// is not operable and needs none.
+	/** @param {string} attributes @param {string} name */
+	const attribute = (attributes, name) => {
+		const match = attributes.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
+		return match ? (match[1] ?? match[2] ?? match[3] ?? "") : null;
+	};
+	/** @param {string} html */
+	const demoNote = (html) => {
+		const methods = [...html.matchAll(/<form\b([^>]*)>/gi)]
+			.map(([, attributes]) => (attribute(attributes, "method") ?? "get").toLowerCase())
+			.filter((method) => method !== "dialog");
+		const posts = methods.includes("post") || /<(?:button|input)\b[^>]*\sformmethod\s*=\s*["']?post/i.test(html);
+		const queryLinks = [...html.matchAll(/<a\b([^>]*)>/gi)].some(([, attributes]) => (attribute(attributes, "href") ?? "").startsWith("?"));
+		if (posts) return "This site has no server: the form posts to this page, which cannot take it, so nothing is saved.";
+		if (methods.length && queryLinks) return "This site has no server: the form and the page links reload this page with their query in the address, and nothing else changes.";
+		if (methods.length) return "This site has no server: submitting the form reloads this page with its values in the address, and nothing else changes.";
+		if (queryLinks) return "This site has no server: the page links reload this page with their query in the address, and nothing else changes.";
+		return "";
+	};
+	// A demo is an explorer (docs/demo-explorer-design.md): a toolbar to see
+	// the example or its code, to try it in the other colour scheme and to
+	// copy it; the preview on the page's own canvas; the code on the recessed
+	// level. Preview, code and copy are the same snippet. The view switch is
+	// radios that style.css follows with :has(), so it works without script;
+	// the scheme switch and the copy button need explorer.js and are hidden
+	// until it runs. `index` keeps the radio names unique on the page.
+	const buildDemo = (src, options = "", index = 1) => {
 		const html = readSnippet(src);
-		const flags = new Set(options.split(" ").filter(Boolean));
+		const [flagList, encodedCaption = ""] = options.split("|");
+		const caption = decodeURIComponent(encodedCaption);
+		const flags = new Set(flagList.split(" ").filter(Boolean));
 		for (const flag of flags) {
-			if (!["narrow", "open", "thumb"].includes(flag)) throw new Error(`[demo] ${src}: unknown option "${flag}"`);
+			if (!["narrow", "still"].includes(flag)) throw new Error(`[demo] ${src}: unknown option "${flag}"`);
 		}
-		// A thumbnail is a picture of the result: the real markup, scaled down
-		// by style.css, out of the tab order and the accessibility tree, and
-		// with no source band.
-		if (flags.has("thumb")) {
-			return `<div class="docs-recipe-thumb" inert aria-hidden="true"><div>${html}</div></div>`;
-		}
+		if (flags.has("still") && !caption) throw new Error(`[demo] ${src}: a still needs a caption naming the request it shows`);
 		const frameClass = flags.has("narrow") ? " docs-demo-narrow" : "";
-		// The source band always prints the snippet the preview renders, so
-		// copying it reproduces the preview. "open" shows it expanded.
+		// The code panel always prints the snippet the preview renders, so
+		// copying it reproduces the preview.
 		const code = `<pre tabindex="0"><code class="hljs language-html">${
 			hljs.highlight(html, { language: "html", ignoreIllegals: true }).value
 		}</code></pre>`;
-		const source = flags.has("open")
-			? `<div class="docs-demo-source">${code}</div>`
-			: `<details class="docs-demo-source">\n<summary>HTML</summary>\n${code}\n</details>`;
-		return `<figure class="docs-demo${frameClass}">
-<div class="docs-demo-preview">${html}</div>
-${source}
+		const name = `docs-ex-${index}`;
+		const radio = (group, value, label, checked) =>
+			`<label><input type="radio" name="${name}-${group}" value="${value}"${checked ? " checked" : ""}> ${label}</label>`;
+		const toolbar = `<div class="docs-explorer-toolbar">
+<fieldset class="docs-explorer-switch" data-explorer-view><legend class="sr-only">View</legend>${radio("view", "preview", "Preview", true)}${radio("view", "code", "Code", false)}</fieldset>
+<fieldset class="docs-explorer-switch" data-explorer-scheme data-explorer-js><legend class="sr-only">Example colour scheme</legend>${radio("scheme", "auto", "Auto", true)}${radio("scheme", "light", "Light", false)}${radio("scheme", "dark", "Dark", false)}</fieldset>
+<button type="button" class="docs-explorer-copy" data-explorer-copy data-explorer-js><span data-explorer-copy-label>Copy</span><span class="sr-only"> code</span></button>
+</div>`;
+		// A still is the page as the server returns it for one request: the
+		// real markup, shown but not operable, because this site has no server
+		// to answer it. The caption names the request.
+		const still = flags.has("still");
+		const note = still ? "" : demoNote(html);
+		return `<figure class="docs-demo docs-explorer${frameClass}${still ? " docs-demo-still" : ""}" data-explorer>
+${still ? `<figcaption class="docs-demo-caption">${escapeHtml(caption)}</figcaption>\n` : ""}${toolbar}
+<div class="docs-demo-preview"${still ? " inert" : ""}>${html}</div>
+${note ? `<p class="docs-demo-caption docs-demo-note">${escapeHtml(note)}</p>\n` : ""}<div class="docs-demo-source">${code}</div>
 </figure><!--cirth-demo-end:${src}-->`;
+	};
+
+	// Every id a snippet declares is unique on the page it is shown on: two
+	// demos, or a demo and the page, that share one would break a label, a
+	// dialog command or an anchor. The build refuses the page; rename the id
+	// in the snippet.
+	/** @param {string} built @param {string[]} sources @param {string} outputPath */
+	const refuseDuplicateIds = (built, sources, outputPath) => {
+		const ids = new Set(sources.flatMap((src) => [...readSnippet(src).matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].map((match) => match[1])));
+		for (const id of ids) {
+			const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+			const count = built.match(new RegExp(`\\sid\\s*=\\s*["']${escaped}["']`, "g"))?.length ?? 0;
+			if (count > 1) throw new Error(`[demo] ${outputPath}: id "${id}" is declared ${count} times; rename it in the snippet`);
+		}
 	};
 
 	// The preview and its source are one snippet. A markup listing written
 	// right after a demo (HTML, XML, SVG or no language) would read as that
 	// source while showing other markup, so the build refuses it: put the
-	// markup in the snippet, and pass "open" to show the source expanded.
+	// markup in the snippet: the explorer's Code view shows it.
 	const refuseListings = (content) =>
 		content.replace(/<!--cirth-demo-end:([\w-]+)-->(\s*<pre[^>]*><code(?: class="hljs language-(?:html|xml|svg|xhtml)")?>)?/g, (_, src, listing) => {
 			if (listing) {
-				throw new Error(`[demo] ${src}: an HTML listing right after the demo would stand in for its source; move the markup into docs/src/content/demos/${src}.html and pass "open"`);
+				throw new Error(`[demo] ${src}: an HTML listing right after the demo would stand in for its source; move the markup into docs/src/content/demos/${src}.html`);
 			}
 			return "";
 		});
 
 	// Options, space-separated: "narrow" sizes the stage, never the example
-	// inside it; "open" shows the full source expanded.
-	eleventyConfig.addShortcode("demo", (src, options = "") => `<!--cirth-demo:${src}${options ? `:${options}` : ""}-->`);
+	// inside it.
+	// "still" needs a third argument, the caption: the request the snapshot
+	// answers.
+	eleventyConfig.addShortcode("demo", (src, options = "", caption = "") => {
+		const encoded = caption ? `|${encodeURIComponent(caption)}` : "";
+		return `<!--cirth-demo:${src}${options || encoded ? `:${options}${encoded}` : ""}-->`;
+	});
 
 	// The snippet alone, with no stage or source band: a standalone render of
 	// a recipe (/lab/recipes/) is the snippet and nothing of the docs.
@@ -415,10 +510,18 @@ ${source}
 
 	eleventyConfig.addTransform("cirth-demos", (content, outputPath) => {
 		if (!outputPath?.endsWith(".html")) return content;
+		let index = 0;
+		/** @type {string[]} */
+		const sources = [];
 		const built = refuseListings(
-			content.replace(/<!--cirth-demo:([\w-]+)(?::([^>]*?))?-->/g, (_, src, options) => buildDemo(src, options)),
+			content.replace(/<!--cirth-demo:([\w-]+)(?::([^>]*?))?-->/g, (_, src, options) => {
+				sources.push(src);
+				index += 1;
+				return buildDemo(src, options, index);
+			}),
 		);
 		if (built.includes("<!--cirth-demo")) throw new Error(`[demo] ${outputPath}: a demo marker was left unrendered`);
+		refuseDuplicateIds(built, sources, outputPath);
 		return built;
 	});
 

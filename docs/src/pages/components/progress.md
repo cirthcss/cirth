@@ -9,7 +9,7 @@ Use `progress` for a task that is running toward completion. Provide `value`
 and `max` when completion can be measured; omit `value` when the amount is not
 known.
 
-{% demo "progress", "open" %}
+{% demo "progress" %}
 
 `aria-labelledby` points to the visible label's `id` and gives the progress
 indicator an accessible name. The same label also uses its native `for`

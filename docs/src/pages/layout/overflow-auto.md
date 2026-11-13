@@ -9,7 +9,7 @@ Use `.overflow-auto` around content that may be wider than its container. A
 wide table is the most common case. The wrapper scrolls when necessary instead
 of making the whole page overflow.
 
-{% demo "overflow-auto", "open" %}
+{% demo "overflow-auto" %}
 
 ## Anatomy
 
@@ -54,6 +54,10 @@ describe the region to accessibility APIs.
 Cirth contains absolutely positioned descendants within the scroll area and
 draws its standard focus outline on `:focus-visible`. The focus indicator
 appears when keyboard interaction makes the wrapper itself the active element.
+
+A table that is the wrapper's direct child keeps at least 8.5rem for each
+cell that holds code, so identifiers stay readable and the table scrolls
+instead. See [Table](/content/table#identifiers-and-code-in-a-scrolling-table).
 
 The utility is available only in class-enabled builds.
 

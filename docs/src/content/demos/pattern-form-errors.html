@@ -1,0 +1,24 @@
+<section class="notice error" tabindex="-1" autofocus aria-labelledby="settings-errors-title">
+  <h2 id="settings-errors-title">There are 2 problems with these settings</h2>
+  <ul>
+    <li><a href="#settings-email">Enter an email address like name@example.com</a></li>
+    <li><a href="#settings-plan-team">Choose a plan</a></li>
+  </ul>
+</section>
+<form method="post" action="/settings">
+  <label for="settings-name">Workspace name</label>
+  <input id="settings-name" name="name" value="Atlas" required>
+  <label for="settings-email">Contact email</label>
+  <input id="settings-email" name="email" type="email" value="team@atlas"
+         required aria-invalid="true" aria-describedby="settings-email-error">
+  <small id="settings-email-error">Enter an email address like name@example.com.</small>
+  <fieldset aria-invalid="true" aria-describedby="settings-plan-error">
+    <legend>Plan</legend>
+    <label><input id="settings-plan-team" type="radio" name="plan" value="team" required aria-invalid="true"> Team</label>
+    <label><input type="radio" name="plan" value="business" aria-invalid="true"> Business</label>
+  </fieldset>
+  <small id="settings-plan-error">Choose a plan.</small>
+  <div class="actions">
+    <button type="submit">Save settings</button>
+  </div>
+</form>

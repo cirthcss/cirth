@@ -10,7 +10,7 @@ refer to as one unit. Images are common, but a figure may also contain a
 table, diagram, quotation, or code sample. Put its caption inside
 `<figcaption>`.
 
-{% demo "figure", "open" %}
+{% demo "figure" %}
 
 ## Native structure
 

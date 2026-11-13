@@ -306,7 +306,7 @@ test("search is a full surface on a phone, not a shrunken panel", async ({
 		await openSearchAt(width);
 
 		const viewport = await layoutViewport(page);
-		const panel = page.locator(".docs-search-dialog > article");
+		const panel = page.locator(".docs-search-dialog > section");
 		const geometry = await panel.evaluate((element) => {
 			const box = element.getBoundingClientRect();
 			const style = getComputedStyle(element);
@@ -363,7 +363,7 @@ test("search is a full surface on a phone, not a shrunken panel", async ({
 	// is no scroll position at which the reader cannot retype or leave.
 	const fieldTop = () =>
 		page
-			.locator(".docs-search-dialog > article > header")
+			.locator(".docs-search-dialog > section > header")
 			.evaluate((element) => element.getBoundingClientRect().top);
 	const before = await fieldTop();
 	await page
@@ -474,7 +474,7 @@ test("the drawer is a modal surface with a way out of it", async ({ page }) => {
 		await expect(drawer).toHaveAttribute("open", "");
 
 		const viewport = await layoutViewport(page);
-		const panel = await drawer.locator("article").evaluate((element) => {
+		const panel = await drawer.locator(":scope > section").evaluate((element) => {
 			const box = element.getBoundingClientRect();
 			return { height: box.height, right: box.right, width: box.width };
 		});
@@ -545,7 +545,7 @@ test("the search field takes focus on its row, not as a second rectangle", async
 		await page.goto(`${origin}/installation/`, { waitUntil: "networkidle" });
 
 		const input = page.locator("[data-docs-search-input]");
-		const row = page.locator(".docs-search-dialog > article > header");
+		const row = page.locator(".docs-search-dialog > section > header");
 		await pressSearchShortcut(page);
 		await expect(input).toBeFocused();
 		expect(await input.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
@@ -553,7 +553,7 @@ test("the search field takes focus on its row, not as a second rectangle", async
 		const focused = await page.evaluate(() => {
 			const field = /** @type {HTMLElement} */ (document.querySelector("[data-docs-search-input]"));
 			const header = /** @type {HTMLElement} */ (field.closest("header"));
-			const panel = /** @type {HTMLElement} */ (header.closest("article"));
+			const panel = /** @type {HTMLElement} */ (header.closest("section"));
 			const probe = document.createElement("span");
 			probe.style.color = "var(--cirth-primary-focus)";
 			panel.append(probe);

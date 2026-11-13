@@ -1,5 +1,6 @@
 ---
 layout: docs.njk
+tokenTools: true
 description: The accent and the roles derived from it, the surface levels, edges, inks and states, and how the default palette is built.
 ---
 
@@ -26,6 +27,16 @@ This is the safest first colour change. Derived hover, border, underline and
 focus values continue to follow the input. A hex value is valid; you do not
 need to write Cirth's internal colour notation.
 
+{% from "foundation-specimens.njk" import specimens %}
+
+## Roles at a glance
+
+The roles most pages need, each painted by its own token, so the samples
+follow the scheme and preset chosen in the header. The sections below
+explain each family.
+
+{{ specimens(foundations.color, "Colour roles: sample, token and role, value") }}
+
 Where this page prints OKLCH, `L` is perceived lightness, `C` is chroma
 and `H` is hue. Cirth uses that colour space to derive related roles while
 keeping their visual relationships more predictable.
@@ -46,7 +57,7 @@ set them:
 | `--cirth-primary-text` | The accent as text: links and the current position. Its lightness is held at or under 0.52 in light and at or over 0.72 in dark, then its luminance capped so it reads 4.5:1 on every surface level for any accent. The default's and every preset's text stop at the first step |
 | `--cirth-primary-surface` | The fill of a primary button. The accent itself in light; a deeper step in dark, so a white label keeps 4.5:1 |
 | `--cirth-primary-border` | The edge of that fill |
-| `--cirth-primary-active` | Text while active; darker in light, lighter in dark |
+| `--cirth-primary-active` | Text while hovered, pressed, focused or current; darker in light, lighter in dark. Its luminance is capped in light and floored in dark, so an outline or ghost label still reads 4.5:1 over its hover and pressed washes, on notices and in dialogs |
 | `--cirth-primary-surface-active` | The fill while pressed |
 | `--cirth-primary-border-active` | Its edge while pressed |
 | `--cirth-primary-underline` | A link's underline: the accent at 50% alpha |
@@ -106,11 +117,20 @@ the dark canvas is near black, so every level above it has room to read
 as lifted.
 
 {% if measured %}
-| Level | Token | Rule | Light | Dark |
-| --- | --- | --- | --- | --- |
+| Level | Light | Dark |
+| --- | --- | --- |
 {%- for level in measured.levels %}
-| {{ level.name }} | `--cirth-{{ level.token }}` | {% if level.light.rule %}`{{ level.light.rule }}`{% if level.dark.rule != level.light.rule %}; dark: `{{ level.dark.rule }}`{% endif %}{% else %}The input{% endif %} | `{{ level.light.hex }}`, L {{ level.light.l }} | `{{ level.dark.hex }}`, L {{ level.dark.l }} |
+| {{ level.name }}<br>`--cirth-{{ level.token }}` | `{{ level.light.hex }}`, L {{ level.light.l }} | `{{ level.dark.hex }}`, L {{ level.dark.l }} |
 {%- endfor %}
+
+Each level is written from the canvas, `--cirth-canvas`, the input:
+
+```css
+{%- for level in measured.levels %}{% if level.light.rule %}
+--cirth-{{ level.token }}: {{ level.light.rule }};{% if level.dark.rule != level.light.rule %}
+/* dark */ --cirth-{{ level.token }}: {{ level.dark.rule }};{% endif %}{% endif %}
+{%- endfor %}
+```
 {% else %}
 | Level | Token |
 | --- | --- |
@@ -170,13 +190,20 @@ Three roles, derived from the same canvas, in rising contrast. Every edge
 is one stroke, `--cirth-border-width`, on all four sides.
 
 {% if measured %}
-| Edge | Token | Rule | Light | Dark | On the canvas | Lowest on any level |
-| --- | --- | --- | --- | --- | --- | --- |
+| Edge | Light · dark | On the canvas | Lowest on any level |
+| --- | --- | --- | --- |
 {%- for edge in measured.edges %}
-| {{ edge.name }} | `--cirth-{{ edge.token }}` | `{{ edge.light.rule }}`{% if edge.dark.rule != edge.light.rule %}; dark: `{{ edge.dark.rule }}`{% endif %} | `{{ edge.light.hex }}` | `{{ edge.dark.hex }}` | {{ edge.light.onCanvas | ratio }} · {{ edge.dark.onCanvas | ratio }} | {{ edge.light.worst | ratio }} · {{ edge.dark.worst | ratio }} |
+| {{ edge.name }}<br>`--cirth-{{ edge.token }}` | `{{ edge.light.hex }}` · `{{ edge.dark.hex }}` | {{ edge.light.onCanvas | ratio }} · {{ edge.dark.onCanvas | ratio }} | {{ edge.light.worst | ratio }} · {{ edge.dark.worst | ratio }} |
 {%- endfor %}
 
-Contrast columns read light · dark.
+Contrast columns read light · dark. The rules, from the canvas:
+
+```css
+{%- for edge in measured.edges %}
+--cirth-{{ edge.token }}: {{ edge.light.rule }};{% if edge.dark.rule != edge.light.rule %}
+/* dark */ --cirth-{{ edge.token }}: {{ edge.dark.rule }};{% endif %}
+{%- endfor %}
+```
 {% endif %}
 
 - **Separator** divides content inside a surface: table rows, a card's
@@ -196,10 +223,10 @@ move further from the canvas.
 ## Inks
 
 {% if measured %}
-| Ink | Token | Light | Dark | Lowest on any level | For |
-| --- | --- | --- | --- | --- | --- |
+| Ink | Light · dark | Lowest on any level | For |
+| --- | --- | --- | --- |
 {%- for ink in measured.inks %}
-| {{ ink.name }} | `--cirth-{{ ink.token }}` | `{{ ink.light.hex }}` | `{{ ink.dark.hex }}` | {{ ink.light.worst | ratio }} · {{ ink.dark.worst | ratio }} | {{ ink.job }} |
+| {{ ink.name }}<br>`--cirth-{{ ink.token }}` | `{{ ink.light.hex }}` · `{{ ink.dark.hex }}` | {{ ink.light.worst | ratio }} · {{ ink.dark.worst | ratio }} | {{ ink.job }} |
 {%- endfor %}
 
 Contrast reads light · dark.

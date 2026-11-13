@@ -9,7 +9,7 @@ Use `.breakout` on a direct child of `.container` when that item needs more
 room than the reading measure. Wide tables, diagrams, and media are typical
 examples.
 
-{% demo "breakout", "open" %}
+{% demo "breakout" %}
 
 ## How it works
 

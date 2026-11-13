@@ -74,6 +74,126 @@ is stepped over. If you spaced the introduction yourself,
 remove that margin, or zero the new relation with
 `main > header + * { margin-block-start: 0; }`.
 
+### A line of actions
+
+A new class, `.actions`, lays out buttons and links at their own widths,
+8px apart, wrapping 8px apart. If your markup already uses
+`class="actions"` on an element other than a table cell, that element now
+becomes a wrapping flex row, its children lose their margins and a direct
+link becomes a 44px box: rename the class. In a dialog footer
+an `.actions` element counts as an action, so such a footer lays its actions
+out at the end of the band. [Actions](/layout/actions).
+
+### Page notices
+
+A new class, `.notice`, with `.success`, `.warning` and `.error`, draws a
+message about the page: a 1px edge on all four sides and a light fill in
+the family's colours. An inline `svg` as its first child is an optional
+icon in the family's colour, beside the title. It adds no role and no announcement, and in forced
+colours and in print every notice is the same 1px box, so the title has to
+name the outcome. If your markup already uses `class="notice"`, that
+element gains an edge, a fill, padding and spacing for its children:
+rename the class. [Messages](/components/notice).
+
+### Segmented groups
+
+A `fieldset.segmented` no longer wraps. It is one row while it is at least
+6.5rem wide per option (7.5rem from four options), and one column of equal
+segments below that; the
+fieldset is now as wide as its container. In a flex row or a table cell it
+keeps a row as wide as its threshold, which can widen a table that has no
+scroll wrapper. To get the wrapping row back:
+`fieldset.segmented { display: flex; flex-wrap: wrap; width: fit-content; container-type: normal; contain-intrinsic-inline-size: none; }`.
+
+### Code in a scrolling table
+
+In a table that is the direct child of `.overflow-auto`, a cell that holds
+`code` or `samp` is now at least 8.5rem wide, so an identifier is no longer
+shredded into a column of single characters; the table scrolls sooner.
+Tables outside a wrapper are unchanged. To restore the previous shrinking:
+`.overflow-auto > table :is(td, th) { min-inline-size: 0; }`.
+
+### Badges
+
+A new class, `.badge`, draws a passive label for a state or a category:
+primary by default, with `.secondary`, `.success`, `.warning` and `.error`.
+If your markup already uses `class="badge"`, that element becomes a pill
+with a tinted fill, an edge and the meta text size: rename the class. In a
+table inside `.overflow-auto` a badge keeps one line and the table scrolls.
+[Badge](/components/badge).
+
+### Breadcrumbs
+
+`nav.breadcrumb` draws a breadcrumb whatever its accessible name, so the
+name can be in the page's language. `aria-label="breadcrumb"` still works,
+in every build. Both now draw ancestors in the accent's text colour, the
+current item in the full ink at a medium weight, and quieter separators
+that are not read aloud; a one-line trail is 16px shorter. To get the
+previous height back, set
+`--cirth-nav-element-spacing-vertical: var(--cirth-space-4)` on the nav.
+A breadcrumb inside the page's header is no longer drawn as the header's
+navbar. [Nav](/components/nav#breadcrumb).
+
+### Framed data tables
+
+A new class, `.table-frame`, frames a table with its title, filters and
+pager, on the raised level like a card; `.numeric` on a cell inside it
+aligns a number to the end. A band that holds a filter form or a pager
+beside other content lays them on one line, and a filter's group is only
+as wide as its control. If your markup already uses either class name,
+rename it. [Table](/content/table#framed-data-table).
+
+### Table headings
+
+Every table's column and footer headings now use the semibold weight, the
+column headings close on the container edge instead of the row rule, and
+a row heading (`th` in `tbody`) is set in the strong ink at the medium
+weight. To keep the previous look:
+`:is(thead, tfoot) :is(th, td) { font-weight: var(--cirth-font-weight); }`,
+`thead :is(th, td) { border-bottom-color: var(--cirth-table-border-color); }`
+and `tbody th { color: inherit; font-weight: var(--cirth-font-weight); }`.
+In a table that is the direct child of `.overflow-auto`, a row heading is
+now at least 10rem wide, so a hyphenated name stays on one line and the
+table scrolls sooner;
+to let it shrink again: `.overflow-auto > table tbody th { min-inline-size: 0; }`.
+
+### Status colours
+
+The default error input is a red in both schemes (`$error-600` in light,
+`oklch(80% 0.12 26deg)` in dark, from a maroon and a pale pink) and the
+light warning input an amber (`oklch(55% 0.12 70deg)`, from a brown):
+invalid-field edges, the danger fill, meter readings and badge edges
+follow. The default theme's status text paints as before: its formulas
+changed so that it lands where it stood. That means a theme that sets
+`--cirth-error` or `--cirth-warning` itself, and Material (which sets its
+own error), gets slightly darker error and warning text in light and a
+lighter error text in dark from the same input; each still reads 4.5:1.
+To keep the previous text:
+`:root { --cirth-error-text: light-dark(color-mix(in oklch, var(--cirth-error) 80.2%, black), oklch(from var(--cirth-error) calc(l * 1.059) calc(c * 0.797) h)); --cirth-warning-text: light-dark(color-mix(in oklch, var(--cirth-warning) 73.1%, black), oklch(from var(--cirth-warning) calc(l * 1.124) calc(c * 1.121) h)); }`.
+
+### Active accent text
+
+`--cirth-primary-active`, the accent as text while a link, an outline or
+ghost control or an open accordion summary is hovered, pressed, focused or
+current, now has a contrast
+floor like the resting text: its luminance is at most 0.068 in light and at
+least 0.40 in dark. Its label reads 4.5:1 on every surface, notices and
+dialogs included; before, the default dark outline fell to 3.97:1 over a
+success notice and the light pressed state to 3.89:1 over a framed table's
+column heads. The default theme's active text is a little darker in light
+and lighter in dark, as are Plain's and Metro's in light; nothing else
+changes. If you set `--cirth-primary-active` yourself, your value still
+wins. [Colors](/colors).
+
+### A card that is not an article
+
+`.card` gives any element the card an `article` gets, and a dialog's panel
+can be a `section.card`. `article` is unchanged, and the classless builds
+keep it as the only card. If your markup already uses `class="card"` (a
+common name in other frameworks), it now draws Cirth's card: rename it, or
+reset padding, border, radius, background and shadow.
+[Card](/components/card#choosing-the-element).
+
 ## To v0.17.0, from v0.16.x
 
 No class or selector is renamed; the defaults move. The accent turns magenta and the

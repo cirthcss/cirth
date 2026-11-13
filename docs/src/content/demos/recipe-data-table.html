@@ -1,58 +1,67 @@
-<article>
-  <header>
-    <form role="search">
-      <input type="search" name="member" placeholder="Filter members" aria-label="Filter members">
-      <button type="submit">Filter</button>
-    </form>
-  </header>
-  <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="ex-members-caption">
-    <table class="striped">
-      <caption id="ex-members-caption">Team members</caption>
+<div class="table-frame">
+  <div>
+    <hgroup>
+      <h3 id="ex-members-title">Team members</h3>
+      <p>Everyone with access to this workspace.</p>
+    </hgroup>
+    <search>
+      <form method="get">
+        <label for="ex-members-filter">Name</label>
+        <div class="group">
+          <input id="ex-members-filter" type="search" name="member">
+          <button type="submit" class="secondary">Filter</button>
+        </div>
+      </form>
+    </search>
+  </div>
+  <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="ex-members-title">
+    <table aria-labelledby="ex-members-title">
       <thead>
         <tr>
           <th scope="col">Name</th>
           <th scope="col">Role</th>
           <th scope="col">Last active</th>
-          <th scope="col">Seats</th>
+          <th scope="col" class="numeric">Seats</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <th scope="row">Ada Lovelace</th>
-          <td>Owner</td>
+          <td><span class="badge secondary">Owner</span></td>
           <td><time datetime="2026-09-27">Today</time></td>
-          <td>12</td>
+          <td class="numeric">12</td>
         </tr>
         <tr>
           <th scope="row">Grace Hopper</th>
-          <td>Admin</td>
+          <td><span class="badge secondary">Admin</span></td>
           <td><time datetime="2026-09-25">2 days ago</time></td>
-          <td>4</td>
+          <td class="numeric">4</td>
         </tr>
         <tr>
           <th scope="row">Alan Turing</th>
-          <td>Member</td>
+          <td><span class="badge secondary">Member</span></td>
           <td><time datetime="2026-09-12">2 weeks ago</time></td>
-          <td>1</td>
+          <td class="numeric">1</td>
         </tr>
       </tbody>
       <tfoot>
         <tr>
-          <th scope="row">Total</th>
+          <th scope="row">Total on this page</th>
           <td></td>
           <td></td>
-          <td>17</td>
+          <td class="numeric">17</td>
         </tr>
       </tfoot>
     </table>
   </div>
-  <footer>
-    <nav aria-label="Pagination">
+  <div>
+    <p>Page 1 of 2</p>
+    <nav aria-label="Team members pages">
       <ul>
-        <li><a href="#" aria-current="page">1</a></li>
-        <li><a href="#">2</a></li>
-        <li><a href="#">Next</a></li>
+        <li><a href="?page=1" aria-current="page">1</a></li>
+        <li><a href="?page=2">2</a></li>
+        <li><a href="?page=2">Next</a></li>
       </ul>
     </nav>
-  </footer>
-</article>
+  </div>
+</div>

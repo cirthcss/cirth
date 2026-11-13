@@ -157,8 +157,10 @@ layout: base.njk
 			});
 		}
 
+		// A heading the page hides (the token filter empties a category) is
+		// not a place the reader can be, so it is left out of the spy.
 		const measure = () => {
-			headingPositions = headings.map((heading) => ({
+			headingPositions = headings.filter((heading) => heading.getClientRects().length > 0).map((heading) => ({
 				id: heading.id,
 				top: heading.getBoundingClientRect().top + window.scrollY,
 			}));
@@ -189,7 +191,7 @@ layout: base.njk
 		};
 
 		const update = () => {
-			if (geometryDirty || headingPositions.length !== headings.length) measure();
+			if (geometryDirty) measure();
 			geometryDirty = false;
 
 			const scrolling = document.scrollingElement;
@@ -252,6 +254,8 @@ layout: base.njk
 		window.addEventListener("hashchange", () => schedule(true));
 		window.addEventListener("pageshow", () => schedule(true));
 		window.addEventListener("load", () => schedule(true), { once: true });
+		// A script that shows or hides sections (the token filter) says so.
+		document.addEventListener("docs:content-change", () => schedule(true));
 
 		if ("ResizeObserver" in window) {
 			const observer = new ResizeObserver(() => schedule(true));

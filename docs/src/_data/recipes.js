@@ -23,8 +23,18 @@ const contexts = [
 	{ id: "blog", label: "Blog & articles" },
 ];
 
+// `preview` is the picture the catalog shows for a ready recipe, taken by
+// scripts/capture-recipes.js from its standalone render in the default
+// theme: the window it is laid out in (`viewport`), how much of it from the
+// starting corner the picture holds (`width`, CSS pixels, at 16:10), how
+// far down it starts (`offset`), and
+// the picture's text alternative. 640px or less keeps body text at about
+// 9px or more in a catalog card 360px wide; a window as wide as the crop
+// shows a card whole rather than cut at its side. The recipe itself is never restyled.
+
 /**
  * @typedef {{ text: string, link: string }} Use
+ * @typedef {{ viewport: number, width: number, offset?: number, alt: string }} Preview
  * @typedef {{
  *   slug: string,
  *   title: string,
@@ -33,6 +43,7 @@ const contexts = [
  *   uses: Use[],
  *   status?: "ready" | "coming-soon",
  *   issue?: number,
+ *   preview?: Preview,
  * }} RecipeEntry
  * @typedef {RecipeEntry & { demo: string, section: string, status: "ready" | "coming-soon" }} Recipe
  * @typedef {{ id: string, title: string, doc: string, recipes: Recipe[] }} Section
@@ -47,6 +58,7 @@ const entries = [
 		recipes: [
 			{
 				slug: "card-vertical",
+				preview: { viewport: 520, width: 520, offset: 215, alt: "A card with a picture of green hills above its title, a short description and a button." },
 				title: "Vertical card",
 				summary: "An image in a figure above a title, a short description and one action.",
 				contexts: ["marketing", "blog"],
@@ -58,6 +70,7 @@ const entries = [
 			},
 			{
 				slug: "card-horizontal",
+				preview: { viewport: 640, width: 640, alt: "A card with the picture of green hills beside its title and description." },
 				title: "Horizontal card",
 				summary: "The image beside the text, stacking above it when the card is narrow.",
 				contexts: ["marketing", "blog"],
@@ -69,6 +82,7 @@ const entries = [
 			},
 			{
 				slug: "card-article",
+				preview: { viewport: 640, width: 640, alt: "An article card: its linked title, the author and the date, an excerpt and the reading time." },
 				title: "Article card",
 				summary: "A post's title, byline and excerpt, with its reading time under the excerpt.",
 				contexts: ["blog"],
@@ -76,6 +90,7 @@ const entries = [
 			},
 			{
 				slug: "profile",
+				preview: { viewport: 560, width: 560, alt: "A profile card: a name and a role, then the email, the time zone and the membership details." },
 				title: "Profile card",
 				summary: "Account details as a description list, and a share popover with no script.",
 				contexts: ["application"],
@@ -87,6 +102,7 @@ const entries = [
 			},
 			{
 				slug: "pricing",
+				preview: { viewport: 1240, width: 600, alt: "Pricing plans side by side, Starter and Team, each with its price, what it includes and a button." },
 				title: "Pricing plans",
 				summary: "Three plan cards that wrap onto one column on a phone.",
 				contexts: ["marketing", "ecommerce"],
@@ -105,6 +121,7 @@ const entries = [
 		recipes: [
 			{
 				slug: "sign-in",
+				preview: { viewport: 560, width: 560, alt: "A sign-in card: a greeting, email and password fields and a link to reset the password." },
 				title: "Sign in",
 				summary: "A card with a title band, two fields, a switch and a footer link.",
 				contexts: ["application"],
@@ -123,11 +140,13 @@ const entries = [
 		recipes: [
 			{
 				slug: "data-table",
+				preview: { viewport: 640, width: 640, alt: "A framed table of team members, with its title and filter in one band, then rows of names, roles and seats." },
 				title: "Data table",
-				summary: "A filterable table with a caption, row headers, a footer total and pagination.",
+				summary: "A framed, filterable table with a caption, row headers, badges, a footer total and pagination.",
 				contexts: ["application"],
 				uses: [
 					use("Table", "/content/table"),
+					use("Badge", "/components/badge"),
 					use("Overflow auto", "/layout/overflow-auto"),
 					use("Search", "/forms/input-search"),
 					use("Nav", "/components/nav"),
@@ -142,6 +161,7 @@ const entries = [
 		recipes: [
 			{
 				slug: "navbar",
+				preview: { viewport: 600, width: 600, alt: "A navigation bar: the product name, then a link and the signed-in user's menu." },
 				title: "Navbar",
 				summary: "A brand, the current section and an account menu in one bar.",
 				contexts: ["application", "marketing"],
@@ -149,6 +169,7 @@ const entries = [
 			},
 			{
 				slug: "sidebar",
+				preview: { viewport: 980, width: 520, alt: "A sidebar of navigation links, with Orders marked as the current page." },
 				title: "Sidebar",
 				summary: "A vertical list of sections with the current one marked, in an aside.",
 				contexts: ["application"],
@@ -163,6 +184,7 @@ const entries = [
 		recipes: [
 			{
 				slug: "faq",
+				preview: { viewport: 640, width: 640, alt: "A list of questions, the first one open with its answer." },
 				title: "FAQ",
 				summary: "An exclusive accordion: open one answer and the others close, by the browser.",
 				contexts: ["marketing", "ecommerce"],
@@ -185,6 +207,7 @@ const sections = entries.map((section) => ({
 			if (!contextIds.has(context)) throw new Error(`[recipes] ${entry.slug}: unknown context "${context}"`);
 		}
 		const status = entry.status ?? "ready";
+		if (status === "ready" && !entry.preview?.alt) throw new Error(`[recipes] ${entry.slug}: a ready recipe has a preview with its text alternative`);
 		if (status === "coming-soon" && !Number.isInteger(entry.issue)) {
 			throw new Error(`[recipes] ${entry.slug}: a coming-soon recipe names the issue that blocks it`);
 		}

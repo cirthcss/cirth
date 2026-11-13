@@ -9,7 +9,7 @@ Use `.grid` for a collection of peers, such as cards, products or gallery
 items. The columns follow the space available to the grid, not the viewport
 width, and stay aligned from one row to the next.
 
-{% demo "grid", "open" %}
+{% demo "grid" %}
 
 The `<article>` elements remain independent pieces of content. `.grid` only
 controls how the direct children are arranged.

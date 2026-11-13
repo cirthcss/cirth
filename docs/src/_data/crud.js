@@ -1,8 +1,8 @@
-// The screens of the Atlas example (/examples/crud/): each one is a static
-// page that loads nothing but Cirth, built from the snippet named in `file`
-// (docs/src/content/demos/), the same file the Examples page prints as its
-// source. Links and forms move between them where a server would answer.
+// Atlas remains a draft for the maintainer to revise. Keep the screens and
+// snippets, but publish none: the Examples page announces "Coming soon".
+// A future review must explicitly choose which screens to publish.
 module.exports = {
+	publishedScreens: [],
 	screens: [
 		{ path: "", file: "crud-list", title: "Projects", summary: "The list: a search, a table of projects with their owner and status, and a way to start a new one." },
 		{ path: "no-results/", file: "crud-no-results", title: "No results", summary: "What the list says when a search finds nothing (any search does, in this walkthrough), and the way back to every project." },

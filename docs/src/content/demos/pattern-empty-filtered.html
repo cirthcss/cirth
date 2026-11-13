@@ -1,0 +1,24 @@
+<div class="table-frame">
+  <div>
+    <hgroup>
+      <h3>Deployments</h3>
+      <p>0 of 12 deployments match State: Rolled back.</p>
+    </hgroup>
+    <search>
+      <form method="get">
+        <label for="empty-state">State</label>
+        <div class="group">
+          <select id="empty-state" name="state">
+            <option value="">All states</option>
+            <option value="live">Live</option>
+            <option value="rolled-back" selected>Rolled back</option>
+          </select>
+          <button type="submit" class="secondary">Filter</button>
+        </div>
+      </form>
+    </search>
+  </div>
+  <div>
+    <p><strong>No deployment was rolled back.</strong> Change the state, or <a href="?">clear the filter</a> to see all 12.</p>
+  </div>
+</div>

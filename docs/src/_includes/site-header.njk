@@ -118,7 +118,7 @@
 		aria-label="Site menu"
 		data-docs-menu-drawer
 	>
-		<article>
+		<section class="card">
 			<header>
 				<span class="docs-brand">
 					<img class="docs-logo-light" src="/wordmark.svg" alt="{{ nav.siteTitle }}" width="{{ brandLockup.width | round }}" height="{{ brandLockup.height }}" />
@@ -137,11 +137,11 @@
 					{% endfor %}
 				</ul>
 			</nav>
-			<section class="docs-mobile-controls">
+			<div class="docs-mobile-controls">
 				<strong>Display</strong>
 				<ul data-docs-mobile-controls></ul>
-			</section>
-		</article>
+			</div>
+		</section>
 	</dialog>
 	<script>
 		(() => {

@@ -1,0 +1,20 @@
+{#- A Foundations specimen table: what the token looks like, what it is
+    for and where it takes effect, its default in both schemes and, with
+    tokens.js, what the browser computes now. Every sample paints the token
+    itself, so it follows the scheme and preset chosen in the header. -#}
+{%- macro specimens(entries, label) -%}
+<div class="overflow-auto docs-table-scroll" tabindex="0" role="region" aria-label="{{ label }}">
+<table class="docs-specimens">
+<thead><tr><th scope="col">Sample</th><th scope="col">Token and role</th><th scope="col">Default, light · dark</th></tr></thead>
+<tbody>
+{%- for entry in entries %}
+<tr>
+<td>{% if entry.sample != "none" %}<span class="docs-sample docs-sample-{{ entry.sample }}" style="--docs-sample: var({{ entry.token }})" aria-hidden="true">{% if entry.sample in ["ink", "family", "size", "weight", "leading"] %}Ag{% endif %}</span>{% endif %}</td>
+<th scope="row"><code data-token-copy>{{ entry.token }}</code> <small class="docs-sample-kind">{{ entry.kind }}</small><span class="docs-sample-meaning">{{ entry.meaning }}</span>{% if entry.context %}<small class="docs-token-readers">{{ entry.context }}</small>{% endif %}</th>
+<td>{{ entry.token | tokenValue | safe }}<small class="docs-token-now" hidden>Now: <span data-token-live="{{ entry.token }}" data-token-type="{{ entry.type }}"></span></small></td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+{%- endmacro -%}

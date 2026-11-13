@@ -13,7 +13,7 @@ Both classes are available in the default build. The classless build applies
 container behavior to the page landmarks instead; see
 [Landmarks](/layout/landmarks).
 
-{% demo "container", "open" %}
+{% demo "container" %}
 
 In a page, put the class on the element that holds the content, usually
 `<main class="container">`; the example uses a `div` because this page

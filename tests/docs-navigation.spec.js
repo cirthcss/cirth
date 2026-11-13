@@ -178,7 +178,9 @@ test("Start separates adoption, compatibility, installation, package and guides"
 		["Package and builds", "/package"],
 		["Framework guides", "/framework-guides"],
 	]);
-	expect(groups[1].name).toBe("Customization");
+	// Foundations shows the system before Customization changes it.
+	expect(groups[1].name).toBe("Foundations");
+	expect(groups[2].name).toBe("Customization");
 	// Upgrading is about the project's releases, not about starting: it
 	// leads the Project group, at the same address.
 	expect(await groupPages(page, "Project")).toEqual([
@@ -247,10 +249,10 @@ test("the pager follows the reading order, and names where it leads", async ({ p
 		],
 		"/framework-guides/": [
 			{ rel: "prev", href: "/package", label: "← Previous · Start", title: "Package and builds" },
-			{ rel: "next", href: "/customization", label: "Next · Customization →", title: "Overview" },
+			{ rel: "next", href: "/foundations/", label: "Next · Foundations →", title: "Overview" },
 		],
 		"/customization/": [
-			{ rel: "prev", href: "/framework-guides", label: "← Previous · Start", title: "Framework guides" },
+			{ rel: "prev", href: "/foundations/depth-and-motion", label: "← Previous · Foundations", title: "Depth and motion" },
 			{ rel: "next", href: "/tokens", label: "Next · Customization →", title: "Token reference" },
 		],
 		"/upgrading/": [
@@ -264,13 +266,13 @@ test("the pager follows the reading order, and names where it leads", async ({ p
 	}
 });
 
-test("every guide steps back to Framework guides and on to Customization", async ({ page }) => {
+test("every guide steps back to Framework guides and on to Foundations", async ({ page }) => {
 	expect(frameworks.guides).toHaveLength(frameworks.count);
 	for (const { link, name } of frameworks.guides) {
 		await page.goto(`${origin}${link}/`, { waitUntil: "domcontentloaded" });
 		expect(await pagerOf(page), name).toEqual([
 			{ rel: "prev", href: "/framework-guides", label: "← Previous · Start", title: "Framework guides" },
-			{ rel: "next", href: "/customization", label: "Next · Customization →", title: "Overview" },
+			{ rel: "next", href: "/foundations/", label: "Next · Foundations →", title: "Overview" },
 		]);
 		// The breadcrumb: Framework guides, the guide's category, the guide.
 		await expect(page.locator(".docs-breadcrumb li")).toHaveText(["Framework guides", /\S/, name]);
@@ -360,11 +362,11 @@ test("under /next/, the pager and Docs stay inside the preview", async ({ browse
 		expect(pager("compatibility")).toEqual(["prev /cirth/next/why-cirth", "next /cirth/next/installation"]);
 		expect(pager("installation")).toEqual(["prev /cirth/next/compatibility", "next /cirth/next/package"]);
 		expect(pager("package")).toEqual(["prev /cirth/next/installation", "next /cirth/next/framework-guides"]);
-		expect(pager("framework-guides")).toEqual(["prev /cirth/next/package", "next /cirth/next/customization"]);
+		expect(pager("framework-guides")).toEqual(["prev /cirth/next/package", "next /cirth/next/foundations/"]);
 		for (const index of [0, Math.floor(frameworks.guides.length / 2), frameworks.guides.length - 1]) {
 			const guide = frameworks.guides[index];
 			const slug = guide.link.replace(/^\//, "");
-			expect(pager(slug), guide.name).toEqual(["prev /cirth/next/framework-guides", "next /cirth/next/customization"]);
+			expect(pager(slug), guide.name).toEqual(["prev /cirth/next/framework-guides", "next /cirth/next/foundations/"]);
 			expect(read(slug), guide.name).toMatch(/class="docs-breadcrumb"[\s\S]*?href="\/cirth\/next\/framework-guides\/"/);
 		}
 		expect(read("installation")).toMatch(/<a href="\/cirth\/next\/why-cirth"[^>]*>Docs<\/a>/);
@@ -740,4 +742,127 @@ test("Compatibility owns environment limits without repeating package delivery",
 	await expect(content.locator("pre", { hasText: "cdn.jsdelivr.net" })).toHaveCount(0);
 	await expect(content.locator('a[href="/package"]')).toHaveCount(2);
 	await expect(content.locator('a[href="/delivery"]')).toHaveCount(1);
+});
+
+// The rail of an index group sits on the group title's text, not on the
+// edge of the title's hover box: the links read as a tree under it. The
+// current link's stroke is on the rail. The right-hand outline's rail does
+// not move with it.
+test("an index group's rail and its current stroke sit on the title's text", async ({ page }) => {
+	/** @param {string} root */
+	const measure = (root) =>
+		page.evaluate((root) => {
+			const rtl = getComputedStyle(document.documentElement).direction === "rtl";
+			const group = /** @type {HTMLElement} */ ([...document.querySelectorAll(`${root} .docs-nav-group[open]`)].find((element) => element.querySelector('a[aria-current="page"]')));
+			const range = document.createRange();
+			range.selectNodeContents(/** @type {Node} */ (group.querySelector(":scope > summary")));
+			const title = range.getClientRects()[0];
+			const rail = /** @type {HTMLElement} */ (group.querySelector(":scope > ul")).getBoundingClientRect();
+			const current = /** @type {HTMLElement} */ (group.querySelector('a[aria-current="page"]'));
+			const stroke = current.getBoundingClientRect();
+			const text = document.createRange();
+			text.selectNodeContents(current);
+			const label = text.getClientRects()[0];
+			return {
+				rail: rtl ? title.right - rail.right : rail.left - title.left,
+				stroke: rtl ? title.right - stroke.right : stroke.left - title.left,
+				strokeWidth: getComputedStyle(current).borderInlineStartWidth,
+				indent: rtl ? title.right - label.right : label.left - title.left,
+			};
+		}, root);
+
+	await page.setViewportSize({ width: 1440, height: 900 });
+	for (const url of ["/components/badge/", "/installation/laravel/"]) {
+		await page.goto(`${origin}${url}`, { waitUntil: "networkidle" });
+		const tocBefore = await page.evaluate(() => {
+			const list = document.querySelector(".docs-toc nav > ul");
+			return list ? list.getBoundingClientRect().left - /** @type {HTMLElement} */ (list.parentElement).getBoundingClientRect().left : null;
+		});
+		for (const dir of ["ltr", "rtl"]) {
+			await page.evaluate((dir) => (document.documentElement.dir = dir), dir);
+			const at = await measure(".docs-sidebar");
+			expect(Math.abs(at.rail), `${url} ${dir}: rail on the title's text`).toBeLessThanOrEqual(0.5);
+			expect(Math.abs(at.stroke), `${url} ${dir}: current stroke on the rail`).toBeLessThanOrEqual(0.5);
+			expect(at.strokeWidth).toBe("2px");
+			// The links' text is further in than the title's.
+			expect(at.indent, `${url} ${dir}: links indented under the title`).toBeGreaterThan(8);
+		}
+		await page.evaluate(() => (document.documentElement.dir = "ltr"));
+		// The outline's rail keeps its place in its own column.
+		const tocAfter = await page.evaluate(() => {
+			const list = document.querySelector(".docs-toc nav > ul");
+			return list ? getComputedStyle(list).marginInlineStart : null;
+		});
+		if (tocBefore !== null) expect(tocAfter, `${url}: the outline's rail has no indent of its own`).toBe("0px");
+	}
+
+	// The compact menu on a phone, the same tree.
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`${origin}/components/badge/`, { waitUntil: "networkidle" });
+	await page.locator("details.docs-mobile-nav > summary").click();
+	const compact = await measure(".docs-mobile-nav");
+	expect(Math.abs(compact.rail), "compact menu: rail on the title's text").toBeLessThanOrEqual(0.5);
+	expect(Math.abs(compact.stroke), "compact menu: current stroke on the rail").toBeLessThanOrEqual(0.5);
+});
+
+// The token filter hides the categories it empties; the page's outline
+// hides their entries with them, in the rail and in the compact disclosure,
+// and the scroll-spy never marks a category that is not shown. Clearing the
+// filter brings every entry back. The announced count is the filter's own.
+test("the token filter hides emptied categories from the outline and the spy", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${origin}/tokens/?token=card`, { waitUntil: "networkidle" });
+	const state = () =>
+		page.evaluate(() => {
+			const hidden = [...document.querySelectorAll(".docs-content h3[hidden]")].map((heading) => heading.id);
+			const entries = [...document.querySelectorAll(".docs-toc a[href^='#'], .docs-toc-top a[href^='#']")].map((link) => ({
+				target: /** @type {string} */ (link.getAttribute("href")).slice(1),
+				shown: link.getClientRects().length > 0 || !link.closest("li[hidden]"),
+				hiddenItem: Boolean(link.closest("li[hidden]")),
+			}));
+			return {
+				hidden,
+				stale: entries.filter((entry) => hidden.includes(entry.target) && !entry.hiddenItem).map((entry) => entry.target),
+				hiddenItems: entries.filter((entry) => entry.hiddenItem).length,
+				status: document.querySelector("[data-docs-token-filter-status]")?.textContent ?? "",
+			};
+		});
+	const filtered = await state();
+	expect(filtered.hidden.length, "the filter hides some categories").toBeGreaterThan(0);
+	expect(filtered.stale, "no outline entry leads to a hidden category").toEqual([]);
+	expect(filtered.status).toMatch(/of \d+ tokens match/);
+
+	// Walk the shown categories: the spy marks the one scrolled to, and never
+	// a hidden one, unless the page has reached its end (where the last
+	// shown section is current).
+	const shown = await page.evaluate(() => [...document.querySelectorAll("#complete-property-inventory ~ h3:not([hidden])")].map((heading) => heading.id));
+	const current = () => page.evaluate(() => document.querySelector(".docs-toc a[aria-current='true']")?.getAttribute("href")?.slice(1));
+	for (const id of shown) {
+		await page.locator(`#${id}`).evaluate((heading) => heading.scrollIntoView({ block: "start" }));
+		const atEnd = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1);
+		if (atEnd) await expect.poll(current, `at the end, scrolled to ${id}`).not.toBeUndefined();
+		else await expect.poll(current, `scrolled to ${id}`).toBe(id);
+		expect(filtered.hidden).not.toContain(await current());
+	}
+
+	// A filter typed on the page, and one that matches nothing: no entry is
+	// left pointing at a hidden category, and no disclosure of the outline
+	// opens onto an empty list.
+	const input = page.locator("[data-docs-token-filter] input[type=search]");
+	for (const query of ["radius", "zzzz"]) {
+		await input.fill(query);
+		await expect.poll(async () => (await state()).status).toContain(query);
+		const typed = await state();
+		expect(typed.stale, `${query}: entries leading to hidden categories`).toEqual([]);
+		// A list of the outline (in a disclosure or not) whose entries are all
+		// hidden is hidden with its disclosure, if it has one.
+		const emptyLists = await page.evaluate(() =>
+			[...document.querySelectorAll(":is(.docs-toc, .docs-toc-top) ul")].filter((list) => list.children.length > 0 && [...list.children].every((item) => /** @type {HTMLElement} */ (item).hidden) && !list.closest("[hidden]")).length,
+		);
+		expect(emptyLists, `${query}: outline lists or disclosures left with nothing in them`).toBe(0);
+	}
+
+	await page.locator("[data-docs-token-filter] button[type=reset]").click();
+	await expect.poll(async () => (await state()).hiddenItems).toBe(0);
+	expect((await state()).hidden).toEqual([]);
 });

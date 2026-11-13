@@ -29,7 +29,7 @@ const templates = given.length > 0 ? [] : ["docs/src/_includes/home.njk"];
 const containers = new Set([
 	"docs-demo",
 	"docs-demo-preview",
-	"docs-recipe-thumb",
+	"docs-explorer",
 	"docs-recipe-card",
 	"docs-hero-render",
 	"docs-story-result",
@@ -49,9 +49,9 @@ const appearance = /^(color|background(-.*)?|border(-.*)?|box-shadow|font(-.*)?|
 /** @type {{ selector: RegExp, property: RegExp, reason: string }[]} */
 const allowed = [
 	{
-		selector: /^\.(docs-demo|docs-recipe-thumb)$/,
+		selector: /^\.docs-demo-preview$/,
 		property: /^--cirth-surface$/,
-		reason: "the stage paints its own background and declares it, as colors.md asks of any container",
+		reason: "the preview paints its own background, the canvas of its scheme, and declares it, as colors.md asks of any container",
 	},
 	{
 		selector: /^\.docs-demo-preview$/,

@@ -9,7 +9,7 @@ Use `nav` for a major set of links that helps people move through a site or
 application. Put the links in a list so their number and relationship remain
 clear without the visual layout.
 
-{% demo "nav", "open" %}
+{% demo "nav" %}
 
 The browser exposes `nav` as a navigation landmark. Use `aria-label` when a
 page has several navigation landmarks and their purposes are not already named
@@ -18,19 +18,33 @@ Cirth gives it a visible position marker.
 
 ## Breadcrumb
 
-A breadcrumb records the ordered path to the current page. Use an `ol` because
-the sequence has meaning, and name the navigation landmark.
+A breadcrumb records the ordered path to the current page. Use an `ol`,
+because the order has meaning, real links for the ancestors, and
+`aria-current="page"` on the current item. Give the `nav` a name in the
+page's language and add `class="breadcrumb"`: the look comes from the
+class, so the name can be "Breadcrumb", "Percorso di navigazione" or an
+`aria-labelledby` that points at visible text.
 
-{% demo "nav-breadcrumb", "open" %}
+{% demo "nav-breadcrumb" %}
 
-Cirth inserts `--cirth-nav-breadcrumb-divider` between items and removes pointer
-interaction from the current-page link. The default divider mirrors in a
-right-to-left document. `ul` receives the same visual treatment, but `ol`
-communicates the path order more precisely.
+- Ancestors are links in the accent's text colour, underlined on hover.
+- Separators are drawn between items in a quieter ink, from
+  `--cirth-nav-breadcrumb-divider` (`>` by default, mirrored in a
+  right-to-left document). They are decoration: the generated character has
+  an empty text alternative, so it is not read out, and it is not a tab stop.
+- The current item is the full ink at a medium weight, without the
+  underline a navbar uses for the current page. A current link does not
+  respond to the pointer; if the page should not link to itself, write the
+  current item as text, `<li><span aria-current="page">Nav</span></li>`.
+- A trail too long for its width wraps, each divider closing the line it
+  ends, with rows about 40px apart.
+- Inside a page header the breadcrumb keeps this look; it is not styled as
+  the header's navbar.
 
-The styles apply to `aria-label="breadcrumb"`, written in lowercase. A trail
-too long for its width wraps onto another line, with each divider closing the
-line it ends, so it never runs past a narrow screen.
+Without the class, `aria-label="breadcrumb"`, exactly in lowercase English,
+still applies the same look. It is the only way in the classless builds,
+which have no classes, and it keeps working in every build. Any other
+label without the class is an ordinary nav.
 
 ## Navbar
 
@@ -62,7 +76,7 @@ It is not treated as page chrome.
 A nav inside `aside` or inside a `details` disclosure becomes a stacked
 navigation list.
 
-{% demo "nav-vertical", "open" %}
+{% demo "nav-vertical" %}
 
 The list and items stack, and the horizontal gutter a bar uses drops to zero,
 so hover surfaces and the current-page edge stay inside a clipped or
@@ -146,6 +160,8 @@ states. It does not create routes, control responsive disclosure or make an
 - Using `nav` for links that are incidental to the surrounding content.
 - Omitting a name when several navigation landmarks are present.
 - Adding `aria-current` to more than one page link in the same navigation.
+- Translating a breadcrumb's `aria-label` without adding `.breadcrumb`: the
+  label names the nav, the class draws it.
 - Expecting a stacked layout outside `aside` and `details` without applying
   layout CSS.
 

@@ -9,7 +9,7 @@ Use `<section>` for a distinct subject within a page when that subject needs a
 heading. The element adds semantic structure; Cirth adds the vertical spacing
 between it and the content around it.
 
-{% demo "section", "open" %}
+{% demo "section" %}
 
 ## Native meaning
 

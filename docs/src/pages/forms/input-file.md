@@ -8,7 +8,7 @@ description: Use native file selection with a Cirth-styled selector button, acce
 Use `input type="file"` to let a person select one or more local files for a
 form submission or application upload.
 
-{% demo "input-file", "open" %}
+{% demo "input-file" %}
 
 `accept` gives the browser a file-type hint for its picker. It is not a
 security check. The application must verify file type, size and content after

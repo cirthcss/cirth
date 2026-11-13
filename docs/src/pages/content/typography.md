@@ -10,7 +10,7 @@ type scale, spacing, colors, and readable defaults. Choose an element for what
 the content means, not for the size or style that a browser happens to give
 it.
 
-{% demo "typography", "open" %}
+{% demo "typography" %}
 
 ## Structure and appearance
 

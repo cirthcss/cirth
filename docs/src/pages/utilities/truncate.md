@@ -9,7 +9,7 @@ Use `.truncate` when one non-critical line must stay within a fixed or limited
 width, such as a file name in a compact list. The utility clips the visible end
 and draws an ellipsis.
 
-{% demo "truncate", "open" %}
+{% demo "truncate" %}
 
 The `max-width` stands in for whatever constrains the element in your
 layout: a sidebar, a grid track or a table cell.

@@ -10,7 +10,7 @@ to another page, file, or location. The `href` is the destination. Use a
 native `<button>` instead when the control performs an action on the current
 page.
 
-{% demo "links", "open" %}
+{% demo "links" %}
 
 A visited link takes `--cirth-link-visited-color`. Follow
 <a href="/content/button/">this link to the Button page</a> and come back:

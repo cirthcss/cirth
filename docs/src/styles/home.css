@@ -28,7 +28,6 @@
   margin-inline: auto;
 }
 
-.docs-home-example-head h2,
 .docs-facts-head h2,
 .docs-story-head h2,
 .docs-bench-head h2,
@@ -40,7 +39,6 @@
   margin-block: 0 var(--cirth-flow-element);
 }
 
-.docs-home-example-head > p:not([class]),
 .docs-facts-head > p,
 .docs-story-head > p,
 .docs-bench-head > p:not([class]),
@@ -49,40 +47,6 @@
   margin: 0;
   color: var(--cirth-secondary-text);
   font-size: var(--cirth-font-size-lg);
-}
-
-/* The finished interface, right after the hero: the copy beside a live,
-   inert frame of the Atlas list, stacked on narrow screens. */
-.docs-home-example {
-  padding-block: clamp(2rem, 4vw, 3.5rem);
-}
-
-.docs-home-example-grid {
-  display: grid;
-  align-items: center;
-  gap: var(--cirth-flow-group);
-}
-
-@media (min-width: 64rem) {
-  .docs-home-example-grid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  }
-}
-
-.docs-home-example-frame {
-  margin: 0;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-  border-radius: var(--cirth-card-border-radius);
-  overflow: clip;
-  box-shadow: var(--cirth-card-box-shadow);
-}
-
-.docs-home-example-frame iframe {
-  display: block;
-  width: 100%;
-  height: 26rem;
-  border: 0;
-  background: var(--cirth-background-color);
 }
 
 .docs-section-more {

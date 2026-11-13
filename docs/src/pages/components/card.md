@@ -1,6 +1,6 @@
 ---
 layout: docs.njk
-description: Present self-contained content as a Cirth card with optional header and footer bands.
+description: Present content as a Cirth card, on an article or on the element the content calls for with .card, with optional header and footer bands.
 ---
 
 # Card
@@ -9,17 +9,38 @@ Cirth presents an `article` as a card. Use `article` for self-contained content
 that could reasonably stand on its own, such as a release, product, message or
 report summary.
 
-{% demo "card", "narrow open" %}
+{% demo "card", "narrow" %}
 
-`header` introduces the article, and `footer` holds the actions or the state
-that close it. They are optional. Keep them as direct children when you want
-Cirth's full-width section bands.
+The heading names the card in its body, at the title size, so it reads apart
+from the text under it. The `footer` holds the actions that close the card,
+and `class="actions"` lays them out as a [line of actions](/layout/actions):
+each button at its own width, 8px apart, wrapping 8px apart when the card is
+too narrow. `header` and `footer` are optional; keep them as direct children
+when you want Cirth's full-width section bands.
 
-The example puts its two actions in a [row](/layout/row). In a card this
-narrow the row stacks them, full width and 16px apart; on a wider card they
-share the line. This grouping belongs to the example: `article` does not
-infer an action layout from arbitrary buttons. [Actions](#actions) compares
-the alternatives.
+## Choosing the element
+
+A card is a look; the element is what the content is. Cirth draws the card
+on `article`, and in class-enabled builds on any element with `.card`, with
+the same result and the same weight in the cascade.
+
+| The content is | Write |
+| --- | --- |
+| A self-contained item: a release, a product, a post in a list | `<article>` |
+| A titled part of a page, such as a settings form or a sign-in panel | `<section class="card">` |
+| A dialog's panel with a header and a footer | `<dialog><section class="card">` ([Modal](/components/modal)) |
+| A box without header or footer bands, where no element fits better | `<div class="card">` |
+| A data table with its title, filters and pager | [`.table-frame`](/content/table#framed-data-table), not a card |
+
+The bands matter: `header` and `footer` count as the page's banner and
+contentinfo landmarks unless they sit inside `main`, an `article` or a
+`section`. A `section` without a name adds nothing to the accessibility
+tree, so `section.card` keeps the bands where they belong without
+announcing a region. A `div.card` is a card without bands.
+
+The classless builds have no classes, so there `article` is the only card.
+A classless page that needs the frame around something that is not
+self-contained has no CSS-only alternative; this is a declared limit.
 
 ## Behavior
 
@@ -55,7 +76,7 @@ looks as it does here.
 The plainest card: a heading, one paragraph and a link that continues
 reading. No band is needed, because nothing in the card is a separate section.
 
-{% demo "card-text", "narrow open" %}
+{% demo "card-text", "narrow" %}
 
 ### Media, title, description and metadata
 
@@ -70,24 +91,29 @@ class. The [Recipes catalog](/recipes/) uses the same anatomy, with a live,
 scaled thumbnail in place of the image; the thumbnails and the filter are
 site features and do not style the card itself.
 
-{% demo "card-catalog", "narrow open" %}
+{% demo "card-catalog", "narrow" %}
 
 ### A form
 
-A form card names its purpose in the header band, with a sentence that says
-what the settings affect. Help text sits under its field and is linked with
+A form card is a titled part of a settings page, not a self-contained
+item, so it is a `section.card`. It names its purpose in the header band,
+with a sentence that says what the settings affect. Help text sits under its field and is linked with
 `aria-describedby`; related checkboxes share a `fieldset`. The submit button
 belongs to the form, so the actions close the form rather than the card: a
-row holds the primary action and a secondary one.
+line of actions holds the primary action and a secondary one.
 
-{% demo "card-form", "narrow open" %}
+{% demo "card-form", "narrow" %}
 
-### Header and footer as sections
+### When a card has bands
 
-The first example on this page uses both bands, because both are sections of
-its content: the header names the release, and the footer holds the decision
-the card exists for. Use a band when what it holds is a part of the card that
-a reader would name, not as a frame around a single line.
+A band is for a part of the card a reader would name. The footer of the
+first example holds the decision the card exists for. A header band suits
+an image shown at the card's edges, as above, or a title that carries
+something of its own: a sentence that explains a form, a status, controls.
+A heading alone does not need one: in the body it groups with its text,
+while a band would double the space between them in light and read
+differently in dark. Use the heading level that fits the page's outline;
+the examples use `h3` because they sit under this page's `h2`.
 
 ## Where metadata and actions go
 
@@ -95,8 +121,8 @@ a reader would name, not as a frame around a single line.
 | --- | --- | --- |
 | Category, date, duration, author | `<p><small>…</small></p>` in the body, before the heading or after the description | Descriptive and secondary: a band would give one line about a fifth of a media card's height |
 | A link that continues reading | A paragraph in the body | It belongs to the text it follows |
-| A form's submit and reset | A [row](/layout/row) at the end of the form | They submit the form, so they stay inside it |
-| Actions that act on the whole card, an operational state | A direct `footer` | The band closes the card and separates the decision from the content |
+| A form's submit and reset | A [line of actions](/layout/actions) at the end of the form | They submit the form, so they stay inside it |
+| Actions that act on the whole card, an operational state | A direct `footer`, with `class="actions"` when it holds only actions | The band closes the card and separates the decision from the content |
 | A title with an image, a status or controls of its own | A direct `header` | The band groups what introduces the card |
 
 Do not append metadata to the description's sentence: "autumn. Journal · 4
@@ -109,17 +135,16 @@ they sit together. Three arrangements, measured on a 309px card:
 
 | Arrangement | Markup | Result |
 | --- | --- | --- |
-| Natural width | `<p><button>…</button> <button>…</button></p>` | Each button fits its label. When the line has no room, the second button wraps directly under the first, with no space between the two |
-| Extended | `<p class="row">…</p>` | The buttons share the line at equal widths and wrap 16px apart; each starts from 12rem |
-| Stacked | The same row, narrower than two of its 12rem bases | One full-width button per line, 16px apart |
+| Natural width | `<footer class="actions">` or `<div class="actions">` | Each button fits its label, 8px from the next; a line without room wraps 8px under the one above. The footer band is about 77px |
+| Extended | `<p class="row">` | The buttons share the line at equal widths and wrap 16px apart; each starts from 12rem |
+| Stacked | The same row, narrower than two of its 12rem bases | One full-width button per line, 16px apart; the band is about 137px |
 
-Use a row for actions in a card or a form: it keeps a gap whatever the width
-and every button keeps the 44px target. Natural width suits a single button,
-or a pair whose line cannot wrap. To keep two short actions side by side in
-a narrow card, you can lower `--cirth-row-min-column` on that row; this is an
-optional adjustment, not a requirement of the pattern. A
-[group](/components/group) is different: it joins a field and its button into
-one control.
+Use `.actions` in a card: one primary button, then a secondary one, then a
+`ghost` button or a link for a third, quieter action, in that order. Keep
+`.row` for actions that should fill their line on purpose, such as a single
+full-width call to action on a phone. A [group](/components/group) is
+different: it joins a field and its button into one control. Buttons written
+in a paragraph without a class wrap with no space between their lines.
 
 ## Cards in a grid
 
@@ -131,7 +156,7 @@ the top and the spare height below it. When the example's cards share a
 row, their actions close each card at the same height, although their texts
 differ in length.
 
-{% demo "card-grid", "open" %}
+{% demo "card-grid" %}
 
 How much spare height a card shows depends on its content and on how many
 columns the grid has at that width. Keep the cards of one collection

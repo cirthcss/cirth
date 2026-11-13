@@ -9,7 +9,7 @@ Use `.row` for the fields of a form, a line of controls or any short set of
 peers that should fill the line they sit on. The children share each line at
 equal widths and wrap when the line has no room for another one.
 
-{% demo "row", "open" %}
+{% demo "row" %}
 
 The wrapper controls presentation. The direct children retain their own HTML
 meaning.
@@ -41,6 +41,13 @@ Add `.full-line` to a direct child of `.row` to give it a line of its own:
 notes after short fields, a validation summary, the line of actions at the
 end of a form. The children before it fill their line, so nothing is left
 empty beside them.
+
+## Row or actions
+
+A row makes every child as wide as its share of the line. For buttons that
+should keep their own width, such as a submit button and a cancel link, use
+[`.actions`](/layout/actions); keep a row for a line of actions that should
+fill, or stack full width, on purpose.
 
 ## Row or grid
 

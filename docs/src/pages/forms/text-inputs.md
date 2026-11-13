@@ -9,7 +9,7 @@ Choose an input `type` for the value the person will enter. Cirth gives
 single-line fields a shared appearance, but the browser uses `type` to decide
 which editing, keyboard and validation behavior to provide.
 
-{% demo "forms-text-inputs", "open" %}
+{% demo "forms-text-inputs" %}
 
 The label names the field. `name` identifies the submitted value, and
 `autocomplete` describes saved data that the browser may offer. `required`

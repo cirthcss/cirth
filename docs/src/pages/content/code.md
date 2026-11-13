@@ -8,7 +8,7 @@ description: Mark up source code, keyboard input, program output, and preformatt
 HTML has separate elements for source code, user input, and program output.
 Cirth gives them a shared code typeface while preserving those meanings.
 
-{% demo "code", "open" %}
+{% demo "code" %}
 
 ## Choosing the element
 

@@ -1,0 +1,18 @@
+<form>
+  <section class="notice error" tabindex="-1" aria-labelledby="seats-errors-title">
+    <h3 id="seats-errors-title">There are 2 problems with this form</h3>
+    <ul>
+      <li><a href="#seats-email">Enter an email address</a></li>
+      <li><a href="#seats-count">Enter 1 or more seats</a></li>
+    </ul>
+  </section>
+  <label for="seats-email">Billing email</label>
+  <input id="seats-email" name="email" type="email" aria-invalid="true" aria-describedby="seats-email-help">
+  <small id="seats-email-help">Enter an email address.</small>
+  <label for="seats-count">Seats</label>
+  <input id="seats-count" name="seats" type="number" value="0" min="1" aria-invalid="true" aria-describedby="seats-count-help">
+  <small id="seats-count-help">Enter 1 or more seats.</small>
+  <div class="actions">
+    <button type="submit">Save</button>
+  </div>
+</form>

@@ -10,7 +10,7 @@ continues with the page. The native `dialog` element supplies modal semantics,
 focus behavior, keyboard dismissal and the browser's top layer. Cirth supplies
 the backdrop and card presentation.
 
-{% demo "modal", "open" %}
+{% demo "modal" %}
 
 The button opens the dialog over this page; Cancel, the close button and
 Escape close it. Your own page needs a browser with button commands, or the
@@ -18,8 +18,40 @@ script in [Opening and closing](#opening-and-closing); this site supplies an
 equivalent script for its live examples.
 
 `aria-labelledby` points to the heading's `id` and gives the dialog an
-accessible name. The `article` is the visible card. The outer `dialog` fills
-the viewport and paints the backdrop.
+accessible name. The `section.card` is the visible panel. The outer `dialog`
+fills the viewport and paints the backdrop.
+
+The panel is a `section` with `.card` because its `header` and `footer`
+must belong to it: inside a plain `div` they would count as the page's
+banner and contentinfo landmarks, announced inside the dialog. An unnamed
+section adds nothing to the accessibility tree. `article` remains supported,
+and is the right element when the dialog shows a self-contained item, such
+as a preview of a post; it is also the only panel in the classless builds,
+which have no `.card`.
+
+## In the browser
+
+Cirth draws the dialog; the browser makes it modal. A short summary of
+what the platform does, with MDN as the reference:
+
+- **`showModal()` and `open` are not the same.** `showModal()` (or the
+  `show-modal` command) puts the dialog in the top layer, makes the rest of
+  the page inert, moves focus inside and lets Escape close it. The `open`
+  attribute, or `show()`, only displays it: the page stays interactive and
+  nothing traps focus.
+- **Name, focus, a way out.** Name the dialog with `aria-labelledby`.
+  Focus goes to the first focusable element, or the one with `autofocus`;
+  choose it for the task. The example puts `autofocus` on Cancel, so Enter
+  never deletes. Always keep a visible way to close.
+- **Commands and the browser floor.** `commandfor` and `command` need
+  Chrome 135, Firefox 144 or Safari 26.2, newer than Cirth's floor
+  (Chrome 123, Firefox 130, Safari 18.2). Keep the script below as the
+  path that works everywhere Cirth does.
+
+MDN:
+[`<dialog>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog),
+[`showModal()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal),
+[`commandfor`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#commandfor).
 
 ## Opening and closing
 
@@ -45,16 +77,25 @@ Those versions are newer than Cirth's browser floor. When opening the modal is
 essential, use the widely supported DOM methods as the compatibility path:
 
 ```js
-const dialog = document.querySelector("#confirm-delete");
-const openButton = document.querySelector("#open-confirm-delete");
-const cancelButton = document.querySelector("#cancel-confirm-delete");
-
-openButton.addEventListener("click", () => dialog.showModal());
-cancelButton.addEventListener("click", () => dialog.close("cancel"));
+// Only where the browser does not run button commands itself, so a
+// command never runs twice.
+if (!("command" in HTMLButtonElement.prototype)) {
+  for (const button of document.querySelectorAll("button[commandfor]")) {
+    button.addEventListener("click", () => {
+      const dialog = document.getElementById(button.getAttribute("commandfor"));
+      if (!(dialog instanceof HTMLDialogElement)) return;
+      const command = button.getAttribute("command");
+      if (command === "show-modal") dialog.showModal();
+      if (command === "close") dialog.close();
+      if (command === "request-close") dialog.requestClose?.() ?? dialog.close();
+    });
+  }
+}
 ```
 
-In that version, give the corresponding buttons the shown IDs and omit command
-attributes if you do not want two activation paths. `showModal()` is important:
+It reads the same `commandfor` and `command` attributes, so every button
+the markup wires, the close icon included, works in both kinds of browser
+with one set of markup. `showModal()` is important:
 setting `open` or calling `show()` does not create a modal interaction.
 
 ## Native browser behavior
@@ -72,13 +113,19 @@ clear way to close the dialog.
 ## Behavior
 
 Cirth makes the outer dialog a fixed, full-viewport overlay and centres its
-direct `article`. The card width is limited by `--cirth-modal-max-width`, which
+direct `section.card` or `article`. The card width is limited by `--cirth-modal-max-width`, which
 defaults to 43.75rem, and its height remains within the dynamic viewport. Long
 content scrolls inside the card.
 
-A direct header control with `rel="prev"` becomes a close icon. Class-based
-builds also recognise `.close`. The icon still needs an accessible label and a
-real close action.
+A footer that holds only actions, forms or a [line of actions](/layout/actions)
+lays them out on one line at the end of the band, 8px apart, and wraps them
+8px apart when the dialog is narrow. A footer that also holds text keeps the
+block flow.
+
+A header control with `.close` becomes a close icon. The classless builds,
+which have no classes, recognise `rel="prev"` on it instead; `rel` is not a
+valid attribute of `button`, so use `.close` wherever classes exist. The icon
+still needs an accessible label and a real close action.
 
 Unscoped builds lock document scrolling with
 `html:has(dialog:modal)`. The `:modal` state limits the lock to a genuinely
@@ -138,6 +185,7 @@ operation and report its result.
 ## Related
 
 - [Popover](/components/popover), for non-modal transient content.
-- [Card](/components/card), for the inner surface.
+- [Card](/components/card), for the inner surface and the choice of element.
+- [Confirm a destructive action](/patterns/destructive-action)
 - [Compatibility](/compatibility)
 - [Reduced motion](/guides/accessibility#reduced-motion)

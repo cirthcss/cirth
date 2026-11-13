@@ -1,14 +1,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
-const { assertDocsBuilt, createServer, startServer } = require("../scripts/lib/docs-site");
+const { assertDocsBuilt, createServer, docsDist, startServer } = require("../scripts/lib/docs-site");
 
 // A component inside a docs demo must look exactly as Cirth alone draws it.
 // Each case renders a demo's own markup a second time, in a page that loads
 // nothing but the docs build of Cirth, at the demo's width, and compares
-// the computed look of every element, at rest and in its states. The only
-// container property carried over is the one a demo declares on purpose:
-// a stage that paints the recessed level says so through --cirth-surface.
+// the computed look of every element, at rest and in its states. A preview
+// paints the page canvas of its scheme, as the pasted page does, so nothing
+// is carried over.
 // scripts/check-demo-boundary.js checks the same boundary statically.
 
 assertDocsBuilt("docs-boundary.spec");
@@ -54,7 +54,6 @@ const properties = [
  *   name: string,
  *   url: string,
  *   container: string,
- *   surface?: string,
  *   exclude?: string,
  *   classes?: string,
  *   extraProperties?: string[],
@@ -70,30 +69,21 @@ const cases = [
 		container: ".docs-recipe-section .grid",
 		classes: "grid",
 		extraProperties: ["margin-top", "margin-bottom", "display", "gap"],
-		// Thumbnail scaling belongs to the site. The surrounding article,
-		// bands, headings, description and metadata must be native Cirth.
-		exclude: ".docs-recipe-thumb, .docs-recipe-thumb *",
+		// The article, its media header, heading, description and metadata
+		// are native Cirth; which preview is drawn is the site's.
+		exclude: ".docs-recipe-card > header img",
 		targets: [{ selector: "article > h3 > a", states: ["hover", "focus"] }],
 	},
-	...["card-vertical", "sign-in", "data-table"].map((slug) => ({
-		name: `the recipe gallery's ${slug} thumbnail`,
-		url: "/recipes/",
-		container: `.docs-recipe-card[data-recipe="${slug}"] .docs-recipe-thumb > div`,
-		surface: "var(--cirth-surface-recessed)",
-		targets: [],
-	})),
 	{
 		name: "the copyable catalog card",
 		url: "/components/card/",
 		container: ".docs-demo:has(> .docs-demo-preview > article > header > figure) .docs-demo-preview",
-		surface: "var(--cirth-surface-recessed)",
 		targets: [{ selector: "h3 > a", states: ["hover", "focus"] }],
 	},
 	{
 		name: "the card with header and footer",
 		url: "/components/card/",
 		container: ".docs-demo-preview",
-		surface: "var(--cirth-surface-recessed)",
 		targets: [{ selector: "button", states: ["hover", "focus"] }],
 	},
 	{
@@ -115,7 +105,6 @@ const cases = [
 		name: "the first button demo",
 		url: "/content/button/",
 		container: ".docs-demo-preview",
-		surface: "var(--cirth-surface-recessed)",
 		targets: [
 			{ selector: "button", states: ["hover", "active", "focus"] },
 			{ selector: "button[disabled]", states: ["hover"] },
@@ -125,14 +114,12 @@ const cases = [
 		name: "the first checkbox demo",
 		url: "/forms/checkbox-radio-switch/",
 		container: ".docs-demo-preview",
-		surface: "var(--cirth-surface-recessed)",
 		targets: [{ selector: "input[type='checkbox']", states: ["hover", "focus", "click"] }],
 	},
 	{
 		name: "the first text input demo",
 		url: "/forms/text-inputs/",
 		container: ".docs-demo-preview",
-		surface: "var(--cirth-surface-recessed)",
 		targets: [{ selector: "input", states: ["hover", "focus"] }],
 	},
 ];
@@ -186,13 +173,12 @@ const lookIn = async (page, target, state) => {
 
 // --- The full HTML a reader copies reproduces the preview -----------------
 //
-// The reader's path, not the preview's innerHTML: open the source band,
-// press its copy button, paste what it copied into a page that loads only
+// The reader's path, not the preview's innerHTML: press the explorer's
+// copy button, paste what it copied into a page that loads only
 // the distributed dist/cirth.min.css, and compare that page with the
 // preview: the same elements with the same attributes, the same computed
 // look and the same boxes, within a pixel. The pasted code sits in a box as
-// wide as the preview that declares the stage's recessed surface, the one
-// container property a demo states on purpose (see the cases above); the
+// wide as the preview, on the page canvas the preview paints too; the
 // default build at 1280 and 390px, and the scoped build for recipes. Every
 // demo on every page of the built site is covered, and a dialog is compared
 // open too; the build refuses a markup listing written right after a demo
@@ -307,9 +293,9 @@ for (const url of pagesWithDemos().sort()) {
 			expect(await docs.locator("figure.docs-demo + pre:has(> code.language-html)").count()).toBe(0);
 			for (let index = 0; index < count; index += 1) {
 				const figure = figures.nth(index);
-				const disclosure = figure.locator("details.docs-demo-source");
-				if (await disclosure.count()) await disclosure.locator("summary").click();
-				await figure.locator(".docs-demo-source pre > button.copy").click();
+				// The explorer's own copy button, in its toolbar, while the
+				// preview is the view on screen.
+				await figure.locator(".docs-explorer-toolbar [data-explorer-copy]").click();
 				const code = await docs.evaluate(() => /** @type {any} */ (window).copied.at(-1));
 				const preview = figure.locator(".docs-demo-preview");
 				const width = await preview.evaluate((element) => {
@@ -319,10 +305,14 @@ for (const url of pagesWithDemos().sort()) {
 
 				await alone.setContent(
 					build === "scoped"
-						? `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${distributedScoped}</style></head><body><div class="cirth" data-theme="${scheme}"><main><div id="root" style="inline-size: ${width}px; --cirth-surface: var(--cirth-surface-recessed)">${code}</div></main></div></body></html>`
-						: `<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><style>${distributed}</style></head><body><main><div id="root" style="inline-size: ${width}px; --cirth-surface: var(--cirth-surface-recessed)">${code}</div></main></body></html>`,
+						? `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${distributedScoped}</style></head><body><div class="cirth" data-theme="${scheme}"><main><div id="root" style="inline-size: ${width}px">${code}</div></main></div></body></html>`
+						: `<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><style>${distributed}</style></head><body><main><div id="root" style="inline-size: ${width}px">${code}</div></main></body></html>`,
 					{ waitUntil: "load" },
 				);
+				// An autofocus target (an error summary) takes focus in the pasted
+				// page, never in a still preview, which is inert: focus is state,
+				// not the look under comparison.
+				await alone.evaluate(() => /** @type {HTMLElement | null} */ (document.activeElement)?.blur());
 				const inDocs = await rendered(preview);
 				const pasted = await rendered(alone.locator("#root"));
 				const label = `${url} demo ${index + 1}`;
@@ -356,14 +346,13 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 			const container = docs.locator(entry.container).first();
 			const { html, width } = await container.evaluate((element) => ({
 				html: element.innerHTML,
-				// clientWidth measures the CSS layout before thumbnail scaling.
 				width: element.clientWidth - Number.parseFloat(getComputedStyle(element).paddingLeft) - Number.parseFloat(getComputedStyle(element).paddingRight),
 			}));
 
 			const alone = await context.newPage();
 			await alone.goto(`${origin}/404.html`, { waitUntil: "load" });
 			await alone.setContent(
-				`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><link rel="stylesheet" href="${origin}/styles/generated/cirth-docs.css"></head><body><main><div id="root" class="${entry.classes ?? ""}" style="inline-size: ${width}px${entry.surface ? `; --cirth-surface: ${entry.surface}` : ""}">${html}</div></main></body></html>`,
+				`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><link rel="stylesheet" href="${origin}/styles/generated/cirth-docs.css"></head><body><main><div id="root" class="${entry.classes ?? ""}" style="inline-size: ${width}px">${html}</div></main></body></html>`,
 				{ waitUntil: "load" },
 			);
 			const root = alone.locator("#root");
@@ -383,3 +372,57 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 		});
 	}
 }
+
+// An example that looks operable must be honest about this site having no
+// server: a live preview with a form that is not a dialog's, a control that
+// overrides where a form goes, or a link that only changes the query
+// carries a note under its preview, and a response the site cannot give is
+// a still. Read from the DOM the browser builds for every built page that
+// has a live preview, independently of how the build decides; the
+// archives under /v0.*/ and /next/ are frozen and left out.
+test("no live example submits or pages without saying this site has no server", async ({ page, browserName }) => {
+	test.skip(browserName !== "chromium", "One engine reads the built pages; the markup is the same in every engine");
+	test.setTimeout(120_000);
+	/** @type {string[]} */
+	const urls = [];
+	/** @param {string} dir */
+	const walk = (dir) => {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			const full = path.join(dir, entry.name);
+			if (entry.isDirectory()) {
+				if (!/^(v\d|next$|lab$|pagefind$)/.test(entry.name)) walk(full);
+			} else if (entry.name === "index.html" && fs.readFileSync(full, "utf8").includes('class="docs-demo-preview">')) {
+				urls.push(`/${path.relative(docsDist, path.dirname(full)).split(path.sep).join("/")}/`.replace("//", "/"));
+			}
+		}
+	};
+	walk(docsDist);
+	/** @type {string[]} */
+	const silent = [];
+	let operable = 0;
+	for (const url of urls) {
+		await page.goto(`${origin}${url}`);
+		const figures = await page.evaluate(() =>
+			[...document.querySelectorAll("figure.docs-demo")].map((figure) => {
+				const preview = figure.querySelector(":scope > .docs-demo-preview");
+				if (!preview || preview.hasAttribute("inert")) return null;
+				const forms = [...preview.querySelectorAll("form")].filter((form) => form.method !== "dialog");
+				const redirected = preview.querySelectorAll("[formaction], [formmethod]").length > 0;
+				const queryLinks = [...preview.querySelectorAll("a[href]")].filter((link) => {
+					const anchor = /** @type {HTMLAnchorElement} */ (link);
+					return anchor.pathname === location.pathname && anchor.search !== "";
+				});
+				const operable = forms.length > 0 || redirected || queryLinks.length > 0;
+				const note = figure.querySelector(":scope > p.docs-demo-note");
+				return { operable, noted: Boolean(note && /no server/.test(note.textContent ?? "") && note.previousElementSibling === preview) };
+			}),
+		);
+		for (const [index, figure] of figures.entries()) {
+			if (!figure?.operable) continue;
+			operable += 1;
+			if (!figure.noted) silent.push(`${url} #${index + 1}`);
+		}
+	}
+	expect(operable, "live examples with a form or a query link").toBeGreaterThan(5);
+	expect(silent).toEqual([]);
+});
