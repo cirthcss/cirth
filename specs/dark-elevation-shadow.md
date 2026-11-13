@@ -69,7 +69,7 @@ It does **not** promise:
 | Scale the dark alpha rather than retune the light ramp | Existing contract | The light scheme's elevation has visual baselines and nobody reported it as wrong; only the dark half was missing. |
 | A single factor of 4, not a per-layer table | Design | The ramp's shape (tight contact shadow, wide ambient one) is right in both schemes; only its strength was not. One number keeps the helper readable and the change reviewable. |
 | Rejected: a lighter shadow colour (a glow) in the dark scheme | Design | A light halo reads as an outline or a focus state, and the dark border already exists. Darkening the canvas beside the panel is what elevation means on every other surface. |
-| Rejected: giving cards a shadow while here | Existing contract | Cards are deliberately flat; that is a brand decision (`docs/NATIVE_BASELINE_REWORK.md`), not a defect, and it would change every card on every page. |
+| Rejected: giving cards a shadow while here | Existing contract | Cards are deliberately flat; that is a brand decision (`docs/NATIVE_BASELINE_REWORK.md`, removed on 2026-11-13), not a defect, and it would change every card on every page. |
 | Keep the factor inside `src/helpers/_functions.scss` | Constraint | SCSS is not a published API. Consumers retune the result through the custom properties, as they always could. |
 
 ## Acceptance

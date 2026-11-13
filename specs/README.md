@@ -62,6 +62,16 @@ Two rules that sound pedantic and are not:
 - Never promote a row's verdict without re-running it. If a `Reported` row
   becomes `Verified`, the run that did it goes in the row.
 
+### Evidence that no longer exists
+
+The audit notes, task prompts and evidence folders of November 2026
+(`docs/design-audit-*.md`, `docs/prompts/`, `docs/audits/<date>/`, the
+work plans) were removed on 2026-11-13; the reviewer templates moved to
+`docs/agents/`. Ledger rows
+that cite them keep the verdict they recorded then; a path in code
+formatting names where the evidence was, not where it is. Re-run the
+check before promoting such a row, as for any `Reported` one.
+
 ## Writing one
 
 Copy [`TEMPLATE.md`](TEMPLATE.md) to `specs/<short-slug>.md`. Name it after the
