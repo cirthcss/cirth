@@ -456,3 +456,40 @@ test("a footer that holds text as well as an action keeps the block flow", async
 	});
 	expect(ok).toBeGreaterThanOrEqual(note);
 });
+
+// A line of actions in the footer (specs/natural-width-actions.md): a member
+// of the footer like a button, at the end of the band, spaced by its own gap
+// and not by the footer's inline margin as well.
+for (const dir of /** @type {const} */ (["ltr", "rtl"])) {
+	test(`a footer with a line of actions keeps them at the end, 8px apart (${dir})`, async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		const { buttons: [cancel, confirm], contentLeft, contentRight } = await openFooter(
+			page,
+			`<footer><div class="actions"><button type="button" class="secondary">Cancel</button><form method="dialog"><button type="submit" class="danger" value="confirm">Delete</button></form></div></footer>`,
+			dir,
+		);
+		expect(Math.abs(cancel.top - confirm.top)).toBeLessThan(1);
+		if (dir === "ltr") {
+			expect(Math.abs(confirm.left - cancel.right - 8)).toBeLessThanOrEqual(0.5);
+			expect(confirm.right).toBeCloseTo(contentRight, 0);
+		} else {
+			expect(Math.abs(cancel.left - confirm.right - 8)).toBeLessThanOrEqual(0.5);
+			expect(confirm.left).toBeCloseTo(contentLeft, 0);
+		}
+	});
+}
+
+test("a footer that is itself a line of actions closes the dialog with the form's value", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const { buttons: [cancel, confirm], contentRight } = await openFooter(
+		page,
+		`<footer class="actions"><button type="button" class="secondary">Cancel</button><form method="dialog"><button type="submit" class="danger" value="confirm" id="confirm">Delete</button></form></footer>`,
+	);
+	expect(Math.abs(confirm.left - cancel.right - 8)).toBeLessThanOrEqual(0.5);
+	expect(confirm.right).toBeCloseTo(contentRight, 0);
+	await page.locator("#confirm").click();
+	expect(await page.evaluate(() => {
+		const dialog = /** @type {HTMLDialogElement} */ (document.getElementById("sheet"));
+		return { open: dialog.open, value: dialog.returnValue };
+	})).toEqual({ open: false, value: "confirm" });
+});

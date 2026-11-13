@@ -56,12 +56,26 @@
   text-align: start;
 }
 
-// Column heads and footers: the meta role, in the muted ink.
+// Column heads and footers: the meta role, in the muted ink, at the
+// semibold weight, and the heads closed by the container edge, one step
+// above the row rules, so they read as one band. A row head is the row's
+// identifier: the strong ink at the medium weight, read before its values
+// (specs/framed-data-tables.md, revision 2026-11-12).
 
 #{$parent-selector} :is(thead, tfoot) :is(th, td) {
   color: var(--cirth-muted-color);
+  font-weight: var(--cirth-font-weight-semibold);
   font-size: var(--cirth-meta-font-size);
   letter-spacing: calc(var(--cirth-tracking-optical) * (1rem - 1em));
+}
+
+#{$parent-selector} thead :is(th, td) {
+  border-bottom-color: var(--cirth-card-border-color);
+}
+
+#{$parent-selector} tbody th {
+  color: var(--cirth-ink-strong);
+  font-weight: var(--cirth-font-weight-medium);
 }
 
 // Footer
@@ -99,6 +113,28 @@ $cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), s
   }
 }
 
+// Code in a scrolling table: `code` breaks anywhere, which in a cell lets
+// the column shrink to one character, so a table narrower than its content
+// shreds an identifier. A table in a scroll wrapper is allowed to scroll
+// instead: there a cell holding code keeps about twelve characters of the
+// code face per line. Outside a wrapper nothing changes, so no page widens
+// (specs/table-code-cells.md).
+
+@if $enable-classes {
+  #{$parent-selector} .overflow-auto > table :where(td, th):has(code, samp) {
+    min-inline-size: 8.5rem;
+  }
+
+  // A row head in a scrolling table, the row's identifier, keeps about
+  // fifteen characters of the body face on a line (10rem with the cell's
+  // padding) before it wraps, so a hyphenated name is not broken on a
+  // phone; the table scrolls instead (specs/framed-data-tables.md,
+  // revision 2026-11-12).
+  #{$parent-selector} .overflow-auto > table :where(tbody th) {
+    min-inline-size: 10rem;
+  }
+}
+
 // Striped
 
 @if $enable-classes {
@@ -108,6 +144,183 @@ $cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), s
       tbody tr:nth-child(odd) td {
         background-color: var(--cirth-table-row-stripped-background-color);
       }
+    }
+  }
+}
+
+// Framed table: an opt-in frame for an application's data table, with
+// optional bands above and below for a title, a GET form or a pager. The
+// body is one .overflow-auto holding the table. No clipping anywhere, so no
+// focus ring is cut: the corner cells take the inner radius instead
+// (specs/framed-data-tables.md).
+
+@if $enable-classes {
+  $frame-rendered: ":not(#{$unrendered-selector})";
+  $frame-inner-radius: max(
+    0px,
+    calc(var(--cirth-card-border-radius) - var(--cirth-border-width))
+  );
+
+  #{$parent-selector} .table-frame {
+    // The raised level, as a card's, so the recessed header band reads on
+    // whatever surface the frame sits on.
+    --cirth-surface: var(--cirth-surface-raised);
+
+    border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+    border-radius: var(--cirth-card-border-radius);
+    background-color: var(--cirth-surface-raised);
+
+    // The frame owns the space inside it: its children carry no flow
+    // margin, and each rendered one after another draws the separator.
+    > :where(*) {
+      margin-block: 0;
+    }
+
+    > :where(#{$frame-rendered}) ~ :where(#{$frame-rendered}) {
+      border-block-start: var(--cirth-border-width)
+        solid
+        var(--cirth-table-border-color);
+    }
+
+    // A band: any rendered child but the scroller, padded like the cells'
+    // edge, at (0,1,0) so a band that is a row, a group or a line of
+    // actions keeps its own layout. A pager in it sits on the band's own
+    // padding, its links still a 40px band, and wraps rather than running
+    // past the frame (WCAG 1.4.10).
+    > :where(#{$frame-rendered}):where(:not(.overflow-auto)) {
+      --cirth-nav-element-spacing-vertical: var(--cirth-space-1);
+
+      padding: var(--cirth-space-3) var(--cirth-spacing);
+
+      :where(nav) :where(ol, ul) {
+        flex-wrap: wrap;
+      }
+
+      // Inside a band, a form is one line of labels and controls that
+      // wraps, and a group takes its content's width, so a short select
+      // does not fill the band. The documented anatomy only (the band or
+      // its search is the form, or holds it as a child), so a dialog or a
+      // popover inside a band keeps its own layout.
+      &:where(form),
+      > :where(form),
+      &:where(search) > :where(form),
+      > :where(search) > :where(form) {
+        gap: var(--cirth-space-2) var(--cirth-space-3);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+
+        > :where(label) {
+          margin: 0;
+        }
+
+        // At (0,2,0), past the group's own rule later in the build.
+        > :is(#{$group-selector}, [role="search"]) {
+          width: auto;
+          max-width: 100%;
+          margin: 0;
+        }
+      }
+
+      > :where(h1, h2, h3, h4, h5, h6),
+      > :where(hgroup) > :where(h1, h2, h3, h4, h5, h6) {
+        font-size: var(--cirth-font-size-lg);
+      }
+
+      > :where(p:has(+ nav)),
+      :where(hgroup) > p:not(:first-child):last-child {
+        color: var(--cirth-muted-color);
+        font-size: var(--cirth-font-size-sm);
+      }
+    }
+
+    // A toolbar: a band whose children include a search, a form, a nav or
+    // a line of actions puts them on one line with the rest, the rest first
+    // and growing, the controls at their own width at the end, wrapping
+    // when they do not fit. A band that is a layout of its own keeps it.
+    > :where(#{$frame-rendered}):where(
+        :not(
+          .overflow-auto,
+          .row,
+          .actions,
+          .group,
+          [role="search"],
+          form,
+          search,
+          nav
+        )
+      ):where(:has(> :is(search, form, nav, .actions))) {
+      gap: var(--cirth-space-2) var(--cirth-space-6);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+
+      > :where(:not(search, form, nav, .actions)) {
+        flex: 1 1 14rem;
+        margin: 0;
+      }
+
+      > :where(search, form, nav, .actions) {
+        margin: 0;
+      }
+    }
+
+    caption {
+      padding: var(--cirth-space-3) var(--cirth-spacing) 0;
+    }
+
+    // Column heads on the recessed level, and the surface a control in them
+    // paints.
+    thead :is(th, td) {
+      --cirth-surface: var(--cirth-surface-recessed);
+
+      background-color: var(--cirth-surface-recessed);
+    }
+
+    // The frame's edge or the next band's rule closes the last row.
+    > .overflow-auto
+      > table
+      > :is(tbody, tfoot):last-child
+      > tr:last-child
+      > :is(th, td) {
+      border-bottom: 0;
+    }
+
+    // Corners: the first row's outer cells when the scroller is on the
+    // frame's top edge and the table has no caption above its first row
+    // group (a colgroup draws nothing), the last row's when it is on the
+    // bottom edge.
+    > .overflow-auto:not(:where(#{$frame-rendered}) ~ *)
+      > table:not(:has(> caption))
+      > :is(thead, tbody):not(:where(thead, tbody, tfoot) ~ *)
+      > tr:first-child {
+      > :is(th, td):first-child {
+        border-start-start-radius: $frame-inner-radius;
+      }
+
+      > :is(th, td):last-child {
+        border-start-end-radius: $frame-inner-radius;
+      }
+    }
+
+    > .overflow-auto:not(:has(~ #{$frame-rendered}))
+      > table
+      > :is(tbody, tfoot):last-child
+      > tr:last-child {
+      > :is(th, td):first-child {
+        border-end-start-radius: $frame-inner-radius;
+      }
+
+      > :is(th, td):last-child {
+        border-end-end-radius: $frame-inner-radius;
+      }
+    }
+
+    // A numeric column, marked by the author: the logical end, on one line.
+    :is(th, td).numeric {
+      text-align: end;
+      white-space: nowrap;
     }
   }
 }

@@ -13,14 +13,41 @@
 
 /* cirth-component:start */
 
+// One row or one column, never a wrapped joined line: CSS cannot tell
+// where a line wraps, so the corners of a wrapped group cannot be right.
+// The group's own width decides, against a width per option: 6.5rem for
+// two or three short options, 7.5rem from four on, where a row of short
+// labels has to keep every word whole (specs/segmented-row-or-column.md).
+$segmented-counted: 8;
+
+@function segmented-threshold($count) {
+  @return if(sass($count <= 3): 6.5rem; else: 7.5rem) * $count;
+}
+
 @if $enable-classes {
   #{$parent-selector} fieldset.segmented {
-    display: flex;
-    flex-wrap: wrap;
-    width: fit-content;
-    max-width: 100%;
+    // A query container for its own segments. Its intrinsic width is the
+    // row's threshold, so in a box sized by its content (a flex row, a
+    // table cell) it keeps a row instead of collapsing.
+    // The intrinsic width would otherwise also be the fieldset's minimum
+    // (a fieldset's default is min-content), and a narrow container could
+    // never make it a column.
+    container: cirth-segmented / inline-size;
+    contain-intrinsic-inline-size: segmented-threshold(2);
+    display: grid;
+    width: auto;
+    min-inline-size: 0;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    justify-content: start;
 
-    // The rendered legend is not a flex item, so it stays above the segments.
+    // The rendered legend is not a grid item, so it stays above the segments.
+
+    @for $count from 3 through $segmented-counted {
+      &:has(> label:nth-of-type(#{$count})) {
+        contain-intrinsic-inline-size: segmented-threshold($count);
+      }
+    }
 
     > label {
       display: inline-flex;
@@ -51,10 +78,15 @@
       }
 
       // The segment centres its radio: no lift for a first line, no hang,
-      // and the gap a segment's padding calls for.
+      // and the gap a segment's padding calls for. A label narrowed in a row
+      // wraps between its words; only a single word longer than its segment
+      // breaks inside.
       text-indent: 0;
+      overflow-wrap: break-word;
 
       > [type="radio"] {
+        // A narrowed segment wraps its label, never squeezes its radio.
+        flex-shrink: 0;
         margin-block: 0;
         margin-inline-end: 0.375em;
 
@@ -95,6 +127,36 @@
         background-color: var(--cirth-disabled-surface);
         color: var(--cirth-disabled-color);
         cursor: not-allowed;
+      }
+    }
+  }
+
+  // Narrower than its options need, the group is one column: every segment
+  // as wide as the widest, joined vertically, the first one's top corners
+  // and the last one's bottom corners rounded. n counts from 2; more than
+  // $segmented-counted options count as that many.
+  @for $count from 2 through $segmented-counted {
+    @container cirth-segmented (width < #{segmented-threshold($count)}) {
+      #{$parent-selector}
+        fieldset.segmented:has(> label:nth-of-type(#{$count}))
+        > label {
+        grid-column: 1;
+        margin-inline-start: 0;
+        border-radius: 0;
+
+        & + label {
+          margin-block-start: calc(var(--cirth-border-width) * -1);
+        }
+
+        &:first-of-type {
+          border-start-start-radius: var(--cirth-border-radius);
+          border-start-end-radius: var(--cirth-border-radius);
+        }
+
+        &:last-of-type {
+          border-end-start-radius: var(--cirth-border-radius);
+          border-end-end-radius: var(--cirth-border-radius);
+        }
       }
     }
   }

@@ -53,17 +53,33 @@ const budgets = {
 	// Media in a card's header and dialog footers of actions add about 100 B
 	// to every build (specs/component-rhythm-and-card-composition.md,
 	// specs/dialog-footer-actions.md); size does not steer those decisions.
-	"cirth.classless.min.css": 15_700,
-	"cirth.classless.scoped.min.css": 15_850,
+	// The active text role's luminance caps, the status inputs and the
+	// table headings' hierarchy (specs/accent-text-contrast.md,
+	// specs/default-palette.md, specs/framed-data-tables.md, revisions of
+	// 2026-11-12) add about 100 B here.
+	"cirth.classless.min.css": 15_900,
+	"cirth.classless.scoped.min.css": 16_050,
 	// The Elena-informed refresh adds one public press role and transform
 	// states for buttons and overlays. The filled icon family then adds the
 	// vector paths described above, and the print pass its 690 B. Card
 	// collections and the page introduction (specs/card-collections-and-page-intro.md)
 	// add about 130 B to these two class builds; the budget keeps a few
 	// hundred bytes above them again, and the maintainer does not want size
-	// to steer a layout decision.
-	"cirth.min.css": 17_800,
-	"cirth.scoped.min.css": 18_050,
+	// to steer a layout decision. Natural-width actions, page notices,
+	// segmented groups in one row or one column and code cells in scrolling
+	// tables add about 750 B more (specs/natural-width-actions.md,
+	// specs/page-notices.md, specs/segmented-row-or-column.md,
+	// specs/table-code-cells.md), most of it the segmented group's container
+	// queries and the two new flow blocks. Passive badges, the framed data
+	// table, the shared breadcrumb rule and `.card` beside `article` add
+	// about 720 B more (specs/passive-badges.md, specs/framed-data-tables.md,
+	// specs/localizable-breadcrumbs.md, specs/neutral-card-container.md);
+	// the classless builds grow by about 60 B, the breadcrumb and card
+	// selectors they share. The revisions of 2026-11-12 (the active text
+	// role, the status inputs, the notice's optional icon and the framed
+	// table's toolbar bands, heading hierarchy and row-head width) add about 590 B.
+	"cirth.min.css": 20_050,
+	"cirth.scoped.min.css": 20_300,
 	"presets/plain.min.css": 400,
 	"presets/material.min.css": 1_000,
 	"presets/metro.min.css": 1_000,

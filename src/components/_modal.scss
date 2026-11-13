@@ -42,7 +42,7 @@
       opacity: 0;
     }
 
-    > article {
+    > #{$card-selector} {
       // A settle, not an arrival from off-screen: the fade carries the
       // entrance.
       @starting-style {
@@ -55,7 +55,7 @@
   // The overlay level, painted by the card rule and rebound as the surface
   // the dialog's own fields sit on. The one card that floats takes the
   // overlay shadow.
-  > article {
+  > #{$card-selector} {
     --cirth-card-background-color: var(--cirth-modal-background-color);
     --cirth-card-box-shadow: var(--cirth-modal-box-shadow);
 
@@ -102,6 +102,17 @@
       }
     }
 
+    // A line of actions (layout/_actions.scss) is a member of the footer
+    // like a button; inside it the line's own gap spaces the actions
+    // (specs/natural-width-actions.md).
+    $footer-member: "button, [type='submit'], [type='reset'], [type='button'], [role='button'], form";
+    $footer-own-spacing: "";
+
+    @if $enable-classes {
+      $footer-member: "#{$footer-member}, .actions";
+      $footer-own-spacing: ", .actions *";
+    }
+
     > footer {
       text-align: end;
 
@@ -115,7 +126,7 @@
       ) {
         margin-block: 0;
 
-        &:not(:first-of-type) {
+        &:not(:first-of-type#{$footer-own-spacing}) {
           margin-inline-start: calc(var(--cirth-spacing) * 0.5);
         }
       }
@@ -124,18 +135,7 @@
       // method="dialog" form among them, is one line that wraps with a
       // gap; the form would otherwise drop its button onto a line of its
       // own (specs/dialog-footer-actions.md).
-      &:not(
-        :has(
-          > :not(
-            button,
-            [type="submit"],
-            [type="reset"],
-            [type="button"],
-            [role="button"],
-            form
-          )
-        )
-      ) {
+      &:not(:has(> :not(#{$footer-member}))) {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -156,6 +156,14 @@
           [role="button"]
         ) {
           margin-inline-start: 0;
+        }
+      }
+
+      // A line of actions in the footer closes it at the end, like the
+      // footer's own actions.
+      @if $enable-classes {
+        > .actions {
+          justify-content: flex-end;
         }
       }
     }
@@ -210,7 +218,7 @@
   &[open="false"] {
     display: none;
 
-    > article {
+    > #{$card-selector} {
       opacity: 0;
       transform: translateY(calc(var(--cirth-space-1) * -1));
     }
@@ -220,7 +228,7 @@
 // Float has no logical values within the Browserslist floor, so the close
 // control is mirrored.
 [dir="rtl"] {
-  #{$parent-selector} dialog > article > header {
+  #{$parent-selector} dialog > #{$card-selector} > header {
     :is(a, button)[rel="prev"] {
       float: left;
     }

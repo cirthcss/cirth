@@ -1,0 +1,34 @@
+@use "../config" as *;
+@use "../helpers/metrics";
+
+@if $enable-classes {
+  /**
+   * Actions
+   * A line of buttons and links at their own widths: they share the line
+   * from the inline start, in document order, and wrap with the same gap
+   * between lines as between items, half the flow knob, the dialog
+   * footer's value. .row is the line that fills; this one does not
+   * (specs/natural-width-actions.md). A table's action column often carries
+   * the class name, so cells are left alone.
+   */
+
+  #{$parent-selector} .actions:not(td, th) {
+    gap: calc(var(--cirth-spacing) * 0.5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    // The container owns the space: no item keeps a flow or inline margin.
+    & > * {
+      margin: 0;
+    }
+
+    // A text link beside 44px buttons keeps an ordinary target, centred on
+    // the line like them.
+    & > a:not([role="button"]) {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: metrics.$control-block-size;
+    }
+  }
+}

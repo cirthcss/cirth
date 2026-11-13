@@ -14,7 +14,7 @@ $visited-class-exceptions: "";
 
 $visited-exceptions: $visited-class-exceptions +
   '[aria-current]:not([aria-current="false"]), :hover, :active, :focus,' +
-  " nav a, :has(article)";
+  " nav a, :has(#{$card-selector})";
 
 /**
    * Link
@@ -97,7 +97,7 @@ $visited-exceptions: $visited-class-exceptions +
 // A link wrapped around a card takes the ink of the surface it wraps:
 // painting a whole card in the accent turns a grid of cards into
 // decoration. Hover, focus and :active still bring the accent back.
-#{$parent-selector} :where(a:not([role="button"])):has(article) {
+#{$parent-selector} :where(a:not([role="button"])):has(#{$card-selector}) {
   --cirth-color: inherit;
 }
 

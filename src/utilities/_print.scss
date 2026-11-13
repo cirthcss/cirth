@@ -53,6 +53,7 @@ $print-root-selector: "body";
     // Every ink role collapses onto the print ink. --cirth-ink first: the
     // tokens that mean body ink read it, not the --cirth-color slot.
     --cirth-ink: var(--cirth-print-color);
+    --cirth-ink-strong: var(--cirth-print-color);
     --cirth-color: var(--cirth-print-color);
     --cirth-h1-color: var(--cirth-print-color);
     --cirth-h2-color: var(--cirth-print-color);
@@ -123,6 +124,46 @@ $print-root-selector: "body";
 
   #{$parent-selector} kbd {
     border: var(--cirth-border-width) solid var(--cirth-print-border-color);
+  }
+
+  // A badge prints as an outlined label in the print ink: the browser drops
+  // its fill, and the dark scheme's status texts barely register on paper
+  // (specs/passive-badges.md).
+
+  @if $enable-classes {
+    #{$parent-selector} .badge,
+    #{$parent-selector} .badge:is(.secondary, .success, .warning, .error) {
+      border-color: var(--cirth-print-border-color);
+      background: none;
+      color: var(--cirth-print-color);
+    }
+
+    // A notice prints as the same hairline box in every severity, its links
+    // in the print ink: the raised level is transparent on paper, so the
+    // tint and the edge mixed into it would print translucent (and the tint
+    // would print when background graphics are on), and the title already
+    // names the outcome (specs/page-notices.md). Each selector weighs what
+    // the component's does, and wins by coming later.
+    #{$parent-selector} .notice,
+    #{$parent-selector} .notice:is(.success, .warning, .error) {
+      border-color: var(--cirth-print-border-color);
+      background: none;
+    }
+
+    #{$parent-selector}
+      .notice:is(.success, .warning, .error)
+      a:not([role="button"]) {
+      color: var(--cirth-print-color);
+    }
+
+    // An optional icon prints in the ink too, at the weight of the
+    // notice's own icon rules.
+    #{$parent-selector} .notice > svg:first-child,
+    #{$parent-selector}
+      .notice:is(.success, .warning, .error)
+      > svg:first-child {
+      color: var(--cirth-print-color);
+    }
   }
 
   // Controls print as outlined labels: the browser drops their fill, and
@@ -199,7 +240,7 @@ $print-root-selector: "body";
     min-height: 0;
     backdrop-filter: none;
 
-    > article {
+    > #{$card-selector} {
       max-height: none;
       overflow: visible;
     }

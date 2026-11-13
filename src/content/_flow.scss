@@ -21,7 +21,7 @@ $flow-field: "input:not([type='checkbox'], [type='radio'], [type='submit'], [typ
 $flow-block: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup, form, fieldset, label, article, section, aside, progress, meter, [role='search'], #{$flow-field}";
 
 @if $enable-classes {
-  $flow-block: "#{$flow-block}, .grid, .row, .group, .overflow-auto";
+  $flow-block: "#{$flow-block}, .grid, .row, .actions, .group, .notice, .overflow-auto, .card, .table-frame";
 } @else {
   $flow-block: "#{$flow-block}, [role='group']:not(fieldset)";
 }
@@ -44,10 +44,9 @@ $flow-option: "label:has(> [type='checkbox'], > [type='radio'])";
   margin-block-start: var(--cirth-flow-element);
 }
 
-// Group: a fieldset, and whatever follows one; two cards.
+// Group: a fieldset, and whatever follows one.
 #{$parent-selector} :where(#{$flow-block}, #{$flow-heading}) ~ :where(fieldset),
-#{$parent-selector} :where(fieldset) + :where(#{$flow-block}, #{$flow-button}),
-#{$parent-selector} :where(article) + :where(article) {
+#{$parent-selector} :where(fieldset) + :where(#{$flow-block}, #{$flow-button}) {
   margin-block-start: var(--cirth-flow-group);
 }
 
@@ -73,6 +72,19 @@ $flow-option: "label:has(> [type='checkbox'], > [type='radio'])";
   margin-block-start: var(--cirth-flow-chapter);
 }
 
+// Two cards are a group apart, whatever element carries the card: after
+// the section rules, so two `section.card` in main are cards first
+// (specs/neutral-card-container.md).
+$flow-card: "article";
+
+@if $enable-classes {
+  $flow-card: "article, .card";
+}
+
+#{$parent-selector} :where(#{$flow-card}) + :where(#{$flow-card}) {
+  margin-block-start: var(--cirth-flow-group);
+}
+
 // A page's introduction opens its content at the section step, the space a
 // block takes before an h2 without sections, so wrapping chapters in
 // <section> does not move the first heading. Only a header of <main>: card,
@@ -81,7 +93,6 @@ $flow-option: "label:has(> [type='checkbox'], > [type='radio'])";
 // one element that is never rendered in between (a script, a closed
 // dialog) is stepped over (specs/card-collections-and-page-intro.md).
 $flow-overlay: "dialog, [popover]";
-$flow-unrendered: "script, template, style, input[type='hidden'], [hidden], #{$flow-overlay}";
 
 #{$parent-selector}
   :where(main)
@@ -90,7 +101,7 @@ $flow-unrendered: "script, template, style, input[type='hidden'], [hidden], #{$f
 #{$parent-selector}
   :where(main)
   > :where(header)
-  + :where(#{$flow-unrendered})
+  + :where(#{$unrendered-selector})
   + :where(:not(#{$flow-overlay})) {
   margin-block-start: var(--cirth-flow-section);
 }

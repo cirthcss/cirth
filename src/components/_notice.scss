@@ -1,0 +1,189 @@
+@use "../config" as *;
+
+/**
+   * Notice (.notice, classes build only)
+   */
+
+// A message about the page or the task: neutral, or one of the three status
+// families. The class sets how it looks; the author sets how it is
+// announced (a role, a live region, focus), so nothing here implies one.
+// An edge on four sides and a light fill only repeat the severity the
+// title states in words: in forced colours and print every notice is the
+// same 1px box (specs/page-notices.md).
+
+// One status family's surface, edge and text roles on a notice. The fill is
+// the family's surface mixed into the card's level, 75% in light and 40% in
+// dark, so it reads against the page without competing with the text; the
+// edge is the family's border mixed into that fill, one step per scheme for
+// every family: a tint of the family, not a control boundary, well under
+// the invalid field's full status edge. Dark stops at 40% so an outline or
+// ghost label inside keeps 4.5:1 on hover (specs/page-notices.md, revision
+// 2026-11-12).
+@mixin tinted($surface, $border, $text, $edge-light, $edge-dark) {
+  $fill-light: color-mix(
+    in oklab,
+    #{$surface} 75%,
+    var(--cirth-card-background-color)
+  );
+  $fill-dark: color-mix(
+    in oklab,
+    #{$surface} 40%,
+    var(--cirth-card-background-color)
+  );
+  $fill: light-dark(#{$fill-light}, #{$fill-dark});
+
+  --cirth-surface: #{$fill};
+
+  border-color: light-dark(
+    color-mix(in oklab, #{$border} #{$edge-light}, #{$fill-light}),
+    color-mix(in oklab, #{$border} #{$edge-dark}, #{$fill-dark})
+  );
+  background-color: $fill;
+
+  a:not([role="button"]) {
+    color: $text;
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* cirth-component:start */
+
+@if $enable-classes {
+  #{$parent-selector} .notice {
+    // Neutral: the raised level a card uses, lighter than the page in both
+    // schemes, and the separator edge. A field or an outline button inside
+    // paints the notice's surface, not the page's. The roles are written
+    // out per family rather than through a custom property of the notice's
+    // own, so the component adds no token.
+    --cirth-surface: var(--cirth-card-background-color);
+
+    padding: var(--cirth-space-3) var(--cirth-space-4);
+    border: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+    border-radius: var(--cirth-border-radius);
+    background-color: var(--cirth-card-background-color);
+
+    // A message is one block: its parts sit a line apart, and none carries
+    // a margin out of it.
+    > * {
+      margin-block: 0;
+    }
+
+    > * + * {
+      margin-block-start: var(--cirth-flow-line);
+    }
+
+    // The title is the message's first line, at the body size.
+    > :is(h1, h2, h3, h4, h5, h6):first-child {
+      font-size: var(--cirth-font-size-md);
+    }
+
+    // Tinted: the family's surface, edge and text roles, already defined
+    // and checked by the theme. The title keeps the heading ink, whether it
+    // is a heading or an opening <strong>; a link takes the status text, so
+    // the message reads in one family (the primary text fell under 4.5:1 on
+    // the full tints this replaced, and clears it on these).
+    &.success {
+      @include tinted(
+        var(--cirth-success-surface),
+        var(--cirth-success-border),
+        var(--cirth-success-text),
+        60%,
+        45%
+      );
+    }
+
+    &.warning {
+      @include tinted(
+        var(--cirth-warning-surface),
+        var(--cirth-warning-border),
+        var(--cirth-warning-text),
+        60%,
+        45%
+      );
+    }
+
+    &.error {
+      @include tinted(
+        var(--cirth-error-surface),
+        var(--cirth-error-border),
+        var(--cirth-error-text),
+        60%,
+        45%
+      );
+    }
+
+    // An optional icon: an inline svg as the notice's first child, drawn
+    // in currentColor. It sits in the start padding beside the first line
+    // and takes the family's edge colour, so the state also reads at a
+    // glance; the words still name it. The author marks it decorative
+    // (aria-hidden="true"); a notice works the same without one.
+    &:has(> svg:first-child) {
+      position: relative;
+      padding-inline-start: calc(
+        var(--cirth-space-4) + 1rem + var(--cirth-space-3)
+      );
+
+      > svg:first-child {
+        position: absolute;
+        inset-block-start: calc(var(--cirth-space-3) + (1lh - 1rem) / 2);
+        inset-inline-start: var(--cirth-space-4);
+        width: 1rem;
+        height: 1rem;
+      }
+
+      > svg:first-child + * {
+        margin-block-start: 0;
+      }
+
+      // A heading after it is the first line, at the body size and one
+      // leading, and the icon centres on that line instead.
+      > svg:first-child + :is(h1, h2, h3, h4, h5, h6) {
+        --cirth-line-height: var(--cirth-line-height-snug);
+
+        font-size: var(--cirth-font-size-md);
+      }
+
+      &:has(> svg:first-child + :is(h1, h2, h3, h4, h5, h6)) > svg:first-child {
+        inset-block-start: calc(
+          var(--cirth-space-3) +
+            (var(--cirth-font-size-md) * var(--cirth-line-height-snug) - 1rem) /
+            2
+        );
+      }
+    }
+
+    > svg:first-child {
+      color: var(--cirth-muted-color);
+    }
+
+    &.success > svg:first-child {
+      color: var(--cirth-success-border);
+    }
+
+    &.warning > svg:first-child {
+      color: var(--cirth-warning-border);
+    }
+
+    &.error > svg:first-child {
+      color: var(--cirth-error-border);
+    }
+
+    // Chromium and WebKit leave an svg's colour alone in forced colours:
+    // the icon takes the system text colour, as the words do.
+    @media (forced-colors: active) {
+      > svg:first-child,
+      &:is(.success, .warning, .error) > svg:first-child {
+        color: CanvasText;
+      }
+    }
+
+    // Focusable when it is where focus goes after a reload (an error
+    // summary with tabindex="-1"): the framework's ring, outside the edge.
+    &:focus-visible {
+      outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
+      outline-offset: var(--cirth-outline-offset);
+    }
+  }
+}
+
+/* cirth-component:end */

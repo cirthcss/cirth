@@ -16,3 +16,15 @@ $parent-selector: "" !default;
 $group-selector: if(
   sass($enable-classes): ".group"; else: '[role="group"]:not(fieldset)'
 );
+
+// The card: `article` in every build, and in the classes build any element
+// with `.card` at the weight of `article`, so the two forms of a card lose
+// and win against the same rules (specs/neutral-card-container.md).
+$card-selector: if(
+  sass($enable-classes): ":is(article, :where(.card))"; else: "article"
+);
+
+// Children that are never rendered, stepped over where a layout reads
+// "first", "last" or "next to": the grid's card footer, the page
+// introduction's flow and the table frame's bands.
+$unrendered-selector: "script, template, style, input[type='hidden'], [hidden], dialog, [popover]";

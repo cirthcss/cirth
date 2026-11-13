@@ -13,6 +13,7 @@ const {
 	rootBuilds,
 	scopeClass,
 } = require("./lib/dist-manifest");
+const { DEFAULT_PREFIX } = require("./lib/prefix");
 
 const projectRoot = path.join(__dirname, "..");
 const distDir = path.join(projectRoot, "dist");
@@ -401,6 +402,32 @@ for (const file of allFiles) {
 	});
 }
 
+// --- One namespace for custom properties ----------------------------
+
+// Every custom property a build declares or reads is public: a consumer can
+// read or set it, so the Token reference lists each one and
+// tests/surface-derivation.spec.js holds the list to the builds. That test
+// matches the prefix, so a property under any other name would be public
+// without the reference knowing: a component's private `--badge-fill` is
+// exactly that. Checked on the default build's prefix; a prefixed build is
+// proved by check:prefix to differ by the prefix alone.
+for (const file of allFiles) {
+	const filePath = path.join(distDir, file);
+	if (!fs.existsSync(filePath)) continue;
+	const root = postcss.parse(fs.readFileSync(filePath, "utf8"), { from: file });
+	/** @type {Set<string>} */
+	const outside = new Set();
+	root.walkDecls((decl) => {
+		if (decl.prop.startsWith("--") && !decl.prop.startsWith(DEFAULT_PREFIX)) outside.add(decl.prop);
+		for (const match of decl.value.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) {
+			if (!match[1].startsWith(DEFAULT_PREFIX)) outside.add(match[1]);
+		}
+	});
+	for (const name of outside) {
+		fail(file, `custom property \`${name}\` is outside the \`${DEFAULT_PREFIX}\` namespace.`);
+	}
+}
+
 // --- Report ----------------------------------------------------------
 
 if (failures.length > 0) {
@@ -418,5 +445,6 @@ console.log(
 		`every rule is in @layer ${layerName}, with no !important; ` +
 		`classless builds only expose .${EXCLUSION_CLASS}, scoped builds stay ` +
 		`inside .${scopeClass}, presets only touch custom properties; no ` +
-		`:is(), :where(), :not() or :has() is empty.`,
+		`:is(), :where(), :not() or :has() is empty; every custom property ` +
+		`is under ${DEFAULT_PREFIX}.`,
 );

@@ -50,13 +50,16 @@
     // block flow. Nothing here weighs more than .grid, so the grid's
     // align-items reaches every card
     // (specs/card-collections-and-page-intro.md).
-    $grid-unrendered: "script, template, style, input[type='hidden'], [hidden], dialog, [popover]";
 
-    & > :where(article:has(> footer):not([hidden])) {
+    & > :where(#{$card-selector}:has(> footer):not([hidden])) {
       display: flex;
       flex-direction: column;
 
-      & > :where(:has(+ footer), :has(+ :is(#{$grid-unrendered}) + footer)) {
+      &
+        > :where(
+          :has(+ footer),
+          :has(+ :is(#{$unrendered-selector}) + footer)
+        ) {
         margin-block-end: auto;
       }
     }

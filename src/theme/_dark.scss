@@ -7,8 +7,10 @@
 @mixin theme {
   color-scheme: dark;
 
+  // The error text lands where it stood before the input moved, as in
+  // theme/_light.scss.
   --cirth-error-text: oklch(
-    from var(--cirth-error) calc(l * 1.059) calc(c * 0.797) h
+    from var(--cirth-error) calc(l * 1.099) calc(c * 0.667) h
   );
 
   // Status borders are the inputs; see theme/_light.scss.
@@ -53,9 +55,17 @@
   );
   --cirth-primary-border: var(--cirth-primary-surface);
   --cirth-primary-underline: oklch(from var(--cirth-primary) l c h / 50%);
-  --cirth-primary-active: oklch(
-    from var(--cirth-primary) calc(l * 1.124) calc(c * 1.132) h
-  );
+
+  // Active text is lighter than rest here: the lightness steps up from at
+  // least the text role's 0.72, then the luminance is held at 0.4 or
+  // above, because a quiet control's hover wash lightens its ground. 4.5:1
+  // or more over a notice inside a dialog, the lightest such ground, for
+  // the hard accents of tests/control-text-contrast.spec.js
+  // (specs/accent-text-contrast.md, revision 2026-11-12).
+  --cirth-primary-active: #{functions.luminance-at-least(
+      "oklch(from var(--cirth-primary) max(l * 1.124, 0.72) calc(c * 1.132) h)",
+      0.4
+    )};
 
   // Hover darkens, as in the light scheme, and keeps the white label above
   // AA for the same lighter accents.

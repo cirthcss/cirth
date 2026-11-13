@@ -240,3 +240,130 @@ test("the classless build has no opt-in", async ({ page }) => {
 		.evaluate((fieldset) => getComputedStyle(fieldset).display);
 	expect(display).toBe("block");
 });
+
+// One row or one column (specs/segmented-row-or-column.md): narrower than
+// n × 7rem for n options, the group is a column whose first and last
+// segments carry the rounded corners; never a wrapped joined line.
+
+/** @param {string} name @param {string[]} options @param {number} [checked] */
+const group = (name, options, checked = 0) =>
+	`<fieldset class="segmented" id="${name}"><legend>${name}</legend>${options
+		.map((option, index) => `<label><input type="radio" name="${name}" value="${index}"${index === checked ? " checked" : ""}> ${option}</label>`)
+		.join("")}</fieldset>`;
+
+const contexts = ["All", "Marketing", "Application UI", "E-commerce", "Blog & articles"];
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/**
+ * @param {import("@playwright/test").Page} page
+ * @param {string} body
+ * @param {{ direction?: "ltr" | "rtl" }} [options]
+ */
+const renderAt = (page, body, { direction = "ltr" } = {}) =>
+	setContent(page, `<html dir="${direction}"><head><style>${css}</style></head><body><main class="container">${body}</main></body></html>`);
+
+/** @param {import("@playwright/test").Page} page @param {string} id */
+const layoutOf = (page, id) =>
+	page.locator(`#${id}`).evaluate((fieldset) => {
+		const labels = [...fieldset.querySelectorAll(":scope > label")].map((label) => {
+			const box = label.getBoundingClientRect();
+			const style = getComputedStyle(label);
+			return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, corners: [style.borderStartStartRadius, style.borderStartEndRadius, style.borderEndEndRadius, style.borderEndStartRadius].map((value) => value !== "0px") };
+		});
+		const lines = new Set(labels.map((label) => Math.round(label.top))).size;
+		return { labels, lines, documentFits: document.documentElement.scrollWidth <= innerWidth, fieldset: fieldset.getBoundingClientRect().width };
+	});
+
+test("one row at 1280px: four rounded outer corners, nothing wraps", async ({ page }) => {
+	await renderAt(page, group("contexts", contexts, 2) + group("days", days, 3));
+	for (const id of ["contexts", "days"]) {
+		const { labels, lines } = await layoutOf(page, id);
+		expect(lines, id).toBe(1);
+		expect(labels[0].corners, id).toEqual([true, false, false, true]);
+		expect(labels.at(-1)?.corners, id).toEqual([false, true, true, false]);
+		for (const label of labels.slice(1, -1)) expect(label.corners).toEqual([false, false, false, false]);
+	}
+});
+
+for (const width of [390, 320]) {
+	test(`one column at ${width}px for five and seven options, joined, corners on the ends`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await renderAt(page, group("contexts", contexts, 2) + group("days", days, 3));
+		for (const id of ["contexts", "days"]) {
+			const { labels, lines, documentFits } = await layoutOf(page, id);
+			expect(documentFits, id).toBe(true);
+			expect(lines, id).toBe(labels.length);
+			for (const label of labels) {
+				expect(Math.abs(label.left - labels[0].left), id).toBeLessThanOrEqual(0.5);
+				expect(Math.abs(label.width - labels[0].width), id).toBeLessThanOrEqual(0.5);
+			}
+			for (let index = 1; index < labels.length; index++) {
+				// Borders shared, not doubled.
+				expect(Math.abs(labels[index].top - (labels[index - 1].bottom - 1)), id).toBeLessThanOrEqual(0.5);
+			}
+			expect(labels[0].corners, id).toEqual([true, true, false, false]);
+			expect(labels.at(-1)?.corners, id).toEqual([false, false, true, true]);
+		}
+	});
+}
+
+test("three short options stay one row at 390px and become a column at 320px", async ({ page }) => {
+	const views = group("views", ["List", "Grid", "Map"]);
+	await page.setViewportSize({ width: 390, height: 900 });
+	await renderAt(page, views);
+	expect((await layoutOf(page, "views")).lines).toBe(1);
+	await page.setViewportSize({ width: 320, height: 900 });
+	await renderAt(page, views);
+	expect((await layoutOf(page, "views")).lines).toBe(3);
+});
+
+test("in a flex row or a table cell the group keeps a row instead of collapsing", async ({ page }) => {
+	await renderAt(
+		page,
+		`<div class="actions">${group("toolbar", ["List", "Grid", "Map"])}<button type="button">Export</button></div>
+		<table><tbody><tr><th scope="row">View</th><td>${group("cell", ["List", "Grid", "Map"])}</td></tr></tbody></table>`,
+	);
+	for (const id of ["toolbar", "cell"]) {
+		const { lines, labels } = await layoutOf(page, id);
+		expect(lines, id).toBe(1);
+		expect(labels[0].width, id).toBeGreaterThan(44);
+	}
+});
+
+test("the column keeps keyboard selection, submission and the focus ring", async ({ page, browserName }) => {
+	await page.setViewportSize({ width: 320, height: 900 });
+	await renderAt(page, `<form>${group("contexts", contexts, 0)}</form>`);
+	await page.keyboard.press(tabKey(browserName));
+	await page.keyboard.press("ArrowDown");
+	await page.keyboard.press("ArrowDown");
+	expect(await page.evaluate(() => new FormData(/** @type {HTMLFormElement} */ (document.querySelector("form"))).get("contexts"))).toBe("2");
+	const ring = await page.locator("#contexts > label:nth-of-type(3)").evaluate((label) => getComputedStyle(label).outlineStyle);
+	expect(ring).toBe("solid");
+});
+
+test("right to left: the row starts at the right, the column keeps its corners", async ({ page }) => {
+	await renderAt(page, group("views", ["List", "Grid", "Map"]), { direction: "rtl" });
+	const row = await layoutOf(page, "views");
+	expect(row.labels[0].left).toBeGreaterThan(row.labels[1].left);
+	await page.setViewportSize({ width: 320, height: 900 });
+	await renderAt(page, group("views", ["List", "Grid", "Map"]), { direction: "rtl" });
+	const column = await layoutOf(page, "views");
+	expect(column.lines).toBe(3);
+	expect(column.labels[0].corners).toEqual([true, true, false, false]);
+});
+
+test("a row narrowed below its labels wraps them between words and keeps every radio round", async ({ page }) => {
+	await page.setViewportSize({ width: 700, height: 900 });
+	await renderAt(page, group("contexts", contexts, 0));
+	const result = await page.locator("#contexts").evaluate((fieldset) => ({
+		lines: new Set([...fieldset.querySelectorAll(":scope > label")].map((label) => Math.round(label.getBoundingClientRect().top))).size,
+		radios: [...fieldset.querySelectorAll("input")].map((radio) => {
+			const box = radio.getBoundingClientRect();
+			return Math.abs(box.width - box.height);
+		}),
+		fits: fieldset.scrollWidth <= fieldset.clientWidth + 1,
+	}));
+	expect(result.lines).toBe(1);
+	expect(result.fits).toBe(true);
+	for (const difference of result.radios) expect(difference).toBeLessThanOrEqual(0.5);
+});

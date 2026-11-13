@@ -68,17 +68,18 @@
   );
 
   // The invalid border is the error input at rest (theme/_light.scss), so
-  // this pass has to go darker than it, not lighter: 750 against 700.
+  // this pass has to go darker than it, not lighter: 750 against 600.
   --cirth-form-element-invalid-border-color: #{$error-750};
   --cirth-form-element-valid-border-color: #{$success-600};
 
   // Derived from the accent, so an author's accent keeps its hue here too.
-  // 78.1% toward black takes $accent-700 onto $accent-800.
-  --cirth-primary-active: color-mix(
-    in oklch,
-    var(--cirth-primary) 78.1%,
-    black
-  );
+  // 78.1% toward black takes $accent-700 onto $accent-800; the luminance
+  // cap of theme/_light.scss holds for an author's lighter accent
+  // (specs/accent-text-contrast.md, revision 2026-11-12).
+  --cirth-primary-active: #{functions.luminance-at-most(
+      "color-mix(in oklch, var(--cirth-primary) 78.1%, black)",
+      0.068
+    )};
   --cirth-primary-underline: var(--cirth-primary);
 
   // A meter's three readings: 6.2:1, 7.9:1 and 9.9:1 against the track.
@@ -111,10 +112,13 @@
   --cirth-form-element-invalid-border-color: #{$error-150};
   --cirth-form-element-valid-border-color: #{$success-250};
 
-  // Derived from the accent, so an author's accent keeps its hue here too.
-  --cirth-primary-active: oklch(
-    from var(--cirth-primary) calc(l * 1.1093) calc(c * 0.5544) h
-  );
+  // Derived from the accent, so an author's accent keeps its hue here too;
+  // the luminance floor of theme/_dark.scss holds for an author's darker
+  // accent.
+  --cirth-primary-active: #{functions.luminance-at-least(
+      "oklch(from var(--cirth-primary) calc(l * 1.1093) calc(c * 0.5544) h)",
+      0.4
+    )};
 
   // The accent lightens for text legibility, and the fill derives from it,
   // which would leave the white label at 3.7:1. The fill takes a fixed

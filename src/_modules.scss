@@ -4,6 +4,7 @@
 @use "layout/section"; // section
 @use "layout/container"; // .container, .container-fluid, .breakout
 @use "layout/row"; // .row
+@use "layout/actions"; // .actions
 @use "layout/grid"; // .grid
 @use "layout/overflow-auto"; // .overflow-auto
 
@@ -29,12 +30,14 @@
 
 // Components
 @use "components/accordion"; // details, summary
-@use "components/card"; // article
+@use "components/badge"; // .badge
+@use "components/card"; // article, .card
 @use "components/dropdown"; // details.dropdown
 @use "components/group"; // role="group"
 @use "components/loading"; // aria-busy=true
 @use "components/meter"; // meter
 @use "components/modal"; // dialog
+@use "components/notice"; // .notice
 @use "components/nav"; // nav
 @use "components/popover"; // [popover]
 @use "components/progress"; // progress

@@ -1,5 +1,12 @@
 @use "../config" as *;
 
+// The breadcrumb's two entry points; the class only in the classes build.
+$breadcrumb-selector: '[aria-label="breadcrumb"]';
+
+@if $enable-classes {
+  $breadcrumb-selector: '[aria-label="breadcrumb"], .breadcrumb';
+}
+
 /**
    * Nav
    */
@@ -98,6 +105,18 @@
         border-radius: 0;
         border-block-end-color: var(--cirth-primary-text);
       }
+
+      // Forced colours paint a transparent border in a system colour, so
+      // every entry would carry the current one's line: the canvas hides
+      // it, and the current entry keeps it.
+      @media (forced-colors: active) {
+        &:not(
+          [aria-current]:not([aria-current="false"]),
+          [aria-selected="true"]
+        ) {
+          border-block-end-color: Canvas;
+        }
+      }
     }
 
     // Groups and search forms size to their content and sit on the nav's
@@ -128,8 +147,13 @@
     }
   }
 
-  // Breadcrumb
-  &[aria-label="breadcrumb"] {
+  // Breadcrumb: the exact legacy label in every build, and `.breadcrumb`
+  // in the classes build, whatever the nav's accessible name says. One
+  // rule, both entry points at (0,1,1) (specs/localizable-breadcrumbs.md).
+  &:is(#{$breadcrumb-selector}) {
+    // A wrapped trail's rows sit at the navbar's spacing, not a page nav's.
+    --cirth-nav-element-spacing-vertical: var(--cirth-space-2);
+
     align-items: center;
     justify-content: start;
 
@@ -154,18 +178,28 @@
         );
       }
 
+      // An ancestor is a link and reads as one: the accent's text role.
+      a:where(:not([aria-current]), [aria-current="false"]) {
+        --cirth-color: var(--cirth-primary-text);
+      }
+
       // The default ">" divider is Bidi_Mirrored, so RTL needs no override.
       // Two spacings wide from the end of the item's text: centred where it
       // has always been, and inside the item's padding and trailing gap, so
-      // it never reaches past a line it ends.
+      // it never reaches past a line it ends. Quieter than the muted ink,
+      // and with an empty alternative: the list already says the order.
       &:not(:last-child) {
         &::after {
           display: inline-block;
           position: absolute;
           width: calc(var(--cirth-nav-link-spacing-horizontal) * 2);
           margin: 0;
-          content: var(--cirth-nav-breadcrumb-divider);
-          color: var(--cirth-muted-color);
+          content: var(--cirth-nav-breadcrumb-divider) / "";
+          color: color-mix(
+            in oklab,
+            var(--cirth-muted-color) 70%,
+            var(--cirth-surface)
+          );
           text-align: center;
           text-decoration: none;
           white-space: nowrap;
@@ -173,12 +207,26 @@
       }
     }
 
+    // The current page, as a link, a span or the item itself: full ink, a
+    // heavier weight. The one source of its colour.
+    & [aria-current]:not([aria-current="false"]) {
+      --cirth-color: var(--cirth-ink);
+
+      color: var(--cirth-ink);
+      font-weight: var(--cirth-font-weight-medium);
+    }
+
+    // A current link keeps the interaction it always had: no selected
+    // edge, no fill, no underline, no pointer.
     & a[aria-current]:not([aria-current="false"]) {
       border-block-end-color: transparent;
       background-color: transparent;
-      color: inherit;
       text-decoration: none;
       pointer-events: none;
+
+      @media (forced-colors: active) {
+        border-block-end-color: Canvas;
+      }
     }
   }
 }
@@ -186,7 +234,15 @@
 // Navbar: a nav that is a direct child of the page's banner header. A
 // header inside sectioning content or a component belongs to that section,
 // so its nav keeps the ordinary language above.
-$navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, section, td) *) > nav";
+// A breadcrumb in that header keeps its own treatment, and a header inside
+// a card or a table frame is that component's; both at zero weight.
+$navbar-exclusions: "";
+
+@if $enable-classes {
+  $navbar-exclusions: ", :where(.card, .table-frame)";
+}
+
+$navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, section, td#{$navbar-exclusions}) *) > nav:not(:where(#{$breadcrumb-selector}))";
 
 #{$parent-selector} #{$navbar-selector} {
   --cirth-nav-element-spacing-vertical: var(--cirth-space-2);

@@ -1374,8 +1374,10 @@ const roleTable = {
 	summary: ["16px", "500", 1.5, "ink"],
 	term: ["16px", "500", 1.5, "ink"],
 	legend: ["16px", "600", 1.5, "strong"],
-	head: ["13px", "500", 1.5, "muted"],
-	foot: ["13px", "500", 1.5, "muted"],
+	// Table heads and foots at the semibold weight since 2026-11-12
+	// (specs/typographic-roles.md, revision).
+	head: ["13px", "600", 1.5, "muted"],
+	foot: ["13px", "600", 1.5, "muted"],
 	caption: ["13px", "500", 1.5, "muted"],
 	attribution: ["13px", "500", 1.5, "muted"],
 	help: ["13px", "500", 1.5, "muted"],

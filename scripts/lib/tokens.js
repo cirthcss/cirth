@@ -453,9 +453,14 @@ const channel = (token, percentScale, channels, env) => {
   if (call?.name === "var") return env.number(env.variable(call.args));
   // A clamp on a channel: the accent's text role holds the origin's
   // lightness within the range every surface level can carry.
+  // Each argument is itself a calculation, as CSS allows inside min() and
+  // max(): the active text role steps the lightness up before its floor,
+  // max(l * 1.124, 0.72).
   if (call?.name === "min" || call?.name === "max") {
     const values = splitTopLevel(call.args, ",").map((argument) =>
-      channel(argument.trim(), percentScale, channels, env),
+      /[*/+]|\s-\s/.test(argument)
+        ? evaluateCalc(argument.trim(), channels)
+        : channel(argument.trim(), percentScale, channels, env),
     );
     if (values.some((value) => value === null))
       throw new Unsupported(`${call.name}(${call.args})`);

@@ -1,0 +1,132 @@
+@use "../config" as *;
+
+/**
+   * Badge (.badge, classes build only)
+   */
+
+// Passive metadata: a state or a category, said in its text. The fill and
+// the edge repeat it; nothing here makes it a control, a live region or a
+// target (specs/passive-badges.md).
+
+// One family's fill, edge and text, written out per variant so the badge
+// declares no custom property of its own.
+@mixin variant($fill, $edge, $text) {
+  border-color: $edge;
+  background-color: $fill;
+  color: $text;
+}
+
+/* cirth-component:start */
+
+@if $enable-classes {
+  #{$parent-selector} .badge {
+    display: inline-block;
+    max-inline-size: 100%;
+    padding: 0.0625rem 0.5rem;
+    border: var(--cirth-border-width) solid;
+
+    // The pill: no Cirth control is one, so a badge never reads as a
+    // button in any preset.
+    border-radius: var(--cirth-radius-pill);
+    font-weight: var(--cirth-font-weight-medium);
+    font-size: var(--cirth-meta-font-size);
+
+    // 22px at the default, inside the 24px line of body text.
+    line-height: 1.125rem;
+    letter-spacing: calc(var(--cirth-tracking-optical) * (1rem - 1em));
+
+    // A long label wraps between words. `break-word`, not `anywhere`: it
+    // leaves the min-content width alone, so a table column keeps the
+    // longest word and the table scrolls rather than breaking it.
+    overflow-wrap: break-word;
+    vertical-align: baseline;
+
+    // Primary, the default. The fill is mixed into the raised level, not
+    // into --cirth-surface: a notice rebinds that to a status tint, where
+    // the accent's text falls under 4.5:1, so the chip is the same on
+    // every surface. Dark takes more of the accent to read as primary.
+    @include variant(
+      light-dark(
+        color-mix(
+          in oklab,
+          var(--cirth-primary) 10%,
+          var(--cirth-surface-raised)
+        ),
+        color-mix(
+          in oklab,
+          var(--cirth-primary) 24%,
+          var(--cirth-surface-raised)
+        )
+      ),
+      light-dark(
+        color-mix(
+          in oklab,
+          var(--cirth-primary) 35%,
+          var(--cirth-surface-raised)
+        ),
+        color-mix(
+          in oklab,
+          var(--cirth-primary) 55%,
+          var(--cirth-surface-raised)
+        )
+      ),
+      var(--cirth-primary-text)
+    );
+
+    // Secondary: the quietest, for metadata that repeats.
+    &.secondary {
+      @include variant(
+        color-mix(in oklab, var(--cirth-ink) 6%, var(--cirth-surface-raised)),
+        var(--cirth-muted-border-color),
+        var(--cirth-secondary-text)
+      );
+    }
+
+    // The status families, on the roles the theme defines and checks.
+    &.success {
+      @include variant(
+        var(--cirth-success-surface),
+        color-mix(
+          in oklab,
+          var(--cirth-success-border) 45%,
+          var(--cirth-success-surface)
+        ),
+        var(--cirth-success-text)
+      );
+    }
+
+    &.warning {
+      @include variant(
+        var(--cirth-warning-surface),
+        color-mix(
+          in oklab,
+          var(--cirth-warning-border) 45%,
+          var(--cirth-warning-surface)
+        ),
+        var(--cirth-warning-text)
+      );
+    }
+
+    &.error {
+      @include variant(
+        var(--cirth-error-surface),
+        color-mix(
+          in oklab,
+          var(--cirth-error-border) 45%,
+          var(--cirth-error-surface)
+        ),
+        var(--cirth-error-text)
+      );
+    }
+  }
+}
+
+// In a table that scrolls, a state is one line and the table scrolls;
+// outside a scroll wrapper nothing changes, so no page widens.
+@if $enable-classes {
+  #{$parent-selector} .overflow-auto > table .badge {
+    white-space: nowrap;
+  }
+}
+
+/* cirth-component:end */

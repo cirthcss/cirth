@@ -50,10 +50,15 @@
   // Status colours: three inputs, each driving the fill, ink, edge and
   // surface of its treatments. A theme whose brand overlaps a status hue is
   // expected to move them (gh#84); the default keeps error 62deg from the
-  // accent (theme/_colors.scss).
-  --cirth-error: light-dark(#{$error-700}, #{$error-200});
+  // accent (theme/_colors.scss). Error is the darkest reading in light and
+  // the lightest in dark, so a meter's severity reads by lightness, and the
+  // five signals stay apart under colour vision deficiency; within that, a
+  // red rather than a maroon or a pale pink, and in light an amber off the
+  // warning scale, whose chroma read as brown (specs/default-palette.md,
+  // revision 2026-11-12).
+  --cirth-error: light-dark(#{$error-600}, oklch(80% 0.12 26deg));
   --cirth-success: light-dark(#{$success-500}, #{$success-400});
-  --cirth-warning: light-dark(#{$warning-550}, #{$warning-350});
+  --cirth-warning: light-dark(oklch(55% 0.12 70deg), #{$warning-350});
 
   // Primary colors
   // --cirth-primary is the input; every accent role derives from it, so one

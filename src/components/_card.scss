@@ -3,10 +3,10 @@
 /* cirth-component:start */
 
 /**
-   * Card (<article>)
+   * Card (<article>, or .card on any element in the classes build)
    */
 
-#{$parent-selector} article {
+#{$parent-selector} #{$card-selector} {
   // The raised level, rebound as the surface its contents sit on.
   --cirth-surface: var(--cirth-card-background-color);
 

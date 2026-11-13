@@ -8,8 +8,10 @@
   color-scheme: light;
 
   // A status edge is the status input itself, which clears 3:1 (WCAG
-  // 1.4.11) on every surface level.
-  --cirth-error-text: color-mix(in oklch, var(--cirth-error) 80.2%, black);
+  // 1.4.11) on every surface level. The text mixes toward black until it
+  // lands where it stood before the inputs moved (2026-11-12), so the
+  // status text keeps its contrast and its distance from the other signals.
+  --cirth-error-text: color-mix(in oklch, var(--cirth-error) 65.9%, black);
   --cirth-error-border: var(--cirth-error);
   --cirth-error-active: oklch(
     from var(--cirth-error) calc(l * 1.198) calc(c * 1.199) h
@@ -19,7 +21,7 @@
   --cirth-success-border: var(--cirth-success);
   --cirth-success-active: var(--cirth-success);
   --cirth-success-surface: oklch(from var(--cirth-success) 93% 0.05 h);
-  --cirth-warning-text: color-mix(in oklch, var(--cirth-warning) 73.1%, black);
+  --cirth-warning-text: color-mix(in oklch, var(--cirth-warning) 70%, black);
   --cirth-warning-border: var(--cirth-warning);
   --cirth-warning-active: oklch(
     from var(--cirth-warning) calc(l * 1.091) calc(c * 1.081) h
@@ -40,12 +42,15 @@
   --cirth-primary-underline: oklch(from var(--cirth-primary) l c h / 50%);
 
   // 83.5% and 91.7% of the accent mixed toward black: from a 550 anchor
-  // they land exactly on $accent-650 and $accent-600.
-  --cirth-primary-active: color-mix(
-    in oklch,
-    var(--cirth-primary) 83.5%,
-    black
-  );
+  // they land on $accent-650 and $accent-600. The active text then has its
+  // luminance capped at 0.068, as the text role's is: a quiet control's
+  // pressed wash darkens its ground, and the label still reads 4.6:1 on the
+  // darkest one, pressed over the recessed level (specs/accent-text-contrast.md,
+  // revision 2026-11-12).
+  --cirth-primary-active: #{functions.luminance-at-most(
+      "color-mix(in oklch, var(--cirth-primary) 83.5%, black)",
+      0.068
+    )};
   --cirth-primary-surface-active: color-mix(
     in oklch,
     var(--cirth-primary) 91.7%,
