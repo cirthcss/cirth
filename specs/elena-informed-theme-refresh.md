@@ -10,7 +10,7 @@
 Follow-up, 2026-11-04:
 [component rhythm and card composition](component-rhythm-and-card-composition.md)
 is a new draft for component geometry, while the
-[documentation work plan](../docs/design-refinement-plan.md) separates reading
+documentation work plan separates reading
 hierarchy from compact navigation and live examples. The compact content
 ladder here remains the library default, not a required size for docs page
 titles. Descriptions of quiet or flat surfaces do not prohibit reconsidering

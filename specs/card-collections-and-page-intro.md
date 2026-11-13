@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Issue | None yet: UX/UI audit of 2026-11-05, items A1, A5 and A6 ([audit](../docs/design-audit-2026-11-05.md)) |
+| Issue | None yet: UX/UI audit of 2026-11-05, items A1, A5 and A6 (audit) |
 | Status | Implemented locally; card contract revised by the maintainer on 2026-11-06; not landed |
 | Baseline | `171ac1052420ce7dce08a63606f3aea65d644f13` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0, with the local diff recorded in [component rhythm and card composition](component-rhythm-and-card-composition.md) |
 | Breaking | Yes: in a `.grid`, a card with a direct `footer` lays out its children in a column and puts the footer on its bottom edge; the first block after a page's `main > header` gains the section step |
@@ -240,6 +240,8 @@ evidence:
    three-column card it always stacks. Card footers, form actions and
    possibly dialog footers (same inline mechanism, not measured) would use
    it. No API is added here; the Card page recommends `.row`.
+   Closed on 2026-11-08 by [natural-width actions](natural-width-actions.md):
+   `.actions`, 8px on both axes; the Card page now uses `footer.actions`.
 3. A `section > header` followed by content still gets no relation; the
    documentation site spaces its own. Whether it should take the group step
    needs evidence of its own.

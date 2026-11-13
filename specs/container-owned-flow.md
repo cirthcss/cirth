@@ -12,7 +12,7 @@ Follow-up, 2026-11-04:
 reviews the rendered application of this model at Cirth 0.17.0. Its draft
 preserves the relation grammar; it does not supersede the values below until
 an isolated comparison establishes and records a specific change. The
-[documentation work plan](../docs/design-refinement-plan.md) owns site-only
+documentation work plan owns site-only
 section and demo-stage spacing. Historical measurements below remain attached
 to their original artifacts and have not been re-run for the follow-up.
 

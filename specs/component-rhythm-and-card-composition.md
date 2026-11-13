@@ -6,7 +6,7 @@
 | Status | Implemented locally, revised 2026-11-05; functional checks pass, historical snapshot gate remains red; media in the header band added 2026-11-07 |
 | Baseline | `171ac1052420ce7dce08a63606f3aea65d644f13` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0 |
 | Breaking | Yes when public spacing or card defaults change; enumerate the exact changes before implementation |
-| Related | [Documentation work plan](../docs/design-refinement-plan.md); [implementation prompt](../docs/prompts/design-refinement.md) |
+| Related | Documentation work plan; implementation prompt |
 
 Follow-up, 2026-11-05: card height in a `.grid`, the page introduction's
 relation and the metadata/action patterns are specified in
@@ -300,7 +300,7 @@ belong to site composition. The facts become native tables, also on the
 Accessibility guide; catalog bodies and preview stages use existing raised
 and recessed roles, with separate title, description and metadata spacing.
 No further library or recipe-source change is made. Numerical site choices
-are recorded in the [work plan](../docs/design-refinement-plan.md).
+are recorded in the work plan.
 
 Artifact: package 0.17.0 at the same base SHA and branch, plus the local
 implementation recorded here. `dist/cirth.min.css` retains SHA-256

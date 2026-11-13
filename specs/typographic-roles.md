@@ -8,7 +8,7 @@
 | Breaking | Yes: default weights, sizes and inks of headings, labels, legends, table headers and code change; two tracking tokens are replaced |
 
 Follow-up, 2026-11-04: the
-[documentation work plan](../docs/design-refinement-plan.md) assigns reading
+documentation work plan assigns reading
 page titles and section hierarchy to docs-scoped styling. It does not reopen
 the global heading ladder to fix a documentation page. Any component-level
 rhythm change is specified in
@@ -234,3 +234,18 @@ work that follows these specs brings onto the same roles.
 2. **Field labels at 14px.** Smaller than the value they name, which is the
    usual hierarchy, but a reader who scales text only through `rem` gets
    both larger. Settled if the label role's size is in `rem` (proposed).
+
+## Revision 2026-11-12: table heads at the semibold weight
+
+Source: R2 of `docs/design-audit-2026-11-12.md` and the [framed data tables
+revision](framed-data-tables.md#revision-2026-11-12-tables-as-one-system).
+The Meta row above keeps its size, leading and ink for every element it
+lists, but `thead` and `tfoot` cells take the semibold weight (600, was
+500): column heads read as one band apart from the values, the hierarchy
+the audit found too flat against Primer's. A row head (`th` in `tbody`)
+is the cell role at the medium weight (500) in the strong ink.
+
+| Claim | Evidence | Where | Verdict |
+| --- | --- | --- | --- |
+| The change was caught by this contract's test before the contract moved | `tests/native-element-defaults.spec.js` "every element takes its type role" failed for `head` and `foot` (600 against 500) in the four builds, three engines; the table revision had not named this file | Full behavior suite on `dist/cirth.min.css` `88c2a18a…`, 2026-11-12 | Verified (the spec followed the code here: recorded, not hidden) |
+| Heads and foots at 600, row heads at 500 in the strong ink, values at 400 | The role table in `tests/native-element-defaults.spec.js` (head, foot 600) and `tests/table-frame.spec.js` (row head, value) | Final artifact, see the framed tables ledger | Verified there |

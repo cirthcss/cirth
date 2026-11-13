@@ -218,3 +218,54 @@ Inside `fieldset.segmented`, centred by the label's flex box: −0.36px,
 
 1. **Should the switch hang its label too?** It is 2.7em wide, and a
    wrapped switch label is rare. Left as it is until one is reported.
+
+## Proposed radio refinement, 2026-11-09
+
+Status: **compared 2026-11-09; no change.** The existing mark and state
+contract above remains the contract.
+See the Primer audit. This is a visual
+review of radios, not permission to replace native controls or reskin every
+checkbox and switch.
+
+Compare a lighter ring/dot and, if useful, a smaller visible mark while
+retaining the radio's 1.5em/24px box at the default scale. Do not copy
+Primer's observed 16px input box as Cirth's target. Keep native group/name,
+required/value, keyboard and submission behaviour; preserve the hanging
+label, RTL, the non-colour checked signal and every validation/disabled
+state. Keep the existing WebKit-compatible focus rule unless new evidence
+justifies a separately recorded change. Check the interaction with
+segmented choices without redesigning their row/column contract.
+
+If the chosen mark/dot size, edge, offset or state painting changes, update
+the precise contract above and its test expectations before implementation.
+Do not label a change merely cosmetic while leaving contradictory promised
+dimensions or focus behaviour in the spec.
+
+| Claim | Evidence | Where | Verdict |
+| --- | --- | --- | --- |
+| Cirth's radio uses a 24px box and an 8px dot at default size | Source declares 1.5em and 0.5em respectively | `src/forms/_checkbox-radio-switch.scss`, inspected 2026-11-09, package 0.17.0 plus local changes | Verified |
+| Primer's example input is 16px and Cirth's lighter drawing should be reviewed | Measurements and visual judgement in the audit | Chromium 149.0.7827.55; not rerun for this preparation | Reported |
+| A smaller or lighter Cirth mark remains distinguishable in all states | No candidate drawing yet | Required contrast and native behaviour checks | Reported |
+
+Pending acceptance: record the selected drawing before coding; compare
+unchecked/checked/hover/focus/disabled/invalid states in all presets and
+schemes, including long labels, forced colours, zoom and segmented groups.
+Test Chromium, Firefox and WebKit keyboard transitions. Reuse existing
+choice-mark and input-parity coverage; avoid tests that only repeat the new
+CSS constants. Keep the historical ledger above intact.
+
+Comparison, 2026-11-09, fixture `proto.html` in the session scratchpad
+(temporary) over `dist/cirth.min.css` `a2bcbbd1…`, Chromium 149.0.7827.55,
+light and dark, 1440 and 390px: A is the current 20px mark and 8px dot;
+B a 10px dot on the same mark (a thinner accent ring); C an 18px mark
+with a 7px dot in the same 24px box.
+
+| Claim | Evidence | Where | Verdict |
+| --- | --- | --- | --- |
+| The current radio has a defect the comparison fixes | None found: A's states, label hanging and checkbox parity read correctly; B is a marginal lightening | UX review of the captures | Invalid |
+| C keeps the marks one size | C's 18px radio beside the 20px checkbox is visibly misaligned, and its band moves the ring 3px off | Captures; CSS review | Invalid |
+
+Decision: keep A. B would change the 0.5em dot line of the contract and
+the dot of a segmented option for a marginal gain; C breaks the one-size
+rule. Not changed: box, mark, dot, ring, focus rule, segmented drawing.
+

@@ -448,3 +448,78 @@ the brand files and `npm run check:brand-assets` passed.
    saturated magenta inside two logo gradients, Angular's (0.037, an
    interpolated midpoint) and Kotlin's (0.049); no hue in the band avoids
    them at this chroma.
+
+## Revision 2026-11-12: status inputs that read as their family
+
+| | |
+| --- | --- |
+| Issue | R3 of `docs/design-audit-2026-11-12.md` |
+| Status | Contract written before the code, implemented locally 2026-11-12; not landed |
+| Baseline | `dist/cirth.min.css` `8d1f9b35…` (the accent-text revision of the same day on top of `67d013e4…`) |
+| Breaking | No markup changes. Every border, meter reading, danger fill and badge edge of the error family, and the warning family's in light, paints a new colour; the status text roles paint as before |
+
+The audit measured what the maintainer described as washed out: in light
+the error input was `#811b1b`, a maroon, and the warning input `#876422`,
+a brown; in dark the error input was `#f7b4ac`, a pale pink. They were the
+extremes B chose to keep the meter's lightness order and the five signals
+apart under colour vision deficiency. Both constraints stay. What changes
+is that the inputs (edges, meter readings, the danger fill, the notice
+icon) move toward a recognisable red and amber, and the text roles are
+re-derived so that the text paints as it did.
+
+### Contract
+
+After this lands, in the default theme and every preset that inherits
+the status inputs (Plain, Metro; Material keeps its own error):
+
+- `--cirth-error` is `$error-600`, `oklch(48.3% 0.167 26deg)`, in light
+  (was `$error-700`, 39.7%) and `oklch(80% 0.12 26deg)` in dark (was
+  `$error-200`, 83% and chroma 0.08).
+- `--cirth-warning` is `oklch(55% 0.12 70deg)` in light (was
+  `$warning-550`, 52.7%, chroma 0.093, hue 80deg) and `$warning-350` in
+  dark, as before. The light value is off the warning scale on purpose:
+  that scale's chroma is what made it brown.
+- `--cirth-success` is unchanged.
+- The text roles keep their painted values: `--cirth-error-text` in light
+  mixes 65.9% of the new input toward black (was 80.2% of the old one),
+  `--cirth-warning-text` 70% (was 73.1%); in dark `--cirth-error-text`
+  takes the input's lightness × 1.099 and chroma × 0.667 (was 1.059 and
+  0.797). Each lands within a rounding step of the old colour, so the
+  status text keeps its contrast.
+- Kept, and tested: the meter's lightness order (success > warning > error
+  in light, the reverse in dark: 0.570 > 0.550 > 0.483 and
+  0.657 < 0.700 < 0.800); the five signals at least 0.04 apart in Oklab
+  under normal vision, protanopia, deuteranopia and tritanopia
+  (`tests/signal-separation.spec.js`); the danger label's contrast and the
+  primary/danger distance (`tests/framework-specimen.spec.js`); every text
+  role at 4.5:1 on every level (`tests/surface-depth.spec.js`); the accent
+  at least 20deg of hue from the error (`check:accent-distance`).
+
+It does **not** keep an author's own status text where it was: the text
+derivations changed (light error 65.9% toward black, was 80.2%; light
+warning 70%, was 73.1%; dark error lightness × 1.099 and chroma × 0.667,
+was 1.059 and 0.797), so a theme that sets `--cirth-error` or
+`--cirth-warning` gets slightly darker light text and lighter dark error
+text from the same input; Material, which sets only `--cirth-error`, too.
+Every text role still reads 4.5:1 on every level for the default and the
+shipped presets (`tests/surface-depth.spec.js`). Upgrading gives the old
+formulas to restore them.
+
+### Decisions
+
+| Decision | Basis | Rationale |
+| --- | --- | --- |
+| Move the inputs, re-derive the text | Brief, Evidence | The audit's complaint is the marks (edge, meter, danger fill, the new icon), not the text, which already read well. Keeping the text where it was keeps its contrast and its CVD separation |
+| Keep the meter order and the CVD floor | Constraint | They are the reason B chose the extremes; a first prototype (error 52.7% in light and 70% in dark, warning 60% in light) broke both: the warning reading (0.60) above the success one (0.570) in light, error/warning text 0.021 apart under deuteranopia in light; a second (error 76%/0.14 in dark) left error/success marks 0.017 apart under protanopia |
+| Error 600 in light, 80%/0.12 in dark | Evidence, prototype | The darkest red that keeps the order in light, and the most saturated dark red that stays 0.04 from success under protanopia; 76%/0.14 measured 0.017 |
+| Warning hue 70deg, chroma 0.12 in light | Design | Amber, not brown, at a lightness that still sits between success and error |
+
+### Evidence ledger
+
+| Claim | Evidence | Where | Verdict |
+| --- | --- | --- | --- |
+| The old light error, light warning and dark error inputs are `#811b1b`, `#876422`, `#f7b4ac` | The Tokens table above; the audit's measurements | `dist/cirth.css` from `67d013e4…` | Reported (from the audit and this file's table) |
+| The first prototype broke the meter order and the CVD floor | `tests/meter.spec.js` "optimum above suboptimum" failed (0.570 against the warning's 0.60) in every preset; `tests/signal-separation.spec.js` 0.021 in light, then 0.017 in dark with the second prototype | Prototype builds, Chromium 149.0.7827.55, 2026-11-12 | Verified (prototype) |
+| The chosen inputs keep every kept constraint | `meter`, `signal-separation`, `framework-specimen`, `surface-depth`, `badge`, `forms-validity`, `prefers-contrast`, `print`, `token-override` and `control-text-contrast` specs: 758 passed, 4 skipped (prefers-contrast not exposed), three engines; `check:accent-distance` 16 pairs ≥ 20deg | Prototype `dist/` with this revision and the notice revision, Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5, 2026-11-12 | Verified (prototype); re-run on the built artifact below |
+| The chosen inputs keep every kept constraint, as built | `meter`, `signal-separation`, `framework-specimen`, `surface-depth`, `badge`, `forms-validity`, `prefers-contrast`, `print`, `token-override` in the full behavior suite on this artifact: 3,477 passed, 28 skipped (prefers-contrast not exposed, engine-specific), 0 failed, 0 flaky; `check:accent-distance` 16 pairs ≥ 20deg; `check:tokens` 717 comparisons | `dist/cirth.min.css` `445e6242…`, Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5, 2026-11-12 | Verified |
+| A custom status input keeps its old text | False: the text derivations changed; a review on 2026-11-12 caught an Upgrading line that said so. Contract and Upgrading corrected, with the old formulas to restore | Review of the same day | Invalid (kept: the claim was published in a draft) |

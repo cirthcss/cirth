@@ -91,3 +91,87 @@ It does **not** promise:
       describe the new guarantee; `CHANGELOG.md` records the fix.
       Colors, Customization and Upgrading describe it; default-palette's
       known defect 1 is closed; the changelog has it under Fixed.
+
+## Revision 2026-11-12: the active text role
+
+| | |
+| --- | --- |
+| Issue | R1 of `docs/design-audit-2026-11-12.md`; residual of [page-notices](page-notices.md), revision 2026-11-11 |
+| Status | Contract written before the code, implemented locally 2026-11-12; not landed |
+| Baseline | `dist/cirth.min.css` `67d013e4…`, HEAD `aa3c8e988` with the branch's uncommitted work |
+| Breaking | No markup changes. The default theme's hovered, pressed and focused accent text, and Plain's and Metro's in light, paint a little darker in light and a little lighter in dark; Material and every dark preset paint as before |
+
+`--cirth-primary-active` is the accent as text while a link or a quiet
+control is hovered, pressed, focused or current. Colors documents it as
+"darker in light, lighter in dark", and nothing held it to a ratio. In the
+default dark theme it was *less* luminous than the resting text role
+(`#e841f8`, luminance 0.277, against `#eb5ff9`, 0.327), while an outline or
+ghost control's hover lays 12% of that resting text over its ground and
+lightens it. The label fell to 3.97:1 over a success notice, 3.84:1 in a
+dialog and in a popover, 3.52:1 over a notice in a dialog. In light, the
+pressed state lays 12% black over the hover wash: the default's label fell
+to 4.33:1 on the page and 3.89:1 over the recessed column heads of a framed
+table, Plain's to 4.34:1.
+
+### Contract
+
+After this lands:
+
+- In light, `--cirth-primary-active` is the accent mixed 83.5% toward black
+  in OKLCH, as before, then scaled toward black in linear light until its
+  relative luminance is at most 0.068, the same operation as the text
+  role's cap.
+- In dark, the accent with its lightness raised by 12.4% and at least to
+  the text role's 0.72, chroma by 13.2%, then mixed toward white in linear
+  light until its luminance is at least 0.40. Hover in dark is therefore
+  never darker than rest.
+- The label of every quiet variant (outline and ghost, with and without
+  `.secondary`, `.contrast` or `.danger`, and a link styled as one) reads
+  4.5:1 or more at rest, hovered, pressed and focused, measured as painted
+  with the washes composited, on the canvas, the raised level, a card's
+  band, the recessed column heads of a framed table, the overlay of a
+  dialog and a popover, and every notice fill, in a dialog too: default,
+  every shipped preset and the probe accent, both schemes, with and
+  without `prefers-contrast: more`, in Chromium, Firefox and WebKit.
+- The same holds for the outline and ghost labels with a set of hard
+  accents (luminous, dull, light and out-of-gamut) on the surfaces where
+  a wash moves the ground furthest toward the label.
+- Links take the same role on hover, so they gain the same margin. The
+  geometry, the washes and the order of emphasis between variants do not
+  change. `prefers-contrast: more` keeps its own, stronger derivation, under
+  the same cap and floor, so an author's accent cannot undo it there
+  either (a review on 2026-11-12 found a dark `oklch(0.25 0.28 30)` accent
+  hovering at about 1.3:1 under `more` without them).
+- So do the outline primary's border and the accordion's open summary,
+  which read the same role.
+
+It does **not** promise:
+
+- 4.5:1 on a ground of the author's own outside these surfaces, as for the
+  text role.
+- Anything about the colour while a transition runs: the endpoints are
+  measured once the transition has finished, which is what a reader sees
+  hold.
+
+### Decisions
+
+| Decision | Basis | Rationale |
+| --- | --- | --- |
+| Fix the role, not the button or the notice | Brief, Design | Every consumer of the role (links, outline, ghost, the accordion's open summary) had the same missing guarantee; a `.notice .outline` override would leave dialogs, popovers and the pressed state failing |
+| Rejected: keeping the resting text on hover | Evidence | `--cirth-primary-text` itself reads 4.14:1 on the hovered ground over a dialog's error notice in the default dark theme: the wash, not only the label, moves the ground |
+| Rejected: a smaller hover wash | Design | It changes the variants' emphasis and still leaves the pressed wash in light; the brief asks to keep geometry and emphasis |
+| 0.068 and 0.40 | Evidence, prototype | The smallest round values that keep every case above 4.5:1 with a margin for 8-bit rounding: 0.075 and 0.35 failed (4.29:1 over a success notice in a dialog, 4.32:1 pressed on the recessed heads with a red accent); 0.38 passed on the 2026-11-11 notice fills and failed once the notices' fills were strengthened the same day ([page-notices](page-notices.md#revision-2026-11-12-a-fill-that-reads-one-edge-rule-an-optional-icon)): a dull blue accent read 4.46:1 over a success notice in a dialog. 0.40 holds both |
+| `max(l * 1.124, 0.72)` in dark | Design | Hover starts from at least the text role's lightness, so the floor only has to add what the wash takes away and the hue keeps its chroma step |
+
+### Evidence ledger
+
+| Claim | Evidence | Where | Verdict |
+| --- | --- | --- | --- |
+| The default dark outline on a success notice reads 3.969:1 on hover | Shipped notice fixture's markup under the distributed CSS, pointer hover, transition finished; `tests/control-text-contrast.spec.js` "with motion" fails at 3.969:1 | `dist/cirth.css` from `67d013e4…`, Chromium 149.0.7827.55, 2026-11-12 | Verified (reproduces the audit's 3,969:1) |
+| The defect is wider than the outline in dark | Same spec, every quiet variant × four states × twelve grounds: fails in default light (pressed on every ground but a band, worst ghost 3.89:1 on recessed heads), default dark (hover, focus and pressed from the raised level up, worst 3.52:1), probe light and Plain light (pressed on recessed heads); secondary, contrast and danger pass everywhere | Same artifact, Chromium 149.0.7827.55 | Verified |
+| The role holds every case, as prototyped with 0.38 | `scripts/contrast-matrix.cjs` (evidence folder `docs/audits/2026-11-12-visual-completion/`): 18,816 readings (14 variants × 4 states × 14 grounds × 4 presets × 2 schemes × 3 engines), none under 4.5:1, worst 4.656:1 (ghost pressed on the recessed heads, Metro light, Firefox); before: 114 of 1,568 Chromium default readings under 4.5:1 | `dist/cirth.min.css` `8d1f9b35…`, Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5, 2026-11-12 | Verified for that artifact |
+| 0.38 holds every case | Failed once the notices' dark fill was strengthened: a dull blue accent `oklch(0.52 0.05 255)` read 4.459:1 hovered over a success notice in a dialog | Prototype with the notice revision, Chromium 149.0.7827.55, 2026-11-12 | Invalid (kept: the reason the floor is 0.40) |
+| `prefers-contrast: more` had no bound | Review finding: an author's dark `oklch(0.25 0.28 30)` and light `oklch(0.8 0.268 143)` accents under `more`; `tests/control-text-contrast.spec.js` "light, more" and "dark, more" hard-accent tests fail on `88c2a18a…` and pass after the bounds were added to `src/theme/_contrast.scss` | Chromium 149.0.7827.55, 2026-11-12 | Verified |
+| The scoped and classless builds | Scoped: the outline inside `.cirth` reads 4.5:1 on hover over a success notice in a dialog, a control outside `.cirth` gets no `--cirth-primary-active`; classless: links read 4.5:1 on hover in a dialog. Three of these four checks fail on `67d013e4…` | `tests/control-text-contrast.spec.js`, Chromium 149.0.7827.55 | Verified |
+| The shipped role (0.068 / 0.40, bounded under `more`) holds every case | `contrast-matrix.cjs`: 18,816 readings, none under 4.5:1, worst 4.656:1 (ghost pressed on the recessed heads, Metro light, Firefox); `tests/control-text-contrast.spec.js` in the full behavior suite on this artifact: 3,477 passed, 28 skipped (prefers-contrast not exposed, engine-specific), 0 failed, 0 flaky | `dist/cirth.min.css` `445e6242…`, Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5, 2026-11-12 | Verified |
+| The token export resolves the dark role | A first build listed dark `primary-active`, `primary-underline-active` and `accordion-active-summary-color` as unrepresentable: the exporter did not evaluate `l * 1.124` inside `max()`. `scripts/lib/tokens.js` now does; `npm run check:tokens`: dark 229 tokens, 717 colour comparisons within ΔOklab 0.002 in three engines (`#f478ff`) | Same artifact | Verified |

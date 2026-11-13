@@ -7,6 +7,10 @@
 | Baseline | `c4dcd4c5` on `master`, branch `feat/issue-107-segmented-radio` |
 | Breaking | No — a new opt-in class; existing markup renders as before |
 
+Follow-up, 2026-11-08: [segmented row or column](segmented-row-or-column.md)
+replaces the wrapping described under "does not promise": a group is one
+row or, narrower than its threshold, one column.
+
 Class-based builds gain `fieldset.segmented`. It draws a radio group as joined
 segments, and the group stays a native radio group. Nothing changes for
 markup that does not use the class. The classless builds are byte-identical

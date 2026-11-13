@@ -2,10 +2,15 @@
 
 | | |
 | --- | --- |
-| Issue | None yet: UX/UI audit of 2026-11-05, item A5 ([audit](../docs/design-audit-2026-11-05.md)) |
+| Issue | None yet: UX/UI audit of 2026-11-05, item A5 (audit) |
 | Status | Implemented locally, 2026-11-07; not landed |
 | Baseline | `171ac1052420ce7dce08a63606f3aea65d644f13` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0, with the local changes of [card collections and the page introduction](card-collections-and-page-intro.md) |
 | Breaking | Yes, in layout only: a dialog footer that holds nothing but actions becomes a wrapping flex row |
+
+Follow-up, 2026-11-08: [natural-width actions](natural-width-actions.md)
+adds a public `.actions` line after all, for cards, forms and sections. A
+dialog footer counts a direct `.actions` as one of its actions and aligns it
+to the end; the decision below still holds for the footer's own layout.
 
 The Modal page documents a dialog footer with a cancel button and a submit
 button inside a `form method="dialog"`. The form is a block, so in every
