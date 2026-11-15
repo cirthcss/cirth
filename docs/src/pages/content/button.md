@@ -12,17 +12,20 @@ destination. Cirth styles buttons directly, so no `.btn` class is required.
 
 {% demo "buttons" %}
 
-Buttons in a row share a line and carry no margin of their own: a row of
-actions is a paragraph, a card footer or a [`.row`](/layout/row), and the
-space around it is that block's.
+A single button needs no layout class. For several independent commands,
+use [`.actions`](/layout/actions) when the surrounding component does not
+already arrange them. Use [`.row`](/layout/row) only when equal-width or
+full-width stacked controls are intended; [`.group`](/components/group)
+visually joins controls instead of separating commands.
 
 ## Anatomy and button types
 
 The visible text is the button's accessible name, so write a specific action
 such as “Save changes” instead of a vague label such as “OK”. An icon-only
-button needs another accessible name, usually `aria-label`.
+button needs another accessible name, such as `.sr-only` text inside the
+button or `aria-label` (see [Screen-reader only](/utilities/sr-only)).
 
-The `type` attribute controls native form behavior:
+The `type` attribute sets what the button does in a form:
 
 | Type | Browser behavior |
 | --- | --- |
@@ -30,25 +33,29 @@ The `type` attribute controls native form behavior:
 | `submit` | Submits the form and runs native constraint validation first |
 | `reset` | Restores the form controls to their initial values |
 
-A `<button>` inside a form defaults to `submit` when `type` is omitted. Add
-`type="button"` to buttons that must not submit. Application code still owns
-the action performed by a general-purpose button.
+A `<button>` inside a form submits it when `type` is missing. Add
+`type="button"` to buttons that must not submit. Your application code
+performs the action of a `type="button"` button.
 
-Cirth applies the same visual foundation to `button`, the three typed button
-selectors, `[role="button"]`, and a file input's native selector button.
+Cirth gives the same base style to `button`, to `input` elements of type
+`submit`, `reset` and `button`, to `[role="button"]` and to a file input's
+selector button.
 
 ## Several buttons together
 
 Put buttons that belong together in a [line of actions](/layout/actions):
-`class="actions"` keeps each at its own width, 8px apart, and wraps them 8px
-apart. Order them by weight: one default button first, a `.secondary` one
-next, a `.ghost` button or a link last. Written straight into a paragraph,
-buttons wrap with no space between their lines.
+`class="actions"` keeps each button at its own width, 8px apart by default,
+and wraps them with the same gap. A card footer of commands and a dialog
+footer do the same without the class. Order the buttons by weight: one
+default button first, a `.secondary` button next, a `.ghost` button or a
+link last. Do not write buttons directly in a paragraph: a paragraph is for
+text, and the buttons in it wrap with no space between their lines.
 
 ## Color modifiers
 
-Modifier classes (default build only) swap which color group a button reads
-`--cirth-background-color`/`--cirth-border-color`/`--cirth-color` from:
+In class-enabled builds, modifier classes choose the colour group that sets
+a button's background, border and text (`--cirth-background-color`,
+`--cirth-border-color` and `--cirth-color`):
 
 | Class | Color group |
 | --- | --- |
@@ -65,77 +72,75 @@ Modifier classes (default build only) swap which color group a button reads
 | `.ghost.contrast` | Contrast, no surface and no border |
 | `.ghost.danger` | Error, no surface and no border |
 
-Use `.danger` for a destructive action that needs to remain visibly distinct
-beside the primary action. It reuses the existing error family and keeps the
-action's explicit label as a second cue; colour alone must not carry the
-meaning. Its label is `--cirth-danger-on-surface`, white by default, and
-independent of the primary button's label. Like the other colour modifiers, `.danger` is available in builds
-with `$enable-classes`; classless builds do not infer intent from button text.
+Use `.danger` for a destructive action that must look different from the
+primary action beside it. It uses the error colours. Its label must still
+name the action, because colour alone must not carry the meaning. The label
+colour is `--cirth-danger-on-surface`, white by default, and does not depend
+on the primary button's label colour. Like the other colour modifiers,
+`.danger` is available only in class-enabled builds: the classless builds do
+not guess a button's purpose from its text.
 
 ### Quiet variants
 
-`.outline` and `.ghost` are the two quiet treatments, and they differ in
-one thing: whether the control owns an opaque surface.
+`.outline` and `.ghost` are the two quiet styles. They differ in one thing:
+whether the button has an opaque background.
 
-`.outline` does. It paints `--cirth-canvas`, the page surface, so it stays
-a control wherever it sits rather than letting whatever is behind it show
-through, and it draws a border. `.ghost` owns neither, which makes it the
-right choice for an icon button in a header or a toolbar, where a border
-would be one line too many.
+`.outline` has one. It paints `--cirth-canvas`, the page background, so what
+is behind the button does not show through, and it draws a border. `.ghost`
+has no background and no border. It suits an icon button in a header or a
+toolbar, where a border would add one more line.
 
-Both answer `:hover` by tinting their own background with their colour
-group rather than switching to a filled treatment: the point of a quiet
-button is that it stays quiet, and a wash is enough to say it is live.
-`.ghost` mixes toward `transparent` so the wash composites over whatever it
-is actually on (a card, a header, a popover), while `.outline`, already
-opaque, mixes toward the canvas it is painting.
+On `:hover`, both tint their background with their colour group instead of
+becoming filled, so they stay quiet. `.ghost` mixes the tint toward
+`transparent`, so it shows over whatever is behind it (a card, a header, a
+popover). `.outline` is already opaque, so it mixes the tint toward the
+canvas it paints.
 
-A ghost button keeps a transparent border rather than removing it, so
-swapping between the variants never moves the layout.
+A ghost button keeps a transparent border, so changing from one variant to
+the other never moves the layout.
 
-Without `$enable-classes` (the classless build), `[type="reset"]` and a file
-input's selector button still get secondary styling automatically, since
-there's no way to add `.secondary` to them.
+In the classless builds, `[type="reset"]` and a file input's selector button
+get the secondary style automatically, because you cannot add `.secondary`
+to them.
 
 ## States
 
 * `:hover` / `:active` / `:focus` / `[aria-current]` switch to the
   hover background and hover border tokens.
 * `:focus-visible` draws one opaque ring in `--cirth-primary-focus` (or the
-  matching `-focus` token for the active color group), held
-  `--cirth-outline-offset` off the edge so it never merges with a fill of
+  matching `-focus` token of the button's colour group), at
+  `--cirth-outline-offset` from the edge, so it never merges with a fill of
   the same colour.
 * `[disabled]` gives every variant the same neutral state: the
   `--cirth-disabled-surface` wash and the `--cirth-disabled-color` label,
   with no opacity and no accent. It also disables pointer events.
-* A submit button (`[type="submit"]`, or a plain `button` with no `type`,
-  which defaults to submit) in a form the reader has left invalid loses its
-  colour (`filter: grayscale(1)`), but stays **fully clickable**: no
-  `pointer-events: none`, no `[disabled]`. This is deliberate: a truly
-  disabled submit button can't be activated, so it can never trigger the
-  browser's own constraint-validation messages, and screen reader users get
-  no explanation for why nothing happens. Leaving it operable means a click
-  (or Enter) still surfaces the native "please fill in this field" UI with
-  zero JS. Note a required-but-untouched form is already `:invalid` on
-  first paint, so the button can look muted before the user has done
-  anything wrong, accepted as the trade-off for zero-JS feedback once
-  fields start getting filled in.
+* After the reader leaves a field invalid (`:user-invalid`), the form's
+  submit button (`[type="submit"]`, or a `button` without `type`, which
+  submits by default) loses its colour (`filter: grayscale(1)`). It stays
+  **operable**: Cirth does not disable it or remove pointer events. A
+  disabled submit button cannot be activated, so it cannot show the
+  browser's validation messages, and screen-reader users get no reason why
+  nothing happens. An operable button lets a click or Enter show the
+  browser's message, such as "Please fill in this field", without
+  JavaScript. A required field that the reader has not touched yet does not
+  match `:user-invalid`, so the button keeps its colour until the reader
+  changes a field and leaves it invalid, or tries to submit the form.
 * Combine with [Loading](/components/loading) (`aria-busy="true"`) to show a
   spinner while a button's action is pending. Add the native `disabled`
   property separately if the action must not run twice.
 
 ## Native behavior first
 
-Prefer a native `<button>` for actions. Styling `[role="button"]` does not
-make a generic element focusable and does not add Enter or Space activation;
-those behaviors, disabled-state handling, and form behavior remain the
-application's responsibility. Use the ARIA role only when native HTML cannot
-represent the control and its complete keyboard interaction is implemented.
+Prefer a native `<button>` for actions. Cirth styles `[role="button"]`, but
+the style does not make an element focusable or add Enter or Space
+activation. The application must provide those behaviors, the disabled
+state and any form behavior. Use the ARIA role only when native HTML cannot
+represent the control, and only with its complete keyboard interaction.
 
-For navigation, keep an anchor's link semantics. Do not add `role="button"`
-to an `<a href>` merely to change its appearance: a link announces and
-behaves differently from a button, and CSS cannot repair that semantic
-mismatch.
+For navigation, keep the link a link. Do not add `role="button"` to an
+`<a href>` only to change its appearance: assistive technology announces a
+link differently from a button, the two respond to different keys, and CSS
+cannot fix that difference.
 
 ## Common mistakes
 

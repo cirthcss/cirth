@@ -218,10 +218,35 @@ const iconPaths = {
 	search:
 		"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z",
 	moon: "M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z",
+	// The demo explorer's Copy button.
+	copy: "M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z",
 	// Three r=28 discs at 48, 128 and 208 on the vertical centreline.
 	"dots-three-vertical":
 		"M100,48a28,28,0,1,0,56,0a28,28,0,1,0-56,0ZM100,128a28,28,0,1,0,56,0a28,28,0,1,0-56,0ZM100,208a28,28,0,1,0,56,0a28,28,0,1,0-56,0Z",
 	sun: "M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
+	// The demo explorer's scheme switch draws the side shown filled, a cue of
+	// shape that holds where colours are forced.
+	"sun-fill": "M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
+	"moon-fill": "M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z",
+};
+
+// One icon, decorative: the control around it carries the name.
+/** @param {string} name @param {number} [size] @param {string} [className] */
+const iconSvg = (name, size = 20, className = "") => {
+	const d = iconPaths[/** @type {keyof typeof iconPaths} */ (name)];
+	if (!d) throw new Error(`[icon] unknown icon: ${name}`);
+	const classAttribute = className ? ` class="${className}"` : "";
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="${size}" height="${size}" fill="currentColor" aria-hidden="true"${classAttribute}><path d="${d}"/></svg>`;
+};
+
+// An icon drawn in outline or filled, as style.css chooses: both glyphs of
+// one name, the regular and the fill weight.
+/** @param {string} name @param {number} size @param {string} className */
+const twoStateIconSvg = (name, size, className) => {
+	const outline = iconPaths[/** @type {keyof typeof iconPaths} */ (name)];
+	const filled = iconPaths[/** @type {keyof typeof iconPaths} */ (`${name}-fill`)];
+	if (!outline || !filled) throw new Error(`[icon] unknown icon: ${name}`);
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="${size}" height="${size}" fill="currentColor" aria-hidden="true" class="${className}"><path class="docs-icon-outline" d="${outline}"/><path class="docs-icon-filled" d="${filled}"/></svg>`;
 };
 
 module.exports = (eleventyConfig) => {
@@ -417,13 +442,19 @@ module.exports = (eleventyConfig) => {
 		if (queryLinks) return "This site has no server: the page links reload this page with their query in the address, and nothing else changes.";
 		return "";
 	};
-	// A demo is an explorer (docs/demo-explorer-design.md): a toolbar to see
-	// the example or its code, to try it in the other colour scheme and to
-	// copy it; the preview on the page's own canvas; the code on the recessed
-	// level. Preview, code and copy are the same snippet. The view switch is
-	// radios that style.css follows with :has(), so it works without script;
-	// the scheme switch and the copy button need explorer.js and are hidden
-	// until it runs. `index` keeps the radio names unique on the page.
+	// A demo is an explorer (docs/demo-explorer-design.md): tools above a
+	// thin frame, in two groups, read and tabbed in the order they are seen:
+	// to see the example or its code and to copy it, then to try it in a
+	// colour scheme and a preset of its own. The preview sits in that frame;
+	// the code on the recessed level. Preview, code and copy are the same
+	// snippet. The view switch is radios that style.css follows with :has(),
+	// so it works without script; the scheme, the preset and the copy need
+	// explorer.js and are not drawn without it. The preview starts in the
+	// default theme (data-preview-preset and generated/preview/default.css)
+	// and in the site's scheme. The preview stands for a page's root and its
+	// one child for the page's body, which the library's print pass inks
+	// apart from the root. `index` keeps names unique on the page.
+	const previewPresets = [{ name: "default", label: "Default" }, ...listPresetNames().map((name) => ({ name, label: presetLabel(name) }))];
 	const buildDemo = (src, options = "", index = 1) => {
 		const html = readSnippet(src);
 		const [flagList, encodedCaption = ""] = options.split("|");
@@ -442,11 +473,34 @@ module.exports = (eleventyConfig) => {
 		const name = `docs-ex-${index}`;
 		const radio = (group, value, label, checked) =>
 			`<label><input type="radio" name="${name}-${group}" value="${value}"${checked ? " checked" : ""}> ${label}</label>`;
-		const toolbar = `<div class="docs-explorer-toolbar">
+		// The scheme and the preset are the preview's own: a switch whose name
+		// stays "Dark preview" while its state says which scheme is shown, and
+		// a native select. A sun and a moon stand at the switch's two ends: they
+		// show which side is which and are not targets that would flip the
+		// scheme away from the one they show. The switch's name is one text,
+		// referenced with aria-labelledby and shown on hover and keyboard focus
+		// (style.css, explorer.js); it is not a label, so a click on it, where it
+		// shows, never operates the switch. It is aria-hidden, so it is read as
+		// the switch's name and not a second time as text beside it; a
+		// reference from aria-labelledby still names the switch. Copy keeps its name while its visible word
+		// says "Copied" for a moment; the status region says the outcome.
+		// autocomplete="off": a page restored from history starts again from
+		// the site's scheme and Default, as on arrival. Search skips the tools:
+		// their words are on every page with an example and say nothing of it.
+		const presetOptions = previewPresets
+			.map(({ name: value, label }) => `<option value="${value}"${value === "default" ? " selected" : ""}>${label}</option>`)
+			.join("");
+		const toolbar = `<div class="docs-explorer-toolbar" data-pagefind-ignore>
+<div class="docs-explorer-tools">
 <fieldset class="docs-explorer-switch" data-explorer-view><legend class="sr-only">View</legend>${radio("view", "preview", "Preview", true)}${radio("view", "code", "Code", false)}</fieldset>
-<fieldset class="docs-explorer-switch" data-explorer-scheme data-explorer-js><legend class="sr-only">Example colour scheme</legend>${radio("scheme", "auto", "Auto", true)}${radio("scheme", "light", "Light", false)}${radio("scheme", "dark", "Dark", false)}</fieldset>
-<button type="button" class="docs-explorer-copy" data-explorer-copy data-explorer-js><span data-explorer-copy-label>Copy</span><span class="sr-only"> code</span></button>
-</div>`;
+<button type="button" class="docs-explorer-copy" data-explorer-copy data-explorer-js>${iconSvg("copy", 16)}<span data-explorer-copy-label aria-hidden="true">Copy</span><span class="sr-only">Copy code</span></button>
+</div>
+<div class="docs-explorer-appearance" data-explorer-js data-explorer-local>
+<span class="docs-explorer-scheme">${twoStateIconSvg("sun", 16, "docs-explorer-light")}<input type="checkbox" role="switch" data-explorer-scheme autocomplete="off" aria-labelledby="${name}-scheme">${twoStateIconSvg("moon", 16, "docs-explorer-dark")}<span class="docs-explorer-hint" id="${name}-scheme" aria-hidden="true">Dark preview</span></span>
+<label class="docs-explorer-preset"><span class="sr-only">Preview preset</span><span aria-hidden="true">Preset</span> <select data-explorer-preset autocomplete="off">${presetOptions}</select></label>
+</div>
+</div>
+<p class="docs-explorer-requirements" data-explorer-requirements hidden></p>`;
 		// A still is the page as the server returns it for one request: the
 		// real markup, shown but not operable, because this site has no server
 		// to answer it. The caption names the request.
@@ -454,7 +508,7 @@ module.exports = (eleventyConfig) => {
 		const note = still ? "" : demoNote(html);
 		return `<figure class="docs-demo docs-explorer${frameClass}${still ? " docs-demo-still" : ""}" data-explorer>
 ${still ? `<figcaption class="docs-demo-caption">${escapeHtml(caption)}</figcaption>\n` : ""}${toolbar}
-<div class="docs-demo-preview"${still ? " inert" : ""}>${html}</div>
+<div class="docs-demo-preview" data-preview-preset="default"${still ? " inert" : ""}><div class="docs-demo-body">${html}</div></div>
 ${note ? `<p class="docs-demo-caption docs-demo-note">${escapeHtml(note)}</p>\n` : ""}<div class="docs-demo-source">${code}</div>
 </figure><!--cirth-demo-end:${src}-->`;
 	};
@@ -525,12 +579,7 @@ ${note ? `<p class="docs-demo-caption docs-demo-note">${escapeHtml(note)}</p>\n`
 		return built;
 	});
 
-	eleventyConfig.addShortcode("icon", (name, size = 20, className = "") => {
-		const d = iconPaths[name];
-		if (!d) throw new Error(`[icon] unknown icon: ${name}`);
-		const classAttribute = className ? ` class="${className}"` : "";
-		return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="${size}" height="${size}" fill="currentColor" aria-hidden="true"${classAttribute}><path d="${d}"/></svg>`;
-	});
+	eleventyConfig.addShortcode("icon", iconSvg);
 
 	// Filters
 
@@ -651,12 +700,13 @@ ${note ? `<p class="docs-demo-caption docs-demo-note">${escapeHtml(note)}</p>\n`
 	);
 
 	// Reference pages (layout, content, forms, components, utilities) are
-	// consulted and get chapter rules; everything else reads as a guide.
-	eleventyConfig.addFilter("docsKind", (url = "") =>
-		/^\/(?:layout|content|forms|components|utilities)\//.test(url)
-			? "reference"
-			: "guide",
-	);
+	// consulted and get chapter rules; the documentation's overview and the
+	// reference index are pages of destinations; everything else reads as a
+	// guide.
+	eleventyConfig.addFilter("docsKind", (url = "") => {
+		if (url === "/docs/" || url === "/reference/") return "overview";
+		return /^\/(?:layout|content|forms|components|utilities)\//.test(url) ? "reference" : "guide";
+	});
 
 	// Nunjucks `set` does not escape a loop, so the lookup lives here. A group
 	// holding Installation holds every guide, so it opens on a guide too.

@@ -1,30 +1,32 @@
 ---
 layout: docs.njk
 tokenTools: true
-description: Cirth's typographic foundations, font stacks, the size ladder and the type roles, with their tokens, values and an override.
+description: Cirth's typographic foundations, font stacks, the size scale and the type roles, with their tokens, values and an override.
+searchTerms: typography type scale fonts font size
 ---
 
 {% from "foundation-specimens.njk" import specimens %}
 
-# Typography
+# Type system
 
-Cirth sets type in the system stack by default and downloads no font. Two
-families do the work, body and display, plus a mono face for code. Sizes
-come from one ladder, and each element takes a **role** rather than a raw
-size: a field's name is a label, a caption is meta, an `h3` is a title.
-Change a role and every element in it follows.
+By default Cirth uses the system fonts and downloads no font. It uses two
+families, body and display, and a monospace font for code. Sizes come from
+one scale, and each element takes a **role** rather than a fixed size: a
+field's name is a label, a caption is meta, an `h3` is a title. When you
+change a role, every element with that role changes.
 
-For how the elements themselves look (headings, lists, quotations, inline
-meaning), see [Typography in Content](/content/typography).
+This page describes the visual system: the families, the size scale and the
+roles, with their tokens. Which element to write for a heading, a list, a
+quotation or inline meaning is in [Text and headings](/content/typography).
 
 ## Families, roles and steps
 
 {{ specimens(foundations.typography, "Typography tokens: sample, token and role, value") }}
 
-The ladder runs from `--cirth-font-size-xs` (12px) to
-`--cirth-font-size-7xl` (56px). Headings resolve through
-`--cirth-font-size`, a slot each heading level sets, so a larger heading
-scale is one declaration on the level, not a new class. Every
+The scale runs from `--cirth-font-size-xs` (12px) to
+`--cirth-font-size-7xl` (56px). Headings get their size from
+`--cirth-font-size`, a slot that each heading level sets, so a larger
+heading needs one declaration on its level, not a new class. Every
 [typography token](/tokens#typography) is in the reference.
 
 ## Override
@@ -39,8 +41,8 @@ body family also sets controls; the display family sets headings.
 }
 ```
 
-To make every caption, column head and help text larger, change the role,
-not the elements:
+To make every caption, column heading and help text larger, change the
+role, not the elements:
 
 ```css
 :root {
@@ -48,9 +50,9 @@ not the elements:
 }
 ```
 
-Keep editable text at 16px or more: a smaller size makes iOS zoom the page
-when a field takes focus. Fields use the body step, so do not lower
-`--cirth-font-size-md` to tighten a layout.
+Keep editable text at 16px or more: with smaller text, iOS zooms the page
+when a field receives focus. Fields use the body size, so do not lower
+`--cirth-font-size-md` to make a layout denser.
 
 ## Related pages
 

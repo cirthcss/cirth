@@ -42,16 +42,17 @@ and [`<summary>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/El
 
 ## Behavior
 
-Cirth removes the platform marker and adds a theme-aware chevron. It rotates
-when the disclosure opens. Each regular disclosure has a divider, a 44px
-summary target, an outset focus ring and spacing below its revealed content.
+Cirth replaces the browser's marker with a chevron in the current text
+colour, which turns when the disclosure opens. Each disclosure has a
+dividing line, a `summary` at least 2.75rem tall (44px at the default text
+size), a focus ring outside it and space below its revealed content.
 
-Where `::details-content` and animatable intrinsic sizes are supported, Cirth
-adds a sliding transition. Opening and closing remain functional without that
-enhancement. Reduced-motion preferences remove the transition.
+In browsers that support `::details-content` and animating to an automatic
+size, Cirth adds a sliding transition. Without it, opening and closing still
+work. When the user asks for reduced motion, there is no transition.
 
-`details.dropdown` is excluded from the accordion surface rules because its
-panel is positioned as a menu. See [Dropdown](/components/dropdown).
+Cirth does not apply these styles to `details.dropdown`, whose panel is
+placed like a menu. See [Dropdown](/components/dropdown).
 
 ## Accessibility
 

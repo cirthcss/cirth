@@ -5,13 +5,13 @@ description: Integrate Cirth with an existing stylesheet, component library or t
 
 # Using Cirth with existing CSS
 
-Use the default build when Cirth owns the document. Use a scoped build when
-only one region should opt in. Use `.no-cirth` for a bounded component that
-must avoid Cirth's guarded component rules.
+Use the default build when Cirth styles the whole document. Use a scoped
+build when Cirth should style only one region. Use `.no-cirth` for a
+component, such as a third-party widget, that Cirth's component styles must
+not reach.
 
-These mechanisms solve different problems. A scoped build defines where
-Cirth begins. `.no-cirth` defines a partial exclusion inside an area Cirth
-already styles.
+These tools solve different problems. A scoped build sets where Cirth
+starts. `.no-cirth` excludes part of an area that Cirth already styles.
 
 ## Start with the ownership boundary
 
@@ -21,8 +21,8 @@ For a new Cirth page, load the default build:
 import "@cirthcss/cirth";
 ```
 
-For an existing application shell, load the scoped build and wrap the region
-that Cirth should own:
+For an existing application, load the scoped build and wrap the region that
+Cirth should style:
 
 ```js
 import "@cirthcss/cirth/scoped";
@@ -37,14 +37,13 @@ import "@cirthcss/cirth/scoped";
 </div>
 ```
 
-The scoped selectors require a `.cirth` ancestor. The class does not
-initialize JavaScript. It is simply the selector boundary compiled into that
-build.
+The scoped build's selectors need a `.cirth` ancestor. The class does not
+start any JavaScript: it only marks where that build applies.
 
 ## What the scoped build contains
 
-The scoped build places Cirth's rules and theme roots inside the `.cirth`
-subtree. Elements outside that wrapper do not opt in to those rules.
+The scoped build applies Cirth's rules and theme tokens only inside `.cirth`.
+Elements outside that wrapper do not get those rules.
 
 Set regional tokens on the wrapper:
 
@@ -55,23 +54,22 @@ Set regional tokens on the wrapper:
 }
 ```
 
-A modal dialog or popover remains a DOM descendant when the browser presents
-it in the top layer. The top layer is a browser-managed painting layer above
-ordinary page content; it does not move the element to a different DOM
-parent. Scoped selectors can therefore continue to match it.
+A modal dialog or a popover stays where it is in the DOM when the browser
+shows it in the top layer, a layer that the browser keeps above the rest of
+the page. So the scoped build's selectors still match it.
 
-Some document-root behavior cannot be expressed from a subtree. The normal
-build locks the root scrollbar while a modal `dialog` is open. The scoped
-build does not apply that root lock. Test long pages with open dialogs and
-decide whether the host application should manage scrolling.
+Some behavior of the document root cannot come from inside a region. The
+normal build stops the page from scrolling while a modal `dialog` is open;
+the scoped build does not. Test long pages with open dialogs and decide
+whether the host application should stop the scrolling.
 
 ## Cascade layers
 
-All Cirth rules live in `@layer cirth`. This makes ordinary unlayered
-application CSS take priority without a specificity contest. It is an
-override mechanism, while the scoped build and `.no-cirth` define selector
-boundaries. The [Customization guide](/customization#cascade-layers) owns
-layer ordering, import examples and preset placement.
+All Cirth rules are in `@layer cirth`, so your ordinary CSS outside a layer
+takes priority without more specific selectors. The layer decides which
+rules win; the scoped build and `.no-cirth` decide where Cirth's selectors
+apply. The [Customization guide](/customization#cascade-layers) explains
+layer order, imports and where to load presets.
 
 ## Excluding a third-party component
 
@@ -88,12 +86,12 @@ content:
 </section>
 ```
 
-Cirth's guarded content, form and component selectors do not target the
-boundary or its descendants. This applies in normal, classless, scoped and
-classless scoped screen builds.
+Cirth's guarded rules (its content, form and component styles) do not match
+the element with `.no-cirth` or anything inside it. This applies in the normal, classless,
+scoped and classless scoped builds.
 
-The marker is an opt-out from those component declarations. It is not a
-reset and not complete isolation. The subtree may still receive:
+The marker removes those styles only. It is not a reset and not complete
+isolation. The element and its content can still get:
 
 - inherited font and colour values;
 - global reset behavior;
@@ -106,14 +104,14 @@ A selector whose subject is outside the boundary may also react to an
 excluded descendant through `:has()`, or to an excluded sibling. Inspect
 the integrated result when the widget changes nearby host markup.
 
-There is no re-entry marker inside `.no-cirth`. A nested `.cirth` does not
-turn guarded component styles back on.
+There is no marker to turn Cirth back on inside `.no-cirth`. A nested
+`.cirth` does not turn those styles back on.
 
 ## When to use Shadow DOM
 
-Shadow DOM creates a browser-enforced style boundary for a component. Use it
-when a widget requires stronger isolation than `.no-cirth` provides and the
-component supports being mounted in a shadow root.
+Shadow DOM gives a component a style boundary that the browser enforces. Use
+it when a widget needs stronger isolation than `.no-cirth` provides, and the
+component can run inside a shadow root.
 
 Cirth styles do not cross into a shadow tree unless that tree loads its own
 stylesheet or exposes intentional styling hooks. Likewise, most component
@@ -125,10 +123,11 @@ avoid one simple override.
 
 ## Component libraries
 
-A component library can coexist with Cirth when ownership is explicit:
+A component library can work beside Cirth when it is clear which one styles
+each part of the page:
 
-- Put a Cirth page inside `.cirth` when the host library owns the rest.
-- Put a library widget inside `.no-cirth` when Cirth owns the page.
+- Put a Cirth page inside `.cirth` when the library styles the rest.
+- Put a library widget inside `.no-cirth` when Cirth styles the page.
 - Use the library's supported theme API for its internals.
 - Avoid loading two broad element resets over the same unbounded document.
 
@@ -143,8 +142,8 @@ class selectors. It still styles semantic elements globally. Choose it to
 enforce an HTML-first authoring style, not to protect an existing
 application from Cirth.
 
-Use a scoped build for spatial ownership. Combine scoped and classless only
-if both requirements apply. Exact entry points are on
+Use a scoped build to limit Cirth to one region. Combine scoped and classless
+only if both conditions apply. Exact entry points are on
 [Package and builds](/package#screen-builds).
 
 ## Common mistakes
@@ -156,13 +155,13 @@ build.
 
 ### Treating `.no-cirth` as browser defaults
 
-The marker stops a documented selector group. It does not undo inheritance,
-the reset or CSS from other sources.
+The marker stops one documented group of selectors. It does not undo
+inheritance, the reset or CSS from other sources.
 
 ### Overriding tokens outside a scoped root
 
-The scoped build establishes its token values on `.cirth`. Put overrides
-on that wrapper or below it so they participate in the same subtree.
+The scoped build sets its token values on `.cirth`. Put your overrides on
+that wrapper or on an element inside it.
 
 ### Solving cascade order with longer selectors
 
@@ -171,7 +170,7 @@ needs to describe a more precise state or structure.
 
 ## Integration checklist
 
-- Identify which stylesheet owns each page region.
+- Decide which stylesheet styles each region of the page.
 - Load one Cirth screen build.
 - Establish the project's layer order.
 - Place scoped token overrides on or inside `.cirth`.

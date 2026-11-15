@@ -6,10 +6,10 @@ description: Report success, failure and unavailability on the page with notices
 # Report an outcome
 
 Use this after the reader has done something: sent an invoice, imported a
-file, started an export. Say what happened in words, where they will look,
-and give them the next step. The look comes from
-[`.notice`](/components/notice); whether it is announced is decided by
-how the message reaches the page.
+file, started an export. Say what happened in words, where the reader will
+look, and give the next step. [`.notice`](/components/notice) sets how the
+message looks; how the message reaches the page decides whether assistive
+technology announces it.
 
 ## Where the message goes
 
@@ -64,12 +64,12 @@ users rely on.
 
 | | |
 | --- | --- |
-| Browser | Follows the redirect, reads the new page, announces live regions to assistive technology |
-| Cirth | The notice and its severities, links legible on each tint, spacing |
+| Browser | Follows the redirect, loads the new page, passes live regions to assistive technology |
+| Cirth | The notice and its severities, links that stay readable on each tint, spacing |
 | Your application | Choosing the status code and the redirect, writing the message, placing it, adding a live region when the page does not reload |
 
 ## Related pages
 
-- [Messages](/components/notice)
+- [Notices](/components/notice)
 - [Form errors](/patterns/form-errors)
 - [Empty, no results, failed to load](/patterns/empty-states)

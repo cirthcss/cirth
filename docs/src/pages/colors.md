@@ -2,20 +2,21 @@
 layout: docs.njk
 tokenTools: true
 description: The accent and the roles derived from it, the surface levels, edges, inks and states, and how the default palette is built.
+searchTerms: colour color palette surfaces
 ---
 
 # Colors
 
-Cirth's colour is a few inputs and the roles derived from them. Set
-`--cirth-primary` and every link, primary button, focus ring and checked
-control follows; set `--cirth-canvas` and every surface level and every
-edge moves with it. This page lists each role, what it is for, and its
+Cirth's colours come from a few inputs and the roles derived from them.
+When you set `--cirth-primary`, every link, primary button, focus ring and
+checked control changes with it; when you set `--cirth-canvas`, every
+surface level and the three edge roles change with it. This page lists each role, what it is for, and its
 value in the build this site loads. For light and dark and writing a theme
 of your own, see [Themes](/themes); for the shipped presets, see
 [Presets](/presets).
 
-The accent is for action and position. Everything else is a surface level,
-an edge, an ink or a state.
+The accent colour marks actions and the current position. Every other
+colour is a surface level, a border, a text colour (ink) or a state.
 
 ```css
 :root {
@@ -31,8 +32,8 @@ need to write Cirth's internal colour notation.
 
 ## Roles at a glance
 
-The roles most pages need, each painted by its own token, so the samples
-follow the scheme and preset chosen in the header. The sections below
+These are the roles that most pages need. Each sample uses its own token,
+so the samples follow the scheme and preset chosen in the header. The sections below
 explain each family.
 
 {{ specimens(foundations.color, "Colour roles: sample, token and role, value") }}
@@ -80,9 +81,9 @@ Measured on this build:
 
 `--cirth-primary-on-surface` is the one to check when you pick an unusual
 accent. It is white by default, which is right for most accents and wrong
-for a light one: a pale yellow accent with white text on it is
-unreadable. It is a plain value rather than a derivation because choosing
-between light and dark text is a decision, not a mix. A relative-color
+for a light one: white text on a pale yellow accent is unreadable. It is a
+fixed value, not a derived one, because choosing between light and dark
+text is a decision, not a mix of colours. A relative-color
 threshold was tested across 936 accents: 10 results missed 4.5:1 and it
 chose the worse of black and white in 14 cases, concentrated around
 cyan–teal. The exact `contrast-color()` decision is outside Cirth's browser
@@ -100,21 +101,22 @@ Each name says the role before the state: `text`, `surface`, `border`,
 state needs another value. The status families below use the same
 vocabulary.
 
-`--cirth-secondary-text` and `--cirth-contrast-text` anchor the other two
-colour groups, with the same shape. The secondary group is tonal: its fill
-is the ink at 9% (14% pressed) with no edge, so a secondary button never
-outweighs the primary beside it. The contrast group is the maximum-contrast
-fill. `.secondary` and `.contrast` on a button or link swap which group it
-reads from; `.outline` and `.ghost` keep the group and drop the fill. See
+`--cirth-secondary-text` and `--cirth-contrast-text` start the other two
+colour groups, which have the same roles. The secondary group is tonal: its fill
+is the ink at 9% (14% pressed) with no border, so a secondary button never
+looks stronger than the primary one beside it. The contrast group is the
+fill with the most contrast. `.secondary` and `.contrast` on a button or a
+link choose its colour group; `.outline` and `.ghost` keep the group and
+remove the fill. See
 [Button](/content/button).
 
 ## Surface levels
 
-Four levels, each derived from `--cirth-canvas` with relative colour
-syntax, lowest first. The light canvas is near white, so the level above
-it is a sheet of near-white paper and the level below it has the room;
-the dark canvas is near black, so every level above it has room to read
-as lifted.
+Four levels, each derived from `--cirth-canvas` with relative colour syntax,
+lowest first. The light canvas is nearly white, so the level above it can
+only be slightly lighter, and the visible step is to the level below it.
+The dark canvas is nearly black, so every level above it can look clearly
+raised.
 
 {% if measured %}
 | Level | Light | Dark |
@@ -147,26 +149,26 @@ What sits on each:
 - **Canvas**: the page.
 - **Raised**: an `<article>`. A card's header and footer bands sit halfway
   between the canvas and this level
-  (`--cirth-card-sectioning-background-color`). In light the step above the
-  canvas is small, and a one-layer contact shadow
-  (`--cirth-card-box-shadow`) completes it.
-- **Overlay**: a dialog, a popover, a dropdown list. In light it is the
-  raised level and its larger shadow lifts it; in dark it is also a clear
-  step lighter than the raised level, so a floating sheet is lighter than
-  what it covers as well as shadowed, and a one-pixel highlight catches its
-  top edge.
+  (`--cirth-card-sectioning-background-color`). In the light scheme the
+  step above the canvas is small, and a single close shadow
+  (`--cirth-card-box-shadow`) makes it visible.
+- **Overlay**: a dialog, a popover, a dropdown list. In the light scheme it
+  is the raised level with a larger shadow. In the dark scheme it is also
+  clearly lighter than the raised level, so a floating panel is lighter
+  than what it covers as well as shadowed, and a one-pixel light line marks
+  its top edge.
 
 Every level keeps the canvas's hue (the raised level in light keeps a
 quarter of its chroma on its way to white), so a preset that tints its
 canvas tints every level with it: `plain` is neutral, `material` keeps its
 own hue, and no level is a wash of the accent.
 
-`--cirth-surface` is the level the current element sits on: the canvas at
-the root, rebound by every container that paints a level (an `<article>`,
-a card's bands, a dialog, a popover, a dropdown list). A field paints
-`--cirth-surface`, so it takes the level of whatever holds it. If you paint
-a container of your own, set `--cirth-surface` on it to the same colour and
-the fields inside follow.
+`--cirth-surface` is the level that the current element is on: the canvas at
+the root, and a new value in every container that paints a level (an
+`<article>`, a card's bands, a dialog, a popover, a dropdown list). A field
+paints `--cirth-surface`, so it takes the level of the element that holds
+it. If you paint a container of your own, set `--cirth-surface` on it to the
+same colour, and the fields inside follow.
 
 Component tokens alias a level: `--cirth-card-background-color` is the
 raised level, `--cirth-code-background-color` the recessed one, and the
@@ -175,19 +177,20 @@ move every component on it, or the component token to move one.
 
 ## Elevation
 
-Two shadows, one per level that rises. A card casts a single contact
-layer; a dialog, a popover and a dropdown list cast `--cirth-box-shadow`,
-a contact layer and a wide ambient one. In dark the shadow is black and
-denser, since a near-black page has little room below it, and the overlay
-adds a one-pixel highlight on its top edge. `--cirth-modal-box-shadow`
+Two shadows, one for each raised level. A card has a single close shadow; a
+dialog, a popover and a dropdown list have `--cirth-box-shadow`, a close
+shadow and a wide soft one. In the dark scheme the shadow is black and
+denser, because a shadow is hard to see on a nearly black page, and the
+overlay adds a one-pixel light line on its top edge. `--cirth-modal-box-shadow`
 follows `--cirth-box-shadow`, so one declaration turns every floating
 shadow off; a card's is its own token. `material` keeps Material's own
 elevation levels and flat cards; `metro` turns every shadow off.
 
 ## Edges
 
-Three roles, derived from the same canvas, in rising contrast. Every edge
-is one stroke, `--cirth-border-width`, on all four sides.
+Three border roles, derived from the same canvas, from the lowest contrast to
+the highest. Every border has the same width, `--cirth-border-width`, on
+all four sides.
 
 {% if measured %}
 | Edge | Light · dark | On the canvas | Lowest on any level |
@@ -214,10 +217,10 @@ Contrast columns read light · dark. The rules, from the canvas:
 - **Control** bounds something you operate: a field, a checkbox, a select,
   a meter.
 
-Only the control edge carries a contrast requirement, WCAG 1.4.11's 3:1
-for the boundary of a control, and it keeps it on every level in both
-schemes. The separator and the container divide and bound content, and
-stay as light as that job allows. Under `prefers-contrast: more` all three
+Only the control border has a contrast requirement, 3:1 for the boundary of
+a control (WCAG 1.4.11), and it keeps it on every level in both schemes. The
+separator and the container only divide and frame content, so they stay as
+light as that allows. Under `prefers-contrast: more` all three
 move further from the canvas.
 
 ## Inks
@@ -238,9 +241,9 @@ metadata, and `--cirth-primary-text` for links.
 
 `--cirth-ink` is the input of this family: `--cirth-color` and the
 component inks (accordion summary, dropdown, popover, the `<kbd>` fill)
-alias it. Headings `h1` to `h4` take the strong ink; `h5` and `h6` take the
-body ink, because at body size a stronger ink is the one thing that would
-separate them from bold text.
+use its value. Headings `h1` to `h4` take the strong ink; `h5` and `h6` take
+the body ink, because at the body size a stronger ink would be the only
+difference from bold text.
 
 ## States
 
@@ -282,10 +285,10 @@ A `<mark>` does not imply warning: its background is derived from
 `--cirth-primary`, so highlighted evidence follows the chosen accent while
 status content stays on the explicit `*-surface` families.
 
-Status hues are deliberately not fixed constants. If your brand overlaps a
-conventional status hue, move the status family rather than avoiding the
-brand: what has to stay true is that the two remain distinguishable, and
-that state is never signalled by colour alone (WCAG 1.4.1). Cirth's own
+Status hues are not fixed constants, on purpose. If your brand colour is
+close to a usual status hue, move the status family rather than avoiding
+the brand. What must stay true is that the two remain easy to tell apart,
+and that a state is never shown by colour alone (WCAG 1.4.1). Cirth's own
 validity styling pairs colour with an icon for that reason.
 
 ## Underlying palette
@@ -319,15 +322,16 @@ than chosen by hand.
 
 Each chromatic scale is pinned to one hue and held at a constant fraction
 of that hue's own maximum sRGB chroma within the gamut at every step. The
-fraction is the same for every family: 85%. A status color has to be
-recognisable at a glance in a small, rare mark, and the accent only ever
-fills controls (a button, a checkbox, a switch, a progress bar), never a
-page, so it can speak at the same strength without crowding the screen.
+fraction is the same for every family: 85%. A status colour must be
+recognisable at a glance in a small, rare mark, and the accent only fills
+controls (a button, a checkbox, a switch, a progress bar), never a page, so
+it can be as strong as a status colour without filling the screen with
+colour.
 The families don't peak at the same step because sRGB's gamut boundary
 shape differs per hue. For example, red's ceiling sits at a darker
-lightness than green's, but every step of every scale sits at the same
-fraction of what's actually displayable, so the shape difference is the
-gamut talking, not an inconsistency between families.
+lightness than green's, but every step of every scale is at the same
+fraction of what the screen can display, so the difference in shape comes
+from the gamut, not from an inconsistency between families.
 
 `$neutral-*` is derived differently, because it isn't an accent. Its chroma
 is a bell that peaks mid-ladder and fades to nothing at the pale end: a
@@ -338,11 +342,11 @@ deepest inks and the shadow of a light page come from the two darkest
 steps, and a bell that closed symmetrically left them achromatic whatever
 hue the family was given.
 
-The neutral's hue does real work: at {{ measured.neutralHue if measured else 132 }}deg it
+The neutral's hue has a purpose: at {{ measured.neutralHue if measured else 132 }}deg it
 is a grey with a trace of green, opposite the accent on both of Oklab's
 colour axes: green where the accent is red, yellow where it is blue. That is
-what lets the accent read as a signal for a reader who loses one of those
-axes. Under protanopia, deuteranopia or tritanopia the neutral at the
+what keeps the accent visible as a signal for a reader who cannot tell
+colours apart along one of those axes (red–green or blue–yellow). Under protanopia, deuteranopia or tritanopia the neutral at the
 accent's lightness stays clearly apart from it, where a neutral moved round
 toward the accent's hue would leave lightness as the only thing separating
 a link from the text around it. Both canvases take the neutral's hue too,
@@ -352,8 +356,8 @@ so the accent is left to action and position.
 that keep the accent apart from the neutrals and from the status colours
 under colour vision deficiency, it sits furthest from the accents of widely
 used systems and CSS tools. `$error-*` sits a deliberate 62deg away from it:
-a destructive action and a primary one share a page, and the palette has to
-keep them apart without either raising its voice.
+a destructive action and a primary one share a page, and the palette must
+keep them apart without making either one more prominent.
 
 The presets (`src/presets/`) declare only the values for the
 inputs and roles they intentionally change. They do not duplicate the theme's
@@ -369,7 +373,7 @@ Cirth targets browsers with native `oklch()` support (see the
 
 ## Related pages
 
-- [Themes](/themes) for light, dark and increased-contrast values.
+- [Colour schemes and themes](/themes) for light, dark and increased-contrast values.
 - [Presets](/presets) for maintained token override sets.
 - [Token reference](/tokens) for every public colour property.
 - [Customization](/customization) for placement and cascade rules.

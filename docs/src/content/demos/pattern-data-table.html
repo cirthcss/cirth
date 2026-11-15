@@ -1,5 +1,5 @@
-<div class="table-frame">
-  <div>
+<section class="card">
+  <header class="toolbar">
     <hgroup>
       <h3 id="releases-title">Deployments</h3>
       <p>Live deployments, longest first.</p>
@@ -18,15 +18,17 @@
         </div>
       </form>
     </search>
-  </div>
+  </header>
   <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="releases-title">
     <table aria-labelledby="releases-title">
       <thead>
         <tr>
-          <th scope="col"><a href="?state=live&amp;sort=service">Service</a></th>
+          <th scope="col">
+            <a class="sort" href="?state=live&amp;sort=service" aria-label="Service, sort A to Z">Service</a>
+          </th>
           <th scope="col">State</th>
           <th scope="col" class="numeric" aria-sort="descending">
-            <a href="?state=live&amp;sort=duration">Duration <span aria-hidden="true">↓</span></a>
+            <a class="sort" href="?state=live&amp;sort=duration" aria-label="Duration, sort shortest first">Duration</a>
           </th>
         </tr>
       </thead>
@@ -49,7 +51,7 @@
       </tbody>
     </table>
   </div>
-  <div>
+  <footer class="toolbar">
     <p>1–3 of 6</p>
     <nav aria-label="Deployments pages">
       <ul>
@@ -58,5 +60,5 @@
         <li><a href="?state=live&amp;sort=-duration&amp;page=2">Next</a></li>
       </ul>
     </nav>
-  </div>
-</div>
+  </footer>
+</section>

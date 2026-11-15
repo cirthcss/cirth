@@ -5,9 +5,12 @@ description: Lay out buttons and links at their own widths, in reading order, wr
 
 # Actions
 
-Use `.actions` for the buttons and links that close a form, a card or a
-section. Each one keeps the width of its label; they share the line from the
-start, 8px apart, and a line without room wraps 8px under the one above.
+Use `.actions` for the buttons and links that close a form or a section, or
+anywhere several separate commands need one line. Each one keeps the width
+of its label. They share the line from its start, 8px apart by default, and
+when a line is full the next command starts a new line 8px below. A card's
+footer of commands and a dialog's footer already lay out their commands
+this way without the class, and a single button needs no class at all.
 
 {% demo "actions" %}
 
@@ -16,28 +19,31 @@ Emphasis comes from the [button](/content/button) variants.
 
 ## Behavior
 
-- A flex row that wraps, with a gap of half the flow knob on both axes
-  (`calc(var(--cirth-spacing) * 0.5)`, 8px by default), the same as a dialog
-  footer's.
+- A row that wraps, with a gap of half of `--cirth-spacing` in both
+  directions (`calc(var(--cirth-spacing) * 0.5)`, 8px by default), the same
+  as a dialog footer's.
 - Direct children keep their own width and lose their margins. A long label
   wraps inside its button rather than leaving the line.
-- A direct link that is not a button is as tall as a button (44px) and
-  centred with them, so a quiet "Cancel" link is still an ordinary target.
-- Order is the document's: the first action in the markup is the first one
-  read, reached by Tab and drawn at the start of the line, also right to
-  left. Cirth reverses nothing.
-- `.actions` is a block of the page's flow: after a paragraph or a field it
-  takes the same 16px as any block.
+- A direct link that is not a button is as tall as a button (2.75rem, 44px at
+  the default text size) and centred with them, so a quiet "Cancel" link is
+  still an ordinary target.
+- The order is the document's: the first action in the markup is read
+  first, reached first with Tab and drawn at the start of the line, also in
+  right-to-left text. Cirth reverses nothing.
+- `.actions` is an ordinary block of the page: after a paragraph or a field
+  it has the same 16px of space above it as any other block, by default.
 - On a `td` or `th` the class does nothing: `class="actions"` is a common
   name for a table's action column, and a cell has to stay a cell. Put the
   line inside the cell instead: `<td><div class="actions">…</div></td>`.
 
-Write the line on a `div`, or on the `footer` of a card when the footer
-holds only actions: a row of buttons is not a paragraph. A `p` with the
-class is still drawn the same way, but it tells assistive technology there
-is a paragraph where there is none, and a `role="group"` on it only hides
-that choice. Add `role="group"` with a name only when the name says
-something the buttons do not.
+Put the class on a `div`: a line of buttons is not a paragraph. A card's
+`footer` that holds only commands needs no class
+([Card](/components/card#footer-commands)). A footer that also holds text
+keeps the normal block flow, and a `div.actions` inside it lays out its
+commands. A `p` with the class looks the same, but it tells assistive
+technology that there is a paragraph where there is none, and adding
+`role="group"` to the `p` only hides that mistake. Add `role="group"` with a
+name only when the name says something that the buttons do not.
 
 `.actions` is available only in class-enabled builds.
 
@@ -61,8 +67,8 @@ way out that only leaves the page is a link.
 | Second | `.secondary` | A real alternative, with its own fill |
 | Last | `.ghost` button or a link | A quieter action; a link when it only navigates |
 
-Use one secondary treatment per line, and do not put a ghost button and a
-link side by side: they read as the same weight.
+Use one secondary style per line, and do not put a ghost button and a link
+side by side: they look equally important.
 
 ## Aligned to the end
 
@@ -102,4 +108,4 @@ toolbars.
 - [Button](/content/button)
 - [Row](/layout/row)
 - [Card](/components/card)
-- [Modal](/components/modal)
+- [Dialog](/components/modal)

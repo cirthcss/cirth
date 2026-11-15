@@ -14,20 +14,20 @@ page.
 
 A visited link takes `--cirth-link-visited-color`. Follow
 <a href="/content/button/">this link to the Button page</a> and come back:
-it will be painted in
+it will be shown in
 <span class="docs-visited-swatch">--cirth-link-visited-color</span>, the
 colour shown here.
 
 ## Native browser behavior
 
-An `<a href>` participates in keyboard navigation, opens through the browser's
-link commands, exposes its destination, and can be copied or opened in another
-tab. A bare `<a>` without `href` does not provide the same link behavior.
+An `<a href>` can receive keyboard focus, works with the browser's link
+commands, shows its destination, and can be copied or opened in another tab.
+An `<a>` without `href` has none of this link behavior.
 
-Browsers track visited links under privacy restrictions. They permit only a
-limited set of color changes and conceal the painted visited value from page
-scripts. As a result, a visited link can keep its original underline color
-while its text color changes.
+Browsers limit how a page can style visited links, to protect privacy. They
+allow only a few colour changes and hide the visited colour from page
+scripts. As a result, a visited link can keep its original underline colour
+while its text colour changes.
 
 ## What Cirth adds
 
@@ -36,8 +36,8 @@ while its text color changes.
   roles and show an underline.
 - `:focus-visible` draws the standard focus outline.
 - Visited links in running content use `--cirth-link-visited-color`.
-  Navigation links, current links, color modifiers, and links wrapping cards
-  keep the color required by their current context.
+  Navigation links, current links, links with a colour modifier and links
+  that wrap cards keep the colour of their context.
 - An anchor with `role="button"` receives button styling. This does not make
   it a correct replacement for `<button>`.
 
@@ -64,15 +64,15 @@ needs the corresponding color role:
 <a href="/release-archive" class="contrast">Release archive</a>
 ```
 
-Use the default treatment for most links. Color should support the interface
-hierarchy, not encode a meaning that the text fails to express.
+Use the default style for most links. Use colour to support the hierarchy
+of the interface, not to carry a meaning that the text does not state.
 
 ## Custom links
 
-`role="link"` supplies link semantics and receives Cirth's link styling, but
-it does not add a destination or native activation behavior. A custom element
-still needs focusability, Enter-key activation, and navigation logic from the
-application. Prefer `<a href>` whenever it can represent the destination.
+`role="link"` tells assistive technology that an element is a link, and
+Cirth styles it as a link. It does not add a destination or the browser's
+link behavior: the application must make the element focusable, activate it
+with Enter and navigate. Prefer `<a href>` whenever the destination is a URL.
 
 ## Common mistakes
 

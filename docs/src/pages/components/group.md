@@ -5,8 +5,8 @@ description: Join related Cirth form controls and buttons into one visual group 
 
 # Group
 
-Use a group when related controls should read as one joined row, such as an
-email field with its submit button.
+Use a group when related controls should look like one joined row, such as
+an email field with its submit button.
 
 {% demo "group" %}
 
@@ -15,34 +15,34 @@ email field with its submit button.
 does not label the email input by itself, so the regular `label for` connection
 is still present.
 
-In a class-based build, `.group` opts into the visual component and
-`role="group"` supplies semantics when needed. In a classless build, use a
-non-`fieldset` element with `role="group"`; that role is the visual trigger.
-Classless builds omit component and utility classes but retain `.no-cirth` as
-the component-exclusion boundary.
+In a class-enabled build, `.group` joins the controls visually, and
+`role="group"` adds the meaning when the controls belong together. In a
+classless build, which has no `.group`, use an element that is not a
+`fieldset` with `role="group"`: there the role also joins the controls.
 
 ## Search group
 
-`role="search"` creates a search landmark. Cirth uses it as a group trigger in
-every build.
+`role="search"` creates a search landmark, which screen-reader users can jump
+to. In every build, Cirth also joins the controls of a `role="search"`
+element.
 
 {% demo "group-search" %}
 
 Use an accessible name such as `aria-label` when the page has more than one
 search landmark. The visually hidden label still names the field itself.
 
-A search group is shaped like any other group: its outer corners take the
-control radius, and the field inside it matches them.
+A search group has the same shape as any other group: its outer corners use
+the control radius, and the field inside it matches them.
 
 ## Behavior
 
-Cirth lays visible children out with inline flexbox, removes adjoining corner
-radii and overlaps shared edges. Text fields grow to take available space;
-buttons retain content-based widths. Groups can wrap when the container becomes
-too narrow.
+Cirth places the visible children in a row, removes the rounded corners where
+they meet and overlaps their shared borders. Text fields grow to fill the
+space; buttons keep the width of their text. A group can wrap when its
+container is too narrow.
 
-Hidden elements and hidden inputs do not affect which visible child receives
-the outer corners. A direct `small` becomes full-width help text below the row.
+Hidden elements and hidden inputs do not change which visible child gets the
+outer corners. A direct `small` becomes full-width help text below the row.
 Connect it to the relevant field with `aria-describedby`.
 
 When a child receives keyboard focus, Cirth draws one ring around the whole
@@ -72,8 +72,8 @@ Validation and button variants reuse their own focus tokens.
 
 - Adding `.group` without labels or a form submission purpose.
 - Assuming `role="group"` labels the child inputs.
-- Using `<fieldset role="group">` as the classless visual trigger. Fieldsets
-  are deliberately excluded from that selector.
+- Using `<fieldset role="group">` to join controls in a classless build.
+  Cirth does not join a `fieldset`, on purpose.
 - Placing unrelated actions in one joined row.
 
 ## Related

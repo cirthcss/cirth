@@ -37,10 +37,6 @@ html {
   --docs-header-height: 4.5rem;
   --docs-rail-top: calc(var(--docs-header-height) + var(--cirth-space-4));
   --docs-rail-height: calc(100dvh - var(--docs-rail-top) - var(--cirth-space-6));
-
-  /* Cirth's own line-height, read before .docs-content re-times it, so
-     .docs-demo-preview can hand it back to live examples. */
-  --docs-cirth-line-height: var(--cirth-line-height);
 }
 
 
@@ -799,7 +795,8 @@ html {
   }
 }
 
-/* Prose is re-timed for long reading; .docs-demo-preview hands Cirth's rhythm back. */
+/* Prose is re-timed for long reading; a live example's preview restores
+   Cirth's own rhythm with the rest of its theme (generated/preview/). */
 .docs-content {
   --cirth-line-height: var(--cirth-line-height-relaxed);
 
@@ -1738,47 +1735,165 @@ button.copy.docs-token-copy.copied::before {
 }
 
 
-/* Live examples */
+/* Documentation overview (/docs/): six destinations, one link each. The
+   page keeps the grid and the reading measure of every other page, the
+   outline's track included, so its column does not move or widen on the
+   way to the reference. The whole card is the target and holds nothing
+   else to operate. The cards fill the column, as many to a line as fit. */
+.docs-destinations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--cirth-space-3);
+  margin-block: var(--cirth-space-6) var(--cirth-space-4);
+  padding: 0;
+  list-style: none;
+}
 
-/* Demo explorer (docs/demo-explorer-design.md): one frame with a toolbar,
-   the preview and the code. The frame and the toolbar are the site's; the
-   preview paints the page canvas of its own scheme and declares it through
-   --cirth-surface, the contract colors.md documents for a container, so
-   the components inside sit on the level they would sit on in a page. */
-.docs-demo {
-  --docs-demo-inner-radius: calc(
-    var(--cirth-card-border-radius) - var(--cirth-border-width)
-  );
+/* Cirth sets the marker on the item, not the list. A fragment that targets
+   a card stops short of it, so the page's title and sentence stay in view
+   where the window is tall enough; on a low window the card comes first. */
+.docs-destinations > li {
+  margin: 0;
+  list-style: none;
+  scroll-margin-block-start: min(14rem, 25dvh);
+}
 
-  margin-block: var(--cirth-space-8) var(--cirth-space-12);
+.docs-destinations a {
+  display: grid;
+  align-content: start;
+  gap: var(--cirth-space-1);
+  block-size: 100%;
+  padding: var(--cirth-space-4) var(--cirth-space-5);
   border: var(--cirth-border-width) solid var(--cirth-card-border-color);
   border-radius: var(--cirth-card-border-radius);
   background: var(--cirth-surface-raised);
+  color: var(--cirth-secondary-text);
+  text-decoration: none;
+  transition:
+    border-color var(--cirth-transition),
+    background-color var(--cirth-transition);
 }
 
-/* Nothing clips the frame, so a dropdown or a focus ring in the example is
-   whole: its first and last panels take the inner corners instead. */
-.docs-demo > :first-child {
-  border-start-start-radius: var(--docs-demo-inner-radius);
-  border-start-end-radius: var(--docs-demo-inner-radius);
+.docs-destinations strong {
+  color: var(--cirth-contrast-text);
+  font-weight: var(--cirth-title-font-weight);
+  font-size: var(--cirth-font-size-lg);
 }
 
-.docs-demo > .docs-demo-source,
-.docs-demo > .docs-demo-note,
-.docs-demo > .docs-demo-preview:not(:has(~ .docs-demo-note)) {
-  border-end-start-radius: var(--docs-demo-inner-radius);
-  border-end-end-radius: var(--docs-demo-inner-radius);
+.docs-destinations a:hover {
+  border-color: var(--cirth-form-element-border-color);
+  background: var(--cirth-surface-recessed);
 }
 
-/* The toolbar: the view and the scheme as two small switches, and the copy
-   button. One band, wrapping on a phone. */
+.docs-destinations a:hover strong {
+  text-decoration: underline;
+}
+
+/* /docs/#reference, the address of the reference links this page once
+   held, arrives on the Reference card: an accent edge twice as wide marks
+   it as the place the link meant. */
+.docs-destinations > li:target > a {
+  border-color: var(--cirth-primary-border);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-primary-border);
+}
+
+/* In forced colours the shadow is dropped: the item takes a dashed line
+   outside the card, apart from the link's own focus ring. */
+@media (forced-colors: active) {
+  .docs-destinations > li:target {
+    border-radius: var(--cirth-card-border-radius);
+    outline: 2px dashed Highlight;
+    outline-offset: 5px;
+  }
+}
+
+/* The reference index (/reference/): each group's pages in as many
+   columns as the reading measure holds, read down each column. */
+.docs-reference-index {
+  columns: 13rem;
+  column-gap: var(--cirth-space-6);
+}
+
+.docs-reference-index > li {
+  break-inside: avoid;
+}
+
+/* Live examples */
+
+/* Demo explorer (docs/demo-explorer-design.md): the tools on the page,
+   then a thin frame around what they show, the preview or the code. The
+   figure holds both, so tools, example, source and caption stay one unit;
+   only the frame is drawn, on the panels themselves. The frame's colour and
+   radius are the site's, resolved here; a light-dark() edge still follows
+   the scheme of the panel it is drawn on. */
+.docs-demo {
+  --docs-demo-edge: var(--cirth-card-border-color);
+  --docs-demo-radius: var(--cirth-card-border-radius);
+  /* The room the scheme's name takes above the switch: the space between
+     the lines of tools (.docs-explorer-hint). The demo's own space above
+     the tools is as large. Without a hovering pointer the name shows only
+     on keyboard focus, so the lines keep their ordinary gap. */
+  --docs-explorer-hint-room: var(--cirth-space-8);
+
+  margin-block: max(var(--cirth-space-8), var(--docs-explorer-hint-room))
+    var(--cirth-space-12);
+}
+
+@media (hover: none) {
+  .docs-demo {
+    --docs-explorer-hint-room: var(--cirth-space-2);
+  }
+}
+
+.docs-demo > :is(.docs-demo-preview, .docs-demo-note, .docs-demo-source) {
+  border: var(--cirth-border-width) solid var(--docs-demo-edge);
+}
+
+/* Preview and note are one frame: the note's own rule divides them. */
+.docs-demo > .docs-demo-preview:has(+ .docs-demo-note) {
+  border-block-end: 0;
+}
+
+.docs-demo > :is(.docs-demo-preview, .docs-demo-source) {
+  border-start-start-radius: var(--docs-demo-radius);
+  border-start-end-radius: var(--docs-demo-radius);
+}
+
+.docs-demo > :is(.docs-demo-source, .docs-demo-note),
+.docs-demo > .docs-demo-preview:not(:has(+ .docs-demo-note)) {
+  border-end-start-radius: var(--docs-demo-radius);
+  border-end-end-radius: var(--docs-demo-radius);
+}
+
+/* The tools sit on the page, above the frame, in two groups: the view and
+   copy at the start, the preview's scheme and preset at the end. Where the
+   line is too short, each group wraps whole in its own order, the second
+   under the first; within a group, its controls wrap the same way. The
+   space between the two lines, like the demo's own space above the tools,
+   holds the scheme's name when it shows, so the name never covers a
+   control. */
 .docs-explorer-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--docs-explorer-hint-room) var(--cirth-space-8);
+  margin-block-end: var(--cirth-space-2);
+}
+
+/* The space within a group is a third of the space between the groups,
+   so the two read apart even where they share a line. */
+.docs-explorer-tools,
+.docs-explorer-appearance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--cirth-space-2) var(--cirth-space-3);
-  padding: var(--cirth-space-2) var(--cirth-space-3);
-  border-block-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+}
+
+/* Copy stands as tall as the view switch beside it. */
+.docs-explorer-tools {
+  align-items: stretch;
 }
 
 .docs-explorer-switch {
@@ -1846,10 +1961,145 @@ button.copy.docs-token-copy.copied::before {
   }
 }
 
-.docs-explorer-copy {
+/* The preview's own scheme and preset: a switch between a sun and a moon,
+   and a native select with its word beside it. The library draws both
+   controls; the shell sets only their size and spacing in the line. */
+.docs-explorer-scheme,
+.docs-explorer-preset {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cirth-space-2);
+  margin: 0;
+  color: var(--cirth-muted-color);
+  font-weight: var(--cirth-font-weight-medium);
+  font-size: var(--cirth-font-size-sm);
+}
+
+.docs-explorer-scheme {
+  position: relative;
+  flex-wrap: nowrap;
   min-block-size: 2.25rem;
-  margin-block: 0;
-  margin-inline: auto 0;
+}
+
+.docs-explorer-scheme input {
+  margin: 0;
+}
+
+/* Focus brings a tool into view with room above it for the switch's name,
+   under the sticky header. */
+.docs-explorer-toolbar :is(input, select, button) {
+  scroll-margin-block-start: 2rem;
+}
+
+/* The sun and the moon mark the switch's two ends and grow with the text.
+   The side shown is drawn filled and in the strong ink, the other in
+   outline: a difference of shape as well as of tone, beside the knob's
+   own side. */
+.docs-explorer-scheme > svg {
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
+
+.docs-explorer-scheme > svg > .docs-icon-filled,
+.docs-explorer-scheme:has(input:not(:checked)) > .docs-explorer-light > .docs-icon-outline,
+.docs-explorer-scheme:has(input:checked) > .docs-explorer-dark > .docs-icon-outline {
+  display: none;
+}
+
+.docs-explorer-scheme:has(input:not(:checked)) > .docs-explorer-light > .docs-icon-filled,
+.docs-explorer-scheme:has(input:checked) > .docs-explorer-dark > .docs-icon-filled {
+  display: inline;
+}
+
+.docs-explorer-scheme:has(input:not(:checked)) > .docs-explorer-light,
+.docs-explorer-scheme:has(input:checked) > .docs-explorer-dark {
+  color: var(--cirth-ink-strong);
+}
+
+/* The switch's name (aria-labelledby): unseen at rest (clipped, never
+   removed, so the name stays), shown above the control, from its start,
+   while it is hovered with a pointer that can hover or while the switch has
+   keyboard focus, so the icons can be read without a screen reader. It
+   fits the room the demo keeps above each line of tools, so it covers no
+   control, and a click on it does nothing. The pointer can move onto it
+   (it is inside the control, and its transparent lower edge bridges the
+   gap) and Escape hides it until the pointer and the focus leave
+   (explorer.js). */
+.docs-explorer-hint {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .docs-explorer-scheme:hover:not([data-explorer-hint-dismissed]) .docs-explorer-hint {
+    z-index: 2;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    inline-size: auto;
+    block-size: auto;
+    padding: 0.125rem var(--cirth-space-2);
+    border-block-end: var(--cirth-space-1) solid transparent;
+    border-radius: var(--docs-chrome-radius);
+    background: var(--cirth-ink-strong);
+    background-clip: padding-box;
+    color: var(--cirth-background-color);
+    line-height: 1.25;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+.docs-explorer-scheme:has(input:focus-visible):not([data-explorer-hint-dismissed]) .docs-explorer-hint {
+  z-index: 2;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  inline-size: auto;
+  block-size: auto;
+  padding: 0.125rem var(--cirth-space-2);
+  border-block-end: var(--cirth-space-1) solid transparent;
+  border-radius: var(--docs-chrome-radius);
+  background: var(--cirth-ink-strong);
+  background-clip: padding-box;
+  color: var(--cirth-background-color);
+  line-height: 1.25;
+  overflow: visible;
+  clip-path: none;
+}
+
+@media (forced-colors: active) {
+  .docs-explorer-hint {
+    outline: var(--cirth-border-width) solid CanvasText;
+  }
+}
+
+.docs-explorer-preset > select {
+  inline-size: auto;
+  min-block-size: 2.25rem;
+  margin: 0;
+  padding-block: 0;
+  font-size: var(--cirth-font-size-sm);
+}
+
+/* While the code is shown, the appearance waits, disabled, in its place. */
+.docs-explorer-scheme:has(input:disabled),
+.docs-explorer-preset:has(> select:disabled) {
+  opacity: 0.6;
+}
+
+/* Copy keeps its word beside the icon; "Copied" or "Not copied" stands in
+   for it for two seconds, while the name stays "Copy code". */
+.docs-explorer-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cirth-space-2);
+  min-block-size: 2.25rem;
+  margin: 0;
   padding: 0 var(--cirth-space-3);
   border-color: var(--cirth-muted-border-color);
   background: transparent;
@@ -1858,34 +2108,48 @@ button.copy.docs-token-copy.copied::before {
   font-size: var(--cirth-font-size-sm);
 }
 
+.docs-explorer-copy > svg {
+  flex: none;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+}
+
 .docs-explorer-copy:is(:hover, :focus-visible) {
   background: var(--cirth-surface-recessed);
 }
 
-/* The scheme switch and the copy button need explorer.js; without it they
-   are not drawn (base.njk marks the root before first paint). */
+/* The scheme, the preset and the copy button need explorer.js; without it
+   they are not drawn (base.njk marks the root before first paint). With
+   it, the preview's own controls keep their place but stay unseen until
+   they state what the preview shows, so neither a wrong state nor a shift
+   is ever painted. */
 :root:not([data-docs-js]) [data-explorer-js] {
   display: none;
 }
 
-/* The preview: the canvas of its scheme, the ink, and Cirth's own rhythm.
-   A local Light or Dark sets data-theme on it (explorer.js), so Cirth's
-   scheme block re-derives every token here; Auto inherits the site's.
-   Padding goes through --cirth-spacing, so a preset re-times the stage; the
-   prose column's line-height is handed back, because it inherits into the
-   example. */
-.docs-demo-preview {
-  --cirth-surface: var(--cirth-canvas);
-  --cirth-line-height: var(--docs-cirth-line-height);
+[data-explorer]:not([data-explorer-ready]) [data-explorer-local] {
+  visibility: hidden;
+}
 
+/* What a page needs to look like the preview, when the reader chose a
+   preset or a scheme for it: said beside the tools, never added to the
+   code. */
+.docs-explorer-requirements {
+  margin-block: 0 var(--cirth-space-2);
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-font-size-sm);
+}
+
+/* The preview: Cirth's default theme restored on it, or the preset chosen
+   for it (generated/preview/, explorer.js), which also paints its canvas,
+   its ink and its type, as a page's root does. The shell sets only the
+   stage's padding, through --cirth-spacing, so a preset re-times it. */
+.docs-demo-preview {
   padding: clamp(
     var(--cirth-spacing),
     2vw,
     calc(var(--cirth-spacing) * 1.5)
   );
-  background-color: var(--cirth-canvas);
-  color: var(--cirth-color);
-  line-height: var(--cirth-line-height);
   /* An example wider than its stage (a .breakout table) never widens the
      page; a dropdown below the stage still shows whole. */
   overflow-x: clip;
@@ -1910,7 +2174,7 @@ button.copy.docs-token-copy.copied::before {
 }
 
 /* A still: the response to one request, shown but not operable. The caption
-   names the request; the stage keeps the demo's look. */
+   names the request above the tools; the stage keeps the demo's look. */
 .docs-demo-caption {
   padding: var(--cirth-space-2) var(--cirth-space-4);
   color: var(--cirth-muted-color);
@@ -1919,19 +2183,23 @@ button.copy.docs-token-copy.copied::before {
 }
 
 .docs-demo-still > figcaption.docs-demo-caption {
-  border-block-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+  margin-block-end: var(--cirth-space-2);
+  padding: 0;
 }
 
 /* A live example that has no server to answer it says what using it does
    here, under its preview: prose, not a request line. */
 .docs-demo-note {
   margin: 0;
-  border-block-start: var(--cirth-border-width) solid var(--cirth-muted-border-color);
   font-family: inherit;
 }
 
+.docs-demo > .docs-demo-note {
+  border-block-start-color: var(--cirth-muted-border-color);
+}
+
 /* The code: the snippet's full source on the recessed level, distinct from
-   the canvas above it. */
+   the canvas of the preview. */
 .docs-demo-source {
   background: var(--cirth-surface-recessed);
 }
@@ -1945,7 +2213,7 @@ button.copy.docs-token-copy.copied::before {
 }
 
 /* The code scrolls, so it takes focus; its ring is drawn inside the panel,
-   not over the frame's edge or the toolbar's rule. */
+   not over the frame's edge. */
 .docs-demo-source > pre:focus-visible {
   outline-offset: calc(var(--cirth-outline-width) * -1);
 }
@@ -1954,10 +2222,10 @@ button.copy.docs-token-copy.copied::before {
   padding: 0;
 }
 
-/* On paper both panels print, one after the other, and the toolbar does
-   not. */
+/* On paper both panels print, one after the other, and the tools do not. */
 @media print {
-  .docs-explorer-toolbar {
+  .docs-explorer-toolbar,
+  .docs-explorer-requirements {
     display: none;
   }
 
@@ -1968,7 +2236,6 @@ button.copy.docs-token-copy.copied::before {
     display: block;
   }
 }
-
 
 /* Index tree */
 
@@ -2153,6 +2420,12 @@ button.copy.docs-token-copy.copied::before {
 .docs-toc a[aria-current="true"] {
   color: var(--cirth-primary-text);
   font-weight: var(--cirth-font-weight-medium);
+}
+
+/* The section holding the page (an index whose guide this is): the
+   library's marker and the strong ink, without the page's wash. */
+.docs-nav-group a[aria-current="true"] {
+  color: var(--cirth-contrast-text);
 }
 
 .docs-nav-group a,
@@ -2923,10 +3196,6 @@ fieldset.docs-choice {
 
 .docs-recipe-stage {
   max-inline-size: 100%;
-}
-
-.docs-recipe-stage > .docs-demo {
-  margin-block-start: var(--cirth-space-3);
 }
 
 .docs-recipe-page:has(input[name="recipe-width"][value="narrow"]:checked) .docs-recipe-stage {

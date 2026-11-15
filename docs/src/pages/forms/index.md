@@ -5,9 +5,9 @@ description: Build understandable, accessible HTML forms with Cirth labels, help
 
 # Forms
 
-Cirth styles standard form elements. Start with the HTML that describes the
-data you need, then let the browser provide input, keyboard and submission
-behavior.
+Use standard HTML form elements: Cirth styles them without classes. Write the
+HTML that describes the data you need, and let the browser provide input,
+keyboard and submission behavior.
 
 {% demo "forms-structure" %}
 
@@ -18,10 +18,11 @@ and store that data.
 
 ## Label, control, help text
 
-A `label` gives a control its accessible name and makes the label text
-clickable. The example nests each control inside its label. If the two
-elements cannot be nested, give the control an `id` and use the same value in
-the label's `for` attribute:
+A `label` gives a control its accessible name (the text that a screen reader
+announces for it), and a click on the label text moves focus to the
+control, toggles a checkbox or selects a radio. The
+example puts each control inside its label. If you cannot nest them, give the
+control an `id` and use the same value in the label's `for` attribute:
 
 ```html
 <label for="company">Company</label>
@@ -32,17 +33,20 @@ The attributes have different jobs:
 
 - `id` identifies one element in the page. Labels and ARIA references use it.
 - `name` identifies the value when the browser submits the form.
-- `value` is the submitted value. For text fields it also provides an initial
-  value; for radios and checkboxes it identifies the selected choice.
+- `value` sets the initial content of a text field; the browser submits
+  what the field contains. For radios and checkboxes, `value` is the value
+  that the checked choice submits.
 - `autocomplete` tells the browser what kind of saved information may fill the
   field. Use a standard token such as `name`, `email` or `postal-code`.
-- `required` adds a native constraint. A supporting browser will not submit
-  the form while the control has no acceptable value.
+- `required` adds a native constraint: the browser does not submit the form
+  while a required field has no value (an empty field, an unchecked
+  checkbox, no selected radio), unless the form has `novalidate` or the
+  submit button has `formnovalidate`.
 
-A `small` immediately after a control is styled as help text. Its `id` lets
-`aria-describedby` connect the explanation to the control, so assistive
-technology can announce it after the label. `aria-describedby` adds a
-description; it does not replace the label.
+Cirth styles a `small` directly after a control as help text. Give the
+`small` an `id` and reference it from the control's `aria-describedby`:
+assistive technology then announces the help text after the label.
+`aria-describedby` adds a description; it does not replace the label.
 
 ## Grouping with fieldset and legend
 
@@ -51,20 +55,22 @@ names that group. This relationship is especially important for radio buttons,
 because a label such as "Team" only makes sense after the group question
 "Plan" is known.
 
-The browser exposes the group and its name to assistive technology. Setting
-`disabled` on the `fieldset` disables its form controls together. Cirth removes
-the browser's fieldset frame and styles the legend as the group's heading.
+The browser passes the group and its name to assistive technology. Setting
+`disabled` on the `fieldset` disables all its form controls. Cirth removes
+the browser's frame around the fieldset and styles the legend as the
+group's heading.
 
 ## Native behavior and Cirth styling
 
-The browser owns editing, selection, keyboard input, autocomplete, constraint
-validation and form submission. Cirth adds a consistent control height,
-surface, edge, spacing, typography and visible states. It does not send form
-data, validate business rules or write error messages.
+The browser provides editing, selection, keyboard input, autofill,
+constraint validation and form submission. Cirth adds a consistent control
+height, background, border, spacing, typography and visible states. It does
+not send form data, check business rules or write error messages.
 
 Text fields, `select` and `textarea` fill their container by default. Buttons
-size to their text. One-line controls and buttons share a 44px minimum height,
-so they align when placed together.
+are as wide as their text. One-line controls and buttons are at least
+2.75rem tall (44px at the default text size), so they line up when placed
+together.
 
 ## Layout
 
@@ -72,13 +78,13 @@ so they align when placed together.
 - Use [Row](/layout/row) when related fields need to share a line. It wraps
   when the available width becomes too small. [Grid](/layout/grid) is for
   collections such as cards.
-- An input with a `size` attribute keeps its native content-based width instead
-  of filling the row.
+- An input with a `size` attribute keeps the width that the browser gives it
+  for that number of characters, instead of filling the row.
 - Use [Group](/components/group) when a field and button must form one joined
   control.
 
-Do not use visual position to change the meaning or order of fields. The DOM
-order remains the order used by keyboards and assistive technology.
+Do not use the visual position to change the meaning or order of fields.
+Keyboards and assistive technology follow the order of the HTML.
 
 ## Accessibility
 
@@ -120,8 +126,8 @@ order remains the order used by keyboards and assistive technology.
 | `--cirth-form-element-spacing-vertical`, `--cirth-form-element-spacing-horizontal` | Field padding |
 | `--cirth-form-label-font-weight` | Label weight |
 
-[Customization](/customization) explains where to set token overrides and how
-they participate in the cascade.
+[Customization](/customization) explains where to override tokens and how
+the overrides take effect in the cascade.
 
 ## Common mistakes
 

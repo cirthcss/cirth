@@ -5,9 +5,9 @@ description: Use a labelled native search input with Cirth's search icon and sha
 
 # Search input
 
-Use `input type="search"` for a search query. It behaves much like a text
-field, while browsers may add search-specific keyboard hints and a clear
-control.
+Use `input type="search"` for a search query. It works much like a text
+field; browsers can add a search key on the on-screen keyboard and a button
+that clears the field.
 
 {% demo "input-search" %}
 
@@ -20,9 +20,10 @@ radius. It is not drawn as a pill.
 
 ## Search forms
 
-Wrap a site or application search in `<form role="search">` to create a search
-landmark. Cirth also draws that form as a joined field and button; the full
-pattern belongs to [Group](/components/group#search-group).
+Put a site or application search in `<form role="search">` to create a search
+landmark, which screen-reader users can jump to. Cirth also draws that form
+as a joined field and button; [Group](/components/group#search-group) shows
+the full pattern.
 
 ```html
 <form role="search" aria-label="Documentation">
@@ -32,21 +33,21 @@ pattern belongs to [Group](/components/group#search-group).
 </form>
 ```
 
-Submitting, filtering results and announcing updates remain application
-responsibilities.
+Your application submits the query, filters the results and announces
+updates.
 
 ## States
 
-Cirth adds a search icon at the inline start of the field. With explicit
-`aria-invalid`, the search icon and validation icon appear at opposite ends.
-Both positions reverse in right-to-left documents. Focus, disabled and
+Cirth adds a search icon at the start of the field. With `aria-invalid`, the
+search icon and the validation icon are at opposite ends. Both change sides
+in right-to-left documents. Focus, disabled and
 read-only behavior is shared with [text inputs](/forms/text-inputs#states).
 
 ## Native behavior and Cirth styling
 
-The browser owns text editing and any platform clear affordance. Cirth applies
-the shared input surface, dimensions and states, then adds a decorative search
-icon. The icon does not label the field.
+The browser provides text editing and any clear button. Cirth gives the field
+the background, size and states of other inputs and adds a decorative search
+icon. The icon does not name the field.
 
 ## Accessibility
 
@@ -75,4 +76,4 @@ The remaining field values come from the
 ## Related
 
 - [Group](/components/group#search-group)
-- [Nav](/components/nav), for search inside navigation.
+- [Navigation](/components/nav), for search inside navigation.

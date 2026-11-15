@@ -5,9 +5,9 @@ description: A passive label for a state or a category, primary by default, with
 
 # Badge
 
-A badge is a short label that states something about what it sits next to:
-a status, a category, a version. It is passive: it does not open, select
-or dismiss anything. The text carries the meaning; the colour repeats it.
+Use a badge for a short label about the content next to it: a status, a
+category, a version. A badge is not a control: it does not open, select or
+dismiss anything. The text gives the meaning; the colour repeats it.
 
 {% demo "badge" %}
 
@@ -15,7 +15,7 @@ or dismiss anything. The text carries the meaning; the colour repeats it.
 
 | Markup | Use it for |
 | --- | --- |
-| `<span class="badge">` | A label in the product's accent: a plan, a highlighted item. It is quieter than a state in light, by design of its text contrast |
+| `<span class="badge">` | A label in the product's accent colour: a plan, a highlighted item. In the light scheme it is quieter than a state badge, because its text contrast is lower by design |
 | `<span class="badge secondary">` | Metadata that repeats: tags, regions, versions. The quietest, and the right default for a list of many |
 | `<span class="badge success">` | A finished or healthy state |
 | `<span class="badge warning">` | A state that needs attention but is not a failure |
@@ -25,39 +25,41 @@ or dismiss anything. The text carries the meaning; the colour repeats it.
 
 ## In a card and a table
 
-Put a state beside the title, not inside the heading: a badge in a heading
-becomes part of the heading's name ("Billing worker Healthy"). Repeated
-metadata takes the secondary variant, so the state stays the one
+Put a state badge beside the title, not inside the heading: a badge in a
+heading becomes part of the heading's name ("Billing worker Healthy"). Use
+the secondary variant for repeated metadata, so the state is the only
 coloured label.
 
 {% demo "badge-card" %}
 
 In a table, a badge names the cell's state and the column heading gives it
 context: see [States in cells](/content/table#states-in-cells). In a table
-inside `.overflow-auto` a badge keeps one line and the table scrolls in its
-region; elsewhere a long label wraps between words, never inside one.
+inside `.overflow-auto`, a badge stays on one line and the table scrolls in
+its region. Elsewhere, a long label wraps between words, never inside a
+word.
 
 ## Behavior
 
-- A pill in the meta type role (13px, medium weight) with a tinted fill
-  and a quiet edge; 22px tall, inside the line of the text around it.
-- The chip is the same on every surface: on the page, in a card, in a
-  notice, in a table's heading row. Its fill is mixed from the raised
-  level, not from the surface under it, so its text keeps 4.5:1 or more
+- A rounded label in the meta type style (13px, medium weight), with a
+  tinted fill and a light border, 22px tall, inside the line of the text
+  around it.
+- The badge looks the same everywhere: on the page, in a card, in a notice,
+  in a table's heading row. Its fill is mixed from the raised surface, not
+  from the surface under it, so its text keeps a contrast of 4.5:1 or more
   in every preset and scheme.
-- No pill-shaped control exists in Cirth, so a badge never reads as a
-  button. It has no hover, no pointer and no focus.
-- In print it becomes an outlined label in the print ink.
-- In forced colours the fill goes and the edge and text stay.
+- Cirth has no pill-shaped buttons, so a badge does not look like a
+  button. It has no hover style, no pointer cursor and no focus.
+- In print it becomes an outlined label in the print text colour.
+- In forced colours the fill disappears; the border and the text stay.
 
 ## Accessibility
 
-A badge adds nothing to the accessibility tree: it is its text. That is
-the point. A status that changes while the page is open is announced by
-the region that reports the change (see [Messages](/components/notice)), not
-by the badge. Do not add `role="status"`, a `title` or an `aria-label` to
-a badge, and do not use colour alone: "Failed" in red says it twice,
-a red dot says it to some readers only.
+A badge adds nothing to the accessibility tree except its text, on purpose.
+When a status changes while the page is open, the region that reports the
+change announces it (see [Notices](/components/notice)), not the badge. Do
+not add `role="status"`, a `title` or an `aria-label` to a badge. Do not use
+colour alone: the word "Failed" in red gives the state twice, while a red
+dot gives it only to readers who can see and tell the colour.
 
 ## What a badge is not
 
@@ -78,6 +80,6 @@ a red dot says it to some readers only.
 
 ## Related pages
 
-- [Messages](/components/notice): a message about the page or the task.
-- [Table](/content/table#framed-data-table)
+- [Notices](/components/notice): a message about the page or the task.
+- [Table](/content/table#a-data-table-in-a-card)
 - [Colors: states](/colors#states)

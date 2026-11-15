@@ -1,55 +1,73 @@
 ---
 layout: docs.njk
-description: Hide explanatory text visually while keeping it available to assistive technology, or reveal it when it receives focus.
+description: Hide text visually and keep it available to screen readers with .sr-only, or show a focusable element, such as a skip link, when it receives focus.
 ---
 
 # Screen-reader only
 
-Use `.sr-only` for text that should remain in the accessibility tree but does
-not need to be visible. An icon-only button is a common example:
+Use `.sr-only` for text that screen readers need but that does not need to
+be visible. Screen readers read the page from the **accessibility tree**, a
+version of the page that the browser builds for assistive technology
+([MDN: accessibility tree](https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree)).
+`.sr-only` hides the text on screen and keeps it in that tree.
+
+A common example is a button that shows only an icon:
 
 {% demo "sr-only" %}
 
-The multiplication symbol is visible but hidden from assistive technology.
-The `.sr-only` text supplies the button's accessible name. Keep the visible
-icon and hidden label inside the same button so they activate one control.
+The × symbol is visible, and `aria-hidden="true"` hides it from assistive
+technology. The `.sr-only` text, "Close", becomes the button's **accessible
+name**: the text that a screen reader announces for the button. Put the
+hidden text inside the button. Text outside the button does not name it.
+
+The example also starts with a skip link, hidden until it receives focus:
+press Tab in the preview to show it. [Focusable content](#focusable-content)
+explains it.
 
 ## What the utility does
 
-`.sr-only` reduces the element to a one-pixel box, positions it outside normal
-layout, clips its paint, and prevents wrapping. The text remains in the
-document and in the accessibility tree.
+`.sr-only` makes the element a one-pixel box, takes it out of the normal
+layout, clips what it would paint and stops its text from wrapping. The
+text stays in the document and in the accessibility tree.
 
-This differs from `hidden`, `display: none`, and `visibility: hidden`, which
-normally remove content from the accessibility tree as well as the screen.
+This is different from the `hidden` attribute, `display: none` and
+`visibility: hidden`, which normally remove the content from the
+accessibility tree as well as from the screen.
 
 The utility is available only in class-enabled builds.
 
 ## Focusable content
 
-Combine `.sr-only` with `.sr-only-focusable` when a control should remain
-hidden until it or one of its descendants receives focus. The standard use is
-a skip link:
+Add `.sr-only-focusable` to `.sr-only` when an element should stay hidden
+until it, or one of its descendants, receives focus. The usual example is a
+skip link, which lets keyboard users jump past repeated content to the main
+content:
 
 ```html
-<a href="#main" class="sr-only sr-only-focusable">Skip to main content</a>
+<a href="#main" class="sr-only sr-only-focusable skip-link">Skip to main content</a>
 
 <main id="main" tabindex="-1">
   <h1>Dashboard</h1>
 </main>
 ```
 
-The link appears when a keyboard user tabs to it. Activating the link moves to
-the target identified by `#main`. `tabindex="-1"` lets script or fragment
-navigation focus a target that should not become an extra stop in the normal
-Tab sequence.
+The link appears when it receives focus, for example when a keyboard user
+presses Tab to reach it. Activating the link moves to the element with the
+id `main`. `tabindex="-1"` lets a script or the link's fragment move focus
+to that element, without adding it as an extra stop when people press Tab
+([MDN: tabindex](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex)).
 
-Cirth keeps the revealed link absolutely positioned, so it does not push the
-page downward. It adds the canvas color, text color, padding, radius, and a
-fixed-level stacking order so the label is readable over nearby content.
+The visible link stays absolutely positioned, so it does not push the page
+down. Cirth gives it the page's background and text colour, padding, a
+radius and a z-index that puts it above elements that use Cirth's sticky
+z-index and below its modal layers, so its text is readable over the content
+around it.
 
-Insets remain automatic. Position a site-wide skip link explicitly when it
-should appear in a viewport corner:
+Cirth does not set where the link appears (its insets, such as `top` and
+`left`): it appears where it sits in the page, inside its nearest positioned
+ancestor. To show a site-wide
+skip link in a corner of the viewport, position it in your application
+CSS. `skip-link` is your own class, not one of Cirth's:
 
 ```css
 .skip-link:focus {
@@ -61,28 +79,28 @@ should appear in a viewport corner:
 
 ## Choosing visible or hidden text
 
-Prefer a visible label whenever it can help everyone. Use `.sr-only` for
-concise names or context that would otherwise duplicate an unmistakable
-visual label. Do not hide instructions, errors, or state changes that sighted
-keyboard and low-vision users also need.
+Prefer a visible label whenever it can help everyone. Use `.sr-only` when
+the meaning is already clear on screen, for example from an icon, but a
+screen reader needs words. Do not hide instructions, errors or changes of
+state: sighted keyboard users and people with low vision need them too.
 
-If `aria-label` already provides the complete name, adding identical hidden
-text is unnecessary. Hidden text is often preferable when it should be
-translated and maintained with the visible markup.
+If `aria-label` already gives the complete name, you do not need hidden
+text with the same words. Hidden text is often a better choice when it
+should be translated and maintained with the visible markup.
 
 ## Common mistakes
 
-- Do not put interactive descendants inside a plain `.sr-only` wrapper. A
-  focusable control must become visible on focus.
-- Do not use `.sr-only` for content that should be unavailable to every user.
-  Use `hidden` instead.
+- Do not put interactive elements inside a plain `.sr-only` wrapper. A
+  focusable control must become visible when it receives focus.
+- Do not use `.sr-only` for content that should be unavailable to every
+  user. Use `hidden` instead.
 - Do not hide important validation messages only from sighted users.
-- Do not create a skip link whose target ID does not exist.
-- Do not remove the focused reveal's readable surface without checking it
-  against every background beneath it.
+- Do not create a skip link whose target id does not exist.
+- Do not remove the background that Cirth gives the visible link without
+  checking its text against every background it can appear over.
 
 ## Related pages
 
-- [Miscellaneous elements](/content/misc#hidden-content)
+- [Breaks and hidden content](/content/misc#hidden-content)
 - [Button](/content/button)
 - [Accessibility guide](/guides/accessibility)

@@ -19,10 +19,11 @@ text, because picker interfaces differ across platforms.
 
 ## Native behavior and Cirth styling
 
-The browser owns the picker, selected-file text and privacy protections around
-local paths. Cirth leaves the input itself without a painted field box and
-styles `::file-selector-button` as a secondary button. The entire input keeps
-the shared 44px target height.
+The browser provides the picker, the text that names the selected files and
+the privacy protections around local paths. Cirth draws no field box around
+the input and styles `::file-selector-button` as a secondary button. The
+whole input keeps the height of other controls, 2.75rem (44px at the default
+text size).
 
 Hover and active states use the secondary control colours. Keyboard focus
 draws `--cirth-secondary-focus` around the complete file input, not just the

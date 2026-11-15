@@ -22,23 +22,22 @@ navigation bar.
 
 {% demo "dropdown-nav" %}
 
-Cirth makes the dropdown an inline containing block in a nav, aligns the
-trigger to adjacent links and positions the list from that trigger.
+In a nav, Cirth aligns the dropdown's `summary` with the links next to it and
+places the list under that `summary`.
 
 ## Behavior
 
-Cirth styles a plain summary like a form control, adds a chevron and positions
-the immediately following `ul` as an overlay surface. The list becomes visible
-when `details` has `open`. Link rows receive hover, focus, active and current
-page styling.
+Cirth styles a plain `summary` like a form control, adds a chevron and shows
+the `ul` directly after it as a panel over the page. The list is visible when
+`details` has `open`. Link rows get hover, focus, active and current-page
+styles.
 
-The pattern is a disclosure containing ordinary content. Cirth does not add
-ARIA menu or listbox roles, roving focus, typeahead or application commands.
-Keep links as links and use native buttons for actions.
+The pattern is a disclosure with ordinary content. Cirth does not add ARIA
+menu or listbox roles, arrow-key focus management, type-to-select or
+application commands. Keep links as links and use native buttons for
+actions.
 
-`.dropdown` is emitted only by class-based builds. Classless builds omit
-component and utility classes, although they still retain `.no-cirth` as the
-public component-exclusion boundary.
+`.dropdown` is available only in class-enabled builds.
 
 ## Accessibility
 
@@ -69,5 +68,5 @@ public component-exclusion boundary.
 ## Related
 
 - [Accordion](/components/accordion)
-- [Nav](/components/nav)
+- [Navigation](/components/nav)
 - [Select](/forms/select)

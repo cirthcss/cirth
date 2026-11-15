@@ -5,9 +5,10 @@ description: The document-level reset, inherited typography, overflow protection
 
 # Document
 
-Loading Cirth establishes a consistent baseline for the whole document. It
-normalizes common browser differences, applies the base type and color tokens,
-and makes sizing more predictable. No extra HTML class is required.
+When you load Cirth, it sets a consistent starting point for the whole
+document: it evens out common differences between browsers, applies the base
+type and colour tokens, and makes sizing more predictable. You do not need a
+class for this.
 
 ```html
 <!doctype html>
@@ -27,15 +28,15 @@ and makes sizing more predictable. No extra HTML class is required.
 </html>
 ```
 
-The `<html>` element is the document root. Most base values set there are
-inherited by descendants, which means text and controls start from the same
-font, line height, and color scheme.
+The `<html>` element is the document root. Most values set there are
+inherited by the elements inside it, so text and controls start from the
+same font, line height and colour scheme.
 
 ## Browser behavior and Cirth's baseline
 
-Browsers ship their own stylesheet for HTML. Those defaults are useful, but
-some details differ across engines. Cirth keeps the native meaning and
-interaction of the elements while normalizing these layout details:
+Browsers have their own default stylesheet for HTML. Those defaults are
+useful, but some details differ between browsers. Cirth keeps the meaning and
+the behavior of the elements and makes these details the same everywhere:
 
 - Every element and pseudo-element uses `box-sizing: border-box`, so declared
   width and height include padding and borders.
@@ -59,8 +60,8 @@ classic scrollbar, the browser reserves its width even on short pages. The
 page therefore does not shift horizontally when content begins to scroll or
 when an open modal locks page scrolling.
 
-Overlay scrollbars do not consume layout width. The browser handles that
-difference as part of the native property.
+Overlay scrollbars take no layout width, so there is nothing to reserve and
+the property has no visible effect.
 
 If preserving the space on short pages is not appropriate for a project,
 restore the browser default:
@@ -85,9 +86,9 @@ individual elements:
 
 See [Customization](/customization) for the cascade and token model.
 
-In a scoped build, the baseline is limited to the `.cirth` wrapper and its
-descendants. Document-wide application styles outside that wrapper remain in
-control.
+In a scoped build, this baseline applies only to the `.cirth` wrapper and the
+elements inside it. Outside the wrapper, your application's own styles
+apply.
 
 ## Common mistakes
 
@@ -100,6 +101,6 @@ control.
 
 ## Related pages
 
-- [Typography](/content/typography)
+- [Text and headings](/content/typography)
 - [Customization](/customization)
-- [Modal](/components/modal)
+- [Dialog](/components/modal)

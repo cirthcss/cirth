@@ -4,12 +4,16 @@ const siteTitle = "Cirth";
 const siteDescription =
 	"Semantic-first CSS framework for usable interfaces, with optional layout classes and no shipped JavaScript runtime.";
 
-// "Docs" opens the documentation where it begins, with why; "Get started"
-// (the home page, the footer) skips straight to installing it. "Source" is
-// the repository, the one link here that leaves the site.
+// "Docs" opens the documentation's own overview, which sends a reader to
+// installing, to the reference or to customizing; "Get started" (the home
+// page, the footer) skips straight to installing. "Examples" announces the
+// application in preparation. "Source" is the repository, the one link here
+// that leaves the site.
+// `section` marks the link of the section a page belongs to (site-header.njk):
+// aria-current="page" on the page a link opens, "true" on the others.
 const topNav = [
-	{ text: "Docs", link: "/why-cirth" },
-	{ text: "Recipes", link: "/recipes" },
+	{ text: "Docs", link: "/docs/", section: "docs" },
+	{ text: "Recipes", link: "/recipes", section: "recipes" },
 	{ text: "Examples", link: "/examples" },
 	{ text: "Source", link: "https://github.com/cirthcss/cirth", external: true },
 ];
@@ -17,7 +21,7 @@ const topNav = [
 // The integration guides, from the one list in frameworks.js. Their index is
 // separate from the installation quickstart, so choosing a stack never
 // interrupts the basic path. A category has no page; its `anchor` is its
-// heading on the Framework guides page. Guides are not in the reading order.
+// heading on the Framework guides page.
 const { groups } = require("./frameworks.js");
 const frameworks = groups.map(({ id, text, guides }) => ({
 	text,
@@ -26,58 +30,57 @@ const frameworks = groups.map(({ id, text, guides }) => ({
 	items: guides.map(({ name, link }) => ({ text: name, link })),
 }));
 
+// The index, read top to bottom: starting, the reference (text and data,
+// forms, components, layout and composition, utilities), tasks, the visual
+// system and how to change it, guides, the project. Every entry keeps its
+// URL; a label names what the page holds, not where it once sat.
+//
+// An item with `items` is a branch. Foundations is a branch read in order:
+// its pages are listed under it and follow one another in the pager.
+// Framework guides is an index (`indexOnly`): its guides are chosen on its
+// own page, by stack, so the sidebar lists the index alone and a guide
+// shows its place in the breadcrumb. `pager: false` keeps a page out of the
+// pager: the overview and the reference index offer their destinations
+// instead. A group with `reference: true` is part of the reference, and the
+// Reference index (pages/reference/index.md) lists its pages from here.
+/**
+ * @typedef {{ text: string, link: string }} Page
+ * @typedef {{ text: string, id: string, anchor: string, items: Page[] }} Category
+ * @typedef {Page & {
+ *   items?: (Page | Category)[],
+ *   indexOnly?: boolean,
+ *   after?: Page & { group: string },
+ *   pager?: false,
+ * }} Item
+ * @typedef {{ text: string, items: Item[], reference?: true }} Group
+ */
+/** @type {Group[]} */
 const sidebar = [
-	// Why to choose it, whether it fits the browsers and the project, how
-	// to install it. Customization, the next group, is how to make it yours.
 	{
 		text: "Start",
 		items: [
+			{ text: "Overview", link: "/docs/", pager: false },
+			{ text: "Reference", link: "/reference/", pager: false },
+			{ text: "Installation", link: "/installation" },
 			{ text: "Why Cirth", link: "/why-cirth" },
 			{ text: "Compatibility", link: "/compatibility" },
-			{ text: "Installation", link: "/installation" },
 			{ text: "Package and builds", link: "/package" },
-			{ text: "Framework guides", link: "/framework-guides", items: frameworks },
-		],
-	},
-	// What the visual system is made of, shown with its tokens; Customization,
-	// next, is how to change it. Colors keeps its URL.
-	{
-		text: "Foundations",
-		items: [
-			{ text: "Overview", link: "/foundations/" },
-			{ text: "Color and surfaces", link: "/colors" },
-			{ text: "Typography", link: "/foundations/typography" },
-			{ text: "Spacing and layout", link: "/foundations/spacing" },
-			{ text: "Borders and radii", link: "/foundations/borders" },
-			{ text: "Depth and motion", link: "/foundations/depth-and-motion" },
+			{
+				text: "Framework guides",
+				link: "/framework-guides",
+				items: frameworks,
+				indexOnly: true,
+				// Where a guide leads once its stack is set up: the rest of the
+				// documentation is the same for every stack.
+				after: { text: "Reference", link: "/reference/", group: "Start" },
+			},
 		],
 	},
 	{
-		text: "Customization",
+		text: "Text and data",
+		reference: true,
 		items: [
-			{ text: "Overview", link: "/customization" },
-			{ text: "Token reference", link: "/tokens" },
-			{ text: "Themes", link: "/themes" },
-			{ text: "Presets", link: "/presets" },
-		],
-	},
-	{
-		text: "Layout",
-		items: [
-			{ text: "Document", link: "/layout/document" },
-			{ text: "Landmarks", link: "/layout/landmarks" },
-			{ text: "Container", link: "/layout/container" },
-			{ text: "Section", link: "/layout/section" },
-			{ text: "Grid", link: "/layout/grid" },
-			{ text: "Row", link: "/layout/row" },
-			{ text: "Actions", link: "/layout/actions" },
-			{ text: "Overflow auto", link: "/layout/overflow-auto" },
-		],
-	},
-	{
-		text: "Content",
-		items: [
-			{ text: "Typography", link: "/content/typography" },
+			{ text: "Text and headings", link: "/content/typography" },
 			{ text: "Link", link: "/content/link" },
 			{ text: "Button", link: "/content/button" },
 			{ text: "Table", link: "/content/table" },
@@ -85,11 +88,12 @@ const sidebar = [
 			{ text: "Code", link: "/content/code" },
 			{ text: "Figure", link: "/content/figure" },
 			{ text: "Embedded content", link: "/content/embedded" },
-			{ text: "Misc", link: "/content/misc" },
+			{ text: "Breaks and hidden content", link: "/content/misc" },
 		],
 	},
 	{
 		text: "Forms",
+		reference: true,
 		items: [
 			{ text: "Overview", link: "/forms/" },
 			{ text: "Text inputs", link: "/forms/text-inputs" },
@@ -106,19 +110,47 @@ const sidebar = [
 	},
 	{
 		text: "Components",
+		reference: true,
 		items: [
 			{ text: "Accordion", link: "/components/accordion" },
 			{ text: "Badge", link: "/components/badge" },
 			{ text: "Card", link: "/components/card" },
+			{ text: "Dialog", link: "/components/modal" },
 			{ text: "Dropdown", link: "/components/dropdown" },
-			{ text: "Group", link: "/components/group" },
 			{ text: "Loading", link: "/components/loading" },
-			{ text: "Messages", link: "/components/notice" },
 			{ text: "Meter", link: "/components/meter" },
-			{ text: "Modal", link: "/components/modal" },
-			{ text: "Nav", link: "/components/nav" },
+			{ text: "Navigation", link: "/components/nav" },
+			{ text: "Notices", link: "/components/notice" },
 			{ text: "Popover", link: "/components/popover" },
 			{ text: "Progress", link: "/components/progress" },
+		],
+	},
+	// Native structure and containers first, then the primitives that
+	// compose them. Group keeps its address under /components/.
+	{
+		text: "Layout and composition",
+		reference: true,
+		items: [
+			{ text: "Document", link: "/layout/document" },
+			{ text: "Landmarks", link: "/layout/landmarks" },
+			{ text: "Container", link: "/layout/container" },
+			{ text: "Section", link: "/layout/section" },
+			{ text: "Grid", link: "/layout/grid" },
+			{ text: "Row", link: "/layout/row" },
+			{ text: "Actions", link: "/layout/actions" },
+			{ text: "Group", link: "/components/group" },
+			{ text: "Toolbar", link: "/layout/toolbar" },
+			{ text: "Overflow auto", link: "/layout/overflow-auto" },
+		],
+	},
+	{
+		text: "Utilities",
+		reference: true,
+		items: [
+			{ text: "Screen-reader only", link: "/utilities/sr-only" },
+			{ text: "Truncate", link: "/utilities/truncate" },
+			{ text: "Breakout", link: "/utilities/breakout" },
+			{ text: "Print", link: "/utilities/print" },
 		],
 	},
 	// Tasks rather than parts: when to compose which components, and what
@@ -135,21 +167,35 @@ const sidebar = [
 			{ text: "Confirm a destructive action", link: "/patterns/destructive-action" },
 		],
 	},
+	// How to change the look, then what it is made of (Foundations, read in
+	// order), every token, and the complete alternative looks. Colors keeps
+	// its URL.
+	{
+		text: "Design and customization",
+		items: [
+			{ text: "Customization", link: "/customization" },
+			{
+				text: "Foundations",
+				link: "/foundations/",
+				items: [
+					{ text: "Color and surfaces", link: "/colors" },
+					{ text: "Type system", link: "/foundations/typography" },
+					{ text: "Spacing and layout", link: "/foundations/spacing" },
+					{ text: "Borders and radii", link: "/foundations/borders" },
+					{ text: "Depth and motion", link: "/foundations/depth-and-motion" },
+				],
+			},
+			{ text: "Token reference", link: "/tokens" },
+			{ text: "Colour schemes and themes", link: "/themes" },
+			{ text: "Presets", link: "/presets" },
+		],
+	},
 	{
 		text: "Guides",
 		items: [
 			{ text: "Accessibility and user preferences", link: "/guides/accessibility" },
 			{ text: "Using Cirth with existing CSS", link: "/guides/existing-css" },
 			{ text: "Delivery and deployment", link: "/delivery" },
-		],
-	},
-	{
-		text: "Utilities",
-		items: [
-			{ text: "Screen-reader only", link: "/utilities/sr-only" },
-			{ text: "Truncate", link: "/utilities/truncate" },
-			{ text: "Breakout", link: "/utilities/breakout" },
-			{ text: "Print", link: "/utilities/print" },
 		],
 	},
 	{
@@ -271,6 +317,7 @@ const footerLinks = [
 		title: "Start",
 		items: [
 			{ text: "Get started", link: "/installation" },
+			{ text: "Documentation overview", link: "/docs/" },
 			{ text: "Why Cirth", link: "/why-cirth" },
 			{ text: "Recipes", link: "/recipes" },
 			{ text: "Examples", link: "/examples" },
@@ -307,32 +354,42 @@ const footer = {
 /** @param {string} link */
 const withSlash = (link) => (link.endsWith("/") ? link : `${link}/`);
 
-// The order the documentation is read in, which is not the sidebar's tree:
-// every page a group lists, in the sidebar's order, and none of the pages
-// nested under one. A guide is read by whoever uses that stack and by no
-// one else, so a chain of every guide between Installation and
-// Customization would be a detour every reader had to walk.
-const readingOrder = sidebar.flatMap((group) =>
-	group.items.map(({ items, ...page }) => ({ ...page, group: group.text })),
-);
+// The order each group is read in, which is not the whole sidebar: the
+// pager leads from a page to its neighbours in its own group and stops at
+// the group's ends, so Next never presents another part of the reference
+// as the following step. A branch read in order (Foundations) reads within
+// its group; the guides of an index and a page kept out of the pager do
+// not.
+/** @typedef {{ text: string, link: string, group: string }} PagerEntry */
+/** @param {Group} group @returns {PagerEntry[]} */
+const groupOrder = (group) =>
+	group.items.flatMap(({ text, link, items, indexOnly, pager }) => [
+		...(pager === false ? [] : [{ text, link, group: group.text }]),
+		...(items && !indexOnly ? items.map((child) => ({ text: child.text, link: "link" in child ? child.link : "", group: group.text })) : []),
+	]);
+const groupOrders = sidebar.map(groupOrder);
 
-// What the pager offers on each page, keyed by URL. A page in the reading
-// order leads to its neighbours there. A nested page (a guide) is a step
-// out of it: it goes back to the page it is nested under, and on to the
-// page that follows that one, so every guide returns to the same place and
-// none leads to another. A category inside Installation has no route and
-// is never a destination.
-/** @type {Record<string, { prev?: (typeof readingOrder)[number], next?: (typeof readingOrder)[number] }>} */
+// Every page the pager reaches, group after group.
+const readingOrder = groupOrders.flat();
+
+// What the pager offers on each page, keyed by URL. A guide is a step out
+// of its index: it goes back to the index and on to the branch's `after`,
+// so every guide returns to the same place and none leads to another. A
+// category inside an index has no route and is never a destination.
+/** @type {Record<string, { prev?: PagerEntry, next?: PagerEntry }>} */
 const pager = {};
-readingOrder.forEach((page, index) => {
-	pager[withSlash(page.link)] = { prev: readingOrder[index - 1], next: readingOrder[index + 1] };
-});
-for (const item of sidebar.flatMap((group) => group.items)) {
-	if (!item.items) continue;
-	const { next } = pager[withSlash(item.link)];
-	const parent = readingOrder.find((page) => page.link === item.link);
-	for (const child of item.items.flatMap((entry) => entry.items ?? [entry])) {
-		pager[withSlash(child.link)] = { prev: parent, next };
+for (const order of groupOrders) {
+	order.forEach((page, index) => {
+		pager[withSlash(page.link)] = { prev: order[index - 1], next: order[index + 1] };
+	});
+}
+for (const group of sidebar) {
+	for (const item of group.items) {
+		if (!item.items || !item.indexOnly) continue;
+		const parent = { text: item.text, link: item.link, group: group.text };
+		for (const child of item.items.flatMap((entry) => ("items" in entry ? entry.items : [entry]))) {
+			pager[withSlash(child.link)] = { prev: parent, next: item.after };
+		}
 	}
 }
 

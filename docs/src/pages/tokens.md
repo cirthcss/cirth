@@ -6,21 +6,21 @@ description: Complete reference for Cirth's public CSS custom properties and gen
 
 # Token reference
 
-This page is the authoritative inventory of the public `--cirth-*` custom
-properties in Cirth's builds. Start with
+This page lists every public `--cirth-*` custom property in Cirth's
+builds. Start with
 [Customization](/customization) if you need to learn which level to
 override and where to place the rule.
 
-A CSS custom property stores a reusable value. Reading a token in this list
-does not mean every token is intended as a high-level theme control. The
-**kind** column distinguishes theme inputs, derived values, component slots,
-roles and scale steps.
+A CSS custom property stores a reusable value. Not every token in this list
+is meant as a general theme setting. The **kind** column tells theme inputs,
+derived values, component slots, roles and scale steps apart.
 
 Container padding and flow are independent. An `article` sets both
 `--cirth-block-spacing-horizontal` and `--cirth-block-spacing-vertical` to
-`--cirth-space-6` (24px). Its direct bands follow those same tokens, including
-the bleed to the card edge. Change the padding tokens on the article to tune
-its insets; change `--cirth-spacing` to tune relationships between blocks.
+`--cirth-space-6` (24px). Its direct bands use the same tokens, including how
+far they reach across the padding to the card's edge. Change the padding
+tokens on the article to change its inner spacing; change `--cirth-spacing`
+to change the space between blocks.
 See [Card](/components/card) for band and flush-card examples.
 
 ## Tokens outside CSS
@@ -65,13 +65,13 @@ inputs first in each group. The **kind** column is the distinction from
 
 * **input**: set this; other tokens follow
 * **derived**: computed from an input; set it only to break that
-* **slot**: a variable components paint through, not a theme setting
+* **slot**: a value that a component sets for itself, not a theme setting
 * **role**: a named setting a component reads directly
-* **scale**: a step on a ladder
+* **scale**: a step of a scale
 
 Only the inputs are meant as global settings. A derived token follows its
-input; a slot is rebound by components as they paint, so a value set on
-`:root` is replaced wherever a component sets its own. To see the main
+input. A component gives a slot its own value, so a value set on `:root` is
+replaced wherever a component sets its own. To see the main
 roles with their samples and an example override, start from
 [Foundations](/foundations/).
 

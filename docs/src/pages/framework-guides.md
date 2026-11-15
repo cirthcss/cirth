@@ -26,10 +26,9 @@ Every guide answers four stack-specific questions:
 3. Does its browser target need to be changed?
 4. How can you verify the production result?
 
-The package command, default import and general browser requirements remain
-authoritative on [Installation](/installation/),
-[Package and builds](/package) and [Compatibility](/compatibility). The
-guides do not redefine those shared contracts.
+[Installation](/installation/), [Package and builds](/package) and
+[Compatibility](/compatibility) give the package command, the default import
+and the general browser requirements. The guides do not change them.
 
 ## Verification status
 
@@ -58,8 +57,8 @@ evidence, then repeat the guide's final production check in your project.
 
 Other possible labels are **Docs verified**, when a guide follows official
 documentation but has not been built here; **Reported**, when a result has
-not been reproduced; and **Not supported**. A guide must not present one of
-those levels as a verified build.
+not been reproduced; and **Not supported**. A guide with one of these labels
+does not describe a verified build.
 
 ## If your stack is not listed
 
@@ -72,10 +71,9 @@ Use the stack's official global-CSS mechanism:
 5. render a `data-theme="dark"` region while the system uses a light
    scheme.
 
-The full diagnostic procedure is in
-[Bundlers and CSS pipelines](/compatibility#bundlers-and-css-pipelines).
-Open a focused contribution if the setup is repeatable and useful to other
-readers.
+[Bundlers and CSS pipelines](/compatibility#bundlers-and-css-pipelines)
+has the full procedure for finding problems. If your setup is repeatable and
+useful to other readers, propose it as a contribution.
 
 ## Logos and project names
 

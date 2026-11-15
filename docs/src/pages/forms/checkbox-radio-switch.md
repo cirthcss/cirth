@@ -18,14 +18,15 @@ application must decide how to interpret its absence.
 
 ## The mark
 
-Cirth redraws checkboxes and radios while keeping their native input behavior.
-The 24px input box is the pointer target. A smaller visible mark sits inside
-it. Labels that begin with a checkbox or radio use a hanging indent, so wrapped
-text aligns with the first word instead of the mark.
+Cirth redraws checkboxes and radios and keeps their native behavior. The
+24px input box is the pointer target, with a smaller visible mark inside it.
+A label that begins with a checkbox or radio has a hanging indent, so
+wrapped text lines up with the first word, not with the mark.
 
-The label remains part of the clickable target. If custom CSS changes that
+A click on the label still operates the control. If your CSS changes that
 label to `display: flex` or `grid`, reset its `padding-inline-start` and
-`text-indent` because a flex or grid layout does not need the hanging indent.
+`text-indent`, because a flex or grid layout does not need the hanging
+indent.
 
 ## States
 
@@ -34,21 +35,25 @@ label to `display: flex` or `grid`, reset its `padding-inline-start` and
   an HTML attribute, and does not change the submitted value by itself.
 - A checked radio uses the primary surface and a visible dot, so selection is
   not conveyed by colour alone.
-- Pointer hover changes the edge or active surface. Focus draws the shared
-  control ring. Radios use the focus state needed to keep arrow-key navigation
+- Pointer hover changes the border or the checked fill. Focus draws the same
+  ring as on other controls. Radios use the focus state needed to keep arrow-key navigation
   visible across supported browsers.
 - A disabled choice uses the disabled surface, edge and text treatment.
-- A switch uses a pill track and moving thumb. `role="switch"` changes the
-  announced state to on or off; the underlying form control remains a
-  checkbox.
+- A switch has a rounded track and a thumb that moves to the side of its
+  state. With `role="switch"`, assistive technology announces the state as
+  on or off; the form control is still a checkbox.
+- In forced colours mode, the switch's thumb can take the colour of its
+  track, so the switch may not show its state there. This is a current
+  limit of Cirth: show the result near the switch, in visible text or with
+  another cue that does not depend on colour.
 - `aria-invalid="true"` and `aria-invalid="false"` use the shared validation
   colours. See [Validation and states](/forms/validation).
 
 ## Grouping choices
 
 Wrap related radios in a `fieldset` and put the question in its `legend`.
-The browser exposes that group relationship to assistive technology and uses
-the common `name` for single selection. A related set of checkboxes can use the
+The browser passes that group to assistive technology, and the shared
+`name` makes only one radio selectable. A related set of checkboxes can use the
 same structure even though each checkbox remains independent.
 
 The browser does more for radios than drawing them:
@@ -77,24 +82,26 @@ markup stays a real fieldset with labelled radios:
 
 {% demo "segmented" %}
 
-The inputs stay available to keyboards, form submission and assistive
-technology. Arrow keys move through the radio group, and focus appears around
-the active segment. `.segmented` is not emitted by classless builds; there the
-fieldset remains an ordinary radio group.
+The inputs still work with the keyboard, with form submission and with
+assistive technology. The arrow keys move through the radio group, and the
+focus ring appears around the active segment. The classless builds do not
+include `.segmented`; there the fieldset is an ordinary radio group.
 
-A segmented group is one row or one column, never a line that wraps. It
-stays a row, its four outer corners rounded, while it is at least 6.5rem wide
-per option, 7.5rem from four options (19.5rem for three, 37.5rem for five);
-narrower, the options
-stack in one column of equal segments, the first one's top corners and the
-last one's bottom corners rounded. The group's own width decides, so the
-same markup is a row on a wide page and a column in a narrow card or on a
-phone. The group is as wide as its container; in a flex row or a table cell,
-where nothing gives it a width, it keeps a row as wide as that threshold,
-so wrap a table that holds one in `.overflow-auto`. The threshold assumes
-short labels: above it, a long label wraps between its words inside its
-segment. For many options or long labels, prefer a column of radios or a
-`select`.
+A segmented group is one row or one column; it never wraps onto several
+lines. It stays a row, with its four outer corners rounded, while it has at
+least 6.5rem of width for each option, or 7.5rem for each from four options
+(19.5rem for three options, 37.5rem for five). When it is narrower, the
+options stack in one column of equal segments, with the first segment's top
+corners and the last segment's bottom corners rounded.
+
+The group's own width decides, so the same markup is a row on a wide page
+and a column in a narrow card or on a phone. The group is as wide as its
+container. In a flex row or a table cell, where nothing gives it a width, it
+stays a row as wide as that threshold, so put a table that holds one in
+`.overflow-auto`. The threshold assumes short labels: when the group is wider
+than its threshold, a long label wraps between its words inside its
+segment. For many options or
+long labels, prefer a column of radios or a `select`.
 
 ## Accessibility
 

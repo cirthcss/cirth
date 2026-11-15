@@ -6,8 +6,8 @@ description: Check Cirth's browser floor, required CSS features, build-pipeline 
 # Compatibility
 
 Use this page to decide whether Cirth can run unchanged in your browsers and
-CSS pipeline. Loading instructions belong to [Installation](/installation/);
-package entry points belong to [Package and builds](/package).
+CSS pipeline. [Installation](/installation/) explains how to load Cirth, and
+[Package and builds](/package) lists the package's entry points.
 
 ## Browser support
 
@@ -18,10 +18,11 @@ uses it when compiling the distributed stylesheets. A repository check keeps
 desktop and mobile engines aligned, including the Chromium versions used by
 Opera and Samsung Internet.
 
-The browser floor is a compilation contract, not a claim that every listed
-floor release is launched in CI. Automated behavior tests run in the current
-Playwright builds of Chromium, Firefox and WebKit. The built documentation is
-also checked with axe in its supported themes and tested states.
+The browser floor is the target that Cirth is compiled for. The project's
+continuous integration does not run every release on the list. Automated
+behavior tests run in the current Playwright builds of Chromium, Firefox and
+WebKit. The built documentation is also checked with axe in every preset,
+in both colour schemes, in forced colours and in its tested states.
 
 ### Below the floor
 
@@ -64,9 +65,9 @@ opposite scheme. A dark panel inside a light page is a common case.
 
 The integration fixtures were checked between
 {{ frameworks.checkedBetween[0] | longDate }} and
-{{ frameworks.checkedBetween[1] | longDate }}. This matrix records the
-observed category; each linked guide owns the exact setting and tested
-versions.
+{{ frameworks.checkedBetween[1] | longDate }}. This table records what was
+observed for each tool. Each linked guide gives the exact setting and the
+tested versions.
 
 | Observed pipeline behavior | Tools |
 | --- | --- |
@@ -74,16 +75,16 @@ versions.
 | Keeps the required syntax in the verified starter | {% for guide in frameworks.pipelines.keeps %}<a href="{{ guide.link }}">{{ guide.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %} |
 | Serves or copies the distributed file without a CSS transform | {% for guide in frameworks.pipelines.asIs %}<a href="{{ guide.link }}">{{ guide.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %} |
 
-If a tool is not listed, inspect the production CSS rather than assuming its
-development behavior is the same. Search for `light-dark(` in the emitted
-file and verify a nested `data-theme` region in the opposite scheme.
+If a tool is not listed, inspect its production CSS: it can behave
+differently from development. Search for `light-dark(` in the output file,
+and check that a nested `data-theme` region shows the opposite scheme.
 
 ## Bundlers and CSS pipelines
 
 Any tool that accepts a global CSS import can consume the package. Cirth does
 not require Sass, PostCSS or a JavaScript plugin.
 
-The important distinction is whether the tool:
+Check that the tool:
 
 1. resolves the package's CSS export;
 2. preserves Cirth's supported-browser target;
@@ -96,22 +97,23 @@ then perform the checks above.
 
 ## Beside your own CSS
 
-The normal build styles matching elements across the document. The scoped
-build places those component and content selectors inside a `.cirth`
-subtree. Both builds keep their rules in the `cirth` cascade layer, so
-unlayered application CSS normally takes priority.
+The normal build styles matching elements anywhere in the document. The
+scoped build applies the same component and content styles only inside an
+element with `.cirth`. Both builds keep their rules in the `cirth` cascade
+layer, so application CSS outside a layer normally takes priority.
 
 <span id="excluding-a-third-party-component"></span>
 <span id="normal-and-scoped-builds"></span>
 
-The `.no-cirth` marker provides a partial component opt-out. It is not a full
-style boundary. The scoped build also cannot apply the normal build's
-document-root scroll lock while a modal dialog is open.
+The `.no-cirth` marker stops Cirth's content, form and component styles
+inside an element. It is not a full style boundary: inherited values, theme
+tokens and some other rules still reach it. The scoped build also cannot stop the page from
+scrolling while a modal dialog is open, as the normal build does.
 
 Read [Using Cirth with existing CSS](/guides/existing-css) for the scoped
 wrapper, cascade-layer ordering, the exact exclusion boundary, third-party
 widgets and stronger isolation with Shadow DOM. The
-[package page](/package#screen-builds) owns the build names and import paths.
+[package page](/package#screen-builds) lists the build names and import paths.
 
 ## Feature-specific limits
 
@@ -120,17 +122,19 @@ widgets and stronger isolation with Shadow DOM. The
 - `::details-content` enhances accordion animation where supported. The
   native `details` disclosure remains the interaction.
 - Declarative `command` and `commandfor` controls have a newer browser
-  support floor than Cirth itself. The [Modal](/components/modal) page
+  support floor than Cirth itself. The [Dialog](/components/modal) page
   provides progressive-enhancement guidance.
-- Non-dialog popover styling targets the standard auto and hint modes.
-  Manual popovers need deliberate application styling.
+- Cirth styles popovers that are not `dialog` elements only in the standard
+  `auto` and `hint` modes. A `popover="manual"` needs its own styles in your
+  application.
 
-These limits are local to the feature. Follow the linked component page
-instead of treating them as requirements for every Cirth page.
+Each of these limits applies only to its feature. They are not
+requirements for every page that uses Cirth; the linked component page gives
+the details.
 
 ## What the package contains
 
-[Package and builds](/package) is the authoritative inventory of exports,
+[Package and builds](/package) lists every export,
 physical files, presets and token JSON.
 
 ## Delivering the stylesheet
@@ -158,7 +162,7 @@ the [Print](/utilities/print) page.
 
 - Confirm that your supported browsers meet the floor.
 - Build production CSS and verify that required syntax remains intact.
-- Choose normal or scoped ownership for the page.
+- Choose the normal or the scoped build for the page.
 - Test any third-party widget at its actual integration boundary.
 - Exercise dialogs, popovers and form validation in the browsers your users
   rely on.

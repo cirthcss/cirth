@@ -6,11 +6,19 @@ description: Add Cirth from a CDN or package manager, load its global CSS, verif
 
 # Installation
 
-This quickstart loads Cirth's default stylesheet from a CDN and shows what
-you should see. Projects that bundle their CSS follow the
-[package manager](#package-manager) section instead, with the same page.
+Load Cirth, check that it is active, then continue with your stack. The
+four steps of the quickstart are enough to install it; the sections after
+them explain each part and can wait.
 
 ## Quickstart
+
+### 1. Load the stylesheet
+
+For a plain page, link it from the CDN, as the page in the next step does.
+In a project with a build tool, [install the package](#package-manager)
+and import it once instead.
+
+### 2. Save a page
 
 Save this page as `index.html` and open it in a browser:
 
@@ -41,15 +49,23 @@ Save this page as `index.html` and open it in a browser:
 </html>
 ```
 
-You should see this: a centred content area, a raised article, a clear
-heading and a filled accent button.
+### 3. Check the result
+
+You should see a centred content area, a raised article, a clear heading
+and a filled accent button:
 
 {% demo "installation-quickstart" %}
 
 If the page looks like plain browser HTML instead, see
-[Common problems](#common-problems). The rest of this page explains each
-part, how to install from a package manager instead of the CDN, and how to
-check that Cirth is active.
+[Common problems](#common-problems).
+
+### 4. Continue
+
+In a framework or a server stack, its [guide](/framework-guides) shows
+where global CSS goes and how to build for production. Otherwise the
+[reference](/reference/) has the page for each HTML element, form control,
+component, layout class and utility, and the
+[documentation overview](/docs/) leads to customization and recipes.
 
 ## Prerequisites
 
@@ -87,9 +103,9 @@ different response. `crossorigin="anonymous"` lets the browser perform
 that integrity check for the cross-origin CDN request without sending
 credentials.
 
-Keep the version and integrity value together. The
-[delivery guide](/delivery#subresource-integrity) owns the advanced CDN,
-self-hosting and caching details.
+Keep the version and the integrity value together. The
+[delivery guide](/delivery#subresource-integrity) covers advanced CDN use,
+self-hosting and caching.
 
 ## Package manager
 
@@ -114,8 +130,8 @@ If your tool resolves package imports from a stylesheet, this is equivalent:
 @import "@cirthcss/cirth";
 ```
 
-An import asks the build tool to include Cirth's compiled CSS in the
-application stylesheet. It is not a JavaScript runtime import. Your stack may
+The import tells the build tool to include Cirth's compiled CSS in the
+application's stylesheet. It does not load any JavaScript. Your stack may
 require global CSS to be imported from one specific layout or entry file, so
 use its [framework guide](/framework-guides) when available.
 
@@ -151,22 +167,23 @@ A non-empty value confirms that the default build's root tokens are present.
 If the value is empty, inspect the Network panel for a failed CDN request or
 inspect the production bundle for the package import.
 
-This check proves that the stylesheet loaded. It does not prove that a
-scoped build covers a particular element or that another stylesheet has not
-overridden a rule.
+This check shows that the stylesheet loaded. It does not show that a
+scoped build covers a particular element, or that another stylesheet has
+not overridden a rule.
 
 ## Advanced builds
 
-Start with `@cirthcss/cirth`. Choose a different build only when the
-default ownership is unsuitable:
+Start with `@cirthcss/cirth`. Choose a different build only when you do not
+want Cirth's optional classes, or when Cirth should not style the whole
+page:
 
 - **classless** removes optional component and layout classes, except for the
   `.no-cirth` exclusion marker;
 - **scoped** styles content and components only inside `.cirth`;
 - **classless scoped** combines those two constraints.
 
-[Package and builds](/package#screen-builds) is the single inventory of
-entry points, files, print companions, presets and token JSON.
+[Package and builds](/package#screen-builds) lists every entry point,
+file, preset and token JSON document.
 
 ## Guides
 
@@ -204,7 +221,17 @@ wrapper. If you selected a classless build, optional classes such as
 
 ## Next steps
 
-- [Customization](/customization) changes colour, type, spacing and motion.
-- [Examples](/examples) combines the documented elements into full pages.
-- [Accessibility](/guides/accessibility) separates Cirth's tested baseline
-  from application responsibilities.
+- [Reference](/reference/): the page for each HTML element, form control,
+  component, layout class and utility.
+- [Customization](/customization): change colour, type, spacing and motion.
+- [Examples](/examples): a complete application built with the documented
+  elements, coming soon.
+
+### Before shipping
+
+- [Compatibility](/compatibility): the browser floor and what your CSS
+  pipeline must keep.
+- [Accessibility and user preferences](/guides/accessibility): what Cirth
+  tests, and what your content and application still own.
+- [Package and builds](/package): which build to load and which files ship.
+- [Upgrading](/upgrading): what changes from one version to the next.

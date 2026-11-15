@@ -10,11 +10,12 @@ eleventyComputed:
   title: "{{ recipe.title }} recipe"
   description: "{{ recipe.summary }}"
 ---
-{#- One recipe: what it is for, the live result at three widths, its exact
-    source, and the documented elements it is built from. The preview is the
-    site's own default build and follows the header's theme and preset; the
-    standalone links show it in each build with nothing of the docs. The
-    width control is radios and :has() in style.css, so it needs no script. -#}
+{#- One recipe: what it is for, what it needs, the live result at three
+    widths, its exact source, and the documented elements it is built from.
+    The preview starts in the default theme and the site's scheme, and its
+    explorer tries it in any preset and scheme; the standalone links show it
+    in each build with nothing of the docs. The width control is radios and
+    :has() in style.css, so it needs no script. -#}
 {%- set section = null -%}
 {%- for candidate in recipes.sections -%}
 	{%- if candidate.id == recipe.section -%}{%- set section = candidate -%}{%- endif -%}
@@ -51,6 +52,11 @@ eleventyComputed:
 		<span>Open on its own</span>
 		<a href="/lab/recipes/{{ recipe.slug }}/default/default/">Default build</a>
 		<a href="/lab/recipes/{{ recipe.slug }}/scoped/default/">Scoped build</a>
+	</p>
+	<p class="docs-recipe-meta">
+		<span>Needs</span>
+		<strong>{{ recipes.requirements[recipe.requires].label }}</strong>
+		<span>{{ recipes.requirements[recipe.requires].note }}</span>
 	</p>
 	<p class="docs-recipe-meta">
 		<span>Built from</span>

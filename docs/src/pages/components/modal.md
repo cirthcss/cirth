@@ -1,9 +1,10 @@
 ---
 layout: docs.njk
 description: Build a current, accessible modal with the native dialog element, Cirth styling and progressive enhancement.
+searchTerms: dialog modal popup overlay lightbox
 ---
 
-# Modal
+# Dialog
 
 Use a modal dialog when a short interaction must be resolved before the person
 continues with the page. The native `dialog` element supplies modal semantics,
@@ -58,10 +59,10 @@ MDN:
 `commandfor` connects a button to the `id` of the element it controls.
 `command` names the action:
 
-- `show-modal` calls the dialog's modal opening behavior.
+- `show-modal` opens the dialog as a modal.
 - `close` closes it directly.
-- `request-close` first dispatches the cancelable `cancel` event, then closes
-  unless application code prevents that event.
+- `request-close` first fires the `cancel` event, then closes the dialog
+  unless your code cancels that event.
 
 A form with `method="dialog"` closes its containing dialog instead of sending
 a network request. The activated submit button's `value` becomes
@@ -93,56 +94,59 @@ if (!("command" in HTMLButtonElement.prototype)) {
 }
 ```
 
-It reads the same `commandfor` and `command` attributes, so every button
-the markup wires, the close icon included, works in both kinds of browser
-with one set of markup. `showModal()` is important:
-setting `open` or calling `show()` does not create a modal interaction.
+The script reads the same `commandfor` and `command` attributes, so every
+button in the markup, the close icon included, works in both kinds of
+browser with one set of markup. Use `showModal()`: setting `open` or
+calling `show()` does not make the dialog modal.
 
 ## Native browser behavior
 
-Opening with `showModal()` places the dialog in the top layer. The top layer is
-a browser-managed plane above ordinary document stacking, so the dialog is not
-clipped by ancestor overflow or competing `z-index` values. The rest of the
-document becomes inert while the modal is open, and focus is moved into the
-dialog according to the browser's dialog focusing rules.
+`showModal()` puts the dialog in the top layer, a layer that the browser
+keeps above the rest of the page. So the overflow of an ancestor cannot clip
+the dialog, and no `z-index` can put content above it. While the modal is
+open, the rest of the document is inert (it cannot be focused or
+activated), and the browser moves focus into the dialog by its own rules.
 
-Escape requests dismissal through the `cancel` event. Application code may
-prevent that event when dismissal would be unsafe, but should provide another
-clear way to close the dialog.
+Escape fires the `cancel` event before the dialog closes. Your code can
+cancel that event when closing would be unsafe, but only after a user
+activation: if the reader presses Escape again without one, the browser may
+close the dialog anyway
+([MDN: cancel event](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/cancel_event)).
+Always offer another clear way to close the dialog.
 
 ## Behavior
 
-Cirth makes the outer dialog a fixed, full-viewport overlay and centres its
-direct `section.card` or `article`. The card width is limited by `--cirth-modal-max-width`, which
-defaults to 43.75rem, and its height remains within the dynamic viewport. Long
-content scrolls inside the card.
+Cirth makes the outer dialog cover the whole viewport and centres its
+direct `section.card` or `article`. `--cirth-modal-max-width` (43.75rem by
+default) limits the card's width, and the card is never taller than the
+viewport. Long content scrolls inside the card.
 
 A footer that holds only actions, forms or a [line of actions](/layout/actions)
-lays them out on one line at the end of the band, 8px apart, and wraps them
-8px apart when the dialog is narrow. A footer that also holds text keeps the
-block flow.
+places them on one line at the end of the band, 8px apart by default, and
+wraps them with the same gap when the dialog is narrow. A footer that also
+holds text keeps the normal block flow.
 
 A header control with `.close` becomes a close icon. The classless builds,
 which have no classes, recognise `rel="prev"` on it instead; `rel` is not a
 valid attribute of `button`, so use `.close` wherever classes exist. The icon
 still needs an accessible label and a real close action.
 
-Unscoped builds lock document scrolling with
-`html:has(dialog:modal)`. The `:modal` state limits the lock to a genuinely
-modal dialog. Scoped builds cannot modify the document root, so their host
-application must lock page scrolling when appropriate.
+The unscoped builds (default and classless) stop the page from scrolling
+with `html:has(dialog:modal)`: `:modal` limits this to a dialog that is really
+modal. The scoped builds cannot style the document root, so the application
+that hosts them must stop the page from scrolling when needed.
 
-The backdrop fades in and the card settles into place with `@starting-style`.
-Exit animation support differs by engine because retaining an element in the
-top layer during a discrete close transition is not uniform. Closing still
-works immediately when that visual enhancement is unavailable. Reduced-motion
-preferences remove the transition.
+The backdrop fades in and the card moves into place with `@starting-style`.
+Browsers differ in their support for an exit animation, because not all of
+them keep the dialog in the top layer while it closes. Without the
+animation, the dialog still closes at once. When the user asks for reduced
+motion, there is no transition.
 
 ## Presentation and application logic
 
-Cirth presents the dialog. The browser opens, closes and manages the modal
-state. Your application owns the decision represented by the dialog, including
-authorisation, network requests, errors and irreversible work.
+Cirth styles the dialog. The browser opens and closes it and manages the
+modal state. Your application handles the decision that the dialog asks for,
+including authorisation, network requests, errors and irreversible work.
 
 For a destructive confirmation, do not perform the action merely because the
 dialog closed. Check `returnValue` or the activated control, then run the
@@ -180,7 +184,8 @@ operation and report its result.
 - Using invoker commands without a fallback for Cirth's supported older
   browsers.
 - Treating `method="dialog"` as the application operation itself.
-- Forgetting that a scoped build leaves document scroll locking to its host.
+- Forgetting that with a scoped build, the host page must stop the page from
+  scrolling.
 
 ## Related
 

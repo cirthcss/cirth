@@ -58,7 +58,7 @@ untrusted stylesheet safe to use, and it does not replace HTTPS.
 ## CDN files
 
 The [package inventory](/package) explains which build to choose. The
-snippets below are the authoritative version-pinned CDN forms. Load one
+snippets below are the maintained CDN links, pinned to this version. Load one
 build, then optionally one preset. Every build carries its print rules.
 
 <details>
@@ -215,5 +215,5 @@ bytes; the policy controls which sources the page may load.
 - Load a preset after the screen build.
 - Confirm the production response's status, content type, cache policy and
   compression.
-- Repeat the [visual verification](/installation/#verify-that-cirth-is-active)
-  from the deployed application.
+- Repeat the [check that Cirth is active](/installation/#verify-that-cirth-is-active)
+  in the deployed application.

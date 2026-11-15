@@ -2,7 +2,7 @@
 layout: base.njk
 bodyClass: docs-recipes-page
 title: Recipes
-description: Pieces of interfaces built from semantic HTML and Cirth alone, by component, from cards and forms to navigation. Every recipe shows its exact source.
+description: Compositions built from semantic HTML and Cirth, by component, from cards and forms to navigation. Every recipe shows its exact source and says whether it needs your application's code.
 ---
 {#- A showcase, not a documentation page: no sidebar, no pager. Sections
     follow the component a recipe is built around; the context filter is a
@@ -14,8 +14,8 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 	<header class="docs-showcase-intro">
 		<h1>Recipes</h1>
 		<p>
-			Pieces of interfaces built from Cirth's documented elements and nothing
-			else. Pick one by what you are building, open it, and copy it whole.
+			Compositions built from Cirth's documented elements. Open one and copy
+			all its code, with any CSS or script it needs.
 		</p>
 	</header>
 
@@ -58,6 +58,7 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 							<p><strong>Coming soon</strong> · <a href="https://github.com/cirthcss/cirth/issues/{{ recipe.issue }}">Why it is not here yet</a></p>
 						{% endif %}
 						<p>{{ recipe.summary }}</p>
+						<p><small>{{ recipes.requirements[recipe.requires].label }}</small></p>
 						<p><small>{% for id in recipe.contexts %}{% if not loop.first %} · {% endif %}{% for context in recipes.contexts %}{% if context.id == id %}{{ context.label }}{% endif %}{% endfor %}{% endfor %}</small></p>
 					</article>
 				{% endfor %}
@@ -67,8 +68,12 @@ description: Pieces of interfaces built from semantic HTML and Cirth alone, by c
 
 	<p class="docs-recipes-about">
 		The pictures show each recipe in the default theme; open one to try it
-		live, at any width and in every preset. Every recipe works in the
+		live, at several widths and in every preset. Every recipe works in the
 		default and scoped builds, in every preset, light and dark. Recipes use
-		classes, so the classless builds are not covered.
+		classes, so they do not cover the classless builds. Each card says what
+		a recipe needs: Cirth only, or Cirth and application code (CSS or a
+		script included in the source you copy). That code becomes part of
+		your application, not of Cirth, and this site adds nothing to a recipe
+		that its source does not show.
 	</p>
 </main>

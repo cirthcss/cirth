@@ -1,34 +1,35 @@
 ---
 layout: docs.njk
 tokenTools: true
-description: Cirth's spacing foundations, the flow knob and its five steps, container padding, gutters and the grid, with their tokens, values and an override.
+description: Cirth's spacing foundations, the base spacing and its five steps, container padding, gutters and the grid, with their tokens, values and an override.
 ---
 
 {% from "foundation-specimens.njk" import specimens %}
 
 # Spacing and layout
 
-Space in Cirth has two owners. **Flow** is the space between siblings: no
-element carries an outer margin of its own, and the second of two siblings
-takes one step of the flow scale, chosen by what the two are to each
-other. **Containers** own the space inside them: a card its padding, a
-`.grid` and a `.row` their gap, the page its gutter. One knob,
-`--cirth-spacing`, times the flow; the controls' padding is kept apart, so
-opening the rhythm never shrinks a target.
+Cirth sets space in two ways. **Flow** is the space between siblings: no
+element has an outer margin of its own, and the second of two siblings gets
+one step of the flow scale above it, chosen by the relation between the
+two. **Containers** set the space inside them: a card with its padding, a
+`.grid` and a `.row` with their gap, the page with its gutter. One value,
+`--cirth-spacing`, sets the flow. Control padding is separate, so more space
+between elements never makes a target smaller.
 
-## The knob, the steps and the containers
+## The base value, the steps and the containers
 
 {{ specimens(foundations.spacing, "Spacing tokens: sample, token and role, value") }}
 
 The flow steps are multiples of `--cirth-spacing`, so one declaration
-retimes all five; set a single step to change one relation. The space
-scale (`--cirth-space-0` to `--cirth-space-24`) is what the roles point
-at. Every [spacing token](/tokens#spacing-and-layout) is in the reference.
+changes all five; set a single step to change one relation. The roles take
+their values from the space scale (`--cirth-space-0` to
+`--cirth-space-24`). Every [spacing token](/tokens#spacing-and-layout) is in the reference.
 
 ## Override
 
-A denser page: tighten the flow and widen the container. Controls keep
-their 44px floor because their padding is not on the flow knob.
+A denser page: less space between elements and a wider container. Controls
+keep their minimum of 44px, because their padding does not depend on
+`--cirth-spacing`.
 
 ```css
 :root {

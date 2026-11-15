@@ -77,13 +77,13 @@ const cases = [
 	{
 		name: "the copyable catalog card",
 		url: "/components/card/",
-		container: ".docs-demo:has(> .docs-demo-preview > article > header > figure) .docs-demo-preview",
+		container: ".docs-demo:has(> .docs-demo-preview > .docs-demo-body > article > header > figure) .docs-demo-body",
 		targets: [{ selector: "h3 > a", states: ["hover", "focus"] }],
 	},
 	{
 		name: "the card with header and footer",
 		url: "/components/card/",
-		container: ".docs-demo-preview",
+		container: ".docs-demo-body",
 		targets: [{ selector: "button", states: ["hover", "focus"] }],
 	},
 	{
@@ -104,7 +104,7 @@ const cases = [
 	{
 		name: "the first button demo",
 		url: "/content/button/",
-		container: ".docs-demo-preview",
+		container: ".docs-demo-body",
 		targets: [
 			{ selector: "button", states: ["hover", "active", "focus"] },
 			{ selector: "button[disabled]", states: ["hover"] },
@@ -113,13 +113,13 @@ const cases = [
 	{
 		name: "the first checkbox demo",
 		url: "/forms/checkbox-radio-switch/",
-		container: ".docs-demo-preview",
+		container: ".docs-demo-body",
 		targets: [{ selector: "input[type='checkbox']", states: ["hover", "focus", "click"] }],
 	},
 	{
 		name: "the first text input demo",
 		url: "/forms/text-inputs/",
-		container: ".docs-demo-preview",
+		container: ".docs-demo-body",
 		targets: [{ selector: "input", states: ["hover", "focus"] }],
 	},
 ];
@@ -313,7 +313,9 @@ for (const url of pagesWithDemos().sort()) {
 				// page, never in a still preview, which is inert: focus is state,
 				// not the look under comparison.
 				await alone.evaluate(() => /** @type {HTMLElement | null} */ (document.activeElement)?.blur());
-				const inDocs = await rendered(preview);
+				// The preview stands for the page's root and its one child for the
+				// body (scripts/lib/preview-scope.js): the snippet is that child's.
+				const inDocs = await rendered(preview.locator(":scope > .docs-demo-body"));
 				const pasted = await rendered(alone.locator("#root"));
 				const label = `${url} demo ${index + 1}`;
 				expectSame(pasted, inDocs, label);
@@ -391,7 +393,7 @@ test("no live example submits or pages without saying this site has no server", 
 			const full = path.join(dir, entry.name);
 			if (entry.isDirectory()) {
 				if (!/^(v\d|next$|lab$|pagefind$)/.test(entry.name)) walk(full);
-			} else if (entry.name === "index.html" && fs.readFileSync(full, "utf8").includes('class="docs-demo-preview">')) {
+			} else if (entry.name === "index.html" && fs.readFileSync(full, "utf8").includes('class="docs-demo-preview"')) {
 				urls.push(`/${path.relative(docsDist, path.dirname(full)).split(path.sep).join("/")}/`.replace("//", "/"));
 			}
 		}
@@ -425,4 +427,306 @@ test("no live example submits or pages without saying this site has no server", 
 	}
 	expect(operable, "live examples with a form or a query link").toBeGreaterThan(5);
 	expect(silent).toEqual([]);
+});
+
+// --- A preview's own preset and scheme ----------------------------------
+//
+// The explorer gives every preview a preset and a scheme of its own
+// (generated/preview/, docs/public/explorer.js). Each is held to pages that
+// load only Cirth and, for a preset, that preset's sheet, in that scheme,
+// while the site around the preview is in a different preset and in the
+// other scheme, so nothing the preview shows can be the site's.
+//
+//   - The look and box of every element, a dialog open in the top layer
+//     and its ::backdrop: against the distributed dist/cirth.min.css and
+//     dist/presets/<name>.min.css.
+//   - The value of every token the build declares, on every element of the
+//     example, on screen and on paper: against the same sheets compiled
+//     from src/ for this site (styles/generated/), because a custom
+//     property keeps the spelling of its stylesheet and the distributed
+//     one is minified.
+
+const presetNames = fs
+	.readdirSync(path.join(__dirname, "../dist/presets"))
+	.filter((name) => name.endsWith(".min.css"))
+	.map((name) => name.replace(/\.min\.css$/, ""))
+	.sort();
+const tokenNames = [...new Set([...distributed.matchAll(/(--cirth-[\w-]+)\s*:/g)].map(([, name]) => name))].sort();
+
+/**
+ * Every token on every element under `root`, one line per element.
+ * @param {import("@playwright/test").Locator} root
+ */
+const tokensUnder = (root) =>
+	root.evaluate(
+		(element, names) =>
+			[...element.querySelectorAll("*")].map((node) => {
+				const style = getComputedStyle(node);
+				return `${node.tagName.toLowerCase()} ${names.map((name) => `${name}: ${style.getPropertyValue(name).trim()}`).join("; ")}`;
+			}),
+		tokenNames,
+	);
+
+/**
+ * The tokens that differ, element by element, rather than two lists of
+ * thousands of lines.
+ * @param {string[]} actual
+ * @param {string[]} expected
+ */
+const tokenDifferences = (actual, expected) => {
+	if (actual.length !== expected.length) return [`${actual.length} elements, expected ${expected.length}`];
+	return actual.flatMap((line, index) => {
+		const mine = line.split("; ");
+		const theirs = expected[index].split("; ");
+		return mine.filter((entry, at) => entry !== theirs[at]).map((entry, at) => `element ${index + 1}: ${entry} (expected ${theirs[mine.indexOf(entry)] ?? at})`);
+	});
+};
+
+/**
+ * Every alpha at the 8 bits a minified sheet keeps: Lightning CSS writes
+ * 37.5% black as #00000060, which Firefox then reads as 0.376.
+ * @param {string} text
+ */
+const eightBitText = (text) =>
+	text.replace(/(rgba\([^)]*?,\s*|\/\s*)(\d*\.\d+)\)/g, (_, before, alpha) => `${before}${Math.round(Number(alpha) * 255)}/255)`);
+/** @param {Awaited<ReturnType<typeof rendered>>} nodes */
+const eightBit = (nodes) => nodes.map((node) => ({ ...node, look: eightBitText(node.look) }));
+
+/** @param {import("@playwright/test").Locator} dialog */
+const backdropOf = (dialog) =>
+	dialog.evaluate((element, names) => {
+		const style = getComputedStyle(element, "::backdrop");
+		return names.map((name) => `${name}=${style.getPropertyValue(name)}`).join("; ");
+	}, ["background-color", "backdrop-filter", "color-scheme"]);
+
+/** @type {{ name: string, url: string, has: string }[]} */
+const appearanceCases = [
+	{ name: "a field", url: "/forms/text-inputs/", has: "input:not([type=checkbox]):not([type=radio])" },
+	{ name: "a card", url: "/components/card/", has: "article" },
+	{ name: "a table", url: "/content/table/", has: "table" },
+	{ name: "a dialog", url: "/components/modal/", has: "dialog" },
+	{ name: "a popover", url: "/components/popover/", has: "[popover]" },
+];
+
+for (const local of ["default", ...presetNames]) {
+	for (const scheme of /** @type {const} */ (["light", "dark"])) {
+		// The site in another preset and the other scheme than the preview.
+		const site = local === "metro" ? "material" : "metro";
+		const siteScheme = scheme === "light" ? "dark" : "light";
+		test(`a preview in ${local}, ${scheme}, is that preset and scheme alone, under a site in ${site}, ${siteScheme}`, async ({ browser }) => {
+			test.setTimeout(180_000);
+			const context = await browser.newContext({ colorScheme: siteScheme, reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+			await context.addInitScript(
+				({ site, siteScheme }) => {
+					sessionStorage.setItem("cirth-preset", site);
+					localStorage.setItem("cirth-theme", siteScheme);
+				},
+				{ site, siteScheme },
+			);
+			const docs = await context.newPage();
+			const alone = await context.newPage();
+			const compiled = await context.newPage();
+			await alone.goto(`${origin}/404.html`, { waitUntil: "load" });
+			await compiled.goto(`${origin}/404.html`, { waitUntil: "load" });
+			const presetSheet = local === "default" ? "" : fs.readFileSync(path.join(__dirname, `../dist/presets/${local}.min.css`), "utf8");
+			const compiledSheets = [`${origin}/styles/generated/cirth-docs.css`, ...(local === "default" ? [] : [`${origin}/styles/generated/presets/${local}.css`])]
+				.map((href) => `<link rel="stylesheet" href="${href}">`)
+				.join("");
+
+			for (const entry of appearanceCases) {
+				await docs.goto(`${origin}${entry.url}`, { waitUntil: "networkidle" });
+				await expect(docs.locator("html")).toHaveAttribute("data-theme", siteScheme);
+				await expect(docs.locator("#cirth-preset-stylesheet"), "the site has its own preset").toHaveCount(1);
+				const figure = docs.locator(`figure.docs-demo:has(> .docs-demo-preview ${entry.has})`).first();
+				const preview = figure.locator(":scope > .docs-demo-preview");
+				await figure.getByRole("combobox", { name: "Preview preset" }).selectOption(local);
+				// A preset's sheet is fetched on the first choice: allow it time.
+				await expect(preview).toHaveAttribute("data-preview-preset", local, { timeout: 15_000 });
+				const dark = figure.getByRole("switch", { name: "Dark preview" });
+				if (scheme === "dark") await dark.check();
+				else await dark.uncheck();
+				await expect(preview).toHaveAttribute("data-theme", scheme);
+
+				const code = await figure.locator(":scope > .docs-demo-source code").evaluate((element) => element.textContent ?? "");
+				const width = await preview.evaluate((element) => {
+					const style = getComputedStyle(element);
+					return element.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+				});
+				const page = `<body><main><div id="root" style="inline-size: ${width}px">${code}</div></main></body></html>`;
+				await alone.setContent(`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8"><style>${distributed}</style><style>${presetSheet}</style></head>${page}`, { waitUntil: "load" });
+				await compiled.setContent(`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8">${compiledSheets}</head>${page}`, { waitUntil: "load" });
+				for (const each of [alone, compiled]) await each.evaluate(() => /** @type {HTMLElement | null} */ (document.activeElement)?.blur());
+				const label = `${entry.name} (${entry.url}) in ${local}, ${scheme}`;
+
+				const body = preview.locator(":scope > .docs-demo-body");
+				expect(tokenDifferences(await tokensUnder(body), await tokensUnder(compiled.locator("#root"))), `${label}: tokens`).toEqual([]);
+				expectSame(eightBit(await rendered(alone.locator("#root"))), eightBit(await rendered(body)), label);
+
+				if (entry.has === "dialog") {
+					const docsDialog = preview.locator("dialog").first();
+					const pastedDialog = alone.locator("#root dialog").first();
+					await docs.mouse.move(0, 0);
+					await alone.mouse.move(0, 0);
+					expect(await openModal(pastedDialog), `${label}: open dialog box`).toBe(await openModal(docsDialog));
+					expectSame(eightBit(await rendered(pastedDialog)), eightBit(await rendered(docsDialog)), `${label} (open)`);
+					expect(eightBitText(await backdropOf(docsDialog)), `${label}: backdrop`).toBe(eightBitText(await backdropOf(pastedDialog)));
+					await docsDialog.evaluate((element) => /** @type {HTMLDialogElement} */ (element).close());
+					await pastedDialog.evaluate((element) => /** @type {HTMLDialogElement} */ (element).close());
+				}
+
+				// An open popover is in the top layer, placed against the viewport:
+				// its look and its place there, not its place in the example.
+				if (entry.has === "[popover]") {
+					const docsPopover = preview.locator("[popover]").first();
+					const pastedPopover = alone.locator("#root [popover]").first();
+					const opened = (/** @type {import("@playwright/test").Locator} */ popover) =>
+						popover.evaluate((element, names) => {
+							/** @type {HTMLElement} */ (element).showPopover();
+							const style = getComputedStyle(element);
+							const box = element.getBoundingClientRect();
+							return {
+								look: names.map((name) => `${name}=${style.getPropertyValue(name)}`).join("; "),
+								box: [box.left, box.top, box.width, box.height].map(Math.round).join(","),
+							};
+						}, properties);
+					const [inDocs, pasted] = [await opened(docsPopover), await opened(pastedPopover)];
+					expect(eightBitText(inDocs.look), `${label}: open popover`).toBe(eightBitText(pasted.look));
+					expect(inDocs.box, `${label}: open popover's place`).toBe(pasted.box);
+					for (const popover of [docsPopover, pastedPopover]) await popover.evaluate((element) => /** @type {HTMLElement} */ (element).hidePopover());
+				}
+
+				// On paper, as the pasted page prints. The tools are not printed, so
+				// the example moves: the pointer, left on them, is moved off first.
+				await docs.mouse.move(0, 0);
+				for (const each of [docs, compiled]) await each.emulateMedia({ media: "print" });
+				expect(tokenDifferences(await tokensUnder(body), await tokensUnder(compiled.locator("#root"))), `${label}: tokens in print`).toEqual([]);
+				for (const each of [docs, compiled]) await each.emulateMedia({ media: "screen" });
+			}
+			await context.close();
+		});
+	}
+}
+
+/**
+ * Picks a preset and a scheme for the first preview holding `has`, and
+ * returns that preview's body.
+ * @param {import("@playwright/test").Page} page
+ * @param {string} has
+ * @param {string} preset
+ * @param {"light" | "dark"} scheme
+ */
+const showPreviewIn = async (page, has, preset, scheme) => {
+	const figure = page.locator(`figure.docs-demo:has(> .docs-demo-preview ${has})`).first();
+	const preview = figure.locator(":scope > .docs-demo-preview");
+	await figure.getByRole("combobox", { name: "Preview preset" }).selectOption(preset);
+	await expect(preview).toHaveAttribute("data-preview-preset", preset, { timeout: 15_000 });
+	const dark = figure.getByRole("switch", { name: "Dark preview" });
+	if (scheme === "dark") await dark.check();
+	else await dark.uncheck();
+	await expect(preview).toHaveAttribute("data-theme", scheme);
+	// With motion allowed, the example's colours move to the new values;
+	// measured once they are there.
+	// The example's transitions only: a spinner's animation never finishes,
+	// and Firefox leaves the transitions of the site's links inside a closed
+	// disclosure running.
+	await expect
+		.poll(() =>
+			page.evaluate(
+				() =>
+					document.getAnimations().filter((animation) => {
+						const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+						return animation instanceof CSSTransition && animation.playState === "running" && target?.closest(".docs-demo-preview");
+					}).length,
+			),
+		)
+		.toBe(0);
+	return { figure, body: preview.locator(":scope > .docs-demo-body") };
+};
+
+/**
+ * A page of Cirth alone: the docs' compiled sheets (for token spellings) or
+ * the distributed ones, with `html` in `#root`.
+ * @param {import("@playwright/test").Page} page
+ * @param {{ preset: string, scheme: "light" | "dark", html: string, width: number, distributedSheets: boolean }} options
+ */
+const aloneWith = async (page, { preset, scheme, html, width, distributedSheets }) => {
+	const head = distributedSheets
+		? `<style>${distributed}</style><style>${preset === "default" ? "" : fs.readFileSync(path.join(__dirname, `../dist/presets/${preset}.min.css`), "utf8")}</style>`
+		: [`${origin}/styles/generated/cirth-docs.css`, ...(preset === "default" ? [] : [`${origin}/styles/generated/presets/${preset}.css`])].map((href) => `<link rel="stylesheet" href="${href}">`).join("");
+	await page.setContent(`<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8">${head}</head><body><main><div id="root" style="inline-size: ${width}px">${html}</div></main></body></html>`, { waitUntil: "load" });
+	return page.locator("#root");
+};
+
+test("choosing one preset after another leaves nothing of the one before", async ({ browser }) => {
+	test.setTimeout(120_000);
+	const context = await browser.newContext({ colorScheme: "dark", reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+	await context.addInitScript(() => sessionStorage.setItem("cirth-preset", "metro"));
+	const docs = await context.newPage();
+	const alone = await context.newPage();
+	await alone.goto(`${origin}/404.html`, { waitUntil: "load" });
+	await docs.goto(`${origin}/components/card/`, { waitUntil: "networkidle" });
+	// Material overrides derived tokens; Plain restates five inputs and
+	// derives the rest, so whatever Material left behind would show.
+	for (const preset of ["material", "plain", "default", "material", "default"]) {
+		const { figure, body } = await showPreviewIn(docs, "article", preset, "light");
+		const html = await figure.locator(":scope > .docs-demo-source code").evaluate((element) => element.textContent ?? "");
+		const width = await body.evaluate((element) => element.clientWidth);
+		const root = await aloneWith(alone, { preset, scheme: "light", html, width, distributedSheets: false });
+		expect(tokenDifferences(await tokensUnder(body), await tokensUnder(root)), `after ${preset}`).toEqual([]);
+	}
+	await context.close();
+});
+
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+	test(`with increased contrast and motion allowed, every local preset matches its page (${scheme})`, async ({ browser }) => {
+		test.setTimeout(120_000);
+		const siteScheme = scheme === "light" ? "dark" : "light";
+		const context = await browser.newContext({ colorScheme: siteScheme, contrast: "more", reducedMotion: "no-preference", viewport: { width: 1280, height: 900 } });
+		await context.addInitScript((siteScheme) => {
+			sessionStorage.setItem("cirth-preset", "material");
+			localStorage.setItem("cirth-theme", siteScheme);
+		}, siteScheme);
+		const docs = await context.newPage();
+		const alone = await context.newPage();
+		const compiled = await context.newPage();
+		await alone.goto(`${origin}/404.html`, { waitUntil: "load" });
+		await compiled.goto(`${origin}/404.html`, { waitUntil: "load" });
+		for (const preset of ["default", ...presetNames]) {
+			await docs.goto(`${origin}/components/card/`, { waitUntil: "networkidle" });
+			const { figure, body } = await showPreviewIn(docs, "article", preset, scheme);
+			await docs.mouse.move(0, 0);
+			const html = await figure.locator(":scope > .docs-demo-source code").evaluate((element) => element.textContent ?? "");
+			const width = await body.evaluate((element) => element.clientWidth);
+			const tokens = await aloneWith(compiled, { preset, scheme, html, width, distributedSheets: false });
+			const looks = await aloneWith(alone, { preset, scheme, html, width, distributedSheets: true });
+			expect(tokenDifferences(await tokensUnder(body), await tokensUnder(tokens)), `${preset}: tokens`).toEqual([]);
+			expectSame(eightBit(await rendered(looks)), eightBit(await rendered(body)), `${preset}, ${scheme}, increased contrast`);
+		}
+		await context.close();
+	});
+}
+
+test("an element that forces a scheme inside a preview takes the preview's preset in that scheme", async ({ browser }) => {
+	test.setTimeout(120_000);
+	const context = await browser.newContext({ colorScheme: "light", reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+	await context.addInitScript(() => sessionStorage.setItem("cirth-preset", "metro"));
+	const docs = await context.newPage();
+	const compiled = await context.newPage();
+	await compiled.goto(`${origin}/404.html`, { waitUntil: "load" });
+	await docs.goto(`${origin}/content/button/`, { waitUntil: "networkidle" });
+	// Nested both ways, in a preset that overrides derived tokens on every
+	// element that forces a scheme (helpers/_selectors.scss, scheme-roots).
+	const nested = '<section data-theme="dark"><button type="button">Dark</button><p>Text <a href="#x">link</a></p><section data-theme="light"><button type="button" class="secondary">Light</button></section></section>';
+	for (const scheme of /** @type {const} */ (["light", "dark"])) {
+		const { body } = await showPreviewIn(docs, "button", "material", scheme);
+		await body.evaluate((element, html) => {
+			element.querySelector("[data-nested]")?.remove();
+			element.insertAdjacentHTML("beforeend", `<div data-nested>${html}</div>`);
+		}, nested);
+		const width = await body.evaluate((element) => element.clientWidth);
+		const html = await body.evaluate((element) => element.innerHTML);
+		const root = await aloneWith(compiled, { preset: "material", scheme, html, width, distributedSheets: false });
+		expect(tokenDifferences(await tokensUnder(body), await tokensUnder(root)), `preview ${scheme}`).toEqual([]);
+	}
+	await context.close();
 });

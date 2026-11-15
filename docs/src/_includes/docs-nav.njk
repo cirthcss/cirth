@@ -3,9 +3,12 @@
     that folds is a native <details>, opened in the markup where the page
     is, so it works without a script. -#}
 
-{#- A branch (Installation) is its own link plus a disclosure whose summary
+{#- A branch (Foundations) is its own link plus a disclosure whose summary
     is only the toggle: a link inside a summary would be two controls in
-    one. A branch's pages may be grouped in named categories. -#}
+    one. A branch's pages may be grouped in named categories. An index
+    (Framework guides) is one link: its pages are chosen on it, and on one
+    of them the link is the current section, aria-current="true", while
+    aria-current="page" stays with the page itself. -#}
 {%- macro navTree(sidebar, url) -%}
 {%- for group in sidebar %}
 {%- set groupOpen = group.items | hasActiveItem(url) %}
@@ -13,7 +16,9 @@
 	<summary>{{ group.text }}</summary>
 	<ul>
 		{%- for item in group.items %}
-			{%- if item.items %}
+			{%- if item.items and item.indexOnly %}
+			<li><a href="{{ item.link }}"{% if url == (item.link | withSlash) %} aria-current="page"{% elif [item] | hasActiveItem(url) %} aria-current="true"{% endif %}>{{ item.text }}</a></li>
+			{%- elif item.items %}
 			{%- set branchOpen = [item] | hasActiveItem(url) %}
 			<li class="docs-nav-branch">
 				<a href="{{ item.link }}"{% if url == (item.link | withSlash) %} aria-current="page"{% endif %}>{{ item.text }}</a>

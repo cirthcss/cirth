@@ -1,14 +1,17 @@
 ---
 layout: docs.njk
 description: Structure headings, paragraphs, lists, quotations, and inline meaning with semantic HTML and Cirth's type system.
+searchTerms: typography text headings paragraphs lists quotations
 ---
 
-# Typography
+# Text and headings
 
-HTML describes the structure and meaning of text. Cirth supplies its visual
-type scale, spacing, colors, and readable defaults. Choose an element for what
-the content means, not for the size or style that a browser happens to give
-it.
+Use HTML elements to mark headings, paragraphs, lists, quotations and the
+meaning of words in a sentence. Cirth gives these elements their sizes,
+spacing and colours without classes. Choose an element for what the content
+means, not for the size or style that a browser gives it. This page explains
+the elements; [Type system](/foundations/typography) lists the font
+families, sizes, roles and tokens.
 
 {% demo "typography" %}
 
@@ -44,10 +47,12 @@ font-size roles.
 
 ## Type roles
 
-Cirth sets type by role rather than by element. Each role differs from its
-neighbours in at least two of size, weight, ink and tracking, so a legend
-reads above the labels in its fieldset and a column head reads as data about
-its cells.
+Cirth sets type by role rather than by element. Each role differs from the
+roles next to it in at least two of these: size, weight, ink (text colour)
+and tracking (letter spacing). So a legend stands out from the labels in its
+fieldset, and a column heading stands apart from the cells below it. The
+table shows which elements take each role; [Type system](/foundations/typography)
+gives each role's tokens and values.
 
 | Role | Elements | Size | Weight | Ink |
 | --- | --- | --- | --- | --- |
@@ -64,9 +69,9 @@ Headings keep these sizes at every viewport width. A hero that needs a
 larger, fluid size uses `--cirth-display-font-size` and
 `--cirth-display-font-weight`, which no element takes by default.
 
-Tracking follows size through one relation, `--cirth-tracking-optical`: none
-at the body size, slightly positive below it and slightly negative above it.
-Set it to `0` to turn the correction off.
+Tracking changes with the size through one token, `--cirth-tracking-optical`:
+none at the body size, slightly wider below it and slightly tighter above
+it. Set the token to `0` to turn this correction off.
 
 ## Heading groups
 

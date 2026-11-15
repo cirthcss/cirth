@@ -5,11 +5,12 @@ description: Task-based patterns for server-rendered applications built with Cir
 
 # Patterns
 
-Components answer "how does this element look"; patterns answer "what
-should happen when someone does this". Each page starts from a task an
-application performs, shows the complete markup the server returns at
-each step, and says which part the browser handles, which part Cirth
-draws and which part is your application's.
+Use a pattern page when your application handles a task, such as showing
+form errors or filtering a table. Component pages say how an element looks; pattern pages
+say what should happen when someone does something. Each page starts from
+the task, shows the complete markup that the server returns at each step,
+and says what the browser does, what Cirth draws and what your application
+does.
 
 | Task | Page |
 | --- | --- |
@@ -25,14 +26,14 @@ draws and which part is your application's.
   and full page responses: `GET` for anything that only reads, `POST` for
   anything that changes data, a redirect after a successful `POST`. That
   path needs no JavaScript and is the one to build first.
-- **Enhancements are optional and named.** Where JavaScript or
-  [htmx](/installation/htmx) improves a step, the page says what changes
-  and what stays the server's job. Cirth ships no JavaScript and none of
-  these patterns requires it.
+- **Enhancements are optional, and each page names them.** Where JavaScript
+  or [htmx](/installation/htmx) improves a step, the page says what changes
+  and what the server still does. Cirth includes no JavaScript, and none of
+  these patterns needs it.
 - **Examples are real markup, not a backend.** The previews use only
-  Cirth's public classes. A preview captioned with a request is the page as
-  a server would return it, shown but not operable: this site has no
-  server to answer it. HTTP exchanges are written out so you can map them
+  Cirth's public classes. A preview with a request as its caption shows the
+  page as a server would return it; you cannot operate it, because this
+  site has no server to answer. HTTP exchanges are written out so you can map them
   to your framework. Links to your application's own pages are written
   `href="#"`, and form actions name an example route.
 
@@ -44,5 +45,6 @@ draws and which part is your application's.
 | Cirth | How the result looks: fields and their invalid state, notices, badges, tables, dialogs, spacing |
 | Your application | Validating and saving data, choosing the status code, rendering the right state, messages people can act on, where focus goes after a reload |
 
-[Recipes](/recipes/) is the catalogue of copyable pieces; these pages show
-when to combine them and what must happen before and after.
+[Recipes](/recipes/) lists compositions that you can copy; each one says
+whether it needs your application's code. These pages show when to combine
+them and what must happen before and after.

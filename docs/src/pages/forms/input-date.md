@@ -5,8 +5,9 @@ description: Use native date, time, month, week and local date-time inputs with 
 
 # Date and time inputs
 
-Date and time input types ask the browser for a platform picker while keeping a
-machine-readable form value.
+Use the date and time input types when a person enters a date or a time.
+The browser shows its own picker, and the form submits the value in a
+standard format.
 
 {% demo "input-date" %}
 
@@ -27,17 +28,18 @@ For a date range, give both fields explicit labels such as "Start date" and
 
 ## Behaviour
 
-The browser owns the editable date segments and the picker. Picker availability
-and presentation vary by type, browser and operating system.
+The browser provides the editable parts of the date and the picker. Whether
+there is a picker, and how it looks, depends on the type, the browser and
+the operating system.
 
-Cirth adds the shared field appearance and a calendar or clock icon. In engines
-with an exposed picker indicator, the native clickable indicator remains over
-the Cirth icon. Cirth also normalises internal spacing and alignment, supports
+Cirth gives the field the appearance of other fields and adds a calendar or
+clock icon. In browsers that show their own picker button, that button stays
+clickable over the Cirth icon. Cirth also normalises internal spacing and alignment, supports
 right-to-left text, and allows the field to shrink inside flex layouts.
 
-Date and time types can receive valid or invalid border colours, but Cirth does
-not add its usual validation background icon because the picker icon already
-occupies that space.
+Date and time fields can take the valid or invalid border colours, but Cirth
+does not add its usual validation icon, because the picker icon is already
+in that place.
 
 ## Accessibility
 

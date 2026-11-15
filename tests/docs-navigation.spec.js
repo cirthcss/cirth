@@ -11,11 +11,12 @@ const {
 const frameworks = require("../docs/src/_data/frameworks.js");
 const nav = require("../docs/src/_data/nav.js");
 
-// The documentation's indexes: the sidebar tree with Framework guides as a
-// branch holding its guides, the breadcrumb above a guide, the pager that
-// follows the reading order rather than the tree, the two rails that stay
-// beside the page and never reach the footer, and the outline that folds a
-// long page's subsections under their sections.
+// The documentation's indexes: the overview a reader enters by, the sidebar
+// tree with Framework guides as one link and Foundations as a branch, the
+// section the page belongs to, the breadcrumb above a nested page, the
+// pager that stays inside a group, the two rails that stay beside the page
+// and never reach the footer, and the outline that folds a long page's
+// subsections under their sections.
 
 assertDocsBuilt("docs-navigation.spec");
 
@@ -41,7 +42,7 @@ const sidebarGroups = (/** @type {import("@playwright/test").Page} */ page) =>
 		})),
 	);
 
-test("the guides are pages of Framework guides, not Installation", async ({
+test("Framework guides is one link; its guides are chosen on it and placed by the breadcrumb", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 1440, height: 1000 });
@@ -51,67 +52,47 @@ test("the guides are pages of Framework guides, not Installation", async ({
 	// arrives open.
 	const groups = await sidebarGroups(page);
 	expect(groups.map((group) => group.name)).toEqual(nav.sidebar.map((group) => group.text));
-	expect(groups.map((group) => group.name)).not.toContain("Frameworks");
-	expect(groups.filter((group) => group.open).map((group) => group.name)).toEqual(["Content"]);
+	expect(groups.filter((group) => group.open).map((group) => group.name)).toEqual(["Text and data"]);
 
-	// Framework guides is a branch: its own link, and a toggle beside it that
-	// folds its guides. The link is never inside the summary.
-	const branch = page.locator(".docs-sidebar .docs-nav-branch");
-	await expect(branch).toHaveCount(1);
-	await expect(branch.locator(":scope > a")).toHaveAttribute("href", "/framework-guides");
-	await expect(branch.locator("summary a")).toHaveCount(0);
-	const guides = await branch
-		.locator(":scope > details li a")
-		.evaluateAll((links) => links.map((link) => [link.textContent?.trim(), link.getAttribute("href")]));
-	expect(guides).toEqual(frameworks.guides.map((guide) => [guide.name, guide.link]));
-	for (const name of ["Laravel", "Django", "Phoenix", "WordPress", "Yew", "Vite", "Rails", "Blazor", "Hugo"]) {
-		expect(guides.map(([text]) => text), `${name} is a guide`).toContain(name);
+	// No tree of stacks: Framework guides is one link, the only branch is
+	// Foundations, and no guide is listed in the index.
+	const guidesLink = page.locator('.docs-sidebar a[href="/framework-guides"]');
+	await expect(guidesLink).toHaveCount(1);
+	await expect(page.locator(".docs-sidebar .docs-nav-branch")).toHaveCount(1);
+	await expect(page.locator(".docs-sidebar .docs-nav-branch > a")).toHaveAttribute("href", "/foundations/");
+	for (const guide of frameworks.guides) {
+		await expect(page.locator(`.docs-sidebar a[href="${guide.link}"]`), guide.name).toHaveCount(0);
+	}
+	// The index lists every guide, by category, so none is lost.
+	await page.goto(`${origin}/framework-guides/`, { waitUntil: "networkidle" });
+	for (const guide of frameworks.guides) {
+		await expect(page.locator(`.docs-content a[href="${guide.link}"]`).first(), guide.name).toBeAttached();
 	}
 
-	// Inside the branch, one disclosure per category, each with a visible
-	// name, in the data's order, all closed on a page that is not a guide.
-	const categories = branch.locator(".docs-nav-category > details");
-	await expect(categories.locator(":scope > summary")).toHaveText(
-		frameworks.groups.map((/** @type {{ text: string }} */ group) => group.text),
-	);
-	for (const open of await categories.evaluateAll((items) => items.map((item) => /** @type {HTMLDetailsElement} */ (item).open))) {
-		expect(open).toBe(false);
-	}
-
-	// On a guide, its group and the branch arrive open, the guide is the
-	// current page, and the reader sees it without scrolling the rail.
+	// On a guide, Start arrives open and Framework guides is the current
+	// section, "true", not the page.
 	await page.goto(`${origin}/installation/django/`, { waitUntil: "networkidle" });
-	expect((await sidebarGroups(page)).filter((group) => group.open).map((group) => group.name)).toEqual([
-		"Start",
-	]);
-	await expect(page.locator(".docs-sidebar .docs-nav-branch > details")).toHaveAttribute("open", "");
-	const current = page.locator('.docs-sidebar a[aria-current="page"]');
-	await expect(current).toHaveText("Django");
-	await expect(current).toBeInViewport();
-	// Only Django's category is open, and it is a disclosure the keyboard
-	// can fold like any other.
-	const openCategories = await page
-		.locator(".docs-sidebar .docs-nav-category > details")
-		.evaluateAll((items) =>
-			items.filter((item) => /** @type {HTMLDetailsElement} */ (item).open).map((item) => item.querySelector("summary")?.textContent?.trim()),
-		);
-	expect(openCategories).toEqual(["Server-rendered apps"]);
-	// The category lists its guides directly: no language headings, no
-	// level between the category and its pages.
-	const server = page.locator(".docs-sidebar .docs-nav-category > details[open]");
-	const serverGroup = /** @type {{ guides: unknown[] }} */ (frameworks.groups.find((/** @type {{ id: string }} */ group) => group.id === "server"));
-	await expect(server.locator(":scope > ul > li")).toHaveCount(serverGroup.guides.length);
-	await expect(server.locator(":scope > ul > li > a")).toHaveCount(await server.locator(":scope > ul > li").count());
-	await expect(server.locator("ul ul, span")).toHaveCount(0);
+	expect((await sidebarGroups(page)).filter((group) => group.open).map((group) => group.name)).toEqual(["Start"]);
+	await expect(guidesLink).toHaveAttribute("aria-current", "true");
+	await expect(page.locator('.docs-sidebar a[aria-current="page"]')).toHaveCount(0);
+	await expect(guidesLink).toBeInViewport();
+	await page.goto(`${origin}/framework-guides/`, { waitUntil: "networkidle" });
+	await expect(guidesLink).toHaveAttribute("aria-current", "page");
 
-	// The toggle is a real disclosure the keyboard operates.
-	const toggle = page.locator(".docs-sidebar .docs-nav-branch > details > summary");
-	await expect(toggle).toHaveAccessibleName("Framework guides pages");
+	// Foundations is a branch read in order: its own link, and a toggle
+	// beside it that folds its pages. The link is never inside the summary.
+	await page.goto(`${origin}/foundations/borders/`, { waitUntil: "networkidle" });
+	const branch = page.locator(".docs-sidebar .docs-nav-branch");
+	await expect(branch.locator("summary a")).toHaveCount(0);
+	await expect(branch.locator(":scope > details")).toHaveAttribute("open", "");
+	await expect(page.locator('.docs-sidebar a[aria-current="page"]')).toHaveText("Borders and radii");
+	const toggle = branch.locator(":scope > details > summary");
+	await expect(toggle).toHaveAccessibleName("Foundations pages");
 	await toggle.focus();
 	await page.keyboard.press("Enter");
-	await expect(page.locator(".docs-sidebar .docs-nav-branch > details")).not.toHaveAttribute("open", "");
+	await expect(branch.locator(":scope > details")).not.toHaveAttribute("open", "");
 	await page.keyboard.press("Enter");
-	await expect(page.locator(".docs-sidebar .docs-nav-branch > details")).toHaveAttribute("open", "");
+	await expect(branch.locator(":scope > details")).toHaveAttribute("open", "");
 });
 
 test("the compact menu is the sidebar's tree", async ({ page }) => {
@@ -119,11 +100,11 @@ test("the compact menu is the sidebar's tree", async ({ page }) => {
 	await page.goto(`${origin}/installation/laravel/`, { waitUntil: "networkidle" });
 
 	const read = (/** @type {string} */ root) =>
-		page.locator(`${root} a`).evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+		page.locator(`${root} a`).evaluateAll((links) => links.map((link) => [link.getAttribute("href"), link.getAttribute("aria-current")]));
 	expect(await read(".docs-mobile-nav nav")).toEqual(await read(".docs-sidebar nav"));
 	await page.locator(".docs-mobile-nav > summary").click();
-	await expect(page.locator('.docs-mobile-nav a[aria-current="page"]')).toHaveText("Laravel");
-	await expect(page.locator('.docs-mobile-nav a[aria-current="page"]')).toBeVisible();
+	await expect(page.locator('.docs-mobile-nav a[aria-current="true"]')).toHaveText("Framework guides");
+	await expect(page.locator('.docs-mobile-nav a[aria-current="true"]')).toBeVisible();
 });
 
 test("every guide names Framework guides and its category above its title", async ({ page }) => {
@@ -166,21 +147,58 @@ const groupPages = (page, name) =>
 		.locator(":scope > ul > li > a")
 		.evaluateAll((links) => links.map((link) => [link.textContent?.trim(), link.getAttribute("href")]));
 
-test("Start separates adoption, compatibility, installation, package and guides", async ({ page }) => {
+test("the index runs from starting to the reference, the visual system and the project", async ({ page }) => {
 	await page.goto(`${origin}/why-cirth/`, { waitUntil: "networkidle" });
 	const groups = await sidebarGroups(page);
-	expect(groups[0].name).toBe("Start");
-	expect(groups.map((group) => group.name)).not.toContain("Introduction");
+	expect(groups.map((group) => group.name)).toEqual([
+		"Start",
+		"Text and data",
+		"Forms",
+		"Components",
+		"Layout and composition",
+		"Utilities",
+		"Patterns",
+		"Design and customization",
+		"Guides",
+		"Project",
+	]);
 	expect(await groupPages(page, "Start")).toEqual([
+		["Overview", "/docs/"],
+		["Reference", "/reference/"],
+		["Installation", "/installation"],
 		["Why Cirth", "/why-cirth"],
 		["Compatibility", "/compatibility"],
-		["Installation", "/installation"],
 		["Package and builds", "/package"],
 		["Framework guides", "/framework-guides"],
 	]);
-	// Foundations shows the system before Customization changes it.
-	expect(groups[1].name).toBe("Foundations");
-	expect(groups[2].name).toBe("Customization");
+	// Labels a reader searches for, each at its old address.
+	const text = await groupPages(page, "Text and data");
+	expect(text[0]).toEqual(["Text and headings", "/content/typography"]);
+	expect(text.at(-1)).toEqual(["Breaks and hidden content", "/content/misc"]);
+	const components = await groupPages(page, "Components");
+	for (const entry of [["Dialog", "/components/modal"], ["Navigation", "/components/nav"], ["Notices", "/components/notice"]]) {
+		expect(components).toContainEqual(entry);
+	}
+	expect(components.map(([, link]) => link)).not.toContain("/components/group");
+	expect(await groupPages(page, "Layout and composition")).toEqual([
+		["Document", "/layout/document"],
+		["Landmarks", "/layout/landmarks"],
+		["Container", "/layout/container"],
+		["Section", "/layout/section"],
+		["Grid", "/layout/grid"],
+		["Row", "/layout/row"],
+		["Actions", "/layout/actions"],
+		["Group", "/components/group"],
+		["Toolbar", "/layout/toolbar"],
+		["Overflow auto", "/layout/overflow-auto"],
+	]);
+	expect(await groupPages(page, "Design and customization")).toEqual([
+		["Customization", "/customization"],
+		["Foundations", "/foundations/"],
+		["Token reference", "/tokens"],
+		["Colour schemes and themes", "/themes"],
+		["Presets", "/presets"],
+	]);
 	// Upgrading is about the project's releases, not about starting: it
 	// leads the Project group, at the same address.
 	expect(await groupPages(page, "Project")).toEqual([
@@ -194,26 +212,63 @@ test("Start separates adoption, compatibility, installation, package and guides"
 	const upgrading = await page.request.get(`${origin}/upgrading/`);
 	expect(upgrading.status()).toBe(200);
 	expect(await upgrading.text()).not.toMatch(/http-equiv="refresh"/);
+	// Each page is titled as the index names it.
+	for (const [url, title] of [
+		["/components/modal/", "Dialog"],
+		["/components/nav/", "Navigation"],
+		["/components/notice/", "Notices"],
+		["/content/typography/", "Text and headings"],
+		["/foundations/typography/", "Type system"],
+		["/content/misc/", "Breaks and hidden content"],
+		["/themes/", "Colour schemes and themes"],
+	]) {
+		await page.goto(`${origin}${url}`, { waitUntil: "domcontentloaded" });
+		await expect(page.locator(".docs-content > h1"), url).toHaveText(title);
+	}
 });
 
-test("Docs opens the documentation where it begins; Get started installs", async ({ page }) => {
+test("Docs opens the overview and marks the section; Get started installs; Examples stays", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 1000 });
 	await page.goto(`${origin}/`, { waitUntil: "networkidle" });
-	const docs = page.locator('.docs-header nav[aria-label="main navigation"] a', { hasText: /^Docs$/ });
-	await expect(docs).toHaveAttribute("href", "/why-cirth");
+	const main = page.locator('.docs-header nav[aria-label="main navigation"]');
+	const docs = main.locator("a", { hasText: /^Docs$/ });
+	await expect(docs).toHaveAttribute("href", "/docs/");
+	await expect(main.locator(".docs-nav-item a")).toHaveText(["Docs", "Recipes", "Examples", /^Source/]);
 	// The drawer on a narrow screen lists the same link.
-	await expect(page.locator('[data-docs-menu-drawer] a', { hasText: /^Docs$/ })).toHaveAttribute("href", "/why-cirth");
-	// Every "Get started" on the home page and in the footer installs.
+	await expect(page.locator('[data-docs-menu-drawer] a', { hasText: /^Docs$/ })).toHaveAttribute("href", "/docs/");
+	// The logo goes home; every "Get started" on the home page and in the
+	// footer installs; the footer also offers the overview.
+	await expect(page.locator(".docs-header a.docs-brand")).toHaveAttribute("href", "/");
 	const starts = page.locator("a", { hasText: /^Get started$/ });
 	expect(await starts.count()).toBeGreaterThanOrEqual(3);
 	for (const href of await starts.evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
 		expect(href).toBe("/installation");
 	}
-	// It is current on the page it opens, and on no other.
-	await page.goto(`${origin}/why-cirth/`, { waitUntil: "domcontentloaded" });
+	await expect(page.locator(".docs-footer a", { hasText: /^Documentation overview$/ })).toHaveAttribute("href", "/docs/");
+	// /get-started/ still forwards to Installation.
+	expect(await (await page.request.get(`${origin}/get-started/`)).text()).toContain('<link rel="canonical" href="/installation/"');
+
+	// "page" where it opens the page, "true" on the rest of its section,
+	// nothing elsewhere.
+	await page.goto(`${origin}/docs/`, { waitUntil: "domcontentloaded" });
 	await expect(docs).toHaveAttribute("aria-current", "page");
-	await page.goto(`${origin}/installation/`, { waitUntil: "domcontentloaded" });
-	await expect(docs).not.toHaveAttribute("aria-current", "page");
+	for (const url of ["/installation/", "/why-cirth/", "/installation/django/", "/foundations/borders/", "/upgrading/"]) {
+		await page.goto(`${origin}${url}`, { waitUntil: "domcontentloaded" });
+		await expect(docs, url).toHaveAttribute("aria-current", "true");
+	}
+	const recipes = main.locator("a", { hasText: /^Recipes$/ });
+	await page.goto(`${origin}/recipes/faq/`, { waitUntil: "domcontentloaded" });
+	await expect(recipes).toHaveAttribute("aria-current", "true");
+	await expect(docs).not.toHaveAttribute("aria-current", /.*/);
+	await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
+	await expect(docs).not.toHaveAttribute("aria-current", /.*/);
+
+	// Examples keeps its place and its page: the application in preparation.
+	const examples = main.locator("a", { hasText: /^Examples$/ });
+	await expect(examples).toHaveAttribute("href", "/examples");
+	await page.goto(`${origin}/examples/`, { waitUntil: "domcontentloaded" });
+	await expect(examples).toHaveAttribute("aria-current", "page");
+	await expect(page.locator("main")).toContainText("Coming soon");
 });
 
 /**
@@ -230,33 +285,32 @@ const pagerOf = (page) =>
 		})),
 	);
 
-test("the pager follows the reading order, and names where it leads", async ({ page }) => {
+test("the pager stays inside a group, and names where it leads", async ({ page }) => {
 	const expected = {
-		"/why-cirth/": [
-			{ rel: "next", href: "/compatibility", label: "Next · Start →", title: "Compatibility" },
-		],
-		"/compatibility/": [
-			{ rel: "prev", href: "/why-cirth", label: "← Previous · Start", title: "Why Cirth" },
-			{ rel: "next", href: "/installation", label: "Next · Start →", title: "Installation" },
-		],
 		"/installation/": [
-			{ rel: "prev", href: "/compatibility", label: "← Previous · Start", title: "Compatibility" },
-			{ rel: "next", href: "/package", label: "Next · Start →", title: "Package and builds" },
+			{ rel: "next", href: "/why-cirth", label: "Next · Start →", title: "Why Cirth" },
 		],
-		"/package/": [
+		"/why-cirth/": [
 			{ rel: "prev", href: "/installation", label: "← Previous · Start", title: "Installation" },
-			{ rel: "next", href: "/framework-guides", label: "Next · Start →", title: "Framework guides" },
+			{ rel: "next", href: "/compatibility", label: "Next · Start →", title: "Compatibility" },
 		],
 		"/framework-guides/": [
 			{ rel: "prev", href: "/package", label: "← Previous · Start", title: "Package and builds" },
-			{ rel: "next", href: "/foundations/", label: "Next · Foundations →", title: "Overview" },
+		],
+		"/content/typography/": [
+			{ rel: "next", href: "/content/link", label: "Next · Text and data →", title: "Link" },
+		],
+		"/content/misc/": [
+			{ rel: "prev", href: "/content/embedded", label: "← Previous · Text and data", title: "Embedded content" },
 		],
 		"/customization/": [
-			{ rel: "prev", href: "/foundations/depth-and-motion", label: "← Previous · Foundations", title: "Depth and motion" },
-			{ rel: "next", href: "/tokens", label: "Next · Customization →", title: "Token reference" },
+			{ rel: "next", href: "/foundations/", label: "Next · Design and customization →", title: "Foundations" },
+		],
+		"/foundations/depth-and-motion/": [
+			{ rel: "prev", href: "/foundations/borders", label: "← Previous · Design and customization", title: "Borders and radii" },
+			{ rel: "next", href: "/tokens", label: "Next · Design and customization →", title: "Token reference" },
 		],
 		"/upgrading/": [
-			{ rel: "prev", href: "/utilities/print", label: "← Previous · Utilities", title: "Print" },
 			{ rel: "next", href: "/about", label: "Next · Project →", title: "About" },
 		],
 	};
@@ -264,22 +318,28 @@ test("the pager follows the reading order, and names where it leads", async ({ p
 		await page.goto(`${origin}${url}`, { waitUntil: "domcontentloaded" });
 		expect(await pagerOf(page), url).toEqual(links);
 	}
+	// The overview and the reference index offer their destinations, not a
+	// chain through the site.
+	for (const url of ["/docs/", "/reference/"]) {
+		await page.goto(`${origin}${url}`, { waitUntil: "domcontentloaded" });
+		await expect(page.locator(".docs-prev-next"), url).toHaveCount(0);
+	}
 });
 
-test("every guide steps back to Framework guides and on to Foundations", async ({ page }) => {
+test("every guide steps back to Framework guides and on to the reference", async ({ page }) => {
 	expect(frameworks.guides).toHaveLength(frameworks.count);
 	for (const { link, name } of frameworks.guides) {
 		await page.goto(`${origin}${link}/`, { waitUntil: "domcontentloaded" });
 		expect(await pagerOf(page), name).toEqual([
 			{ rel: "prev", href: "/framework-guides", label: "← Previous · Start", title: "Framework guides" },
-			{ rel: "next", href: "/foundations/", label: "Next · Foundations →", title: "Overview" },
+			{ rel: "next", href: "/reference/", label: "Next · Start →", title: "Reference" },
 		]);
 		// The breadcrumb: Framework guides, the guide's category, the guide.
 		await expect(page.locator(".docs-breadcrumb li")).toHaveText(["Framework guides", /\S/, name]);
 	}
 });
 
-test("no page's pager leads to a guide, a category or a page that is not there", async ({
+test("no page's pager leaves its group, leads to a guide or a category, or to a page that is not there", async ({
 	page,
 	browserName,
 }) => {
@@ -288,13 +348,16 @@ test("no page's pager leads to a guide, a category or a page that is not there",
 	const guideLinks = new Set(frameworks.guides.map((guide) => guide.link));
 	const readingLinks = nav.readingOrder.map((entry) => entry.link);
 	expect(readingLinks.filter((link) => guideLinks.has(link))).toEqual([]);
-	// Every page the sidebar lists is in the reading order or a guide, and
-	// nothing else is.
+	// Every page the sidebar lists is in the reading order, a guide, the
+	// overview or the reference index, and nothing else is.
 	const listed = nav.sidebar.flatMap((group) =>
-		group.items.flatMap((item) => [item.link, ...(item.items ?? []).flatMap((child) => (child.items ?? [child]).map((entry) => entry.link))]),
+		group.items.flatMap((item) => [item.link, ...(item.items ?? []).flatMap((child) => ("items" in child ? child.items : [child]).map((entry) => entry.link))]),
 	);
-	expect([...readingLinks, ...guideLinks].sort()).toEqual([...listed].sort());
+	expect([...readingLinks, ...guideLinks, "/docs/", "/reference/"].sort()).toEqual([...listed].sort());
+	expect(nav.pager["/docs/"]).toBeUndefined();
+	expect(nav.pager["/reference/"]).toBeUndefined();
 
+	const groupOf = new Map(nav.readingOrder.map((entry) => [entry.link, entry.group]));
 	const routes = new Set();
 	for (const url of Object.keys(nav.pager)) {
 		const response = await page.request.get(`${origin}${url}`);
@@ -308,14 +371,13 @@ test("no page's pager leads to a guide, a category or a page that is not there",
 			...(prev ? [{ href: prev.link, rel: "prev" }] : []),
 			...(next ? [{ href: next.link, rel: "next" }] : []),
 		]);
-		for (const { href } of links) {
-			expect(guideLinks.has(href), `${url} leads to the guide ${href}`).toBe(false);
-			expect(readingLinks, `${url} leads to ${href}, which is not a page of the reading order`).toContain(href);
+		const own = groupOf.get(url.replace(/\/$/, "")) ?? groupOf.get(url);
+		for (const entry of [prev, next].filter(Boolean)) {
+			const { link, group } = /** @type {{ link: string, group: string }} */ (entry);
+			expect(guideLinks.has(link), `${url} leads to the guide ${link}`).toBe(false);
+			if (own) expect(group, `${url} leads out of its group to ${link}`).toBe(own);
 		}
 	}
-	// The ends of the chain, and nothing past them.
-	expect(nav.pager["/why-cirth/"].prev).toBeUndefined();
-	expect(nav.pager[`${readingLinks.at(-1)}/`].next).toBeUndefined();
 	// A category heading (Build tools) has no route and is never a link.
 	for (const group of frameworks.groups) {
 		expect(Object.values(nav.pager).flatMap(({ prev, next }) => [prev?.text, next?.text])).not.toContain(group.text);
@@ -341,7 +403,7 @@ test("the pages that moved still forward, and carry no pager", async ({ page }) 
 // plugin rewrites, so under /next/ they stay inside /next/. Built for real,
 // into a directory of its own: the build cleans and indexes only the output
 // it is given, so docs/dist, which the other specs are reading, is untouched.
-test("under /next/, the pager and Docs stay inside the preview", async ({ browserName }) => {
+test("under /next/, the pager, Docs and the overview stay inside the preview", async ({ browserName }) => {
 	test.skip(browserName !== "chromium", "a build, not a rendering");
 	test.setTimeout(120_000);
 	const root = path.join(__dirname, "..");
@@ -358,18 +420,26 @@ test("under /next/, the pager and Docs stay inside the preview", async ({ browse
 			[.../<nav class="docs-prev-next"[\s\S]*?<\/nav>/.exec(read(url))?.[0].matchAll(/href="([^"]+)" rel="(prev|next)"/g) ?? []].map(
 				([, href, rel]) => `${rel} ${href}`,
 			);
-		expect(pager("why-cirth")).toEqual(["next /cirth/next/compatibility"]);
-		expect(pager("compatibility")).toEqual(["prev /cirth/next/why-cirth", "next /cirth/next/installation"]);
-		expect(pager("installation")).toEqual(["prev /cirth/next/compatibility", "next /cirth/next/package"]);
-		expect(pager("package")).toEqual(["prev /cirth/next/installation", "next /cirth/next/framework-guides"]);
-		expect(pager("framework-guides")).toEqual(["prev /cirth/next/package", "next /cirth/next/foundations/"]);
+		expect(pager("installation")).toEqual(["next /cirth/next/why-cirth"]);
+		expect(pager("why-cirth")).toEqual(["prev /cirth/next/installation", "next /cirth/next/compatibility"]);
+		expect(pager("framework-guides")).toEqual(["prev /cirth/next/package"]);
+		expect(pager("foundations/borders")).toEqual(["prev /cirth/next/foundations/spacing", "next /cirth/next/foundations/depth-and-motion"]);
+		expect(pager("docs")).toEqual([]);
+		expect(pager("reference")).toEqual([]);
 		for (const index of [0, Math.floor(frameworks.guides.length / 2), frameworks.guides.length - 1]) {
 			const guide = frameworks.guides[index];
 			const slug = guide.link.replace(/^\//, "");
-			expect(pager(slug), guide.name).toEqual(["prev /cirth/next/framework-guides", "next /cirth/next/foundations/"]);
+			expect(pager(slug), guide.name).toEqual(["prev /cirth/next/framework-guides", "next /cirth/next/reference/"]);
 			expect(read(slug), guide.name).toMatch(/class="docs-breadcrumb"[\s\S]*?href="\/cirth\/next\/framework-guides\/"/);
 		}
-		expect(read("installation")).toMatch(/<a href="\/cirth\/next\/why-cirth"[^>]*>Docs<\/a>/);
+		expect(read("installation")).toMatch(/<a href="\/cirth\/next\/docs\/"[^>]*>Docs<\/a>/);
+		// The overview's destinations stay inside the preview too.
+		const overview = read("docs");
+		for (const href of ["/cirth/next/installation", "/cirth/next/reference/", "/cirth/next/foundations/", "/cirth/next/customization", "/cirth/next/patterns/", "/cirth/next/recipes"]) {
+			expect(overview).toContain(`href="${href}"`);
+		}
+		// So do the reference index's links.
+		expect(read("reference")).toContain('href="/cirth/next/content/typography"');
 		// The copies on the home page load their stylesheets from inside the
 		// preview too.
 		expect(read("")).toContain('href="/cirth/next/styles/generated/cirth-lab-scoped.css"');
@@ -700,8 +770,20 @@ test("Installation is a linear quickstart, with guides kept separate", async ({ 
 	await expect(content.locator("pre", { hasText: "cdn.jsdelivr.net" })).toHaveCount(1);
 	// The catalogue is a separate page, linked with its data-driven count.
 	await expect(content.locator(".docs-guide-grid")).toHaveCount(0);
-	await expect(content.locator('a[href="/framework-guides"]')).toHaveCount(2);
+	await expect(content.locator('a[href="/framework-guides"]')).toHaveCount(3);
 	await expect(content).toContainText(`${frameworks.count} build tools`);
+	// Four steps, then the explanations: nothing after them is needed to
+	// finish installing.
+	await expect(content.locator(":scope > h3").first()).toHaveText(/^1\. Load the stylesheet/);
+	expect(
+		await content.evaluate((element) => {
+			const children = [...element.children];
+			const from = children.findIndex((child) => child.id === "quickstart");
+			const to = children.findIndex((child) => child.id === "prerequisites");
+			// The heading's text, without the anchor link markdown-it-anchor adds.
+			return children.slice(from, to).filter((child) => child.tagName === "H3").map((child) => child.firstChild?.textContent?.trim());
+		}),
+	).toEqual(["1. Load the stylesheet", "2. Save a page", "3. Check the result", "4. Continue"]);
 	// Terms required by a beginner are introduced in the quickstart.
 	await expect(content).toContainText("A package manager");
 	await expect(content).toContainText("The head is the part of an HTML document");
@@ -740,7 +822,8 @@ test("Compatibility owns environment limits without repeating package delivery",
 	await expect(content).toContainText("light-dark()");
 	await expect(content.locator("table", { hasText: "Package import" })).toHaveCount(0);
 	await expect(content.locator("pre", { hasText: "cdn.jsdelivr.net" })).toHaveCount(0);
-	await expect(content.locator('a[href="/package"]')).toHaveCount(2);
+	// In the page's own text; the pager leads on to Package and builds too.
+	await expect(content.locator('a[href="/package"]:not(.docs-prev-next a)')).toHaveCount(2);
 	await expect(content.locator('a[href="/delivery"]')).toHaveCount(1);
 });
 
@@ -753,12 +836,13 @@ test("an index group's rail and its current stroke sit on the title's text", asy
 	const measure = (root) =>
 		page.evaluate((root) => {
 			const rtl = getComputedStyle(document.documentElement).direction === "rtl";
-			const group = /** @type {HTMLElement} */ ([...document.querySelectorAll(`${root} .docs-nav-group[open]`)].find((element) => element.querySelector('a[aria-current="page"]')));
+			// The current entry: the page, or on a guide the index it belongs to.
+			const group = /** @type {HTMLElement} */ ([...document.querySelectorAll(`${root} .docs-nav-group[open]`)].find((element) => element.querySelector("a[aria-current]")));
 			const range = document.createRange();
 			range.selectNodeContents(/** @type {Node} */ (group.querySelector(":scope > summary")));
 			const title = range.getClientRects()[0];
 			const rail = /** @type {HTMLElement} */ (group.querySelector(":scope > ul")).getBoundingClientRect();
-			const current = /** @type {HTMLElement} */ (group.querySelector('a[aria-current="page"]'));
+			const current = /** @type {HTMLElement} */ (group.querySelector("a[aria-current]"));
 			const stroke = current.getBoundingClientRect();
 			const text = document.createRange();
 			text.selectNodeContents(current);
@@ -865,4 +949,171 @@ test("the token filter hides emptied categories from the outline and the spy", a
 	await page.locator("[data-docs-token-filter] button[type=reset]").click();
 	await expect.poll(async () => (await state()).hiddenItems).toBe(0);
 	expect((await state()).hidden).toEqual([]);
+});
+
+// --- The documentation overview (/docs/) ---------------------------------
+
+test("the overview is a title, one sentence and six destinations, one link each, with no outline", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${origin}/docs/`, { waitUntil: "networkidle" });
+	const content = page.locator(".docs-content");
+	await expect(content.locator(":scope > h1")).toHaveText("Documentation");
+	await expect(page).toHaveTitle(/^Documentation — Cirth$/);
+	await expect(page.locator('.docs-sidebar a[aria-current="page"]')).toHaveText("Overview");
+	// Nothing but the title, the sentence and the cards: no demo, no list
+	// of links, no section under them (the last element is the search terms).
+	expect(await content.evaluate((element) => [...element.children].map((child) => child.localName + (child.className ? `.${child.className}` : "")))).toEqual([
+		"h1",
+		"p",
+		"ul.docs-destinations",
+		"span",
+	]);
+	// No second index beside it, and nothing in its place: no landmark, no
+	// heading, nothing to focus.
+	await expect(page.locator(".docs-toc, .docs-toc-top")).toHaveCount(0);
+	await expect(page.locator(".docs-prev-next")).toHaveCount(0);
+	expect(await page.locator(".docs-layout").evaluate((layout) => layout.children.length)).toBe(2);
+
+	const destinations = content.locator(".docs-destinations > li");
+	await expect(destinations).toHaveCount(6);
+	expect(
+		await destinations.evaluateAll((items) =>
+			items.map((item) => {
+				const controls = item.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]");
+				const link = /** @type {HTMLAnchorElement} */ (item.querySelector("a"));
+				return [controls.length, link.querySelector("strong")?.textContent, link.getAttribute("href")];
+			}),
+		),
+	).toEqual([
+		[1, "Get started", "/installation"],
+		[1, "Reference", "/reference/"],
+		[1, "Foundations", "/foundations/"],
+		[1, "Customization", "/customization"],
+		[1, "Patterns", "/patterns/"],
+		[1, "Recipes", "/recipes"],
+	]);
+	// Two to a line in this column, all six in the first screen.
+	const boxes = await destinations.evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ left, bottom }) => ({ left, bottom })));
+	expect(new Set(boxes.map(({ left }) => Math.round(left))).size).toBe(2);
+	expect(Math.max(...boxes.map(({ bottom }) => bottom))).toBeLessThanOrEqual(900);
+	// The focus ring shows on the link that is the card.
+	await destinations.first().locator("a").focus();
+	expect(await destinations.first().locator("a").evaluate((link) => getComputedStyle(link).outlineStyle)).not.toBe("none");
+	// Every link of the page lands.
+	const hrefs = await content.locator("a[href^='/']").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href") ?? ""))]);
+	for (const href of hrefs) {
+		const route = href.replace(/#.*$/, "");
+		const response = await page.request.get(`${origin}${route.endsWith("/") ? route : `${route}/`}`);
+		expect(response.status(), href).toBe(200);
+	}
+});
+
+test("the overview's column is the reference's: same place, same width, at every width", async ({ page }) => {
+	for (const width of [1440, 1280, 1279, 1024, 1023, 768, 390, 320]) {
+		await page.setViewportSize({ width, height: 900 });
+		const columns = [];
+		for (const url of ["/docs/", "/reference/", "/components/card/"]) {
+			await page.goto(`${origin}${url}`, { waitUntil: "domcontentloaded" });
+			columns.push(
+				await page.locator(".docs-content").evaluate((element) => {
+					const { left, width: size } = element.getBoundingClientRect();
+					return [Math.round(left * 10) / 10, Math.round(size * 10) / 10];
+				}),
+			);
+		}
+		expect(columns[0], `${width}px: /docs/ against /reference/`).toEqual(columns[1]);
+		expect(columns[0], `${width}px: /docs/ against /components/card/`).toEqual(columns[2]);
+	}
+});
+
+test("an old link to the overview's reference list arrives on the Reference card", async ({ page, browserName }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${origin}/docs/#reference`, { waitUntil: "networkidle" });
+	const card = page.locator("#reference");
+	await expect(card.locator("a")).toHaveAttribute("href", "/reference/");
+	// :target marks it, with no script: an accent edge twice the width.
+	expect(await card.locator("a").evaluate((link) => getComputedStyle(link).boxShadow)).not.toBe("none");
+	await expect(card).toBeInViewport();
+	// The fragment moves where Tab starts from, with no script. Chromium and
+	// WebKit stop next on the card's link; Firefox 151 starts after the
+	// target and stops on the card that follows. Neither goes back up the page.
+	await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+	const next = browserName === "firefox" ? page.locator(".docs-destinations > li").nth(2) : card;
+	await expect(next.locator("a")).toBeFocused();
+});
+
+test("on a low window the old link still brings the whole Reference card into view", async ({ page }) => {
+	for (const [width, height] of [[844, 390], [1280, 600], [390, 664]]) {
+		await page.setViewportSize({ width, height });
+		await page.goto(`${origin}/docs/#reference`, { waitUntil: "networkidle" });
+		const card = await page.locator("#reference").boundingBox();
+		const header = await page.locator(".docs-header").boundingBox();
+		expect(card && header && card.y >= header.y + header.height - 0.5, `${width}x${height}: below the header`).toBe(true);
+		expect(card && card.y + card.height <= height + 0.5, `${width}x${height}: whole card in view`).toBe(true);
+	}
+});
+
+test("the reference index lists the reference groups of the sidebar, from nav.js", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${origin}/reference/`, { waitUntil: "networkidle" });
+	const content = page.locator(".docs-content");
+	await expect(content.locator(":scope > h1")).toHaveText("Reference");
+	await expect(page.locator('.docs-sidebar a[aria-current="page"]')).toHaveText("Reference");
+	const groups = nav.sidebar.filter((group) => group.reference);
+	expect(groups.map((group) => group.text)).toEqual(["Text and data", "Forms", "Components", "Layout and composition", "Utilities"]);
+	await expect(content.locator(":scope > h2")).toHaveText(groups.map((group) => new RegExp(`^${group.text}`)));
+	const listed = await content.locator(":scope > ul.docs-reference-index").evaluateAll((lists) =>
+		lists.map((list) => [...list.querySelectorAll("a")].map((link) => [link.textContent, link.getAttribute("href")])),
+	);
+	// Out of the sidebar's context, an "Overview" names its group.
+	expect(listed).toEqual(groups.map((group) => group.items.map((item) => [item.text === "Overview" ? `${group.text} overview` : item.text, item.link])));
+	// No second navigation landmark in the content.
+	await expect(content.locator("nav:not(.docs-breadcrumb)")).toHaveCount(0);
+	await expect(page.locator(".docs-toc a")).toHaveText(groups.map((group) => group.text));
+});
+
+test("on a phone the overview's destinations stack, readable, with nothing beside them", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.goto(`${origin}/docs/`, { waitUntil: "networkidle" });
+	const boxes = await page.locator(".docs-destinations > li").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ left, width }) => ({ left: Math.round(left), width })));
+	expect(new Set(boxes.map(({ left }) => left)).size).toBe(1);
+	for (const { width } of boxes) expect(width).toBeGreaterThan(250);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+	await expect(page.locator(".docs-toc-top")).toHaveCount(0);
+});
+
+test("without script the overview, the index and the pager still work", async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+	const page = await context.newPage();
+	await page.goto(`${origin}/docs/`);
+	await expect(page.locator(".docs-destinations a")).toHaveCount(6);
+	await expect(page.locator(".docs-destinations a").first()).toBeVisible();
+	await page.goto(`${origin}/foundations/borders/`);
+	await expect(page.locator(".docs-sidebar .docs-nav-branch > details")).toHaveAttribute("open", "");
+	await expect(page.locator('.docs-header nav[aria-label="main navigation"] a', { hasText: /^Docs$/ })).toHaveAttribute("aria-current", "true");
+	await expect(page.locator(".docs-breadcrumb li")).toHaveText(["Foundations", "Borders and radii"]);
+	await expect(page.locator(".docs-prev-next a")).toHaveCount(2);
+	await context.close();
+});
+
+test("search finds a page by the words readers use for it", async ({ page }) => {
+	await page.goto(`${origin}/docs/`, { waitUntil: "networkidle" });
+	const dialog = page.locator("[data-docs-search-dialog]");
+	const input = dialog.locator("[data-docs-search-input]");
+	const status = dialog.locator("[data-docs-search-status]");
+	await page.locator("[data-docs-search-trigger]").click();
+	for (const [query, path] of [
+		["modal", "/components/modal/"],
+		// A word only the page's search terms hold.
+		["lightbox", "/components/modal/"],
+		["navbar", "/components/nav/"],
+		["alert", "/components/notice/"],
+		["dark mode", "/themes/"],
+		["colour scheme", "/themes/"],
+		["preset", "/presets/"],
+	]) {
+		await input.fill(query);
+		await expect(status).toHaveText(/^\d+ results?\./);
+		await expect(dialog.locator(`[data-docs-search-result][href$="${path}"]`), query).toBeVisible();
+	}
 });

@@ -587,7 +587,8 @@ test("the navbar collapses at a single breakpoint with a complete menu", async (
 }) => {
 	// The shell used to have three states, not two. The toggler appeared at
 	// 1023px but the controls only moved into it at 575px, so across the
-	// whole tablet range the menu opened onto an empty "Display" heading
+	// whole tablet range the menu opened onto an empty "Display" heading (now
+	// "Site appearance")
 	// while version, preset and theme sat outside it, and the bar, unable
 	// to fit them beside the search, wrapped onto a second grid row: a
 	// 155px sticky header on every page. Both halves are asserted here,
@@ -665,7 +666,7 @@ test("the navbar collapses at a single breakpoint with a complete menu", async (
 			// the assertion the intermediate range used to fail.
 			expect(state.inMenu, `controls not in the menu ${at}`).toBe(3);
 			expect(state.onBar, `controls duplicated on the bar ${at}`).toBe(0);
-			expect(state.displayGroupVisible, `"Display" is empty ${at}`).toBe(true);
+			expect(state.displayGroupVisible, `"Site appearance" is empty ${at}`).toBe(true);
 		}
 	}
 });
@@ -744,7 +745,7 @@ test("the navbar states are a contrast ladder, not the accent", async ({
 	// three is the accent, which in chrome belongs to actions.
 	await page.setViewportSize({ width: 1280, height: 800 });
 	// Where "Docs" leads, so it is the current item there.
-	await page.goto(`${origin}/why-cirth/`, { waitUntil: "networkidle" });
+	await page.goto(`${origin}/docs/`, { waitUntil: "networkidle" });
 
 	const current = page.locator('.docs-nav-item a[aria-current="page"]');
 	const other = page.locator(".docs-nav-item a:not([aria-current])");
@@ -1929,7 +1930,9 @@ test("a demo renders the same as the same markup under cirth.css alone", async (
 			const content = /** @type {HTMLElement} */ (
 				document.querySelector(".docs-content")
 			);
-			content.innerHTML = `<figure class="docs-demo"><div class="docs-demo-preview" id="probe">${snippet}</div></figure>`;
+			// The explorer's own stage: the preview, with the default theme
+			// restored on it, and its child standing for the page's body.
+			content.innerHTML = `<figure class="docs-demo"><div class="docs-demo-preview" data-preview-preset="default"><div class="docs-demo-body" id="probe">${snippet}</div></div></figure>`;
 			const probe = /** @type {HTMLElement} */ (
 				document.getElementById("probe")
 			);
@@ -1962,7 +1965,7 @@ test("a demo renders the same as the same markup under cirth.css alone", async (
 	await page.goto(`${origin}/content/typography/`);
 	const trailing = await page.evaluate(() => {
 		const host = /** @type {HTMLElement} */ (
-			document.querySelector(".docs-demo-preview")
+			document.querySelector(".docs-demo-preview > .docs-demo-body")
 		);
 		return getComputedStyle(
 			/** @type {Element} */ (host.lastElementChild),
@@ -2265,11 +2268,12 @@ test("fact summaries keep four named rows at every reading width", async ({ page
 	}
 });
 
-// Shell chrome that is ordinary Cirth UI follows the knob a preset moves.
-// The stage a live example stands on is one: under a preset that opens the
-// flow the example re-times, and the frame around it used to stay pinned.
-// The preset is whichever shipped one sets --cirth-spacing, read from its
-// source, so the test does not hang on one name.
+// The stage a live example stands on follows the knob its preset moves:
+// under a preset that opens the flow the example re-times, and the frame
+// around it used to stay pinned. The preset is the preview's own, chosen in
+// its explorer (the site's no longer reaches a preview), and it is
+// whichever shipped one sets --cirth-spacing, read from its source, so the
+// test does not hang on one name.
 const spacingPreset = listPresetNames().find((name) =>
 	/--cirth-spacing\s*:/.test(
 		require("node:fs").readFileSync(
@@ -2281,31 +2285,17 @@ const spacingPreset = listPresetNames().find((name) =>
 
 test("the demo stage follows the preset's spacing knob", async ({ page }) => {
 	test.skip(!spacingPreset, "no shipped preset sets --cirth-spacing");
+	await page.goto(`${origin}/components/card/`, { waitUntil: "networkidle" });
+	const figure = page.locator("figure.docs-demo").first();
 	const stagePadding = async (/** @type {string} */ preset) => {
-		await page.context().addInitScript((value) => {
-			sessionStorage.setItem("cirth-preset", value);
-		}, preset);
-		await page.goto(`${origin}/components/card/`);
-		await page.waitForFunction((name) => {
-			const select = document.querySelector("[data-cirth-preset-select]");
-			const link = document.getElementById("cirth-preset-stylesheet");
-			if (!(select instanceof HTMLSelectElement)) return false;
-			if (name === "default") return link === null;
-			return link instanceof HTMLLinkElement && Boolean(link.sheet);
-		}, preset);
-		return page.evaluate(() => {
-			const stage = /** @type {HTMLElement} */ (
-				document.querySelector(".docs-demo-preview")
-			);
-			return {
-				// A narrow stage centers its example with extra inline inset.
-				// Block padding still follows the preset's spacing knob.
-				padding: Number.parseFloat(getComputedStyle(stage).paddingTop),
-				spacing: getComputedStyle(document.documentElement)
-					.getPropertyValue("--cirth-spacing")
-					.trim(),
-			};
-		});
+		await figure.getByRole("combobox", { name: "Preview preset" }).selectOption(preset);
+		await expect(figure.locator(":scope > .docs-demo-preview")).toHaveAttribute("data-preview-preset", preset, { timeout: 15_000 });
+		return figure.locator(":scope > .docs-demo-preview").evaluate((stage) => ({
+			// A narrow stage centers its example with extra inline inset.
+			// Block padding still follows the preset's spacing knob.
+			padding: Number.parseFloat(getComputedStyle(stage).paddingTop),
+			spacing: getComputedStyle(stage).getPropertyValue("--cirth-spacing").trim(),
+		}));
 	};
 
 	const base = await stagePadding("default");

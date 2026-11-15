@@ -134,14 +134,12 @@ previous height back, set
 A breadcrumb inside the page's header is no longer drawn as the header's
 navbar. [Nav](/components/nav#breadcrumb).
 
-### Framed data tables
+### Numeric cells
 
-A new class, `.table-frame`, frames a table with its title, filters and
-pager, on the raised level like a card; `.numeric` on a cell inside it
-aligns a number to the end. A band that holds a filter form or a pager
-beside other content lays them on one line, and a filter's group is only
-as wide as its control. If your markup already uses either class name,
-rename it. [Table](/content/table#framed-data-table).
+A new class, `.numeric`, on a table's heading and data cells aligns the
+column to the logical end and keeps each value on one line, in any table.
+If your markup already uses `class="numeric"` on table cells for something
+else, rename it. [Table](/content/table#a-data-table-in-a-card).
 
 ### Table headings
 
@@ -156,6 +154,110 @@ In a table that is the direct child of `.overflow-auto`, a row heading is
 now at least 10rem wide, so a hyphenated name stays on one line and the
 table scrolls sooner;
 to let it shrink again: `.overflow-auto > table tbody th { min-inline-size: 0; }`.
+
+### Editorial tables
+
+Every table's cells now take 12px above and below their text instead of
+8px (three quarters of `--cirth-spacing` instead of half), so a one-line row
+is about 49px instead of 41px; the 16px at the sides is unchanged. Rules
+are drawn between rows only: the last row a table renders no longer has a
+rule under it, and a footer's top rule is now the last body row's bottom
+rule, which looks the same. To keep the previous rhythm:
+`th, td { padding-block: calc(var(--cirth-spacing) * 0.5); }`; to keep the
+closing rule: `tbody:last-of-type > tr:last-child > :is(th, td) { border-bottom: var(--cirth-border-width) solid var(--cirth-table-border-color); }`
+(use `tfoot` for a table with a footer). Rows and row groups with the
+`hidden` attribute are skipped: the rule closes the last row the table
+shows. A row heading that holds code in a scrolling table now keeps 10rem,
+the larger of its two minimum widths, instead of 8.5rem.
+[Table](/content/table#behavior).
+
+### Controls in table cells, without `.controls`
+
+`table.controls` is removed: what it did is now the default of every table,
+in every build, the classless ones included. A cell whose rendered
+children are controls only, at least one of them a field (other than a
+checkbox, a radio or a hidden input), a select, a textarea or a button,
+takes a quarter of the usual padding (4px); a direct control loses its
+margin, and a direct select keeps the width of its value, so a narrow
+table grows instead of hiding it. Borders, states, focus and the 44px
+target are unchanged.
+
+Remove `controls` from your tables' classes; a cell of controls renders as
+before. One difference: a cell that holds another element beside its
+control, such as a `span` of text or a `code`, now keeps the full padding
+it had without the class. A table without the class that holds controls
+alone in its cells now renders like one that had it. To keep the full
+padding in a particular table, in your own CSS:
+
+```css
+.my-table :is(th, td):has(> :is(input, select, textarea, button)) {
+  padding: calc(var(--cirth-spacing) * 0.75) var(--cirth-spacing);
+}
+```
+
+[Table](/content/table#form-controls-in-cells).
+
+### Card footers of commands
+
+A card's footer (an `article`'s, or `.card`'s in the class-enabled builds)
+whose children are only commands (buttons, links, and forms holding only
+buttons) now lays them out as a line of actions without a class: from the
+inline start, 8px apart, wrapping 8px apart, a link as tall as a control.
+Hidden inputs and other unrendered elements do not count. A footer with
+text, metadata, a field or another layout keeps the block flow, and a
+dialog's footer is unchanged. `.actions` keeps working there; it is no
+longer needed. To keep the block flow in a footer of commands:
+
+```css
+article > footer { display: block; }
+article > footer > a { display: inline; min-block-size: 0; }
+```
+
+[Card](/components/card#footer-commands).
+
+### Tables in cards
+
+A card (an `article`, or `.card`) whose only rendered children are a table,
+or one `.overflow-auto` region holding it, and an optional direct `header`
+and `footer`, no longer has padding: the rows reach its inner edges and the
+header and footer meet the table without the margins they used to take.
+A card with anything else beside the table is unchanged. To keep the padded
+card, wrap the table in a `div`; or restore the padding and band margins
+together:
+
+```css
+article:has(> table) {
+  padding: var(--cirth-block-spacing-vertical) var(--cirth-block-spacing-horizontal);
+}
+```
+
+(and the header's and footer's negative margins with it). The header and the
+footer of such a card start their text where the cells do: 16px from the
+card's edge instead of 24px, 12px beside a `.compact` table. To keep the
+previous inset:
+`article:has(> table, > .overflow-auto > table) > :is(header, footer) { padding-inline: var(--cirth-block-spacing-horizontal); }`.
+A nav in any card's header or footer now wraps instead of running past the
+card. [Card](/components/card#a-table-as-the-body).
+
+### Table variants and the toolbar
+
+New classes, available only in the class-enabled builds: `.toolbar` (two
+groups at the start and the end of a line, and nothing inside them),
+`table.compact` (denser cells in that table only), `.sort` on a link or
+button in a column heading (marks drawn from `aria-sort`) and `.selection`
+on the cell holding a row's checkbox (a tint on rows whose checkbox is
+checked). If your markup already uses any of these class names, rename
+them or review the new styles: Cirth now lays them out.
+[Table](/content/table), [Toolbar](/layout/toolbar).
+
+If you followed previews of this development line: `.table-frame`,
+`table.sortable`, `table.selectable`, `table.sticky-header`, `.numeric`
+limited to a frame and `--cirth-table-sticky-inset` appeared there and were
+removed before release. Put a framed table in a card (its bands become the
+card's `header` and `footer`, a band with two groups a `.toolbar`), drop
+the three table classes, and take sticky headings from the
+[recipe](/patterns/data-table#sticky-column-headings), which is your own
+CSS and script.
 
 ### Status colours
 

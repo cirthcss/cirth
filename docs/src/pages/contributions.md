@@ -64,6 +64,27 @@ The npm package publishes compiled CSS and token JSON, not `src/`. The
 consumer-facing inventory is maintained on
 [Package and builds](/package).
 
+## Review the scope first
+
+For every assessment, fix or feature, favor good native HTML defaults, a few
+composition primitives and recipes for application patterns. A new class or
+token needs a demonstrated general use case. An absent HTML equivalent or
+a distinct visual treatment alone is insufficient.
+
+Compare native defaults, existing primitives and application CSS, then
+record the smallest suitable outcome. Keep native states and one opt-in per
+responsibility. Never add ARIA or inappropriate markup to reduce the class
+count. Preserve published contracts until migration is implemented.
+
+Small utilities for frequent needs are part of the HTML-only authoring path.
+Compare frequency, clarity and repeated author CSS avoided with API cost.
+Do not remove a useful utility merely because a short CSS recipe can replace
+it; keep application-specific patterns in recipes.
+
+The detailed criteria are in `specs/README.md`, "Scope and API review".
+Record the outcome in the spec if one is required, otherwise in the issue
+or PR. This does not create a spec requirement for ordinary maintenance.
+
 ## Decide whether the change needs a spec
 
 Write a spec in `specs/` before implementation when a consumer can observe
@@ -106,9 +127,8 @@ and behavior test with the implementation.
 Edit current pages under `docs/src/pages/`. Put live-example markup in
 `docs/src/content/demos/` so the preview and copyable source stay aligned.
 `{% raw %}{% demo "name" %}{% endraw %}` renders it in the demo explorer: a toolbar to switch
-between the preview and the code, to try the example in the other colour
-scheme and to copy it, the preview on the page canvas and the code below
-it. Every id in a snippet must be unique on its page; the build refuses a
+between the preview and the code, to copy the code, and to try the example
+in another colour scheme and preset; then the preview, or the code. Every id in a snippet must be unique on its page; the build refuses a
 duplicate. The explorer's script is `docs/public/explorer.js`; the switch
 between preview and code works without it.
 
@@ -126,8 +146,8 @@ npm run docs:recipe-previews            # or: npm run docs:recipe-previews -- pr
 stylesheet with the current ones and fails on a stale preview. Look at the
 new pictures before committing them.
 
-Each topic has one authoritative page. Other pages should provide only the
-context needed there and link to the owner. Keep migration-only information
+Each topic has one main page. Other pages should give only the context
+needed there and link to that page. Keep migration-only information
 in [Upgrading](/upgrading) and release history in the changelog.
 
 Do not edit `docs/dist/`; it is generated. Do not update

@@ -23,9 +23,13 @@ A figure is not required for every image. Use a plain `<img>` when the image is
 simply part of the sentence or interface and does not need a separate caption
 or identity.
 
-For a data table, `<caption>` remains the table's own accessible name. A
-surrounding `<figcaption>` may provide broader commentary, but it should not
-replace the table caption.
+When a table is the only content of a figure besides its `<figcaption>`,
+the HTML standard recommends leaving out the table's `<caption>` and using
+the `<figcaption>` instead
+([HTML: the caption element](https://html.spec.whatwg.org/multipage/tables.html#the-caption-element)).
+To give the table the same name, point its `aria-labelledby` to the
+figcaption's `id`. In other cases, keep `<caption>` as the table's own
+name.
 
 ## What Cirth adds
 
@@ -46,7 +50,9 @@ the figure's contents.
 - Do not treat `<figcaption>` as a replacement for image `alt` text.
 - Do not use `<figure>` only to obtain spacing. It represents a self-contained
   item in the document.
-- Do not omit a table's `<caption>` when the table needs its own name.
+- Do not leave a data table without a name: use its `<caption>`, or, when
+  the table is alone in a figure, `aria-labelledby` that points to the
+  `<figcaption>`.
 
 ## Related pages
 

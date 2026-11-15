@@ -14,8 +14,9 @@ Start with the default entry point:
 import "@cirthcss/cirth";
 ```
 
-Choose another entry point only when you need a different ownership boundary
-or a companion file.
+Choose another entry point only when you do not want Cirth's optional
+classes, when Cirth should style only part of the page, or when you need a
+companion file.
 
 ## Screen builds
 
@@ -24,14 +25,14 @@ system.
 
 | Build | Package import | Minified file | Use it when |
 | --- | --- | --- | --- |
-| Default | `@cirthcss/cirth` | `dist/cirth.min.css` | Cirth owns the page and optional classes are useful |
+| Default | `@cirthcss/cirth` | `dist/cirth.min.css` | Cirth styles the whole page and its optional classes are useful |
 | Classless | `@cirthcss/cirth/classless` | `dist/cirth.classless.min.css` | You want semantic-element styling without Cirth's optional component and layout classes |
 | Scoped | `@cirthcss/cirth/scoped` | `dist/cirth.scoped.min.css` | Only content inside a `.cirth` wrapper should opt in |
 | Classless scoped | `@cirthcss/cirth/classless/scoped` | `dist/cirth.classless.scoped.min.css` | You need both constraints |
 
-The classless builds retain `.no-cirth`, because it is the documented
-component-exclusion boundary. They do not make every selector class-free in
-the literal sense.
+The classless builds keep one class, `.no-cirth`, which excludes an
+element and its content from Cirth's content, form and component styles.
+So not every selector in them is free of classes.
 
 The scoped builds require a wrapper:
 
@@ -42,8 +43,8 @@ The scoped builds require a wrapper:
 </section>
 ```
 
-Theme tokens are established on that wrapper. Put region-specific token
-overrides on `.cirth` or a descendant. Read
+The scoped builds set the theme tokens on that wrapper. To change a token
+for one region, set it on `.cirth` or on an element inside it. Read
 [Using Cirth with existing CSS](/guides/existing-css) before mixing the
 scoped build with third-party styles.
 
@@ -64,11 +65,10 @@ These are the public paths declared by the package manifest:
 | `@cirthcss/cirth/tokens/dark` | `dist/tokens/dark.tokens.json` |
 | `@cirthcss/cirth/package.json` | `package.json` |
 
-Two wildcard exports support deliberate lower-level access:
-`@cirthcss/cirth/presets/*` maps into `dist/presets/*`, and
-`@cirthcss/cirth/dist/*` maps into `dist/*`. Prefer the named paths above
-when one exists. Named paths express intent and avoid depending on a filename
-convention.
+Two wildcard exports give direct access to files:
+`@cirthcss/cirth/presets/*` maps to `dist/presets/*`, and
+`@cirthcss/cirth/dist/*` maps to `dist/*`. When a named path above exists,
+use it: it says what you load and does not depend on a file name.
 
 ## Companion files
 
@@ -95,9 +95,9 @@ requirements. A preset is not a separate component build.
 
 ### Token JSON
 
-The `light` and `dark` JSON exports expose the root token surface for
-design and build tooling. They do not replace the CSS required in a browser,
-and they do not include every component-local slot.
+The `light` and `dark` JSON exports list the root tokens for design and
+build tools. A browser still needs the CSS. The JSON does not include every
+token that a single component sets for itself.
 
 [Tokens outside CSS](/tokens#tokens-outside-css) explains the document
 shape and safe uses.
@@ -126,23 +126,24 @@ is not part of the published package.
 <footer>The same sign-in form under each build. Every frame is isolated from this site and loads a stylesheet compiled from <code>src/</code> with the switches of the real entry point.</footer>
 </div>
 
-Expanded CSS is useful for inspection and debugging. The named package
-exports intentionally resolve to minified CSS for normal consumption.
+The expanded CSS files are useful for reading and debugging. The named
+package exports resolve to the minified CSS, which is the file to load.
 
 ## Choose a build
 
 Use this sequence:
 
 1. Start with the default build.
-2. Choose classless if optional Cirth classes are forbidden or unnecessary.
-3. Choose scoped if Cirth must not own the whole document.
-4. Combine them only when both requirements are real.
-5. Add the matching print entry only if the product needs Cirth's print
-   behavior.
-6. Add one preset after the build if its design direction fits.
+2. Choose classless if your project does not allow or need Cirth's optional
+   classes.
+3. Choose scoped if Cirth must style only part of the document.
+4. Use classless scoped only when both conditions apply.
+5. If a preset's design suits the project, load one preset after the build.
 
-Do not load two screen builds together. They contain overlapping rules from
-the same source and provide no useful composition.
+Every build already includes its print rules.
+
+Do not load two screen builds together. Their rules overlap because they
+come from the same source, and loading two gives no useful result.
 
 ## CDN files
 
@@ -152,11 +153,10 @@ origin. Use the version-pinned links and integrity values on
 
 ## Verification
 
-The repository checks that every export resolves from a packed tarball, that
-consumer imports work, and that the generated variants keep their selector
-boundaries. These checks validate the package surface. They do not validate
-your bundler configuration, so run the production check in the guide for
-your stack.
+The repository checks that every export resolves from a packed tarball,
+that imports work in a consumer project, and that each build styles only
+what it should. These checks cover the package, not your bundler
+configuration: run the production check in the guide for your stack.
 
 ## Related pages
 

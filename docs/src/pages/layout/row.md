@@ -6,12 +6,12 @@ description: Lay out fields and controls in lines that always fill, wrapping by 
 # Row
 
 Use `.row` for the fields of a form, a line of controls or any short set of
-peers that should fill the line they sit on. The children share each line at
+items of the same kind that should fill their line. The children share each line at
 equal widths and wrap when the line has no room for another one.
 
 {% demo "row" %}
 
-The wrapper controls presentation. The direct children retain their own HTML
+The class changes only the layout; the children keep their own HTML
 meaning.
 
 ## Behavior
@@ -29,9 +29,9 @@ behaves the same way.
 | From about 25rem | Two, then the third across the line |
 | From about 38rem | Three on one line |
 
-Spacing comes from `--cirth-grid-column-gap` and `--cirth-grid-row-gap`.
-Direct children receive `min-width: 0`, allowing long text or an inner
-scroll container to shrink within its share.
+The spacing comes from `--cirth-grid-column-gap` and `--cirth-grid-row-gap`.
+Direct children get `min-width: 0`, so long text or a scrolling region
+inside them can shrink to fit their share.
 
 `.row` is available only in class-enabled builds.
 
@@ -46,8 +46,8 @@ empty beside them.
 
 A row makes every child as wide as its share of the line. For buttons that
 should keep their own width, such as a submit button and a cancel link, use
-[`.actions`](/layout/actions); keep a row for a line of actions that should
-fill, or stack full width, on purpose.
+[`.actions`](/layout/actions). Use a row for actions only when they should
+fill the line, or stack at full width, on purpose.
 
 ## Row or grid
 

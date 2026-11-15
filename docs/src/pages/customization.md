@@ -1,11 +1,12 @@
 ---
 layout: docs.njk
 description: Customize Cirth with CSS custom properties, understand token relationships and place overrides correctly in the cascade.
+searchTerms: customise customize theme colour color tokens custom properties
 ---
 
 # Customization
 
-Cirth is customized with ordinary CSS. Put overrides in a stylesheet that
+Customize Cirth with ordinary CSS. Put your overrides in a stylesheet that
 your application loads:
 
 ```css
@@ -20,7 +21,7 @@ A CSS custom property is a named value whose name begins with `--`. Cirth
 reads `--cirth-*` properties throughout its rules. Changing a high-level
 input such as `--cirth-primary` updates the values derived from it.
 
-To see what a token paints before you change it, start from
+To see what a token changes before you change it, start from
 [Foundations](/foundations/): each area shows its roles with a sample,
 their meaning and their value in the scheme and preset you have chosen.
 This page is about where to put the override and how it reaches the
@@ -72,8 +73,8 @@ changes:
 }
 ```
 
-`--cirth-primary` feeds accent text, filled controls, focus indicators and
-related states. Status inputs feed validation and status roles.
+`--cirth-primary` sets the accent text, filled controls, focus indicators and
+related states. The status inputs set the validation and status roles.
 
 ### Derived values
 
@@ -92,10 +93,9 @@ Afterward it no longer follows changes to its original input.
 
 ### Roles
 
-A role configures one responsibility, such as
-`--cirth-modal-max-width`, `--cirth-code-color` or
-`--cirth-form-element-border-color`. Use a role when the responsibility
-named by that property is exactly what you need to change.
+A role sets one specific thing, such as `--cirth-modal-max-width` (the width
+of dialogs), `--cirth-code-color` or `--cirth-form-element-border-color`. Use
+a role when the thing it names is exactly what you need to change.
 
 ### Scales
 
@@ -103,19 +103,19 @@ Scales provide reusable steps such as `--cirth-space-*`,
 `--cirth-radius-*`, `--cirth-font-size-*`,
 `--cirth-border-width-*` and `--cirth-duration-*`.
 
-Prefer a role built on the scale when the change is semantic. For example,
-set `--cirth-modal-max-width` for modal width. Reach for a raw scale step
-when you are defining a new application pattern.
+Prefer a role built on the scale when the change has a meaning. For
+example, set `--cirth-modal-max-width` for the width of dialogs. Use a scale
+step directly when you define a new pattern in your application.
 
 ### Slots
 
-Slots are internal paint channels that components rebind. Examples include
-`--cirth-color`, `--cirth-background-color`,
-`--cirth-border-color`, `--cirth-font-size` and
+Slots are values that each component sets for itself, such as its text
+colour or its background. Examples include `--cirth-color`,
+`--cirth-background-color`, `--cirth-border-color`, `--cirth-font-size` and
 `--cirth-box-shadow`.
 
-Setting `--cirth-color` on `:root` changes default body text, but a
-heading or button can rebind that slot to its own role. Use
+Setting `--cirth-color` on `:root` changes the default body text, but a
+heading or a button can give that slot its own value. Use
 `--cirth-ink` for the page's text role or the relevant component token
 when you want a broader, predictable result.
 
@@ -148,8 +148,9 @@ on the filled button:
 
 - A white label reads 4.5:1 on the filled button up to a lightness of 0.55,
   whatever the hue.
-- Accent text takes care of itself: Cirth darkens it in light, and lightens
-  it in dark, until it reads 4.5:1 on every surface level, for any accent.
+- Cirth adjusts accent text by itself: it darkens it in the light scheme and
+  lightens it in the dark scheme, until it has a contrast of 4.5:1 on every
+  surface level, for any accent.
 - A hue close to a status colour, such as a red near the error colour or a
   green near the success colour, makes a link read like a status message.
   Compare them side by side.
@@ -173,7 +174,7 @@ control family. `--cirth-font-family-display` is the heading family.
 
 Use the element's semantic heading level for document structure. Change its
 appearance with tokens or application CSS, not by choosing a different
-heading number. [Typography](/content/typography) explains that distinction.
+heading number. [Text and headings](/content/typography) explains that distinction.
 
 ### Spacing and layout
 
@@ -190,15 +191,16 @@ how many the columns of a `.grid` can be, and `--cirth-row-min-column` the
 width the children of a `.row` grow from ([Grid](/layout/grid),
 [Row](/layout/row)).
 
-`--cirth-spacing` changes the flow rhythm and values derived from it. Form
-control padding remains separate so a density change does not silently
-remove the control-size floor. Adjust
+`--cirth-spacing` changes the space between elements and the values derived
+from it. Form control padding is separate, so changing it does not change
+the size of controls. Adjust
 `--cirth-form-element-spacing-vertical` and
 `--cirth-form-element-spacing-horizontal` deliberately when controls need
 different proportions.
 
-No element carries an outer margin of its own. The second of two siblings
-takes one step of the flow scale, chosen by what the two are to each other:
+No element has an outer margin of its own. The second of two siblings gets
+one step of the flow scale above it, chosen by the relation between the
+two:
 
 | Step | Default | Between |
 | --- | --- | --- |
@@ -208,10 +210,11 @@ takes one step of the flow scale, chosen by what the two are to each other:
 | `--cirth-flow-section` | 48px | a block and an `h1` or `h2`; two sections; a page's `main > header` and what follows it |
 | `--cirth-flow-chapter` | 80px | two top-level sections of `main` |
 
-Every step is a multiple of `--cirth-spacing`, so changing it retimes all
+Every step is a multiple of `--cirth-spacing`, so changing it changes all
 five; set one step to change a single relation. The flow rules have zero
-specificity, so any margin rule of your own wins. Containers own the space
-inside them: a card or dialog its padding, `.grid` and `.row` their gap.
+specificity, so any margin rule of your own wins. Containers set the space
+inside them: a card or a dialog with its padding, `.grid` and `.row` with
+their gap.
 
 ### Borders and radius
 
@@ -222,9 +225,9 @@ inside them: a card or dialog its padding, `.grid` and `.row` their gap.
 }
 ```
 
-The main radius feeds control and container roles. Shape-dependent controls
-such as radio buttons and switches keep the geometry that communicates their
-function.
+The main radius sets the radius of controls and containers. Controls whose
+shape shows their function, such as radio buttons and switches, keep their
+shape.
 
 ### Motion
 
@@ -262,14 +265,13 @@ Test actual text, controls, focus indicators and states in both schemes.
 
 ## Cascade layers
 
-A cascade layer is a named level in the CSS cascade. It lets authors decide
-which groups of rules win before selector specificity is compared.
+A cascade layer is a named level in the CSS cascade. It lets you decide which
+groups of rules win before the browser compares selector specificity.
 
-Every Cirth build, preset and print stylesheet places its rules in one layer
-named `cirth`. Cirth has no sublayers and ships no `!important`
-declarations.
+Every Cirth build and preset puts its rules in one layer named `cirth`. Cirth
+has no sublayers and no `!important` declarations.
 
-Unlayered author CSS has priority over layered author CSS:
+CSS that you write outside any layer has priority over CSS in a layer:
 
 ```css
 button {
@@ -277,8 +279,8 @@ button {
 }
 ```
 
-That ordinary unlayered rule can override Cirth without copying or
-outweighing Cirth's selector.
+That ordinary rule, outside any layer, overrides Cirth without copying
+Cirth's selector or making yours more specific.
 
 ### Your own layers
 
@@ -303,11 +305,11 @@ fills them:
 }
 ```
 
-A CSS `@import` must precede normal style rules. A layer-order statement is
-allowed before it. Moving the imports below a style rule causes the browser
-to ignore them.
+A CSS `@import` must come before normal style rules; a layer-order statement
+can come before it. If you move the imports below a style rule, the browser
+ignores them.
 
-The HTML form establishes the same order before linked stylesheets:
+In HTML, this sets the same order before the linked stylesheets:
 
 ```html
 <style>
@@ -327,9 +329,9 @@ so its token declarations follow the defaults:
 @import "@cirthcss/cirth/presets/plain";
 ```
 
-Your unlayered overrides can load before or after that pair and still have
-higher cascade priority. Source order still decides between declarations
-with otherwise equal priority inside the same layer.
+Your overrides outside a layer can load before or after that pair and still
+have priority. Inside the same layer, the source order decides between
+declarations of equal priority.
 
 ### Importing Cirth into another layer
 
@@ -339,9 +341,9 @@ This is valid:
 @import "@cirthcss/cirth" layer(frameworks);
 ```
 
-It nests Cirth's own layer under the outer one. It is rarely necessary,
-because the package already supplies the `cirth` layer. Prefer an explicit
-layer-order statement when all you need is ordering.
+It puts Cirth's own layer inside the outer one. You rarely need this,
+because the package already has the `cirth` layer. When you only need an
+order, prefer a layer-order statement.
 
 ## What tokens cannot change
 
@@ -352,8 +354,8 @@ different [package build](/package#screen-builds) for:
 - scoping under a `.cirth` wrapper;
 - the combination of those two boundaries.
 
-The responsive behavior encoded in selector structure and fixed breakpoints
-also cannot be replaced by a custom-property override.
+A custom property also cannot change responsive behavior that depends on
+selectors or on fixed breakpoints.
 
 <span id="token-reference"></span>
 <span id="tokens-outside-css"></span>
@@ -364,23 +366,23 @@ also cannot be replaced by a custom-property override.
 kind. It also documents the light and dark JSON exports for tools that
 cannot read CSS.
 
-The JSON represents the root token surface for the default theme. It is not
-a browser stylesheet, a preset export or a promise that every local
-component slot can be represented in design-tool formats.
+The JSON lists the root tokens of the default theme. It is not a
+stylesheet for the browser and not an export of a preset, and it does not
+include every slot that a component sets for itself.
 
 ## Common mistakes
 
 - Setting a slot when you intended to set a theme input or role.
 - Putting scoped-build overrides on `:root` instead of `.cirth`.
 - Loading a preset before the screen build.
-- adding `!important` before checking layer order.
+- Adding `!important` before checking the layer order.
 - Changing colours without testing contrast and interaction states.
 - Loading multiple screen builds together.
 
 ## Related pages
 
 - [Colors](/colors) for colour roles and derivation.
-- [Themes](/themes) for schemes, subtree themes and user preferences.
+- [Colour schemes and themes](/themes) for schemes, subtree themes and user preferences.
 - [Presets](/presets) for maintained token override sets.
-- [Using Cirth with existing CSS](/guides/existing-css) for ownership
-  boundaries.
+- [Using Cirth with existing CSS](/guides/existing-css) for the limits
+  between Cirth and other CSS.

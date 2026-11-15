@@ -180,7 +180,8 @@ test("a guide named by text has no picture anywhere a mark would be", async ({ p
 		await page.goto(`${origin}${guide.link}/`, { waitUntil: "domcontentloaded" });
 		await expect(page.locator(".docs-project img"), guide.id).toHaveCount(0);
 		await expect(page.locator(".docs-project-name")).toHaveText(guide.name);
-		await expect(page.locator(`.docs-sidebar a[href="${guide.link}"]`)).toHaveText(guide.name);
+		// The sidebar lists the index alone; the trail names the guide.
+		await expect(page.locator('.docs-breadcrumb li[aria-current="page"]')).toHaveText(guide.name);
 	}
 
 	// Attributions lists every project, the decision and the reason.

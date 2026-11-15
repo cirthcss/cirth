@@ -23,15 +23,15 @@ neither element is appropriate.
 
 ## Behavior
 
-The browser interprets `min`, `max`, `low`, `high`, `optimum` and `value`, then
-classifies the value as optimum, suboptimal or even less good. Without
-threshold attributes, the complete range is optimum.
+The browser reads `min`, `max`, `low`, `high`, `optimum` and `value`, and
+puts the value in one of three regions: optimum, suboptimal or even less
+good. Without the threshold attributes, the whole range is optimum.
 
-Cirth resets the engine-specific appearance and gives meter the same width,
-height, track and border geometry as [Progress](/components/progress). It maps
-the three native regions to success, warning and error colours. The region is
-implemented through the WebKit/Blink and Firefox meter pseudo-elements; your
-HTML remains the same in every supported browser.
+Cirth replaces each browser's default appearance and gives the meter the same
+width, height, track and border as [Progress](/components/progress). It shows
+the three regions in the success, warning and error colours, through the
+meter pseudo-elements of WebKit, Chromium and Firefox. Your HTML is the same
+in every supported browser.
 
 ## Accessibility
 

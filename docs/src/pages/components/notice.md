@@ -1,20 +1,21 @@
 ---
 layout: docs.njk
 description: Messages about the page or the task (information, success, a warning or an error) drawn with .notice, without tying their look to how they are announced.
+searchTerms: notice notices message alert banner callout notification
 ---
 
-# Messages
+# Notices
 
-A message tells the reader something about the page or the task they are
-on: that maintenance is coming, that a project was created, that seats are
-running out, that a payment failed. Cirth draws it with `.notice`, neutral
-or with a severity: `.success`, `.warning` or `.error`.
+Use `.notice` for a message about the page or the task the reader is on:
+that maintenance is coming, that a project was created, that seats are
+running out, that a payment failed. A notice is neutral, or has a severity:
+`.success`, `.warning` or `.error`.
 
-Three things are decided separately. The **class** decides how the message
+You decide three things separately. The **class** sets how the message
 looks. The **element** says what it is: a `div` or a `p` for a message, a
 `section` with a heading for an error summary. The **announcement**, if
-any, comes from where and how your page inserts it (a live region, focus),
-never from the class.
+there is one, depends on where and how your page inserts the message (a
+live region, focus), never on the class.
 
 {% demo "notice" %}
 
@@ -30,21 +31,22 @@ never from the class.
 
 ## Anatomy
 
-- **A title** that names the outcome in words: the first heading or an
-  opening `strong`, in the heading ink, at the body size. The colour only
-  repeats it.
+- **A title** that names the outcome in words: the first heading or a
+  `strong` at the start, in the heading colour, at the body size. The
+  colour of the notice only repeats it.
 - **An explanation**, and when there is one, **a way to recover**: a link
   in the text, or a [line of actions](/layout/actions).
-- **A frame**: a light fill and a thin edge on four sides. Neutral is the
-  raised surface a card uses; a severity tints both in its family's
-  colours.
-- **An icon**, optional: an inline `svg` as the first child sits beside
+- **A frame**: a light fill and a thin border on all four sides. A neutral
+  notice uses the raised surface of a card; a severity tints both in the
+  colours of its family (success, warning or error).
+- **An icon**, optional: an inline `svg` as the first child appears beside
   the title in the family's colour. Mark it `aria-hidden="true"` and
-  `focusable="false"`; the title already says what it means. Use any icon
-  set that draws with `currentColor`, not an `<i>` element or an icon font.
+  `focusable="false"`, because the title already says what it means. Use any
+  icon set that draws with `currentColor`, not an `<i>` element or an icon
+  font.
 
-Its parts read as one message, not a section, and its links take the
-family's colour.
+Cirth spaces these parts as one message, not as a section, and gives its
+links the family's colour.
 
 `.notice` is available only in class-enabled builds.
 
@@ -52,10 +54,10 @@ family's colour.
 
 {% demo "notice-outcome" %}
 
-A message that offers recovery keeps the action inside it, at its own
-width. An outline button stays readable on every tinted surface, hovered
-and pressed too; a link is enough when recovering means going to another
-page.
+When a message offers a way to recover, put the action inside the message,
+at its own width. An outline button stays readable on every tinted
+background, also when it is hovered or pressed. A link is enough when
+recovering means going to another page.
 
 ## An error summary
 
@@ -71,17 +73,17 @@ focus starts on it:
 <section class="notice error" tabindex="-1" autofocus aria-labelledby="errors-title">
 ```
 
-Each link moves focus to the field it names. The fields keep their own
-signal: `aria-invalid="true"` draws the invalid edge and icon, and the help
-text under each one, linked with `aria-describedby`, says what to change.
-The summary holds the list inside its padding and its edge is much quieter
-than a field's, so it does not read as one more invalid field. See
-[Validation](/forms/validation).
+Each link moves focus to the field it names. The fields still show their own
+state: `aria-invalid="true"` draws the invalid border and icon, and the help
+text under each field, linked with `aria-describedby`, says what to change.
+The summary keeps its list inside its padding, and its border is much
+lighter than a field's, so it does not look like one more invalid field.
+See [Validation](/forms/validation).
 
 ## Semantics and announcement
 
-The class changes nothing about what assistive technology hears. Decide that
-where the message appears. MDN explains the two live roles:
+The class does not change what assistive technology announces. You decide
+that where the message appears. MDN explains the two live roles:
 [`status`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role)
 waits for a pause,
 [`alert`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/alert_role)
@@ -104,8 +106,8 @@ address ends in a fragment that targets another element, or when something
 has already taken focus.
 
 Do not add a close button unless your application removes the notice when
-it is pressed. A notice that should go away when the reader is done with it
-belongs to your application's state, not to CSS.
+the button is pressed. Removing a notice that the reader no longer needs is
+a task for your application, not for CSS.
 
 ## Customization
 
@@ -116,26 +118,27 @@ and `--cirth-muted-border-color` for the neutral one, and for a severity its
 `error`. Change those, or the inputs `--cirth-success`, `--cirth-warning`
 and `--cirth-error`, to change every message.
 
-Inside a message its parts sit 8px apart, a first heading is set at the
-body size, and fields and outline buttons paint the message's surface.
-How the frame is mixed, for checking your own colours: the fill is the
-family's surface mixed into the card's level, 75% in light and 40% in
-dark; the edge is the family's border mixed into that fill, 60% in light
-and 45% in dark. With the shipped colours the fill reads 1.05–1.14:1
-against a light page, the edge 2–3.5:1, a link 7:1 or more and an icon
-3.6:1 or more on the fill, and an invalid field's edge stays at least
-twice as strong as a message's. These are design values, not WCAG
-requirements: the title carries the meaning. If you change a family's
-colours, check the text and the links again, as [Colors](/colors)
-explains for any custom colour.
+Inside a message, the parts are 8px apart by default, a first heading is at
+the body size, and fields and outline buttons use the message's background.
+
+To check your own colours, this is how Cirth mixes the frame. The fill is
+the family's surface mixed into the card's surface: 75% in the light scheme
+and 40% in the dark scheme. The border is the family's border mixed into
+that fill: 60% in light and 45% in dark. With the default colours, the fill
+has a contrast of 1.05–1.14:1 against a light page and the border 2–3.5:1;
+on the fill, a link has 7:1 or more and an icon 3.6:1 or more. An invalid
+field's border stays at least twice as strong as a message's. These are
+design values, not WCAG requirements: the title gives the meaning. If you
+change a family's colours, check the text and the links again, as
+[Colors](/colors) explains for any custom colour.
 
 ## Accessibility
 
 - Name the outcome in the title: "Payment failed", "Almost out of seats",
-  "Settings saved". In forced colours the browser replaces the fill with
-  the system background and paints the edge and any icon in the system
-  text colour, so every message is the same 1px box and only the words
-  carry the severity. In print, too, every message is a hairline box.
+  "Settings saved". In forced colours, the browser replaces the fill with
+  the system background and draws the border and any icon in the system
+  text colour, so every message is the same 1px box and only the words give
+  the severity. In print, too, every message is a thin box.
 - Keep a message short. A long message is easier to scan as a heading, a
   sentence and one action.
 - Do not use `.notice` for something that is not a message, only to obtain

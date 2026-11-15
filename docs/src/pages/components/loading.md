@@ -18,14 +18,15 @@ when the operation finishes.
 
 ## Behavior
 
-Cirth adds `--cirth-icon-loading` before non-empty busy content. Empty content
-centres the spinner, so it needs an `aria-label` such as the second button's.
-The icon uses the current text colour and a system colour in forced-colours
-mode.
+Cirth adds `--cirth-icon-loading` before busy content that has text. An
+element with no text shows only the centred spinner, so give it an
+`aria-label`, as on the second button. The icon uses the current text colour,
+and a system colour in forced-colours mode (except on button-like inputs,
+where it is an image with a fixed colour).
 
-Button-like `input` elements cannot render pseudo-elements, so they receive the
-spinner as a background image. Text inputs, `select`, `textarea`, `html` and
-`form` are excluded from this component.
+Button-like `input` elements cannot show pseudo-elements, so they get the
+spinner as a background image. Other `input` types, `select`, `textarea`,
+`html` and `form` get no spinner.
 
 The spinner continues to move under a reduced-motion preference because its
 motion communicates an active process. Other Cirth transitions around it are
@@ -36,7 +37,7 @@ reduced normally.
 Assistive technologies may defer announcements from a busy region until the
 state becomes false. Application code must set and clear the state, prevent
 duplicate work where necessary, replace the pending content and report any
-failure. Cirth only supplies the spinner and respects the ARIA state.
+failure. Cirth only shows the spinner.
 
 ## Accessibility
 

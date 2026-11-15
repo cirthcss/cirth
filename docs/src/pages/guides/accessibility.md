@@ -34,8 +34,8 @@ them does not by itself make a complete interface accessible.
   every shipped preset. Every page of this site is audited with axe
   in each of those, on every push.
 - **Focus.** Every interactive element shows a focus ring when it is reached
-  from the keyboard. The ring is backed by an `outline`, so it survives modes
-  that strip `box-shadow`.
+  from the keyboard. The ring is an `outline`, which forced-colours mode
+  keeps and paints in a system colour.
 - **Target size.** Buttons, fields and selects are at least 44px tall
   whatever their font size (WCAG 2.5.5). Inside a `nav` the floor becomes a
   compact 40px band, still well above the 24px of WCAG 2.5.8.
@@ -70,29 +70,30 @@ For text that only assistive technology should read, use the
 
 ## Increased contrast
 
-Under `prefers-contrast: more`, in both schemes, Cirth keeps its palette and
-stops spending it on subtlety:
+Under `prefers-contrast: more`, in both schemes, Cirth keeps its palette but
+uses it for clarity instead of subtle differences:
 
-- **Text goes to WCAG AAA.** Body ink reaches 15:1 or better against its
-  surface, and the six heading shades collapse onto it.
-- **Secondary ink reaches 8.7:1 or better**: muted text, code and visited
-  links stay subordinate without staying faint.
-- **Hairlines become real lines.** Table rules, card and blockquote edges,
-  `<hr>`, accordion dividers and field borders climb well past the 3:1
-  non-text floor. In the dark scheme a card edge that is normally a quiet
-  seam becomes a visible line.
-- **Link underlines lose their tint**, and **focus rings turn opaque**.
+- **Text goes to WCAG AAA (7:1 or more).** Body text reaches 14.3:1 in light
+  and 13.2:1 in dark on the surface level with the least contrast, and the
+  six heading colours become that same colour.
+- **Secondary text reaches 7.7:1 in light and 7.6:1 in dark**: muted text,
+  code and visited links stay less prominent without becoming faint.
+- **Thin lines become clearly visible.** Table lines, card and blockquote
+  borders, `<hr>`, accordion dividers and field borders go well past the 3:1
+  minimum for non-text elements. In the dark scheme, a card border that is
+  normally barely visible becomes a clear line.
+- **Link underlines lose their tint.**
 - **State-bearing fills strengthen**: the unchecked switch track, the
   progress track, and the valid and invalid field borders.
 
-Geometry does not change: no border grows and no control resizes. A thicker
-border would make every control taller, so the extra contrast is bought with
-colour.
+Sizes do not change: no border gets wider and no control changes size. A
+thicker border would make every control taller, so the extra contrast comes
+from colour only.
 
-The shipped presets carry their own version of this pass,
-because a preset redeclares the same tokens after Cirth and would otherwise
-hand the screen values back. If you write your own theme, restate the colour
-tokens you override inside the same media query:
+Each preset of Cirth has its own version of these rules, because a preset
+sets the same tokens again after Cirth and would otherwise bring back the
+normal values. If you write your own theme, set the colour tokens that you
+override again inside the same media query:
 
 ```css
 @media (prefers-contrast: more) {
@@ -108,23 +109,28 @@ as described in [Themes](/themes#light-and-dark).
 ## Forced colors
 
 `forced-colors: active` (Windows contrast themes) is a different mechanism:
-the operating system replaces author colours outright. Cirth's job there is
-to make sure nothing disappears:
+the operating system replaces the page's colours. Cirth keeps edges, icons
+and focus rings visible there, with one current limit (below):
 
-- Focus rings are drawn with a transparent `outline` behind the
-  `box-shadow`, so the system paints a visible ring when it strips the
-  shadow.
+- Focus rings are an `outline`, so the system keeps them and paints them in
+  a system colour.
 - Icons drawn with a mask (the checkbox tick, the accordion and dropdown
   chevrons, the modal's close control) are painted in `CanvasText`, and the
   loading spinner falls back to it too.
 - `<mark>` uses the system's `Mark` and `MarkText` colours.
 - The segmented control keeps its radio dots and borders, so the selection
-  does not depend on a fill the system removes.
+  does not depend on a fill that the system removes.
 
-| Preference | Who owns the palette | What Cirth does |
+A current limit: the switch's thumb can take the colour of its track, so a
+switch may not show its state in forced colours (see
+[Checkbox, radio and switch](/forms/checkbox-radio-switch#states)). Show the
+result of a switch near it, in visible text or with another cue that does
+not depend on colour.
+
+| Preference | Who sets the colours | What Cirth does |
 | --- | --- | --- |
 | `prefers-contrast: more` | Cirth | Strengthens its own colours |
-| `forced-colors: active` | The operating system | Keeps every edge, icon and focus ring visible |
+| `forced-colors: active` | The operating system | Keeps edges, icons and focus rings visible, except the switch's thumb (a current limit) |
 
 ## Reduced motion
 
@@ -137,10 +143,10 @@ Under `prefers-reduced-motion: reduce`, every element except one with
   `--cirth-transition` itself pointed at that duration;
 - `scroll-behavior: auto` and `background-attachment: initial`.
 
-The [loading](/components/loading) spinner is exempt on purpose: it is how a
-busy state is communicated, and stopping it would hide that.
+The [loading](/components/loading) spinner keeps moving on purpose: it shows
+that something is busy, and stopping it would hide that.
 
-Re-pointing the token is what reaches inside native controls. A selector list
+Changing the token is what reaches inside native controls. A selector list
 covers elements and their `::before` and `::after`, but not the engine
 pseudo-elements a control is built from, such as the range thumb, and a list
 naming one engine's pseudo-element is discarded whole by the other. Those
@@ -152,9 +158,8 @@ thumb, and any transition you write with the token.
 
 ## Print
 
-Printing is a user preference too. Cirth's print styles ship as a separate
-stylesheet; [Print](/utilities/print) covers which one goes with which
-build.
+Printing is a user preference too. Every Cirth build includes its print
+rules; [Print](/utilities/print) explains what they change.
 
 ## Testing the preferences
 

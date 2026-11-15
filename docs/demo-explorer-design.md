@@ -1,13 +1,265 @@
-# Demo explorer: nota di progetto
+# Demo explorer: contratto e cronologia
 
-Stato: progetto scritto l'11 novembre 2026 per il requisito U4 del
-maintainer. **Implementato il 12 novembre 2026** su tutte le demo del
-sito corrente; le differenze dal progetto sono nella sezione finale. Non è
-una spec: il demo explorer è runtime e CSS del sito, e non cambia nulla di
-ciò che Cirth distribuisce. Gli audit e i prompt di quei giorni sono stati
-rimossi il 13 novembre; le decisioni restano qui.
+Il demo explorer è runtime e CSS del sito: non cambia nulla di ciò che
+Cirth distribuisce e non è una spec. La prima parte descrive il contratto
+implementato il 14 novembre 2026, a partire dall'audit
+[`documentation-review.md`](documentation-review.md) (D3, D9, D12), con la
+toolbar rifinita il 15 novembre (R3 della revisione richiesta); la seconda
+conserva, come cronologia, il progetto dell'11 novembre e
+l'implementazione del 12, che non descrivono più il comportamento
+corrente.
 
-## Requisiti (U4)
+## Contratto implementato (14 novembre 2026, toolbar del 15 novembre)
+
+### Struttura
+
+`buildDemo` in `docs/eleventy.config.js` emette, dagli stessi byte dello
+snippet in `docs/src/content/demos/`:
+
+```html
+<figure class="docs-demo docs-explorer [docs-demo-narrow] [docs-demo-still]" data-explorer>
+  <figcaption class="docs-demo-caption">…</figcaption>          <!-- solo still -->
+  <div class="docs-explorer-toolbar" data-pagefind-ignore>
+    <div class="docs-explorer-tools">
+      <fieldset class="docs-explorer-switch" data-explorer-view>…Preview | Code…</fieldset>
+      <button class="docs-explorer-copy" data-explorer-copy data-explorer-js>
+        <svg aria-hidden="true">copy</svg><span data-explorer-copy-label aria-hidden="true">Copy</span><span class="sr-only">Copy code</span>
+      </button>
+    </div>
+    <div class="docs-explorer-appearance" data-explorer-js data-explorer-local>
+      <span class="docs-explorer-scheme">
+        <svg class="docs-explorer-light" aria-hidden="true">sun, regular e fill</svg>
+        <input type="checkbox" role="switch" data-explorer-scheme autocomplete="off" aria-labelledby="docs-ex-N-scheme">
+        <svg class="docs-explorer-dark" aria-hidden="true">moon, regular e fill</svg>
+        <span class="docs-explorer-hint" id="docs-ex-N-scheme">Dark preview</span>
+      </span>
+      <label class="docs-explorer-preset">
+        <span class="sr-only">Preview preset</span><span aria-hidden="true">Preset</span>
+        <select data-explorer-preset autocomplete="off">Default, Material, Metro, Plain</select>
+      </label>
+    </div>
+  </div>
+  <p class="docs-explorer-requirements" data-explorer-requirements hidden></p>
+  <div class="docs-demo-preview" data-preview-preset="default" [inert]>
+    <div class="docs-demo-body">…snippet…</div>
+  </div>
+  <p class="docs-demo-caption docs-demo-note">…</p>              <!-- form o link ?… -->
+  <div class="docs-demo-source"><pre><code>…</code></pre></div>
+</figure>
+```
+
+Gli strumenti stanno sul fondo della pagina, sopra una cornice sottile
+disegnata sui pannelli stessi (preview e nota, oppure codice): il `figure`
+resta una sola unità con strumenti, esempio, sorgente e didascalia, e il
+DOM non viene spezzato. Le classi sono del sito; nessuna `.toolbar` o
+altra API pubblica. Le opzioni `narrow` e `still` restano; le miniature del
+catalogo Recipes sono immagini e non hanno explorer.
+
+Due gruppi nel DOM, nell'ordine visivo e di tabulazione: vista e Copy a
+sinistra; schema e preset della preview a destra. La toolbar è un flex che
+va a capo con `justify-content: space-between`: a larghezze ridotte il
+gruppo destro va intero sotto il sinistro, nel suo ordine, senza `order`.
+Tra i gruppi 32px, dentro un gruppo 12px. Le icone sono Phosphor (set già
+usato dal sito, `iconPaths` in `eleventy.config.js`: copy, sun, moon e le
+varianti fill da `@phosphor-icons/core` 2.1.1), dimensionate in em. La
+toolbar è esclusa dall'indice di ricerca: le sue parole erano su ogni
+pagina con demo e spingevano fuori risultati utili; anteprima e codice
+restano indicizzati.
+
+### Controlli
+
+| Controllo | Comportamento |
+| --- | --- |
+| Preview / Code | Radio nativi seguiti da `:has()` in `style.css`: funzionano senza script e cambiano solo `display`, quindi campi e stato dell'esempio restano. |
+| Dark preview | Checkbox nativa con `role="switch"`, checked = scuro, due stati, nessun Auto. Nome stabile "Dark preview" via `aria-labelledby` verso `.docs-explorer-hint`, sempre nel DOM (nascosto solo con clip). Sole e luna ai due capi, `aria-hidden`, fuori dal controllo e inerti: un clic su di essi non cambia lo schema. Il lato mostrato ha l'icona piena (variante fill) e l'inchiostro forte, l'altro il contorno: segnale di forma, che resta in forced colors. |
+| Etichetta | `.docs-explorer-hint` compare sopra lo switch, dall'inizio del controllo, con `@media (hover: hover)` su hover e con `:focus-visible` dello switch. Sta nello spazio che la demo riserva sopra la toolbar (32px di margine) e tra le righe della toolbar (`--docs-explorer-hint-room`, 32px; 8px con `hover: none`, dove compare solo con il focus da tastiera): non copre controlli. Il margine superiore della demo è il maggiore tra 32px e quello spazio. Ogni controllo della toolbar ha `scroll-margin-block-start: 2rem`, così il focus che lo porta in vista lascia spazio all'etichetta sotto l'header sticky. Un clic su di essa non fa nulla. Escape la nasconde (`data-explorer-hint-dismissed`, senza `preventDefault`); torna con il prossimo hover o focus che arriva da fuori del controllo. Nessun `title`, `aria-describedby` o `role="tooltip"`. |
+| Preview preset | `select` nativa, nome "Preview preset" (testo `sr-only`; la parola visibile "Preset" è `aria-hidden`). Default più i preset di `src/presets/` (`listPresetNames`), mai un elenco scritto a mano. |
+| Copy | Testo visibile "Copy" con icona decorativa; nome stabile "Copy code". Copia il `textContent` del codice: esattamente lo snippet, comprese le eventuali CSS e script della ricetta, senza nulla del preset o dello schema scelti. Riuscita e rifiuto annunciati in `[data-copy-status]`; la parola visibile diventa "Copied" o "Not copied" per due secondi, contati dall'ultimo clic. |
+
+In vista Code il preset e lo schema restano al loro posto, disabilitati
+(fuori dalla sequenza di Tab).
+Una nota (`data-explorer-requirements`) dice cosa serve alla pagina ospite
+per riprodurre la presentazione scelta: il foglio del preset da caricare
+dopo Cirth, con un link a Presets, e lo schema quando differisce da quello
+del sito all'arrivo. Il codice copiato non cambia mai.
+
+### Stato
+
+- All'inizializzazione (`explorer.js`) ogni preview prende lo schema
+  effettivo del sito come `data-theme` esplicito e il preset Default; lo
+  switch e la select lo dichiarano. Da quel momento la preview è
+  indipendente: i suoi controlli non toccano radice, header, altre demo o
+  storage, e cambiare Site appearance non la raggiunge.
+- Un preset si applica solo dopo il caricamento del suo foglio. Ogni scelta
+  è numerata: una risposta arrivata dopo una scelta successiva viene
+  ignorata. Un caricamento fallito lascia la preview com'era, riporta la
+  select al valore applicato e lo annuncia; la scelta successiva riprova.
+- Cambiare preset o schema imposta solo attributi sulla preview: lo snippet
+  non viene ricreato e i suoi script non vengono rieseguiti.
+- I controlli locali sono `autocomplete="off"`: tornando dalla cronologia
+  la pagina riparte dallo stato d'arrivo, oppure, da bfcache, ritrova
+  controlli e resa com'erano; `pageshow` riallinea la preview ai controlli.
+- Primo paint: con script, `base.njk` marca la radice (`data-docs-js`)
+  prima del paint, quindi gli strumenti occupano già il loro spazio; i
+  controlli locali restano `visibility: hidden` finché `explorer.js` non
+  ha impostato lo stato (`data-explorer-ready`). La preview mostra il
+  Default da subito grazie al foglio statico; senza `data-theme` proprio
+  segue lo schema della radice, come prima dell'inizializzazione.
+
+Site appearance, nell'header, resta per leggere il sito e per osservare
+Foundations e token nel preset globale: lista "Site appearance", select
+"Site preset" (prima "Color preset", nome inesatto perché un preset cambia
+anche tipo, spazi, raggi e movimento) e toggle "Dark site".
+
+### Isolamento della presentazione
+
+Scelta: light DOM, con asset dei docs generati dal CSS compilato. Nessun
+iframe, shadow DOM o preset globale caricato come se fosse locale.
+
+`scripts/lib/preview-scope.js` legge il CSS compilato dai sorgenti
+(`generated/cirth-docs.css`, `generated/presets/<nome>.css`) con postcss e
+postcss-selector-parser e riscrive solo i selettori; le dichiarazioni non
+vengono mai scritte né modificate. `scripts/build-docs.js` produce:
+
+- `generated/preview/default.css`: tutto il tema di default ristabilito su
+  ogni preview che porta `data-preview-preset`, qualunque sia il preset del
+  sito. Caricato staticamente da `base.njk` sulle pagine con demo.
+- `generated/preview/<preset>.css`: il preset sulla preview con
+  `data-preview-preset="<preset>"`. Caricato una volta, condiviso tra le
+  demo, alla prima scelta.
+
+| Selettore originale | Selettore spostato |
+| --- | --- |
+| `:root`, `:where(:root)`, `html` | la preview |
+| `:root:where(<test di schema>)` | la preview senza schema proprio, se la radice passa il test |
+| `:where([data-theme=x])` | la preview o un suo elemento che forza x, e la preview senza schema proprio sotto una radice che forza x |
+| `body` | `.docs-demo-body`, il figlio della preview |
+| `:host…`, `.cirth…`, `body > …`, `html:has(…)` | omesso: non ha corrispondenti in una preview in light DOM, o appartiene alla pagina |
+
+Ogni selettore spostato ha la specificità dell'originale più quella di una
+classe: tra loro vincono e perdono come nella libreria, e sulla preview
+superano le regole di radice e di schema del sito, che lì pesano zero. Il
+preset locale viene dopo il default nello stesso layer `cirth`, quindi lo
+sovrascrive come in una pagina; tornare a Default o passare da Material a
+Plain rimuove ogni differenza, perché il default è sempre ristabilito
+sotto. Tutti i token dei preset sono dichiarati anche dalla radice del
+default, condizione verificata durante il prototipo.
+
+`.docs-demo-body` rappresenta il `body`: il pass di stampa della libreria
+dichiara gli inchiostri sul body, e un token derivato sulla radice va
+calcolato prima che il body ne sostituisca gli input. Senza questo
+elemento, in stampa i token derivati collassavano sull'inchiostro.
+
+Le regole del sito su `.docs-demo-preview` sono ridotte al padding dello
+stage (attraverso `--cirth-spacing`, quindi del preset locale) e al clip
+orizzontale. Canvas, inchiostro, tipo e interlinea arrivano dal tema
+spostato; `--docs-cirth-line-height` e le due eccezioni di
+`check-demo-boundary.js` sono state rimosse.
+
+### Senza JavaScript e stampa
+
+Senza script restano l'esempio, nel Default e nello schema del lettore, e
+il cambio Preview/Code; preset, schema e copia non sono disegnati. In
+stampa si stampano preview e codice; strumenti e nota no.
+
+### Prove
+
+#### Eseguite il 15 novembre 2026 (toolbar e landing rifinite)
+
+In una copia isolata del working tree (build di `dist/` e dei docs nella
+copia), Playwright 1.61 con Chromium 149.0.7827.55, Firefox 151.0 e WebKit
+26.5, su macOS:
+
+- `tests/docs-explorer.spec.js` e `tests/docs-navigation.spec.js`: 155
+  passati, 4 saltati per scelta (controlli di markup solo in Chromium),
+  nei tre motori. Coprono: due gruppi e ordine dei controlli; icone
+  decorative fuori dal controllo e inerti; nome stabile dello switch in
+  ogni stato, etichetta su hover e focus, Escape, clic sull'etichetta senza
+  effetto; etichetta dentro la colonna e senza intersezioni con controlli,
+  anteprima o elementi interattivi sopra la demo (320, 390, spaziatura
+  WCAG, root al 200% a 320); icona piena sul lato mostrato, anche in forced
+  colors; Copy con nome stabile e parola visibile per due secondi; target
+  di 24px o più; ricerca che indicizza anteprima e codice, non la toolbar.
+- `tests/docs-boundary.spec.js` e `tests/docs-stack.spec.js`: 776 passati, 4
+  saltati, nei tre motori (sulla toolbar prima della correzione
+  dell'etichetta fuori dal label; la parità dei preset non dipende da
+  quella modifica). `npm run check:demo-boundary`: verde.
+- Misure: contrasto delle icone sullo sfondo, per schema e preset del sito,
+  da 5,95:1 (icona attenuata) a 17,79:1; switch 43×24px; etichetta 26px di
+  altezza in uno spazio di 32px. Testo ingrandito nei modi reali: zoom del
+  browser al 200% a 1280px (viewport CSS 640, Chromium) e testo predefinito
+  a 32px (Chromium via CDP `Page.setFontSizes`, Firefox con
+  `font.size.variable.x-western`): colonna singola, etichetta nella colonna,
+  nessun controllo coperto, nessuno scroll orizzontale.
+- Non eseguiti: screen reader, Windows High Contrast reale (solo
+  emulazione), touch reale, zoom al 400% reale (solo viewport 320).
+
+#### Ereditate dall'implementazione del 14 novembre
+
+Eseguite il 14 novembre 2026 in una copia isolata del working tree (build
+di `dist/` e dei docs nella copia), Playwright 1.61.1 con Chromium
+149.0.7827.55, Firefox 151.0 e WebKit 26.5, su macOS, sulla toolbar
+precedente (un solo gruppo, testi Light/Dark):
+
+- `tests/docs-boundary.spec.js`, matrice di parità: ogni preset locale
+  (Default, Plain, Material, Metro) in chiaro e scuro, con il sito in un
+  altro preset e nell'altro schema. Confronta aspetto e box di ogni
+  elemento con una pagina che carica solo `dist/cirth.min.css` e
+  `dist/presets/<nome>.min.css`, e il valore di ogni token dichiarato su
+  ogni elemento con una pagina che carica gli stessi fogli compilati dai
+  sorgenti (un custom property conserva la grafia del foglio, e quello
+  distribuito è minificato). Casi: campo, card, tabella, dialog aperto nel
+  top layer con `::backdrop`, popover aperto, token in stampa; passaggi
+  successivi Material, Plain, Default; contrasto aumentato con movimento
+  consentito; schemi annidati in un preset che ridefinisce i derivati.
+  Esito: 36 su 36 nei tre motori.
+- `tests/docs-explorer.spec.js`: nomi e ruoli, tastiera, ID unici, stato
+  iniziale e indipendenza, nota dei requisiti, vista Code, script non
+  rieseguiti, copia, caricamento fallito e risposte fuori ordine,
+  cronologia, stampa, 320 e 390px, spaziatura WCAG, testo al 200%, primo
+  paint, still, catalogo senza controlli, nomi di Site appearance, colori
+  forzati. Esito: 69 su 69 nei tre motori.
+
+Gli alfa sono confrontati a 8 bit: Lightning CSS minifica `37.5%` in
+`#00000060`, che Firefox legge 0,376.
+
+### Limiti noti
+
+- Una regola discendente legata allo schema scuro della radice
+  (`:where([data-theme=dark]) [aria-busy=true].contrast::before`) raggiunge
+  anche una preview mostrata in chiaro dentro un sito scuro. È lo stesso
+  limite della libreria per un sotto-albero chiaro in una pagina scura;
+  nessuna demo attuale usa quel caso.
+- Le unità `rem` restano quelle della radice del sito: nessun preset
+  cambia la dimensione del testo della radice, condizione da riverificare
+  se un preset futuro lo facesse.
+- La verifica con screen reader dei controlli non è stata eseguita (né il
+  14 né il 15 novembre).
+- In forced colors (emulazione Chromium e Firefox) il pomello dello switch
+  di Cirth prende il colore della traccia: difetto della libreria
+  (`src/forms/_checkbox-radio-switch.scss`, nessuna regola forced-colors per
+  il `::before`), fuori dal perimetro di questo lavoro, che non modifica gli
+  SCSS. Nella toolbar lo stato resta leggibile dalla forma delle icone; la
+  pagina dello switch e la guida Accessibility dichiarano il limite.
+- Con `hover: none` e una tastiera fisica, l'etichetta che compare con il
+  focus può coprire la prima riga della toolbar: è transitoria e si chiude
+  con Escape. Un tocco sull'etichetta non arriva al controllo sotto: il
+  primo tocco va a vuoto, poi l'etichetta sparisce perché lo switch perde
+  il focus. Compromesso scelto perché su touch la fascia di 32px restava
+  sempre vuota (test con contesto touch in Chromium e WebKit; Firefox non
+  emula il touch in Playwright).
+- Sopra la toolbar di una demo still la riga della richiesta è a 8px:
+  l'etichetta può coprirla durante l'hover (testo passivo, transitorio,
+  Escape la chiude). Accettato.
+
+## Cronologia
+
+Le sezioni seguenti sono la storia del progetto. Descrivono il
+comportamento dell'11 e del 12 novembre (selettore Auto/Light/Dark, banda
+della toolbar dentro la cornice, preview che seguiva il preset del sito),
+non quello corrente.
+
+### Requisiti (U4)
 
 Una cornice riconoscibile come strumento dei docs; vista Anteprima/Codice;
 copia del codice completo; un selettore Auto/Chiaro/Scuro locale alla demo,
@@ -15,7 +267,7 @@ distinto dai preset; un fondo dell'anteprima che non ingrigisce il
 componente; codice leggibile nei due schemi. Il runtime resta nel sito;
 Cirth distribuisce solo CSS.
 
-## Stato attuale, da cui si parte
+### Stato di partenza, 11 novembre 2026
 
 `buildDemo` in `docs/eleventy.config.js` emette, dagli stessi byte dello
 snippet in `docs/src/content/demos/`:
@@ -34,7 +286,7 @@ comandi dei dialog nelle anteprime. Dall'11 novembre una demo viva con un
 form senza `action` o con link `?…` porta una didascalia che dice che il
 sito non ha un server (A9).
 
-## Architettura scelta
+### Architettura scelta
 
 Markup completo emesso da Eleventy e un modulo leggero in light DOM,
 `docs/public/explorer.js`, con un solo listener delegato sul documento.
@@ -45,7 +297,7 @@ pagina, e Pagefind deve indicizzare anteprima e codice. Un custom element
 in light DOM resta una variante di confezionamento adottabile in seguito
 con lo stesso markup, se servirà un'API per istanza.
 
-## Markup proposto
+### Markup proposto
 
 ```html
 <figure class="docs-demo docs-explorer" data-explorer>
@@ -98,7 +350,7 @@ con lo stesso markup, se servirà un'API per istanza.
   due coincidono. Gli snippet non vengono riscritti: un conflitto si
   corregge nello snippet.
 
-## Fondo dell'anteprima
+### Fondo dell'anteprima
 
 Il componente siede sul livello della pagina: l'anteprima dipinge il
 canvas (`--cirth-background-color`) e ribatte `--cirth-surface` a esso; la
@@ -115,7 +367,7 @@ Eccezione in `scripts/check-demo-boundary.js`: oggi la regola permessa è
 `background-color` e `color` su quel solo selettore, e nessuna regola che
 raggiunga un componente dentro l'anteprima.
 
-## Confine con la libreria
+### Confine con la libreria
 
 La toolbar usa componenti di Cirth (`fieldset.segmented`, pulsanti) senza
 restilizzarli; il CSS della cornice sta in `docs/src/styles/style.css` e
@@ -123,7 +375,7 @@ non seleziona nulla dentro `.docs-demo-preview`. Nessuna classe, token o
 runtime nuovo nella libreria; gli archivi in `docs/versions/` restano
 congelati con il markup vecchio.
 
-## Migrazione dei controlli e dei test
+### Migrazione dei controlli e dei test
 
 | File | Oggi | Dopo |
 | --- | --- | --- |
@@ -137,7 +389,7 @@ Le opzioni `still` e `thumb` restano: una `still` ha la toolbar senza il
 selettore di vista se il codice è aperto per scelta (`open`), e la
 miniatura delle Recipes non ha toolbar.
 
-## Prova prima del codice
+### Prova prima del codice
 
 Prototipo su cinque demo (Card, Modal, Framed table, Notice summary, una
 pagina di dettaglio di ricetta), revisione a11y sulla scelta radio/APG Tabs
@@ -146,7 +398,7 @@ scuro, 1440 e 390px. Poi il markup di `buildDemo`, il modulo, il CSS e la
 migrazione della tabella sopra, e le baseline visuali rigenerate una volta
 sola con autorizzazione.
 
-## Implementazione, 12 novembre 2026
+### Implementazione, 12 novembre 2026
 
 Realizzato come sopra (Eleventy più modulo leggero in light DOM, nessun
 custom element, shadow DOM o iframe), con queste differenze, ciascuna

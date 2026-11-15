@@ -5,16 +5,16 @@ description: Use responsive images, inline SVG, audio, video, canvas, and iframe
 
 # Embedded content
 
-Images and other embedded media keep their native browser behavior. Cirth
-adds only the sizing, alignment, border, and color defaults needed for them to
-fit consistently into a page.
+Use images, SVG, audio, video, iframes and canvas as in plain HTML. They
+keep their browser behavior. Cirth adds only the sizing, alignment, border
+and colour defaults that they need to fit into a page.
 
 {% demo "embedded" %}
 
-The `width` and `height` attributes give the browser the image's intrinsic
-dimensions before the file finishes loading. The browser can reserve the
-correct aspect ratio and reduce layout movement. Cirth can still scale the
-image down to fit its container.
+The `width` and `height` attributes tell the browser the image's size
+before the file finishes loading. The browser can then reserve space with
+the right proportions, so the page moves less while it loads. Cirth can
+still scale the image down to fit its container.
 
 ## Native behavior and accessible names
 

@@ -40,10 +40,11 @@ Content-Type: text/html; charset=utf-8
   problems, each a link to its field. `tabindex="-1"` and `autofocus` move
   focus to it when the page loads, so a keyboard or screen-reader user
   starts at the list of problems, not at the top of the page. The links
-  move focus to the field. See [Messages](/components/notice).
-- **Each field.** `aria-invalid="true"` draws the invalid state and
-  exposes it; the message is a `small` linked with `aria-describedby`,
-  worded as what to do ("Enter an email address like…"), not as a code.
+  move focus to the field. See [Notices](/components/notice).
+- **Each field.** `aria-invalid="true"` draws the invalid state and tells
+  assistive technology about it. The message is a `small` linked with
+  `aria-describedby`, and says what to do ("Enter an email address
+  like…"), not an error code.
 - **A group.** For radios, mark each radio invalid and describe the
   `fieldset`. With native radios, `required` on one member makes choosing
   one of the group required: the browser checks the whole group by name.
@@ -62,9 +63,9 @@ be missed.
 
 ## Native validation first
 
-`required`, `type="email"`, `min`, `pattern` and friends let the browser
-stop an obviously incomplete submission before it is sent, with messages
-in the reader's language. Cirth styles a field the browser finds invalid
+`required`, `type="email"`, `min`, `pattern` and similar attributes let the
+browser stop a clearly incomplete submission before it is sent, with
+messages in the reader's language. Cirth styles a field the browser finds invalid
 only after the reader has interacted with it (`:user-invalid`), so an
 empty form does not open in red. See
 [Validation and states](/forms/validation). Native messages cannot be
@@ -91,5 +92,6 @@ script does not.
 ## Related pages
 
 - [Validation and states](/forms/validation)
-- [Messages](/components/notice)
+- [Sign in recipe](/recipes/sign-in/)
+- [Notices](/components/notice)
 - [Checkbox, radio and switch](/forms/checkbox-radio-switch)

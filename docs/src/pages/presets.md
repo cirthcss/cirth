@@ -1,16 +1,19 @@
 ---
 layout: docs.njk
 description: The plain, material and metro presets, what each is for, which tokens it moves, how it behaves in light, dark and increased contrast, and how to give it its fonts.
+searchTerms: preset presets theme plain material metro
 ---
 
 # Presets
 
-A preset is a stylesheet that restates some of the default theme's
-`--cirth-*` tokens and nothing else: no component styles, no reset rules,
-no scheme logic. It works with any of the four builds, loads after the
-build, and shares its [cascade layer](/customization#cascade-layers), so a
-token you set yourself beats both, wherever you load it. Try each one with
-the **Preset** control in this site's header.
+A preset is a stylesheet that gives new values to some of the default
+theme's `--cirth-*` tokens and does nothing else: no component styles, no
+reset rules, no scheme logic. It works with any of the four builds, loads
+after the build and uses the same [cascade layer](/customization#cascade-layers),
+so a token that you set yourself wins over both, wherever you load it. Try
+each preset on the whole site with **Site preset** in the header, or on one
+example with the **Preset** menu above it, which leaves the rest of the
+page unchanged.
 
 | Preset | For | Moves |
 | --- | --- | --- |
@@ -30,16 +33,17 @@ the **Preset** control in this site's header.
 @import "@cirthcss/cirth/presets/material";
 ```
 
-Swap `material` for `plain` or `metro`. Load one preset at a time: they
-restate some of the same tokens, and the later one would win on each of
-those alone.
+Replace `material` with `plain` or `metro`. Load one preset at a time: they
+set some of the same tokens, the later one wins on those, and you get a mix
+of both.
 
-The preset restates tokens the build declares, so it has to come after the
-build. The build's print rules keep printing black ink on white with any
-preset.
+The preset sets tokens that the build declares, so it must come after the
+build. With any preset, the build's print rules still print black text on
+white.
 
-Every preset sets both colour schemes and its own increased-contrast pass,
-so `data-theme` and `prefers-contrast: more` keep working with it.
+Every preset sets both colour schemes and its own values for increased
+contrast, so `data-theme` and `prefers-contrast: more` keep working with
+it.
 
 ### From a CDN or a download
 
@@ -72,17 +76,17 @@ Your rules are outside Cirth's cascade layer, so they win over the preset
 wherever they load, and every role derived from the accent follows the new
 one: links, the primary button, focus rings, the selected state.
 
-A preset makes no network request. It names its typeface and lets the
-platform supply it, so a preset's face shows only where it is installed:
-see [Fonts](#fonts) for how to load one yourself.
+A preset makes no network request. It names its font and lets the operating
+system provide it, so the font appears only where it is installed: see
+[Fonts](#fonts) for how to load one yourself.
 
 ## plain
 
 The quietest treatment Cirth ships: a familiar blue accent, a plain
 near-white page, headings in the body face, squarer controls and brisk motion. It is
 also the short half of a worked example: the token model in five
-declarations, with the accent's states and the whole surface ladder
-following from the two colour inputs on their own.
+declarations, with the accent's states and all the surface levels following
+from the two colour inputs on their own.
 
 | Area | What it sets | Left to the default |
 | --- | --- | --- |
@@ -93,13 +97,13 @@ following from the two colour inputs on their own.
 | Motion | `--cirth-transition` at 100ms, ease-out | |
 
 **Light, dark and increased contrast.** Each colour is one `light-dark()`
-pair. Under `prefers-contrast: more` it restates a stronger accent, the fill
-and its hover (so the white label gets stronger rather than weaker) and the
-visited link.
+pair. Under `prefers-contrast: more` it sets a stronger accent, fill and
+hover (so the white label gets stronger rather than weaker) and visited
+link.
 
 ## material
 
-Cirth dressed as [Material Design 3](https://m3.material.io/): M3's
+Cirth styled as [Material Design 3](https://m3.material.io/): M3's
 baseline colour scheme, a Roboto stack, its corners, state layer, focus
 ring, elevation and easing, as far as Cirth's tokens carry them. Every
 colour is one of M3's own values, from the tokens Google publishes.
@@ -119,8 +123,8 @@ M3 derives a state differently from Cirth.
 | Derived tokens | The filled button is the accent in both schemes, with M3's on-primary as its label; hover is M3's state layer (the label at 8% over the fill); edges are M3's outline and outline-variant; the dialog backdrop is M3's scrim | [State layers](https://m3.material.io/foundations/interaction/states/state-layers) |
 
 **Left to the default:** success and warning (M3 defines neither), the
-flow and control heights, the heading sizes, and the icons a data URI bakes
-from the default neutrals.
+flow and control heights, the heading sizes, and the icons, which are data
+URIs drawn in the default neutral colours.
 
 **What a preset cannot reproduce.** M3 draws pill buttons, 4px fields and
 28px dialogs. Cirth has one control radius, and containers derive theirs
@@ -134,9 +138,9 @@ and ripples and floating labels are components; none of them is a token.
 **Light and dark.** In dark, the filled button is M3's light violet with a
 deep violet label, as M3 draws it. The same label marks checkboxes, radios,
 the switch thumb and the selected segment. A danger button keeps its own
-white label (`--cirth-danger-on-surface`). The derived tokens are restated
-on every `data-theme` element too, so a subtree that forces a scheme keeps
-the preset.
+white label (`--cirth-danger-on-surface`). The preset also sets the derived
+tokens on every element with `data-theme`, so a part of the page that
+forces a scheme keeps the preset.
 
 **Increased contrast.** Under `prefers-contrast: more` the preset switches
 to M3's own high-contrast scheme: a deep violet accent in light and a near

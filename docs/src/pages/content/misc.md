@@ -1,12 +1,13 @@
 ---
 layout: docs.njk
 description: Use thematic breaks and native hidden states with the small normalization rules Cirth applies to them.
+searchTerms: hr horizontal rule thematic break hidden
 ---
 
-# Miscellaneous elements
+# Breaks and hidden content
 
-Cirth normalizes two small pieces of native HTML: the `<hr>` thematic break
-and the `hidden` attribute.
+Use `<hr>` to mark a change of subject, and the `hidden` attribute for
+content that is not relevant yet. Cirth makes small adjustments to both.
 
 {% demo "misc" %}
 
@@ -16,30 +17,39 @@ and the `hidden` attribute.
 content. It is not only a decorative line. Assistive technology may announce
 it as a separator.
 
-Cirth renders the element as a single border in
-`--cirth-muted-border-color`. Content flow adds an element-sized step on both
-sides. Use a CSS border on a layout wrapper when the line is purely visual and
-does not represent a break in the content.
+Cirth draws the element as a single line in `--cirth-muted-border-color`,
+with the usual space between elements above and below it. When you need a
+line only for decoration, and the content does not change subject, use a CSS
+border on a layout element instead.
 
 ## Hidden content
 
 The native `hidden` attribute tells the browser that an element is not
-currently relevant. Cirth ensures an ordinary `[hidden]` element uses
-`display: none`:
+relevant now. Cirth sets `display: none` on an element with `hidden`. CSS
+of yours outside the `cirth` cascade layer wins over this rule: if your rule
+sets `display` on an element that you hide with `hidden`, add
+`:not([hidden])` to it, for example `.panel:not([hidden]) { display: flex; }`.
 
 ```html
 <p id="saved-message" hidden>Your changes were saved.</p>
 ```
 
-Application logic may remove the attribute when the message becomes relevant.
-Do not use `hidden` for content that must remain available to screen readers;
-use [`.sr-only`](/utilities/sr-only) for visually hidden accessible text.
+Your application can remove the attribute when the message becomes
+relevant. Do not use `hidden` for content that must remain available to
+screen readers; use [`.sr-only`](/utilities/sr-only) for visually hidden
+text.
 
-`hidden="until-found"` is a separate browser feature. In supporting browsers,
-the content remains available to find-in-page and can be revealed when a match
-is found. Cirth deliberately excludes that value from its `display: none`
-rule, so it does not disable the native feature. Projects that depend on the
-feature should still test it against their own browser requirements.
+A known limit of this version: some Cirth rules set their own `display` and
+win over this one. An element with `.actions`, `.badge` or `.group`, a
+`role="search"` element, and in the classless builds a `role="group"`
+element stay visible when they have `hidden`. Hide an element around it
+instead, or remove the element from the page.
+
+`hidden="until-found"` is a separate browser feature. In browsers that
+support it, the browser's find-in-page can still find the content and show
+it when it matches. Cirth leaves that value out of its `display: none` rule
+on purpose, so the feature keeps working. If your project depends on it,
+test it in the browsers you support.
 
 ## Common mistakes
 

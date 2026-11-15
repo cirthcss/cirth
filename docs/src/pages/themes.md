@@ -1,12 +1,13 @@
 ---
 layout: docs.njk
 description: Light and dark schemes, the shipped presets, and how to write and verify a theme of your own with --cirth-* custom properties.
+searchTerms: theme themes colour color scheme schemes dark mode light mode data-theme
 ---
 
-# Themes
+# Colour schemes and themes
 
-A theme in Cirth is a set of `--cirth-*` custom-property values. Start with
-one input and let its derived roles follow:
+A theme in Cirth is a set of values for the `--cirth-*` custom properties.
+Start with one input; the roles derived from it change with it:
 
 ```css
 :root {
@@ -14,14 +15,15 @@ one input and let its derived roles follow:
 }
 ```
 
-The default theme includes light and dark schemes. A preset restates a
-maintained group of tokens. A custom theme is an application stylesheet that
-sets only the values it needs to own.
+The default theme includes a light and a dark scheme. A preset overrides a
+maintained set of tokens. A custom theme is a stylesheet of your
+application that sets only the values it needs to change.
 
 ## Light and dark
 
-Cirth declares both schemes and follows the operating system's colour-scheme
-preference by default. The browser uses the active `color-scheme` for
+Cirth declares both schemes, light and dark (often called light mode and dark
+mode), and follows the operating system's colour-scheme preference by
+default. The browser uses the active `color-scheme` for
 built-in controls as well as for `light-dark()`. Cirth's
 `data-theme="light"` and `data-theme="dark"` convention forces the
 corresponding scheme for an element and its subtree.
@@ -48,15 +50,15 @@ When light and dark should differ, give the token both values at once with
 }
 ```
 
-This is the shape Cirth uses internally. The pair is resolved where the token
-is *used*, against the colour scheme in effect at that point, so one line
-covers the page and any widget that forces its own scheme. If your build tool
-transpiles CSS for older browsers it can break exactly this;
+Cirth uses this form internally. The browser picks one of the two values
+where the token is *used*, for the colour scheme of that element, so one
+line works for the page and for any widget that forces its own scheme. If
+your build tool converts CSS for older browsers, it can break exactly this;
 [Compatibility](/compatibility#if-your-build-transpiles-css) lists the tools
 that do and the setting that stops them.
 
-You can still target the scheme selectors directly, which is the tool for
-changing one scheme without touching the other:
+You can also use the scheme selectors directly, to change one scheme without
+changing the other:
 
 ```css
 :root:not([data-theme="dark"]) {
@@ -68,22 +70,22 @@ changing one scheme without touching the other:
 }
 ```
 
-For a value that should hold everywhere, prefer the pair: it is one line,
-and it cannot fall out of step with itself.
+For a value that applies everywhere, prefer the pair: it is one line, and
+its two values cannot get out of step.
 
 ### `data-theme` in scoped builds
 
-Unscoped builds respond to a themed ancestor. Scoped builds look for the
-attribute on `.cirth` or inside its subtree, because their generated
-selectors cannot rely on the surrounding page. Mirror the host's choice onto
-the wrapper:
+The normal builds follow `data-theme` on any ancestor. The scoped builds look
+for the attribute on `.cirth` or inside it, because their selectors cannot
+depend on the page around them. Copy the host page's choice onto the
+wrapper:
 
 ```html
 <div class="cirth" data-theme="dark">…</div>
 ```
 
-[Using Cirth with existing CSS](/guides/existing-css) owns the full scoped
-boundary and token-inheritance rules.
+[Using Cirth with existing CSS](/guides/existing-css) explains the scoped
+builds and how tokens are inherited in full.
 
 ### `data-theme` on a shadow host
 
@@ -102,20 +104,19 @@ inside: CSS does not cross a shadow boundary that way.
 
 ## Presets
 
-Cirth ships three optional, token-only preset stylesheets: `plain`,
-`material` and `metro`. Try them with the **Preset** control in this site's
-header.
+Cirth includes three optional preset stylesheets that change only tokens:
+`plain`, `material` and `metro`. Try them with **Site preset** in this
+site's header, or with the preset menu above a live example.
 
 {% include "theme-swatches.njk" %}
 
-[Presets](/presets) owns their purpose, loading order, changed tokens,
+[Presets](/presets) explains their purpose, loading order, changed tokens,
 colour-scheme behavior and font setup.
 
 ## Your own theme
 
-Start from the four tokens that carry most of a retheme, listed under
-[Start here](/customization#start-here), and add only what you need. Some
-common shapes:
+Start from the [common customizations](/customization#start-here) and add
+only what you need. Some common cases:
 
 ### Change the dark scheme only
 
@@ -136,8 +137,8 @@ Or, as a pair, if you are setting the light value anyway:
 
 ### Theme one embedded widget
 
-Scoped builds put everything under `.cirth`, so a widget can carry a theme
-the host page knows nothing about:
+Scoped builds put everything under `.cirth`, so a widget can have a theme
+that the host page does not know about:
 
 ```html
 <link rel="stylesheet" href="dist/cirth.scoped.min.css">
@@ -152,10 +153,11 @@ the host page knows nothing about:
 
 ### Keep increased contrast working
 
-Cirth carries a `prefers-contrast: more` pass that strengthens inks,
-hairlines and focus rings. Your overrides sit outside Cirth's layer, so a
-token you set unconditionally wins there too, which switches the preference
-off for that token. Give it a stronger value where the reader asked for one:
+Cirth includes rules for `prefers-contrast: more` that strengthen text
+colours, thin lines and focus rings. Your overrides are outside Cirth's
+layer, so a token that you set without a condition also wins there, and
+that turns the preference off for that token. Give the token a stronger
+value where the reader asked for more contrast:
 
 ```css
 /* your accent, in both schemes */
@@ -171,9 +173,9 @@ off for that token. Give it a stronger value where the reader asked for one:
 }
 ```
 
-Every shipped preset does this. [Accessibility and user
-preferences](/guides/accessibility#increased-contrast) lists what the pass
-changes.
+Every preset of Cirth does this. [Accessibility and user
+preferences](/guides/accessibility#increased-contrast) lists what these
+rules change.
 
 ## Verifying your theme
 
@@ -182,10 +184,10 @@ text pair clears WCAG AA (4.5:1, or 7:1 under `prefers-contrast: more`) and
 every non-text indicator clears 3:1, in light and dark, on every page of this
 site.
 
-That verification covers the values Cirth ships. **It does not extend to
-values you set.** The relationships hold, so a derived hover stays
-proportionally darker than whatever accent you give it, but whether the
-result clears a threshold depends on the colour you chose. When you change an
+That verification covers the values that Cirth ships. **It does not cover
+values that you set.** The relationships stay, so a derived hover colour
+keeps its relation to any accent you give, but whether the result passes a
+threshold depends on the colour you chose. When you change an
 input, check:
 
 - your accent against the page, as link text;

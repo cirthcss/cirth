@@ -1,0 +1,42 @@
+<form method="post" id="archive-form">
+  <div class="toolbar">
+    <p id="archive-hint">Choose the releases to archive.</p>
+    <div class="actions">
+      <button type="submit" class="secondary" aria-describedby="archive-hint">Archive selected</button>
+    </div>
+  </div>
+  <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="archive-caption">
+    <table class="striped">
+      <caption id="archive-caption">Releases older than 90 days</caption>
+      <thead>
+        <tr>
+          <th scope="col">Select</th>
+          <th scope="col">Service</th>
+          <th scope="col">Version</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="selection"><label><input type="checkbox" name="release" value="checkout-api-4.12.0" checked><span class="sr-only">Select checkout-api 4.12.0</span></label></td>
+          <th scope="row">checkout-api</th>
+          <td>4.12.0</td>
+        </tr>
+        <tr>
+          <td class="selection"><label><input type="checkbox" name="release" value="billing-worker-1.30.2"><span class="sr-only">Select billing-worker 1.30.2</span></label></td>
+          <th scope="row">billing-worker</th>
+          <td>1.30.2</td>
+        </tr>
+        <tr>
+          <td class="selection"><label><input type="checkbox" name="release" value="notifications-3.0.0"><span class="sr-only">Select notifications 3.0.0</span></label></td>
+          <th scope="row">notifications</th>
+          <td>3.0.0</td>
+        </tr>
+        <tr>
+          <td class="selection"><label><input type="checkbox" name="release" value="auth-gateway-4.9.1" checked disabled><span class="sr-only">auth-gateway 4.9.1, already being archived</span></label></td>
+          <th scope="row">auth-gateway</th>
+          <td>4.9.1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</form>

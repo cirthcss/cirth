@@ -19,25 +19,25 @@ because those spaces and line breaks become part of its value.
 
 - Without `rows`, the minimum height fits four lines in the textarea's own
   line height, plus its padding and edge.
-- `rows` supplies an explicit native row count and takes precedence over the
-  four-line default.
-- Cirth allows vertical resizing only. This lets a person reveal more text
-  without pushing the form wider than its container.
+- `rows` sets the number of lines and replaces the four-line default.
+- Cirth allows resizing in height only, so a person can show more text
+  without making the form wider than its container.
 
 `maxlength` limits the number of characters the browser accepts. It does not
 display the limit, so state it in persistent help text when it matters.
 
 ## States
 
-Focus, read-only, disabled and validation behave as they do for
-[text inputs](/forms/text-inputs#states). Validation icons sit at the top of a
-textarea, beside its first line, rather than halfway down the field.
+Focus, read-only, disabled and validation work as they do for
+[text inputs](/forms/text-inputs#states). The validation icon is at the top of
+a textarea, beside its first line, not halfway down the field.
 
 ## Native behavior and Cirth styling
 
-The browser owns editing, selection, line wrapping, constraints and resize
-interaction. Cirth adds the shared field surface, border, radius, padding and
-states, then sets the default minimum height and vertical resize direction.
+The browser provides editing, selection, line wrapping, constraints and
+resizing. Cirth adds the field's background, border, radius, padding and
+states, and sets the default minimum height and the vertical resize
+direction.
 
 ## Accessibility
 

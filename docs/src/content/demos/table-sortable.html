@@ -1,0 +1,39 @@
+<div class="overflow-auto" tabindex="0" role="region" aria-labelledby="sorted-caption">
+  <table>
+    <caption id="sorted-caption">Deployments, longest first</caption>
+    <thead>
+      <tr>
+        <th scope="col">
+          <a class="sort" href="?sort=service" aria-label="Service, sort A to Z">Service</a>
+        </th>
+        <th scope="col">
+          <a class="sort" href="?sort=region" aria-label="Region, sort A to Z">Region</a>
+        </th>
+        <th scope="col" class="numeric" aria-sort="descending">
+          <a class="sort" href="?sort=duration" aria-label="Duration, sort shortest first">Duration</a>
+        </th>
+        <th scope="col">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">search-indexer</th>
+        <td>us-east</td>
+        <td class="numeric">11 min 48 s</td>
+        <td><span class="badge success">Live</span></td>
+      </tr>
+      <tr>
+        <th scope="row">media-resizer</th>
+        <td>ap-south</td>
+        <td class="numeric">6 min 30 s</td>
+        <td><span class="badge success">Live</span></td>
+      </tr>
+      <tr>
+        <th scope="row">checkout-api</th>
+        <td>eu-west</td>
+        <td class="numeric">3 min 12 s</td>
+        <td><span class="badge success">Live</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

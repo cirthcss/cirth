@@ -1,19 +1,24 @@
 ---
 layout: docs.njk
-description: Mark up accessible data tables, use captions and header scopes, and apply Cirth's striped and form-control variants.
+description: Mark up accessible data tables, use captions and header scopes, put controls in cells, and apply Cirth's striped, compact, sort, selection and numeric options.
 ---
 
 # Table
 
 Use a table for data whose meaning depends on rows and columns. Do not use it
-to arrange general page content. Cirth styles the native elements directly and
-provides optional `.striped` and `.controls` variants in class-enabled builds.
+to arrange general page content. Cirth styles the table elements without
+classes, including controls placed in cells. Class-enabled builds add a few
+options: `.striped`, `.compact`, a `.sort` control in a heading, a
+`.selection` cell and `.numeric` cells. A
+[card](/components/card#a-table-as-the-body) holds a data table with a
+title, a filter and a pager. Cirth does not make the table a data grid: your
+application does the sorting, selection, counts and paging.
 
 {% demo "table" %}
 
-A table wider than its column scrolls inside a region you can reach with
-the keyboard: `.overflow-auto` with `tabindex="0"`, `role="region"` and a
-name, here the caption's.
+In this example, a table wider than the page column scrolls inside a
+region that keyboard users can reach: `.overflow-auto` with `tabindex="0"`,
+`role="region"` and a name, here the caption's.
 
 ## Anatomy
 
@@ -26,14 +31,14 @@ name, here the caption's.
   `scope="row"` associates it with its row.
 - `<td>` creates an ordinary data cell.
 
-Browsers create the table layout and expose these relationships to assistive
-technology. Cirth does not infer missing headings or cell associations.
+Browsers lay out the table and pass these relationships to assistive
+technology. Cirth does not add missing headings or links between cells and
+headings.
 
 ## Caption
 
-`<caption>` is the native name attached to a table. It remains associated with
-the table if the markup moves and gives assistive technology context before it
-presents the cells.
+`<caption>` is the table's own name. It stays with the table if the markup
+moves, and assistive technology can announce it before the cells.
 
 Cirth aligns the caption with the start edge, uses the muted meta-text role,
 and adds space before the header row. Set `caption-side: bottom` in application
@@ -41,27 +46,42 @@ CSS if a design requires it below the data.
 
 ## Behavior
 
-Cirth makes tables full width and collapses the gaps between cell borders.
-Headers and data cells align to the logical start edge, which follows the
-document direction. Cells receive consistent padding and row separators.
-Numeric glyphs use tabular figures so values align more predictably.
+Cirth makes tables full width and removes the gaps between cell borders.
+Headings and data cells align to the start of the line, which follows the
+document's direction. Digits all have the same width, so numbers align more
+predictably; `.numeric` aligns a column to the end.
 
-Column headings and footer cells use the muted meta role at the semibold
-weight, and the column headings close on a slightly stronger rule than the
-rows, so they read as one band. A row heading (`th` in `tbody`) is the row's
-identifier: it is set in the strong ink at the medium weight, so it reads
-before the values. Footer cells draw their separator at the top.
+The table has no frame, no vertical lines and no background behind the
+headings. Each cell has padding of three quarters of `--cirth-spacing` above
+and below its text and the whole of `--cirth-spacing` at the sides (12px and
+16px by default), so a row of one line is about 49px tall with its line.
+Lines appear only between rows: under the column headings, between body
+rows, between two `tbody` groups and above the footer. The last row that
+the browser renders has no line, so the space or container after it ends
+the table. A row or a group of rows with the `hidden` attribute is not
+rendered, so the line moves to the row above it. Hide rows with `hidden`,
+not with your own CSS, which Cirth cannot detect.
+
+Column headings and footer cells use the muted meta style at the semibold
+weight. The line under the column headings is slightly stronger than the
+lines between rows, so the headings form one band. A row heading (`th` in
+`tbody`) identifies the row: it uses the strong text colour at the medium
+weight, so it stands out from the values.
 
 The main table tokens are `--cirth-table-border-color` and
 `--cirth-table-row-stripped-background-color`.
 
+An empty table keeps its native semantics. Say that a list is empty in a
+paragraph outside the table rather than in a row that is not a record; the
+[empty states pattern](/patterns/empty-states) shows where.
+
 ## States in cells
 
-A cell that holds a state names it in words. A
-[badge](/components/badge) draws that word as a passive label, with the
-column heading for context; colour repeats what the text says. Do not mark
-a state with `ins` or `del`: they record edits to a document, and a
-deployment that was rolled back is not deleted text.
+Write a state in a cell as a word. A [badge](/components/badge) shows that
+word as a label that is not a control, and the column heading gives it
+context; colour only repeats what the text says. Do not mark a state with
+`ins` or `del`: they record edits to a document, and a deployment that was
+rolled back is not deleted text.
 
 ## Striped
 
@@ -69,6 +89,132 @@ deployment that was rolled back is not deleted text.
 
 `.striped` gives odd body rows an alternate background. It does not replace
 row or column headers. The variant is available only in class-enabled builds.
+
+## In a card
+
+When a card's body is one table, alone or in its `.overflow-auto` region,
+between an optional `header` and `footer`, the card removes its own padding.
+The rows reach from one inner edge of the card to the other, and the cells'
+padding insets the text. The header, the footer and a caption start their text
+where the cells do. A card holding a table among other content keeps its
+padding. [Card](/components/card#a-table-as-the-body) shows the anatomy, and
+[a data table in a card](#a-data-table-in-a-card) below the whole
+composition.
+
+## Compact
+
+{% demo "table-compact" %}
+
+`table.compact` shows more records on the screen. Cells have 6px of padding
+above and below and 12px at the sides by default (three eighths and three
+quarters of `--cirth-spacing`), so a row of one line is about 37px tall.
+The text, its size, weight and wrapping are the same as in a default table,
+and nothing is cut short.
+
+A compact table never makes a target smaller. A cell that holds a control
+keeps its 4px padding, and its field keeps its 44px height and 16px text.
+Sort controls and selection labels keep their 44px targets, so a row that
+holds one is taller than a row of text. The class affects only the table's
+own cells: a table nested in a cell keeps its own spacing, and
+`--cirth-spacing`, the space around the table and other elements do not
+change. In a table card, the body stays at the card's edges, and the
+caption, the header and the footer use the smaller padding.
+
+## Numeric columns
+
+Add `.numeric` to a column's heading and to its cells to align the column
+to the end of the line and keep each value on one line, so the digits line
+up under their heading. Mark the column yourself: Cirth does not guess which
+cells hold numbers. The [data table in a card](#a-data-table-in-a-card) below uses it
+for a duration.
+
+`.compact`, `.sort`, `.selection` and `.numeric` combine on one table, in
+a card or not. They are available only in class-enabled builds.
+
+## Sortable headings
+
+{% demo "table-sortable", "still", "GET /deployments?sort=-duration" %}
+
+Your application does the sorting: it reads the requested order, returns
+the rows in that order and marks the sorted column. Cirth draws the result.
+Put a `.sort` link or button directly in each sortable column heading. The
+table needs no class:
+
+```html
+<table>
+  <thead>
+    <tr>
+      <th scope="col">
+        <a class="sort" href="?sort=service" aria-label="Service, sort A to Z">Service</a>
+      </th>
+      <th scope="col" aria-sort="descending">
+        <a class="sort" href="?sort=duration" aria-label="Duration, sort shortest first">Duration</a>
+      </th>
+    </tr>
+  </thead>
+  ...
+</table>
+```
+
+- **State is `aria-sort`.** Set it on the sorted column's `th` only:
+  `ascending` draws one chevron up, `descending` one chevron down, `other`
+  a bar for an order that is neither (explain it in the control's name).
+  A sortable heading without `aria-sort`, or with `none`, draws both
+  chevrons. A heading with no `.sort` control draws nothing, and any other
+  button in a heading stays an ordinary button.
+- **The control fills the heading.** It is at least 44px in both
+  directions, and its label starts where a cell's text starts, in the
+  heading's font and colour. The marks are in the heading's end padding.
+  They are borders in the current text colour, so they print and stay
+  visible in forced colours, and they add no text for assistive technology.
+- **Name the next action.** The control's accessible name says what
+  activating it does ("Duration, sort shortest first"); the column heading
+  and `aria-sort` say what the order is now.
+- **A link or a button.** The control is a link to the sorted list, or a
+  submit button in a `GET` form:
+  `button class="sort" type="submit" name="sort" value="…"`.
+
+Cirth sorts nothing, moves no focus and changes no attribute. How the
+order travels in the address, alongside a filter and a page, and what the
+server renders for it, is in
+[Filter, sort and paginate a table](/patterns/data-table#the-list-rendered-for-one-address).
+
+## Selected rows
+
+{% demo "table-selectable" %}
+
+Put the row's checkbox, inside its `label`, in a `td class="selection"`
+that is the first cell of the row. The table needs no class. When the
+checkbox is checked, the row gets a tint of the accent colour. The checkbox
+itself shows the selection without colour, also in forced colours and in
+print. Only that checkbox selects its row: a checkbox in another cell, the
+heading's select-all checkbox or the rows of a nested table do not.
+
+- **Target.** The label is at least 44px wide and high, in compact tables
+  too, and names the record (here with `.sr-only` text). The row is not a
+  click target.
+- **States.** A disabled checked row stays tinted. An indeterminate row
+  checkbox is not selected unless it is also checked.
+- **Fields.** A field in a selected row uses the row's tint, so the row
+  looks like one surface.
+
+Your application acts on the selection: the form that submits it, a bulk
+command in a [`.toolbar`](/layout/toolbar), a count and a select-all
+checkbox. Cirth draws the `checked` and `indeterminate` states of that
+checkbox but cannot compute them. The example leaves select-all out rather than show one
+that does nothing.
+[Selecting rows for a bulk action](/patterns/data-table#selecting-rows-for-a-bulk-action)
+shows the whole form.
+
+## Column headings that stay in view
+
+Cirth keeps the native table. Headings that stay in view while a long table
+scrolls depend on your page: which region scrolls, how tall the headings
+are, what sits above them and how focus moves under them. The
+[sticky headings recipe](/patterns/data-table#sticky-column-headings) is
+application CSS and a short script that you copy into your project. It
+explains its scroll region, focus handling and print behaviour. Without it,
+the table is the ordinary one, and its headings scroll with the region.
 
 ## A wide table, scrollable and operable
 
@@ -84,29 +230,41 @@ also needs keyboard focus and an accessible name:
 </div>
 ```
 
-The [Overflow auto](/layout/overflow-auto) page owns the complete pattern,
-including when to use `aria-label` or `aria-labelledby` and why each attribute
-is needed.
+The [Overflow auto](/layout/overflow-auto) page has the complete pattern,
+including when to use `aria-label` or `aria-labelledby` and why each
+attribute is needed.
 
 ### Identifiers and code in a scrolling table
 
-`code` and `samp` may break anywhere, so a long token never widens a
-sentence. In a table that lets a column shrink to a single character, and a
-narrow table would show an identifier as a column of fragments. In a table
-that is the direct child of `.overflow-auto`, a cell holding code is at least
-8.5rem wide, about twelve characters of the code face per line: the
-identifier breaks at its hyphens and slashes first, and the table scrolls
-sooner. A longer token with neither still breaks inside, every twelve
-characters or so. A table without the wrapper is unchanged, so it never widens the page
-because of this. A short value such as `<code>0</code>` gets the same column
-width; restore the previous behavior with
+`code` and `samp` can break anywhere, so a long token never widens a
+sentence. In a table, that lets a column shrink to a single character, and a
+narrow table would show an identifier as a column of fragments. So in a
+table that is the direct child of `.overflow-auto`, a cell that holds code
+is at least 8.5rem wide, about twelve characters of the code font per line.
+The identifier breaks at its hyphens and slashes first, and the table
+starts to scroll sooner. A longer token without them still breaks inside,
+about every twelve characters. A row heading there is at least 10rem wide;
+a row heading that holds code keeps the larger of the two widths. A table
+without the wrapper does not change, so this rule never widens the page. A
+short value such as `<code>0</code>` gets the same column width; to remove
+the minimum width, add this to your application CSS:
 `.overflow-auto > table :is(td, th) { min-inline-size: 0; }`.
 
 ## Form controls in cells
 
-Use `table.controls` when cells contain editable fields or buttons directly.
-Cirth reduces the cell padding around those controls while keeping their
-borders, focus indicators, states, and target size.
+Put an editable field or a button directly in a cell, as a child of the
+cell. When the cell holds controls and nothing else that the browser
+renders, Cirth gives it a quarter of the usual padding, so a row of fields
+does not look like boxes inside boxes. The controls keep their borders,
+focus indicators, states, text and 44px targets. A cell that also holds
+code, a note or any other element beside its control keeps its padding,
+and so does a cell that holds only checkboxes, radios or hidden inputs. A
+visually hidden label does not count as other content. A select keeps the
+width of its value: in a narrow column the table grows, as it does for a
+long word, so put a wide table in a scrolling region. CSS cannot detect
+text written directly in the cell, outside any element: put it in an
+element, or in a cell of its own. This applies to every table in every
+build.
 
 {% demo "table-controls" %}
 
@@ -119,56 +277,60 @@ For a repeated button whose visible text already names the action, use
 `aria-describedby` to add row context instead. That attribute adds a
 description; it does not replace the button's visible accessible name.
 
-`.controls` is a visual variant, not an interactive data-grid pattern. It does
-not add arrow-key navigation, cell selection, editing state, validation, or
-data submission. Those behaviors remain the application's responsibility.
+Cirth only styles the table; it does not make it an interactive data grid.
+It adds no arrow-key navigation, cell selection, editing state, validation
+or data submission. Your application provides those behaviours.
 
-## Framed data table
+## A data table in a card
 
 An application's table often comes with a title, a filter and a pager.
-`.table-frame` draws them as one object: a quiet edge around the whole on
-the raised level a card uses, a recessed band for the column headings, and
-bands above and below the table for whatever surrounds it. It is a presentation, not a data grid:
-filtering, sorting and paging are links and forms your server answers.
+Put them in one [card](/components/card#a-table-as-the-body): the title and
+the filter in its `header`, the table in an `.overflow-auto` region as its
+body, the position and the pager in its `footer`. Cirth only styles this
+composition; it is not a data grid. Filtering, sorting and paging are links
+and forms that your server answers.
 
-{% demo "table-frame" %}
+{% demo "table-data-card" %}
 
-- **Structure.** The frame holds exactly one `.overflow-auto` with the
-  table inside it, and any number of bands before and after it. A band is
-  any other child, usually a `div`. Do not use `header` and `footer` for
-  bands here: outside `main` or a section they become page landmarks.
-- **Toolbar.** A band that holds a `search`, a `form`, a `nav` or an
-  `.actions` line beside other content lays them on one line: the title
-  first, the controls at their own width at the end, wrapping on a narrow
-  screen. The title band is an `hgroup` (heading and one-line context) and
-  the `search` with its `form`; inside a band a label sits beside its
-  control and a `.group` is only as wide as its select or field.
-- **Position.** The pager band pairs a short paragraph with the `nav`:
-  "Page 1 of 2", or the range when the server knows the total
-  ("1–3 of 6"). State only what the server can count.
+- **Structure.** The card holds its `header`, exactly one body (the table,
+  or the `.overflow-auto` region holding it) and its `footer`. Put the
+  card on a `section`, or another element that fits its content: bands
+  that are `header` and `footer` inside a section are not page landmarks.
+- **Bands.** A band that pairs two groups, the title with the filter or
+  the position with the pager, is a [`.toolbar`](/layout/toolbar): the
+  first group at the start, the second at the end, wrapping on a narrow
+  screen. The bands start their text where the cells do, and a nav in a
+  band wraps rather than running past the card.
 - **One name.** The visible heading names the table and its region
   (`aria-labelledby` on both), so there is no caption repeating it. A
-  table without a title band keeps its `caption`, and the region points
-  at it.
-- **Numbers.** `.numeric` on a heading and its cells aligns the column to
-  the logical end and keeps a value on one line. Mark the column; Cirth
-  does not guess which cells hold numbers.
-- **Requests.** The form uses `GET`, so the filter is part of the address:
-  the page can be bookmarked, shared and reloaded; the example's caption
-  says what it does here, where no server filters the rows. A pager step
-  that leads nowhere (Previous on the first page) is left out.
-- **Variants.** `.striped`, `.controls` and the code-cell width all work
-  inside the frame. Nothing is clipped, so the region's focus ring and the
+  table without a title keeps its `caption`, and the region points at it.
+- **Variants.** `.striped`, `.compact`, controls in cells, `.sort`,
+  `.selection`, [`.numeric`](#numeric-columns) and the code-cell width all
+  work in the card. Nothing is clipped, so the region's focus ring and the
   rings of controls in the corner cells stay whole.
 
-`.table-frame` and `.numeric` are available only in class-enabled builds.
-[Filter, sort and paginate a table](/patterns/data-table) walks through the
-whole request cycle.
+Your server decides what the filter sends, what the footer says about the
+position and which pager steps to leave out. The
+[data table pattern](/patterns/data-table) explains each of them.
+
+The card keeps its own surface, border and shadow. A recessed band behind
+the headings, or a card without a shadow, is a choice of your application:
+a few declarations of your own CSS on your own class:
+
+```css
+/* Application CSS, not part of Cirth. */
+.records-card { box-shadow: none; }
+.records-card thead :is(th, td) {
+  --cirth-surface: var(--cirth-surface-recessed);
+  background-color: var(--cirth-surface-recessed);
+}
+```
+
 
 ## In the browser
 
-The browser lays the table out and exposes rows, columns and headers to
-assistive technology; Cirth draws them. `scope` and `headers` tie a cell to
+The browser lays the table out and passes rows, columns and headings to
+assistive technology; Cirth styles them. `scope` and `headers` tie a cell to
 its headings, and `caption` (or `aria-labelledby`) names the table. Layout
 is automatic unless you set `table-layout: fixed`. See MDN on
 [`<table>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/table)
@@ -185,13 +347,20 @@ and
 - Do not make a wide table smaller until its data becomes unreadable. Use a
   keyboard-operable scroll wrapper when the columns need their width.
 - Do not assume column headers label inputs placed below them.
-- Do not draw sort arrows or a select-all checkbox that do nothing. Sorting
-  is a link per heading with `aria-sort` on the sorted column; selection is
-  real checkboxes in a form.
+- Do not hide a row with your own `display: none`: use `hidden`, so the
+  table's last rule moves with it.
+- Do not mark a column as sorted, or show a select-all checkbox, unless the
+  application really sorted the rows or computes the selection. Sorting is a
+  `.sort` link or button per heading with `aria-sort` on the sorted column;
+  selection is real checkboxes in a form.
+- Do not make a whole row clickable to select it or open it. The checkbox
+  selects; a link in the row heading opens.
 
 ## Related pages
 
 - [Overflow auto](/layout/overflow-auto)
+- [Toolbar](/layout/toolbar)
+- [Card](/components/card#a-table-as-the-body)
 - [Badge](/components/badge)
 - [Filter, sort and paginate a table](/patterns/data-table)
 - [Forms](/forms/)

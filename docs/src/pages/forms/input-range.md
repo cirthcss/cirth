@@ -10,9 +10,9 @@ and exact text entry is not the main task.
 
 {% demo "input-range" %}
 
-`min` and `max` define the scale, `step` defines permitted increments, and
-`value` supplies the initial and submitted value. The browser owns pointer,
-touch and keyboard changes.
+`min` and `max` set the ends of the scale, `step` sets the allowed
+increments, and `value` sets the initial value; the form submits the value
+the person chose. The browser handles pointer, touch and keyboard input.
 
 ## Showing the value
 
@@ -38,9 +38,11 @@ adjustment.
 
 ## Native behavior and Cirth styling
 
-The browser owns the value model and interaction. Cirth resets the visual
-appearance, then draws a 6px track and 20px circular thumb inside a 44px-high
-control. Motion stops when the user requests reduced motion.
+The browser handles the value and the interaction. Cirth replaces the default
+appearance with a 6px track and a 20px round thumb, inside a control 44px
+tall like the other controls (all at the default text size). When the user
+asks for reduced motion, the colour changes and the thumb's growth while it
+is pressed happen without a transition.
 
 ## Accessibility
 

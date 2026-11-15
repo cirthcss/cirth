@@ -3,6 +3,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const os = require("node:os");
 const { compileScssFolder } = require("./lib/compile-scss");
+const { scopeToPreview } = require("./lib/preview-scope");
 
 // The docs site dogfoods Cirth: the whole site (header, sidebar, prose,
 // live examples) is styled by the real default build, unscoped.
@@ -80,13 +81,36 @@ try {
 		outputFolder: presetsFoldername,
 	});
 
+	// The live examples' own appearance (docs/demo-explorer-design.md): the
+	// default theme and each preset, moved from the document root onto a
+	// preview by scripts/lib/preview-scope.js, which rewrites selectors and
+	// never a declaration. default.css restores the whole default theme on
+	// every preview, whatever the site's preset; a preset's file is fetched
+	// when a reader picks it for one example.
+	const previewFoldername = path.join(outputFoldername, "preview");
+	fs.mkdirSync(previewFoldername, { recursive: true });
+	const previewFiles = ["default.css"];
+	fs.writeFileSync(
+		path.join(previewFoldername, "default.css"),
+		scopeToPreview(fs.readFileSync(path.join(outputFoldername, "cirth-docs.css"), "utf8"), { preset: null }),
+	);
+	for (const source of presets) {
+		const name = path.basename(source, ".scss");
+		previewFiles.push(`${name}.css`);
+		fs.writeFileSync(
+			path.join(previewFoldername, `${name}.css`),
+			scopeToPreview(fs.readFileSync(path.join(presetsFoldername, `${name}.css`), "utf8"), { preset: name }),
+		);
+	}
+
 	// Generated files whose source is gone (a removed preset or variant)
 	// would otherwise keep being copied into the site.
-	prune(outputFoldername, [...variants.map((variant) => variant.filename), "presets"]);
+	prune(outputFoldername, [...variants.map((variant) => variant.filename), "presets", "preview"]);
 	prune(
 		presetsFoldername,
 		presets.map((source) => path.basename(source).replace(/\.scss$/, ".css")),
 	);
+	prune(previewFoldername, previewFiles);
 
 	console.log("[cirth] docs assets built");
 } finally {

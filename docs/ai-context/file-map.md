@@ -2,6 +2,20 @@
 
 Use this to choose first files. Verify identifiers against current source.
 
+## Product scope and API decisions
+
+- Policy: root `AGENTS.md` and `specs/README.md`, "Scope and API review".
+- Public explanation: `docs/src/pages/about.md`; contributor path:
+  `.github/CONTRIBUTING.md`, API issue/PR templates and
+  `docs/src/pages/contributions.md`.
+- Direction: native defaults, few composition primitives, useful small utilities and
+  application recipes; general need must justify every new class/token.
+- API reduction: `specs/native-defaults-and-api-reduction.md` (branch
+  implementation), with the removal/replacement inventory in
+  `docs/class-api-review.md`. Component pages describe the reduced API;
+  removed names survive only in historical specs and Upgrading.
+- Shared reviewer briefs: `agents/README.md`; no runtime-specific copies.
+
 ## Global page frame
 
 - Primary: `docs/src/_includes/base.njk`
@@ -20,14 +34,21 @@ Use this to choose first files. Verify identifiers against current source.
 
 - Primary: `docs/src/_includes/site-header.njk`, `site-footer.njk`
 - Related: `docs/src/_includes/base.njk`, `docs/src/_data/nav.js`, `docs/src/_data/versions.js`, `docs/src/styles/style.css`
-- Locate and preserve: `.docs-header`, `.docs-drawer`, `data-docs-version-select`, `.docs-footer`; content comes from nav and brand data.
+- Locate and preserve: `.docs-header`, `.docs-drawer`, `data-docs-version-select`, `.docs-footer`, `pageSection` (a top link's `section`: `aria-current="page"` on its page, `"true"` on the rest of its section), the controls list named Site appearance; content comes from nav and brand data.
 - Verify: `tests/docs-stack.spec.js`, `tests/baseline-consistency.spec.js`
+
+## Documentation overview
+
+- Primary: `docs/src/pages/docs/index.md` (`/docs/`, the target of the header's Docs); `docs/src/pages/reference/index.md` (`/reference/`, generated from the `nav.js` groups marked `reference: true`)
+- Related: `docs/src/_includes/docs.njk` (no outline below two headings; the rail's track stays empty), `docs/eleventy.config.js` (`docsKind` returns `overview` for both), `docs/src/styles/style.css` (`.docs-destinations`, `li:target`, `.docs-reference-index`)
+- Locate and preserve: a title, one sentence and six destinations, one link each; `#reference` on the Reference card as the alias of the old list; the same grid and reading width as every page; no outline, no pager.
+- Verify: `tests/docs-navigation.spec.js`
 
 ## Sidebar and documentation navigation
 
 - Primary: `docs/src/_includes/docs.njk`
 - Related: `docs/src/_includes/docs-nav.njk`, `docs/src/_data/nav.js`, `docs/eleventy.config.js`, `docs/src/styles/style.css`, `src/components/_nav.scss` (stacked nav, breadcrumb)
-- Locate and preserve: `.docs-sidebar`, `.docs-mobile-nav`, `navTree`, `hasActiveItem`, `breadcrumb`, `cirth-nav-open`, `--docs-row` (a summary's padding is the row height less one line, split evenly); desktop and mobile share one tree; the breadcrumb's roles are the library's, the shell sets only its place and size.
+- Locate and preserve: `.docs-sidebar`, `.docs-mobile-nav`, `navTree`, `hasActiveItem`, `breadcrumb`, `cirth-nav-open`, `--docs-row` (a summary's padding is the row height less one line, split evenly); desktop and mobile share one tree; an `indexOnly` branch (Framework guides) is one link, `aria-current="true"` on its guides; the pager stays inside a group (`groupOrder`); the breadcrumb's roles are the library's, the shell sets only its place and size.
 - Verify: `tests/docs-navigation.spec.js`, `tests/docs-stack.spec.js`
 
 ## Table of contents
@@ -41,7 +62,7 @@ Use this to choose first files. Verify identifiers against current source.
 
 - Primary: `docs/public/search.js`
 - Related: `docs/src/_includes/search-dialog.njk`, `docs/src/_includes/site-header.njk`, `scripts/build-pagefind.js`, `docs/src/styles/style.css`
-- Locate and preserve: `data-docs-search-*`, `normalizePagefindQuery`, `loadPagefind`, `data-pagefind-body`; current search excludes version archives. The dialog's panel is a `section.card` (`.docs-search-dialog > section`), as is the compact menu's (`.docs-drawer > section`).
+- Locate and preserve: `data-docs-search-*`, `normalizePagefindQuery`, `loadPagefind`, `data-pagefind-body`, `searchTerms` front matter (rendered by `docs.njk` as `data-search-terms`, indexed through `data-pagefind-index-attrs`); current search excludes version archives. The dialog's panel is a `section.card` (`.docs-search-dialog > section`), as is the compact menu's (`.docs-drawer > section`).
 - Verify: `tests/shell-overlays.spec.js`, `npm run docs:build`
 
 ## Responsive shell and mobile navigation
@@ -62,7 +83,7 @@ Use this to choose first files. Verify identifiers against current source.
 
 - Primary: `docs/src/_includes/base.njk`
 - Related: `docs/src/_includes/site-header.njk`, `scripts/build-docs.js`, `scripts/lib/presets.js`, `docs/src/_includes/theme-swatches.njk` (Themes page accents, `themeAccents`)
-- Locate and preserve: `cirth-preset`, `data-cirth-preset-select`, `#cirth-preset-stylesheet`; names come from `src/presets/`.
+- Locate and preserve: `cirth-preset`, `data-cirth-preset-select` (named Site preset), `#cirth-preset-stylesheet`; names come from `src/presets/`. A live example's own preset is the explorer's, below.
 - Verify: `tests/docs-stack.spec.js`, `tests/docs-home.spec.js`
 
 ## Code blocks and package commands
@@ -75,9 +96,9 @@ Use this to choose first files. Verify identifiers against current source.
 ## Live demos and source previews
 
 - Primary: `docs/src/content/demos/<name>.html`
-- Related: `docs/eleventy.config.js`, `docs/public/explorer.js`, `docs/src/_includes/base.njk` (`data-docs-js`), `docs/src/styles/style.css`, the calling page
-- Locate and preserve: `demo`, `buildDemo`, `refuseListings`, `refuseDuplicateIds`, `.docs-demo*`, `.docs-explorer*`, `data-explorer*`; one snippet produces preview and code, a listing right after a demo fails the build, a duplicate snippet id fails the build, and docs CSS cannot restyle the preview.
-- Verify: `scripts/check-demo-boundary.js`, `tests/docs-boundary.spec.js`, `tests/docs-explorer.spec.js`, `tests/docs-stack.spec.js`
+- Related: `docs/eleventy.config.js`, `docs/public/explorer.js`, `scripts/lib/preview-scope.js` and `scripts/build-docs.js` (`generated/preview/`), `docs/src/_includes/base.njk` (`data-docs-js`, the preview's default sheet), `docs/src/styles/style.css`, the calling page
+- Locate and preserve: `demo`, `buildDemo`, `refuseListings`, `refuseDuplicateIds`, `.docs-demo*`, `.docs-demo-body`, `.docs-explorer*`, `data-explorer*`, `data-preview-preset`; one snippet produces preview and code, a listing right after a demo fails the build, a duplicate snippet id fails the build, docs CSS cannot restyle the preview, and a preview's preset and scheme are moved library declarations, never written ones.
+- Verify: `scripts/check-demo-boundary.js`, `tests/docs-boundary.spec.js` (copy parity and the local preset matrix), `tests/docs-explorer.spec.js`, `tests/docs-stack.spec.js`
 
 ## Foundations, Token reference and Patterns
 
@@ -93,6 +114,7 @@ Use this to choose first files. Verify identifiers against current source.
 - Locate and preserve: the `source` shortcode, `.docs-build-comparison`, `labStylesheet`, `labScoped`, `labClassless`. Atlas snippets remain drafts: its renderer and `scripts/check-a11y.js` read the empty `crud.publishedScreens` list. `crud.screens` retains the source registry. Lab frames load authentic builds only.
 - Verify: `tests/docs-recipes.spec.js` (CRUD placeholder and unpublished drafts, Recipes previews current), `tests/docs-boundary.spec.js`, `tests/visual.spec.js`, `npm run check:a11y`
 - Recipes previews: `scripts/capture-recipes.js` (`npm run docs:recipe-previews`) writes `docs/public/images/recipes/previews/`; framing in `docs/src/_data/recipes.js` (`preview`).
+- Recipe requirements: `requires` in `docs/src/_data/recipes.js` (`cirth` or `application`, held to the snippet's own `<style>` or `<script>`), labelled from `requirements` on the catalogue and each recipe page; `scripts/check-doc-links.js` resolves `/recipes/<slug>/` from the ready list.
 
 ## Home page interactions
 

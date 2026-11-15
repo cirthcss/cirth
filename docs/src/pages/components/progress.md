@@ -12,24 +12,25 @@ known.
 {% demo "progress" %}
 
 `aria-labelledby` points to the visible label's `id` and gives the progress
-indicator an accessible name. The same label also uses its native `for`
-association. Text between the progress tags is fallback content and is not the
-visible percentage in supporting browsers.
+indicator its accessible name. The label is also linked with its native
+`for` attribute. Text between the progress tags is fallback content: in
+browsers that support `progress`, it is not shown as the percentage.
 
 ## Determinate and indeterminate states
 
-A determinate progress indicator has a numeric `value`. The browser interprets
-it relative to `max`, whose default is 1 when omitted. Application code must
-update the value as the task advances and report completion or failure in text.
+A determinate progress indicator has a numeric `value`. The browser reads it
+in relation to `max`, which is 1 when it is missing. Your code must update
+the value as the task advances, and report completion or failure in text.
 
 An indeterminate progress indicator has no `value` attribute at all. Do not set
 `value=""` or an arbitrary looping number to represent an unknown amount.
 
 ## Behavior
 
-The browser exposes the task value and state through the native element. Cirth
-resets engine-specific paint, makes the component full width and draws a track,
-contrasting edge and value bar consistently across supported engines.
+The native element gives assistive technology the value and the state of
+the task. Cirth replaces each browser's default appearance, makes the
+element full width and draws the same track, border and value bar in every
+supported browser.
 
 The indeterminate state uses a moving gradient when motion is allowed. It moves
 in the opposite direction in a right-to-left document. Under

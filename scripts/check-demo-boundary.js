@@ -29,6 +29,7 @@ const templates = given.length > 0 ? [] : ["docs/src/_includes/home.njk"];
 const containers = new Set([
 	"docs-demo",
 	"docs-demo-preview",
+	"docs-demo-body",
 	"docs-explorer",
 	"docs-recipe-card",
 	"docs-hero-render",
@@ -45,20 +46,11 @@ const semantic = new Set(
 
 const appearance = /^(color|background(-.*)?|border(-.*)?|box-shadow|font(-.*)?|line-height|letter-spacing|text-(transform|decoration.*|shadow)|padding(-.*)?|outline(-.*)?|appearance|accent-color|--cirth-.*)$/;
 
-// Deliberate exceptions, each with the reason it is not a restyle.
+// Deliberate exceptions, each with the reason it is not a restyle. None
+// today: a preview's canvas, ink and rhythm are the library's own theme,
+// moved onto it by scripts/lib/preview-scope.js, not docs CSS.
 /** @type {{ selector: RegExp, property: RegExp, reason: string }[]} */
-const allowed = [
-	{
-		selector: /^\.docs-demo-preview$/,
-		property: /^--cirth-surface$/,
-		reason: "the preview paints its own background, the canvas of its scheme, and declares it, as colors.md asks of any container",
-	},
-	{
-		selector: /^\.docs-demo-preview$/,
-		property: /^--cirth-line-height$/,
-		reason: "hands back Cirth's own value, which the prose column re-times",
-	},
-];
+const allowed = [];
 
 /** @type {string[]} */
 const findings = [];

@@ -5,8 +5,9 @@ description: Mark up source code, keyboard input, program output, and preformatt
 
 # Code
 
-HTML has separate elements for source code, user input, and program output.
-Cirth gives them a shared code typeface while preserving those meanings.
+Use these elements for source code, input from the user and output from a
+program. HTML has a separate element for each. Cirth gives them all
+its code font and keeps their different meanings.
 
 {% demo "code" %}
 
@@ -25,14 +26,14 @@ code. Nest `<code>` or `<samp>` when that meaning matters.
 
 ## Native browser behavior
 
-Browsers preserve spaces and line breaks inside `<pre>`. Inline elements such
-as `<code>` continue to participate in the surrounding sentence. These
-elements do not run code, copy it, or add syntax highlighting. Those features
-require application behavior or another stylesheet.
+Browsers keep the spaces and line breaks inside `<pre>`. Inline elements
+such as `<code>` stay part of the sentence around them. These elements do
+not run code, copy it or add syntax highlighting: those features need your
+application's code or another stylesheet.
 
-A long preformatted line creates horizontal overflow rather than wrapping by
-default. Add `tabindex="0"` when a `<pre>` block can scroll, so keyboard users
-can focus and operate the scroll area.
+By default a long line in `<pre>` does not wrap, so the block scrolls
+horizontally. Add `tabindex="0"` when a `<pre>` block can scroll, so keyboard
+users can focus it and scroll it.
 
 ## What Cirth adds
 
@@ -63,6 +64,6 @@ The main surface tokens are `--cirth-code-background-color`,
 
 ## Related pages
 
-- [Typography](/content/typography)
+- [Text and headings](/content/typography)
 - [Overflow auto](/layout/overflow-auto)
 - [Print](/utilities/print)

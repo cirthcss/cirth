@@ -1,3 +1,7 @@
+{#- The section the page belongs to: the documentation (every page the
+    sidebar holds, guides included) or a recipe under its catalogue. Its link
+    is marked current with "true"; "page" is for the page a link opens. -#}
+{%- set pageSection = "docs" if (nav.sidebar | hasActiveItem(page.url)) else ("recipes" if page.url.startsWith("/recipes/") else "") -%}
 <header class="container docs-header">
 	<nav aria-label="main navigation">
 		<ul class="docs-header-start-group">
@@ -12,7 +16,7 @@
 					{%- if item.external %}
 					<a href="{{ item.link }}" target="_blank" rel="noreferrer">{{ item.text }}<span class="docs-external-mark" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
 					{%- else %}
-					<a href="{{ item.link }}"{% if page.url == (item.link | withSlash) %} aria-current="page"{% endif %}>{{ item.text }}</a>
+					<a href="{{ item.link }}"{% if page.url == (item.link | withSlash) %} aria-current="page"{% elif item.section and item.section == pageSection %} aria-current="true"{% endif %}>{{ item.text }}</a>
 					{%- endif %}
 				</li>
 			{% endfor %}
@@ -49,7 +53,10 @@
 				{% icon "dots-three-vertical", 20 %}<span class="sr-only">Menu</span>
 			</button>
 		</div>
-		<ul class="docs-header-controls-group">
+		{#- The site's own appearance and documentation line. A live example has
+		    its own preset and scheme in its explorer (explorer.js), which these
+		    never change once the example is shown. -#}
+		<ul class="docs-header-controls-group" aria-label="Site appearance">
 			{#- One entry per documentation line, not per patch release. -#}
 			<li data-docs-header-control>
 				<span class="docs-control-label" aria-hidden="true">Version</span>
@@ -73,10 +80,12 @@
 					})();
 				</script>
 			</li>
-			{#- Preset switcher (gh#80), wired in base.njk. -#}
+			{#- Preset switcher (gh#80), wired in base.njk. A preset sets type,
+			    spacing, radii and motion as well as colour, so it is named for
+			    what it applies to, not for colour. -#}
 			<li data-docs-header-control>
-				<span class="docs-control-label" aria-hidden="true">Preset</span>
-				<select class="docs-preset-select" aria-label="Color preset" data-cirth-preset-select>
+				<span class="docs-control-label" aria-hidden="true">Site preset</span>
+				<select class="docs-preset-select" aria-label="Site preset" data-cirth-preset-select>
 					<option value="default">Default</option>
 					{% for preset in presets %}
 						<option value="{{ preset.name }}">{{ preset.label }}</option>
@@ -84,8 +93,8 @@
 				</select>
 			</li>
 			<li data-docs-header-control>
-				<span class="docs-control-label" aria-hidden="true">Theme</span>
-				<button type="button" class="ghost contrast docs-theme-toggle" aria-label="Dark color scheme" aria-pressed="false">
+				<span class="docs-control-label" aria-hidden="true">Dark site</span>
+				<button type="button" class="ghost contrast docs-theme-toggle" aria-label="Dark site" aria-pressed="false">
 					{% icon "sun", 18, "docs-theme-icon-sun" %}
 					{% icon "moon", 18, "docs-theme-icon-moon" %}
 				</button>
@@ -132,13 +141,13 @@
 						{%- if item.external %}
 						<li><a href="{{ item.link }}" target="_blank" rel="noreferrer">{{ item.text }}<span class="docs-external-mark" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
 						{%- else %}
-						<li><a href="{{ item.link }}"{% if page.url == (item.link | withSlash) %} aria-current="page"{% endif %}>{{ item.text }}</a></li>
+						<li><a href="{{ item.link }}"{% if page.url == (item.link | withSlash) %} aria-current="page"{% elif item.section and item.section == pageSection %} aria-current="true"{% endif %}>{{ item.text }}</a></li>
 						{%- endif %}
 					{% endfor %}
 				</ul>
 			</nav>
 			<div class="docs-mobile-controls">
-				<strong>Display</strong>
+				<strong>Site appearance</strong>
 				<ul data-docs-mobile-controls></ul>
 			</div>
 		</section>

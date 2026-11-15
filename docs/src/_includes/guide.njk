@@ -10,8 +10,8 @@
 
 {%- macro whyTarget(tool = "Vite") -%}
 {{ tool }} compiles CSS for browsers older than Cirth supports. That process
-rewrites `light-dark()` colours. The page can still follow the system theme,
-but a `data-theme` region may fail to force the other colour scheme. Set
+rewrites `light-dark()` colours. The page can still follow the system's
+colour scheme, but a `data-theme` region may fail to force the other scheme. Set
 {{ tool }} to Cirth's browser floor below. [Compatibility](/compatibility)
 explains the transformation and its limits.
 {%- endmacro -%}
@@ -29,15 +29,15 @@ stylesheet:
 ```
 
 {% if lowers %}Build for production, then {% else %}Run the app, then {% endif %}open
-the page while the system uses a light theme. A dark article proves that
+the page while the system uses the light scheme. A dark article shows that
 Cirth loaded and that `data-theme="dark"` is working. It remains dark when
-the system switches to a dark theme.{% if lowers %} If the article follows
+the system switches to the dark scheme.{% if lowers %} If the article follows
 the surrounding page instead, the build rewrote Cirth's colours: {{ fix }}.{% endif %}
 {%- endmacro -%}
 
 {%- macro nextSteps(where = "in a stylesheet loaded after Cirth's") -%}
 [Customization](/customization) covers the `--cirth-*` properties; set
-yours {{ where }}. [Package and builds](/package) lists the classless,
-scoped and print entry points. Return to [Framework guides](/framework-guides)
+yours {{ where }}. [Package and builds](/package) lists the classless and
+scoped builds and the presets. Return to [Framework guides](/framework-guides)
 for another stack.
 {%- endmacro -%}

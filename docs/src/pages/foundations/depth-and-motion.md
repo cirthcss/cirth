@@ -8,26 +8,27 @@ description: Cirth's depth and motion foundations, the two shadows, the stacking
 
 # Depth and motion
 
-Depth is two shadows, one per level that rises: a card's contact shadow
-and the overlay's wider one for dialogs, popovers and dropdown lists. In
-dark the page has little room below it, so shadows are denser and the
-overlay is also lighter than what it covers. Motion is one transition
-for every state change, and it stops when the reader asks for reduced
+Cirth uses two shadows, one for each raised level: a card's close shadow,
+and a wider one for overlays such as dialogs, popovers and dropdown lists.
+In the dark scheme a shadow is harder to see, so shadows are denser and an
+overlay is also lighter than what it covers. Motion is one transition for
+every change of state, and it stops when the reader asks for reduced
 motion.
 
 ## Shadows, stacking and timing
 
 {{ specimens(foundations.depth, "Depth and motion tokens: sample, token and role, value") }}
 
-A modal dialog opened with `showModal()` sits in the browser's top layer,
-above every `z-index`; the stacking scale orders what is not in it.
+A modal dialog opened with `showModal()` is in the browser's top layer,
+above every `z-index`; the stacking scale orders everything else.
 Every [motion and depth token](/tokens#motion-depth-and-layering) is in
 the reference.
 
 ## Override
 
-Flat surfaces: set the shadows to a zero shadow rather than `none`, so a
-component that composes a shadow from the token still gets a valid value.
+For flat surfaces, set the shadows to a transparent shadow of zero size
+rather than `none`, so a component that builds a shadow from the token still
+gets a valid value.
 
 ```css
 :root {
@@ -44,10 +45,10 @@ Quicker state changes:
 }
 ```
 
-Under `prefers-reduced-motion: reduce`, Cirth sets transitions to the
-instant step whatever you choose here. A busy indicator keeps moving,
-because stopping it would say something different. Animations of your own
-are yours to reduce.
+Under `prefers-reduced-motion: reduce`, Cirth makes transitions instant,
+whatever you choose here. A busy indicator keeps moving, because stopping it
+would suggest that nothing is happening. Reduce your own animations
+yourself.
 
 ## Related pages
 

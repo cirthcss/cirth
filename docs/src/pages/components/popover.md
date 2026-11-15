@@ -5,32 +5,35 @@ description: Present non-modal transient content with the native popover attribu
 
 # Popover
 
-`popover` is an HTML attribute that turns an element into non-modal transient
-content. The browser can place the open element in the top layer, dismiss it and
-connect it to an invoking button. Cirth styles its overlay surface.
+Use the HTML `popover` attribute for content that appears over the page for a
+short time and does not block the rest of it, such as a hint, a list of
+actions or a small form. The browser shows the element in the top layer,
+can close it, and connects it to the button that opens it. Cirth styles the
+panel.
 
 {% demo "popover" %}
 
-`popovertarget` points to the popover's `id`. Activating the native button
-toggles the popover with pointer or keyboard input. `aria-describedby` points
-to the same text so assistive technology can use it as a description of the
-button. That ARIA relationship is useful for this hint pattern, but it is not
-required for every kind of popover.
+`popovertarget` points to the popover's `id`. The button opens and closes the
+popover with the pointer or the keyboard. `aria-describedby` points to the
+same text, so assistive technology can announce it as a description of the
+button. That is useful for a hint like this one, but not every popover needs
+it.
 
 ## Browser behavior and the top layer
 
-An open popover enters the top layer, a browser-managed plane above ordinary
-document stacking. It can escape an ancestor's clipping and does not need a
-larger `z-index` than the rest of the page. Unlike a modal dialog, it does not
-make the background inert.
+An open popover is in the top layer, a layer that the browser keeps above the
+rest of the page. An ancestor's overflow cannot clip it, and it does not
+need a larger `z-index` than the rest of the page. Unlike a modal dialog, it
+leaves the rest of the page usable.
 
-A bare `popover` attribute means `popover="auto"`. Auto popovers support light
-dismiss, so clicking outside or pressing Escape closes them. The browser also
-manages the invoker relationship and `:popover-open` state.
+`popover` without a value means `popover="auto"`. An auto popover closes when
+the person clicks outside it or presses Escape ("light dismiss"). The
+browser also manages the link with the button that opens it and the
+`:popover-open` state.
 
-`popovertargetaction` can request `show`, `hide` or `toggle`; toggle is the
-default. Application code can alternatively use `showPopover()`,
-`hidePopover()` and `togglePopover()`.
+`popovertargetaction` can be `show`, `hide` or `toggle`; `toggle` is the
+default. Your code can also use `showPopover()`, `hidePopover()` and
+`togglePopover()`.
 
 A popover is not a dialog: it does not trap focus or make the page inert,
 and it is not announced as a dialog unless you give it that role. Use a
@@ -42,9 +45,9 @@ and the
 
 ## What else it is for
 
-Cirth styles the surface without deciding what content belongs inside it.
+Cirth styles the panel and does not decide what goes inside it.
 
-An action list can remove the surface padding because its rows provide their
+A list of actions can remove the panel's padding, because its rows have their
 own:
 
 ```html
@@ -86,41 +89,41 @@ Cirth styles only these values:
 - `popover="auto"`;
 - `popover="hint"`.
 
-`popover="manual"` is left untouched. A manual popover is entirely controlled
-by application code and may be a toast, tool overlay or other surface whose
-presentation Cirth cannot infer. Browser support for `hint` behavior is newer
-than support for `auto`; check [Compatibility](/compatibility) before making it
-essential.
+Cirth does not style `popover="manual"`. Your code controls a manual popover
+completely, and it can be a toast, a tool panel or another surface whose
+appearance Cirth cannot guess. Browsers support `hint` more recently than
+`auto`; check [Compatibility](/compatibility) before you depend on it.
 
 `dialog[popover]` also keeps the dialog component's presentation.
 
 ## Behavior
 
-Cirth hides supported popover modes until `:popover-open`, including in a
-browser that does not recognise the HTML attribute. This fail-closed behavior
-prevents supplementary content from leaking into the page, so essential
-instructions must also remain available outside the popover.
+Cirth hides the popover modes it styles until `:popover-open`, also in a
+browser that does not know the attribute. So extra content never appears in
+the page by accident; for the same reason, keep essential instructions
+outside the popover too.
 
-An open popover receives the overlay surface, container radius, border,
-padding, shadow and a width cap of `--cirth-popover-max-width`. Text size and
-layout inside are unchanged. Cirth centres the surface with `inset: 0` and
-automatic margins. Trigger-relative placement requires your own positioning
-rules.
+An open popover gets the panel background, the container radius, a border,
+padding, a shadow and a maximum width, `--cirth-popover-max-width`. The text
+size and the layout inside do not change. Cirth centres the panel with
+`inset: 0` and automatic margins. To place it next to the button that opens
+it, add your own positioning rules.
 
-The surface fades with discrete transitions where supported. Reduced-motion
-preferences remove that transition.
+Where browsers support it, the panel fades in and out. When the user asks
+for reduced motion, there is no transition.
 
 ## Positioning
 
-The default centred placement works for a small panel, but a contextual hint
-may overlap its trigger. Use CSS anchor positioning or application positioning
-only after checking the target browsers. When overriding placement, set the
-popover's inset or anchor properties and margins together so unrelated layout
-rules do not leave one automatic side and move the panel unexpectedly.
+The centred placement works for a small panel, but a hint can cover the
+button that opens it. Use CSS anchor positioning or your own positioning
+code only after you check your target browsers. When you change the
+placement, set the popover's inset or anchor properties and its margins
+together, so that other layout rules do not leave one side automatic and
+move the panel.
 
-Because Cirth is in a cascade layer, an unlayered application rule wins. Keep
-broad rules such as `:last-child { margin-bottom: 0 }` from matching popovers
-unless moving the overlay is intentional.
+Cirth is in a cascade layer, so a rule of your application outside a layer
+wins. Make sure that broad rules, such as `:last-child { margin-bottom: 0 }`,
+do not match popovers, unless you want to move the panel.
 
 ## Accessibility
 
@@ -154,6 +157,6 @@ unless moving the overlay is intentional.
 
 ## Related
 
-- [Modal](/components/modal), for a blocking interaction.
+- [Dialog](/components/modal), for a blocking interaction.
 - [Dropdown](/components/dropdown), for a disclosure-based action list.
 - [Compatibility](/compatibility)

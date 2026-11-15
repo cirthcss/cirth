@@ -1,5 +1,16 @@
 # Documentation architecture
 
+Product direction is defined in root `AGENTS.md` and `specs/README.md`:
+good native HTML defaults, few composition primitives, small utilities for frequent needs and recipes for
+application patterns. New core classes/tokens need a demonstrated general
+need after comparing smaller alternatives.
+`specs/native-defaults-and-api-reduction.md` owns the reduced table and
+action API (branch implementation): native control cells and card footers
+of commands, the table card as the one data-table container, `.toolbar` as
+layout only, and sticky headings as an application recipe in
+`docs/src/content/demos/pattern-sticky-table.html`, which carries its own
+CSS and script and is tested by `tests/table-sticky-recipe.spec.js`.
+
 Use this for cross-file relationships and constraints. Use `file-map.md` to
 choose an entry point. Current source remains authoritative.
 
@@ -31,7 +42,14 @@ or `styles/` according to their role; `public/` is under `docs/`.
 ## Data and page ownership
 
 - `nav.js` owns top navigation, sidebar, redirects, footer, reading order
-  and pager. Filesystem order never defines navigation.
+  and pager. Filesystem order never defines navigation. Docs opens the
+  overview, `pages/docs/index.md` (`/docs/`). The pager leads to a page's
+  neighbours in its own group (`groupOrder`); Foundations' pages read in
+  order inside their group; Framework guides is `indexOnly`, so the
+  sidebar lists the index alone and each guide leads back to it and on to
+  its `after` (the Reference index); the overview and the Reference index
+  are kept out (`pager: false`). A group with `reference: true` is part of
+  the reference: `pages/reference/index.md` lists its pages from `nav.js`.
 - `frameworks.js` is the integration-guide registry. It feeds navigation,
   guide pages, the framework index, compatibility, the home orbit and logo
   attribution. The `frameworkGuide` filter adds each guide's only `h1`,
@@ -60,7 +78,12 @@ or `styles/` according to their role; `public/` is under `docs/`.
   scheme and preset, and copy buttons; without it every token stays
   readable and reachable from the outline.
 - Patterns (`pages/patterns/`) teach tasks with server-rendered snippets
-  from `content/demos/pattern-*.html`; Recipes stays the catalogue.
+  from `content/demos/pattern-*.html`; Recipes stays the catalogue. A
+  recipe declares `requires`: `cirth` (the snippet is HTML on the shipped
+  stylesheet) or `application` (the snippet also carries its own CSS or
+  script, complete, so the copied source includes it). Application code is
+  not a gap in Cirth and does not by itself justify core API; docs CSS
+  never stands in for either kind.
 - `pages/moved.njk` paginates `nav.redirects`. Forwarders preserve mapped
   or unchanged fragments and stay outside search, collections and audits.
 
@@ -70,8 +93,13 @@ or `styles/` according to their role; `public/` is under `docs/`.
   `site-footer.njk` own site chrome. `docs.njk` owns the sidebar, reading
   column and table-of-contents rail.
 - `docs-nav.njk` renders one `nav.sidebar` tree into desktop and mobile
-  containers, plus both outline forms. The pager follows `nav.readingOrder`,
-  not the nested sidebar or filesystem.
+  containers, plus both outline forms. The pager follows `nav.pager`, not
+  the nested sidebar or filesystem. `aria-current="page"` marks the page;
+  `"true"` marks the section holding it (an index on its guides, Docs or
+  Recipes in the header, from `site-header.njk`'s `pageSection`).
+- A page with fewer than two `h2`/`h3` headings has no outline. Above
+  `80rem` the grid keeps the outline's track anyway, empty, so every page's
+  column has the same place and width.
 - At `64rem`, rails and desktop header controls appear. Below it, header
   JavaScript moves the one control set into a modal drawer. Its media query
   must remain identical to the CSS query.
@@ -104,8 +132,8 @@ or `styles/` according to their role; `public/` is under `docs/`.
   explaining specificity, focus, reduced motion, forced colors, safe areas
   and divided-grid strokes.
 - Docs CSS must not restyle Cirth components inside `.docs-demo-preview`.
-  Direct-child prose selectors, restored line height and demo-boundary checks
-  enforce the separation.
+  Direct-child prose selectors, the theme moved onto each preview and the
+  demo-boundary checks enforce the separation.
 - `home.css` loads after shared styles. Its base state is complete without
   JavaScript; `home.njk` adds held scenes and motion only where allowed.
 
@@ -113,14 +141,14 @@ or `styles/` according to their role; `public/` is under `docs/`.
 
 | Behavior | Owner | Coupled contract |
 | --- | --- | --- |
-| Theme | `base.njk`, `site-header.njk` | `html[data-theme]`, `cirth-theme`, `.docs-theme-toggle` |
-| Preset | `base.njk` | `data-cirth-preset-select`, generated preset link |
+| Theme (Site appearance) | `base.njk`, `site-header.njk` | `html[data-theme]`, `cirth-theme`, `.docs-theme-toggle` ("Dark site") |
+| Preset (Site appearance) | `base.njk` | `data-cirth-preset-select` ("Site preset"), generated preset link |
 | Mobile site menu | `site-header.njk` | `.docs-drawer`, header controls, `64rem` query |
 | Sidebar state | `docs.njk` | `docs-nav.njk`, `nav.sidebar`, `cirth-nav-open` |
 | Outline spy | `docs.njk` | `headings` and `outline` filters, `data-toc-*` |
 | Search | `search-dialog.njk`, `public/search.js` | header trigger, Pagefind, `data-pagefind-body` |
 | Copy and package choice | `base.njk` | code blocks outside demos, `install.njk`, local storage |
-| Demo explorer | `public/explorer.js` | `buildDemo`, the demo's scheme and copy, `data-copy-status`; `base.njk` sets `data-docs-js` before paint |
+| Demo explorer | `public/explorer.js` | `buildDemo`, the preview's own preset and scheme, copy, `data-copy-status`; `base.njk` sets `data-docs-js` before paint and links `generated/preview/default.css` |
 | Home scenes | `home.njk` | `home.css`, theme, benchmark and framework data |
 | Specimen controls | owning specimen include | `framework-specimen.njk`, `surface-matrix.njk` |
 
@@ -140,18 +168,25 @@ no JavaScript; these scripts belong to docs chrome or maintained specimens.
   build. An HTML listing written right after a demo fails the build too
   (`refuseListings`): the markup belongs in the snippet, so preview and
   source cannot diverge.
-- The explorer (`figure.docs-demo.docs-explorer[data-explorer]`): a toolbar
-  with a View radio group (Preview, Code), a scheme radio group (Auto,
-  Light, Dark) and a copy button; the preview; the code panel on the
-  recessed level. The View switch is radios and `:has()` in `style.css`,
-  so it works without script; the scheme group and the copy button carry
-  `data-explorer-js` and are drawn only when `base.njk` has set
-  `data-docs-js` on the root. `explorer.js` sets `data-theme` on the
-  preview (Cirth's scheme blocks then re-derive every token inside it),
-  never on the root or in storage, and copies the code's `textContent`,
-  announcing the result in `[data-copy-status]`. In print both panels show
-  and the toolbar does not. Design and decisions:
+- The explorer (`figure.docs-demo.docs-explorer[data-explorer]`): tools on
+  the page in two groups (the View radio group and Copy; then the Dark
+  preview switch between a sun and a moon, and the Preview preset select),
+  then a thin frame drawn on the preview and on the code panel. The tools
+  are left out of the search index (`data-pagefind-ignore`). The View switch is radios and `:has()` in `style.css`, so it works
+  without script; the other tools carry `data-explorer-js` and are drawn
+  only once `base.njk` has set `data-docs-js`. `explorer.js` gives each
+  preview the site's scheme and Default at load, then only that preview's
+  controls change it (`data-theme`, `data-preview-preset`), never the root,
+  other examples or storage. Copy hands over the code's `textContent`;
+  a note beside the tools says what a page needs to match a preset or
+  scheme chosen for the preview. Design, contract and evidence:
   [`../demo-explorer-design.md`](../demo-explorer-design.md).
+- Isolation is light DOM. `scripts/lib/preview-scope.js` moves the
+  compiled theme's root, scheme and body rules (selectors only) onto the
+  preview and its `.docs-demo-body`; `scripts/build-docs.js` writes
+  `generated/preview/default.css` (always restored) and one sheet per
+  preset (fetched on first choice). The site's global preset never
+  reaches a preview.
 - A live demo with a form (a dialog's form aside) or with links that only
   change the query gets a `p.docs-demo-caption.docs-demo-note` under its
   preview from `demoNote` in the shortcode, saying this site has no server
@@ -171,11 +206,13 @@ no JavaScript; these scripts belong to docs chrome or maintained specimens.
   one. The catalogue's filter is a plain radio group laid in a wrapping
   line by `style.css`, not a segmented control: five options in a
   segmented column took 248px on a phone.
-- `.docs-demo-preview` paints the page canvas of its scheme, declares it
-  through `--cirth-surface` and restores Cirth rhythm.
+- The preview's canvas, ink, type and rhythm are the moved theme's; the
+  site sets only the stage padding and its horizontal clip.
   `tests/docs-boundary.spec.js` copies every demo's source through the
   explorer's copy button and compares it with the preview under
-  `dist/cirth.min.css`; `tests/docs-explorer.spec.js` covers the toolbar.
+  `dist/cirth.min.css`, and holds every local preset and scheme to the
+  distributed sheets under a site in another preset and scheme;
+  `tests/docs-explorer.spec.js` covers the tools and their state.
 - `examples.njk` announces the CRUD application as "Coming soon" and links
   to Recipes. Atlas is absent from the home and the public route output.
   The build

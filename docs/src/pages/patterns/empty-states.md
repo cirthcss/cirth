@@ -21,14 +21,15 @@ the filter or try again.
 {% demo "pattern-empty-first" %}
 
 No table and no filter: there is nothing to filter. A sentence says what
-will appear here and how; a link starts it. The frame keeps the title, so
-the page has the same shape as when it fills up.
+will appear here and how; a link in the footer starts it, laid out as a
+line of actions with no class. The card keeps the title, so the page has
+the same shape as when it fills up.
 
 ## No results
 
 {% demo "pattern-empty-filtered", "still", "GET /deployments?state=rolled-back" %}
 
-Keep the count, the filter with its values and the frame, and put the
+Keep the count, the filter with its values and the card, and put the
 message where the table would be. Say what was searched for and how to see
 everything again. The page is a normal `200` response for that address.
 
@@ -45,11 +46,12 @@ request. Answer with an error status, so monitoring and caches know.
 | | |
 | --- | --- |
 | Browser | Follows the link that creates, clears or retries |
-| Cirth | The frame with bands only, the notice, the line of actions |
+| Cirth | The card and its bands, the notice, the footer's line of actions |
 | Your application | Knowing which of the three states it is in, the status code, the counts and messages, keeping the filter in the retry link |
 
 ## Related pages
 
 - [Filter, sort and paginate a table](/patterns/data-table)
+- [Data table recipe](/recipes/data-table/)
 - [Report an outcome](/patterns/outcomes)
-- [Table](/content/table#framed-data-table)
+- [Table](/content/table#a-data-table-in-a-card)

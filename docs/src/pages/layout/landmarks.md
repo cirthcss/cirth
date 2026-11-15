@@ -5,10 +5,10 @@ description: Structure the page with body, header, main, and footer landmarks, a
 
 # Landmarks
 
-Use a page-level `<header>`, `<main>`, and `<footer>` to identify the major
-regions of a document. Browsers and assistive technologies use these semantic
+Use a page-level `<header>`, `<main>` and `<footer>` to mark the main
+regions of a document. Browsers and assistive technologies use these
 elements for navigation. Cirth adds spacing and, in the classless build, a
-content measure.
+centred content width.
 
 {% demo "landmarks" %}
 

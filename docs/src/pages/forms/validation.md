@@ -39,11 +39,12 @@ attributes such as `pattern`, `min`, `max` and `maxlength`.
 
 {% demo "forms-validation-native" %}
 
-Cirth styles `:user-invalid`, which browsers apply after the person has
-interacted with a constrained field. This avoids showing an untouched form as
-a page of errors. A value that passes native constraints stays visually
-neutral because syntactic validity does not prove that application data is
-correct.
+Cirth styles `:user-invalid`, which browsers apply only after the person has
+interacted with a field that has a constraint, or has tried to submit the
+form. So an untouched form does not
+appear as a page of errors. A value that passes the native constraints stays
+neutral, because a value in the right format is not necessarily correct
+for your application.
 
 Range inputs are excluded from automatic validity styling because browsers
 normalise their value into the permitted range. A required select also remains
@@ -56,16 +57,17 @@ submission. A disabled `fieldset` applies that behavior to its descendant form
 controls. Cirth paints disabled controls with the shared disabled surface,
 edge and text colours.
 
-`readonly` applies to supported text controls. It keeps the value focusable,
-selectable and submittable, but prevents editing. Cirth uses a dashed edge to
-distinguish it from both editable and disabled fields. A read-only number field
+`readonly` works on text controls that support it. The field can still
+receive focus, and its value can be selected and is submitted, but it cannot
+be edited. Cirth gives it a dashed border, so it looks different from both
+editable and disabled fields. A read-only number field
 also hides its step buttons.
 
 ## Focus
 
-An editable focused field keeps its normal surface and edge, then draws an
-outset ring in `--cirth-form-element-focus-color`. A valid or invalid field
-rebinds that ring to the corresponding state colour.
+An editable field with focus keeps its normal background and border, and
+Cirth draws a ring outside it in `--cirth-form-element-focus-color`. On a
+valid or invalid field, the ring takes the colour of that state.
 
 ## Browser behavior and application responsibility
 
@@ -74,8 +76,9 @@ constraints and may show a platform message. It cannot check whether an email
 exists, a username is available or a value is authorised. Always repeat
 validation on the server or other trusted application boundary.
 
-Cirth only presents states already present in HTML or ARIA. It does not choose
-when to validate, create messages or announce asynchronous errors.
+Cirth only shows the states that the HTML or the ARIA attributes already
+declare. It does not decide when to validate, write messages or announce
+errors that arrive later.
 
 ## Accessibility
 

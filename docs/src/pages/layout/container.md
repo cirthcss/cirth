@@ -9,8 +9,8 @@ Use `.container` for a centered page or article whose content should stop at
 a readable maximum width. Use `.container-fluid` when the content should use
 all available width while keeping a gutter at each edge.
 
-Both classes are available in the default build. The classless build applies
-container behavior to the page landmarks instead; see
+Both classes are available in class-enabled builds. The classless build gives
+the page landmarks the container layout instead; see
 [Landmarks](/layout/landmarks).
 
 {% demo "container" %}
@@ -22,17 +22,17 @@ does not add or replace the meaning supplied by `<main>`.
 
 ## How it works
 
-Cirth makes each container a three-track CSS grid. The middle `content`
-track holds every direct child. The two outer tracks provide the inline
+Cirth makes each container a CSS grid with three columns. The middle column,
+`content`, holds every direct child. The two outer columns are the side
 gutters.
 
-`.container` caps the middle track at `--cirth-container-max-width`, which
-defaults to `60rem`. Extra space is shared by the outer tracks, so the content
-remains centered. `.container-fluid` leaves the middle track uncapped and
-keeps only the gutters.
+`.container` limits the middle column to `--cirth-container-max-width`,
+`60rem` by default. The outer columns share the extra space, so the content
+stays centred. `.container-fluid` does not limit the middle column and keeps
+only the gutters.
 
-The width changes continuously with the available space. There is no
-container breakpoint table to account for.
+The width follows the available space continuously; there are no
+breakpoints to learn.
 
 ## Choosing a container
 
@@ -41,8 +41,8 @@ container breakpoint table to account for.
 | `.container` | Articles, settings pages, forms, and other content that becomes hard to read when lines are very long |
 | `.container-fluid` | Dashboards, data-heavy screens, and application shells that need the available width |
 
-Do not add a container only to style a small component. A container defines
-the main horizontal measure of a region, not the appearance of its contents.
+Do not add a container only to style a small component. A container sets the
+main width of a region, not the appearance of its contents.
 
 ## Customizing width and gutters
 
@@ -64,14 +64,14 @@ to differ from the default `clamp(1rem, 4%, 3rem)`:
 }
 ```
 
-The gutter token is separate from `--cirth-spacing`. Changing the page gutter
-therefore does not also change component padding or grid gaps.
+The gutter token is separate from `--cirth-spacing`, so changing the page
+gutter does not change component padding or grid gaps.
 
 ## Wide children
 
-A direct child can span the container's own width with `.breakout`. Use it for
-content such as a wide figure or table, and keep ordinary content on the
-reading measure:
+A direct child with `.breakout` spans the container's full width. Use it for
+content such as a wide figure or table, and keep ordinary content in the
+reading width:
 
 ```html
 <main class="container">
@@ -80,14 +80,14 @@ reading measure:
 </main>
 ```
 
-The direct-child requirement and the full layout contract belong to the
-[Breakout utility](/utilities/breakout).
+The [Breakout utility](/utilities/breakout) explains why the element must be
+a direct child, and the full layout.
 
 ## Composition contract
 
-Do not combine `.container` or `.container-fluid` with `.grid`, `.row`, or
-another class that defines grid columns on the same element. One class would
-replace the layout created by the other. Nest the layouts instead:
+Do not put `.container` or `.container-fluid` and `.grid`, `.row` or another
+class that defines columns on the same element: one class would replace the
+other's layout. Nest the layouts instead:
 
 ```html
 <main class="container">
@@ -102,7 +102,7 @@ replace the layout created by the other. Nest the layouts instead:
 
 - Do not use `.container-fluid` when the content is mainly long prose. Full
   width can make lines difficult to follow.
-- Do not put page gutters on every child. The container already owns the
+- Do not put page gutters on every child. The container already sets the
   distance from the edge.
 - Do not expect `.container` classes in the classless build.
 

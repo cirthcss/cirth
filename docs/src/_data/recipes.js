@@ -2,15 +2,27 @@
 //
 // A recipe is a piece of a page, never a page: one parent component, which
 // decides the section it is listed under, and a few supporting ones. Each is
-// a snippet in docs/src/content/demos/recipe-<slug>.html built from the
-// shipped stylesheet alone. A recipe that cannot be built that way cleanly
-// has found a gap in Cirth: it is listed as "coming-soon" with the issue
-// that records the gap, and gets no page until the gap is fixed.
+// a snippet in docs/src/content/demos/recipe-<slug>.html, and that snippet is
+// everything a reader copies. A recipe declares what it needs:
+//
+//   - "cirth": the snippet is HTML on the shipped stylesheet and nothing
+//     else;
+//   - "application": the snippet also carries the application's own CSS or
+//     script, complete, in a <style> or <script> of the snippet, so it is
+//     shown in the code panel and copied with the markup.
+//
+// Application code in a recipe is the reader's to own and adapt. It is not
+// a gap in Cirth, and a recipe alone does not justify a class or a token in
+// the library: that takes the scope review in specs/README.md. The docs'
+// own CSS never stands in for either kind. A recipe that is not ready is
+// listed as "coming-soon" with the issue that says why, and gets no page.
 //
 // The index, every recipe page and every standalone render under
 // /lab/recipes/ read this one list, so adding a recipe is a snippet and an
 // entry here.
 
+const fs = require("node:fs");
+const path = require("node:path");
 const { themeVariants } = require("../../../scripts/lib/docs-site");
 
 /** @param {string} text @param {string} link */
@@ -41,11 +53,12 @@ const contexts = [
  *   summary: string,
  *   contexts: string[],
  *   uses: Use[],
+ *   requires?: "cirth" | "application",
  *   status?: "ready" | "coming-soon",
  *   issue?: number,
  *   preview?: Preview,
  * }} RecipeEntry
- * @typedef {RecipeEntry & { demo: string, section: string, status: "ready" | "coming-soon" }} Recipe
+ * @typedef {RecipeEntry & { demo: string, section: string, status: "ready" | "coming-soon", requires: "cirth" | "application" }} Recipe
  * @typedef {{ id: string, title: string, doc: string, recipes: Recipe[] }} Section
  */
 
@@ -140,9 +153,9 @@ const entries = [
 		recipes: [
 			{
 				slug: "data-table",
-				preview: { viewport: 640, width: 640, alt: "A framed table of team members, with its title and filter in one band, then rows of names, roles and seats." },
+				preview: { viewport: 600, width: 624, alt: "A card holding a table of team members: its title and name filter in the header, then rows of names, roles and seats." },
 				title: "Data table",
-				summary: "A framed, filterable table with a caption, row headers, badges, a footer total and pagination.",
+				summary: "A filterable table in a card, with row headers, badges, a total row and pagination.",
 				contexts: ["application"],
 				uses: [
 					use("Table", "/content/table"),
@@ -186,13 +199,24 @@ const entries = [
 				slug: "faq",
 				preview: { viewport: 640, width: 640, alt: "A list of questions, the first one open with its answer." },
 				title: "FAQ",
-				summary: "An exclusive accordion: open one answer and the others close, by the browser.",
+				summary: "An exclusive accordion: when you open one answer, the browser closes the others.",
 				contexts: ["marketing", "ecommerce"],
 				uses: [use("Accordion", "/components/accordion")],
 			},
 		],
 	},
 ];
+
+// What each kind of recipe says it needs, on its card and its page.
+const requirements = {
+	cirth: { label: "Cirth only", note: "HTML and the Cirth stylesheet, nothing else." },
+	application: { label: "Cirth and application code", note: "Includes CSS or a script of your own, in the source you copy." },
+};
+
+const demosFolder = path.join(__dirname, "../content/demos");
+// Whether a snippet carries code of its own: a style or a script element.
+/** @param {string} demo */
+const carriesCode = (demo) => /<(?:style|script)\b/i.test(fs.readFileSync(path.join(demosFolder, `${demo}.html`), "utf8"));
 
 const contextIds = new Set(contexts.map(({ id }) => id));
 const slugs = new Set();
@@ -211,7 +235,18 @@ const sections = entries.map((section) => ({
 		if (status === "coming-soon" && !Number.isInteger(entry.issue)) {
 			throw new Error(`[recipes] ${entry.slug}: a coming-soon recipe names the issue that blocks it`);
 		}
-		return { ...entry, status, demo: `recipe-${entry.slug}`, section: section.id };
+		// The label is held to the snippet: a recipe that says Cirth only has
+		// no code of its own, and one that says it has carries it in full.
+		const requires = entry.requires ?? "cirth";
+		const demo = `recipe-${entry.slug}`;
+		if (status === "ready" && carriesCode(demo) !== (requires === "application")) {
+			throw new Error(
+				requires === "application"
+					? `[recipes] ${entry.slug}: an application recipe carries its CSS or script in ${demo}.html`
+					: `[recipes] ${entry.slug}: ${demo}.html has a style or a script; declare requires: "application"`,
+			);
+		}
+		return { ...entry, status, requires, demo, section: section.id };
 	}),
 }));
 
@@ -245,4 +280,4 @@ const frames = ready.flatMap((recipe) =>
 	),
 );
 
-module.exports = { contexts, sections, all, ready, frames };
+module.exports = { contexts, requirements, sections, all, ready, frames };

@@ -5,9 +5,9 @@ description: Shorten one overflowing line with an ellipsis while keeping the ful
 
 # Truncate
 
-Use `.truncate` when one non-critical line must stay within a fixed or limited
-width, such as a file name in a compact list. The utility clips the visible end
-and draws an ellipsis.
+Use `.truncate` when one line of non-essential text must fit a fixed or
+limited width, such as a file name in a compact list. The utility cuts off
+the visible end of the line and draws an ellipsis (…).
 
 {% demo "truncate" %}
 
@@ -26,33 +26,33 @@ Cirth applies three declarations:
 }
 ```
 
-An ellipsis appears only when the element has less inline space than its text
-requires. A parent width, grid track, or flex track must therefore constrain
-it. In custom flex and grid layouts, a parent item may also need
-`min-width: 0` so it is allowed to shrink.
+An ellipsis appears only when the element is narrower than its text. So
+something must limit its width: a parent's width, a grid column or a flex
+item. In your own flex and grid layouts, a parent item may also need
+`min-width: 0` so it can shrink.
 
-The full string remains in the document. The ellipsis is a visual result of
-CSS and is not inserted into the text.
+The full text stays in the document. CSS draws the ellipsis; it is not added
+to the text.
 
 The utility is available only in class-enabled builds.
 
 ## Accessibility and alternatives
 
-Do not truncate the only visible version of information needed to identify an
-item or make a decision. Some users cannot reveal clipped text with a pointer,
-and a `title` tooltip is not a reliable replacement because it is difficult or
-impossible to use in several input modes.
+Do not cut off the only visible copy of information that people need to
+identify an item or make a decision. Some users cannot reveal cut-off text
+with a pointer, and a `title` tooltip is not a reliable alternative, because
+it is hard or impossible to use with a keyboard or a touch screen.
 
-When the full value matters, show it in a nearby detail view, expose it through
-an explicit expand control, or allow the line to wrap. Keep any accessible
-name accurate and avoid duplicating the string in ways that make assistive
-technology announce it twice.
+When the full value matters, show it in a nearby detail view, add a control
+that expands it, or let the line wrap. Keep any accessible name accurate,
+and do not repeat the text in a way that makes assistive technology
+announce it twice.
 
 ## Common mistakes
 
 - Do not expect an ellipsis without a constrained width.
-- Do not apply the utility to multi-line prose. It intentionally forces one
-  line.
+- Do not apply the utility to text of several lines. It keeps the text on
+  one line on purpose.
 - Do not truncate errors, instructions, totals, or other critical content.
 - Do not use `title` as the only way to recover the full text.
 

@@ -1,14 +1,14 @@
 ---
 layout: docs.njk
-description: Filter, sort and paginate a table with GET forms and links the server answers, framed with .table-frame.
+description: Filter, sort, select and paginate a table in a card with GET forms, links and checkboxes the server answers, and keep its headings in view with an application recipe.
 ---
 
 # Filter, sort and paginate a table
 
 Use this for a list of records the reader narrows down: deployments,
-invoices, members. Every state of the list is an address. The filter is a
-`GET` form, each sortable heading is a link, the pager is links, and the
-server renders the rows for that address. Bookmarks, the back button, a
+invoices, members. Every state of the list has its own address (URL). The
+filter is a `GET` form, each sortable heading is a link, the pager is a set
+of links, and the server renders the rows for that address. Bookmarks, the back button, a
 shared link and a reload all show the same list.
 
 ## The request cycle
@@ -21,7 +21,7 @@ Content-Type: text/html; charset=utf-8
 ```
 
 The server reads the query, fetches one page of matching rows in the
-requested order, and renders the frame: the count, the filter with the
+requested order, and renders the card: the count, the filter with the
 current values selected, the headings with the current sort marked, the
 rows, and the pager.
 
@@ -30,33 +30,108 @@ rows, and the pager.
 {% demo "pattern-data-table", "still", "GET /deployments?state=live&sort=-duration&page=1" %}
 
 - **Filter.** A `search` holding a `form method="get"` with a visible
-  label, beside the title in the same band. The server renders the
-  current value `selected`, and keeps the other parameters (here the sort)
-  in hidden fields so filtering does not reset them. A filter change
-  returns to page 1.
+  label above its select and button, beside the title in the card's
+  header, a [`.toolbar`](/layout/toolbar). The server renders the current
+  value `selected`, and keeps the other parameters (here the sort) in
+  hidden fields so filtering does not reset them. A filter change returns
+  to page 1.
 - **Context and count.** The title's subtitle says what the list holds
-  under the current filter ("Live deployments, longest first"); the pager
-  band states the range the server returned ("1–3 of 6"), so the effect of
-  the filter is visible without counting rows.
-- **Sort.** Each sortable heading holds a link to the same list sorted by
-  that column. The sorted column's `th` carries `aria-sort="ascending"` or
-  `"descending"`; the arrow beside it is decoration (`aria-hidden`). Only
-  one column is sorted at a time. Cirth draws no arrow of its own and no
-  heading looks sortable unless it holds a link.
+  under the current filter ("Live deployments, longest first"); the footer
+  states the range the server returned ("1–3 of 6") beside the pager, so
+  the effect of the filter is visible without counting rows.
+- **Sort.** Each sortable heading holds a `.sort` link to the same list
+  sorted by that column, its name saying what the link does; the table
+  needs no class. The sorted column's `th` carries `aria-sort="ascending"` or
+  `"descending"`, which is what Cirth draws: one chevron on the sorted
+  column, a pair on the others. Only one column is sorted at a time. A
+  heading without a `.sort` link is not sortable and shows nothing.
 - **Pager.** A named `nav` of links, the current page with
   `aria-current="page"`. A step that leads nowhere (Previous on the first
   page) is left out rather than drawn as a link that does nothing.
 - **Numbers and states.** `.numeric` aligns the duration column; the state
   is a [badge](/components/badge) with its word.
 
-When the filter matches nothing, keep the frame, the count and the filter,
+When the filter matches nothing, keep the card, the count and the filter,
 and say so in place of the table: see
 [Empty, no results, failed to load](/patterns/empty-states).
 
+## Selecting rows for a bulk action
+
+When the list takes actions on several records, give each row a checkbox
+in a `td class="selection"` ([Table](/content/table#selected-rows)). Put
+the checkboxes and the bulk command in one `form method="post"`, the
+command in a [`.toolbar`](/layout/toolbar) above the table's region:
+
+```html
+<form method="post" action="/deployments/archive">
+  <div class="toolbar">
+    <p>Choose the deployments to archive.</p>
+    <div class="actions"><button type="submit">Archive selected</button></div>
+  </div>
+  <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="releases-title">
+    <table aria-labelledby="releases-title">...</table>
+  </div>
+</form>
+```
+
+The server archives what it receives and redirects back to the list with
+an [outcome](/patterns/outcomes). Cirth tints a row while its checkbox is
+checked and nothing more: it does not count the selection, enable the
+command, or check every row from a heading checkbox.
+
+With script, the application can add those: a count beside the command in
+a polite live region, the command disabled until a row is checked, and a
+select-all checkbox in the heading whose `checked` and `indeterminate`
+properties it keeps in step with the rows. Keep the form working without
+them.
+
+## Sticky column headings
+
+A long page of records can keep its column headings in view while its rows
+scroll. This is a recipe that needs application code; it is not part of
+Cirth. Which region scrolls, how tall the headings are and how focus moves
+under them depend on your page, so copy the CSS and the script below and
+adapt them. The markup stays the native table; the recipe adds CSS for the
+screen only, so print does not change.
+
+{% demo "pattern-sticky-table" %}
+
+What the recipe sets, and why:
+
+- **The scroll region.** An `.overflow-auto` region, focusable and named,
+  with a maximum block size: the region scrolls, so the headings stick to
+  its top edge. Everything is inside `@media screen`, so a printout shows
+  every row, with the head repeated on each page (Cirth's print rules ask the
+  browser for that).
+- **The head.** The `thead` sticks as one group, so several heading rows
+  and wrapped headings keep their places. Its background is
+  `--cirth-surface`, the surface under the table (the card's in a card,
+  `Canvas` in forced colours). The recipe sets separate borders with zero
+  spacing, because collapsed borders stay where they were drawn when the
+  head moves; Cirth's lines between rows look the same either way.
+  `isolation` keeps the head's `z-index` inside the table, so the head
+  cannot cover other content of the page.
+- **Focus.** CSS cannot read the head's height, so the script measures it
+  and sets the region's `scroll-padding-block-start`, which keyboard
+  scrolling in Chromium and Firefox respects. After focus moves into the
+  table, it also scrolls back by any overlap with the head, focus ring
+  included, which Safari needs. No field is drawn over the head.
+- **Without the script.** The head still sticks, and a focused control can
+  stop under it in Safari, or under a head taller than one line elsewhere.
+  If the script cannot run in your page, leave the headings native: the
+  region then scrolls with them.
+
+Limits, as measured: with a focus ring wider than a control cell's 4px
+inset (the Material preset's is 5px), a control in the first row, before
+any scrolling, has the outer pixel of its ring under the head's rule. The
+recipe is for a scrolling region; headings that stick to the page under a
+fixed application bar need your page's own geometry, and are not covered
+here.
+
 ## With JavaScript or htmx
 
-Optional. htmx can request the same address and swap only the frame
-(`hx-get` on the form and links, `hx-target` the frame, `hx-push-url` so
+Optional. htmx can request the same address and swap only the card
+(`hx-get` on the form and links, `hx-target` the card, `hx-push-url` so
 the address still changes). The server returns the same markup. Announce
 the new count with a polite live region outside the swapped part, since
 no page load reads it out.
@@ -66,11 +141,13 @@ no page load reads it out.
 | | |
 | --- | --- |
 | Browser | Builds the query from the form, follows links, keeps history, scrolls the region with the keyboard |
-| Cirth | The frame, the header band, the numeric alignment, badges, the pager, the scrollable region's focus ring |
-| Your application | Reads the query, validates it, fetches and orders the rows, renders the count, the selected filter, `aria-sort` and the pager |
+| Cirth | The card and its bands, the numeric alignment, badges, the pager, the scrollable region's focus ring, the sort marks drawn from `aria-sort`, the selected-row tint and the toolbar's layout |
+| Your application | Reads the query, validates it, fetches and orders the rows, renders the count, the selected filter, `aria-sort` and the pager; acts on the submitted selection, and with script any count, select-all, enabling of commands or sticky headings |
 
 ## Related pages
 
-- [Table](/content/table#framed-data-table)
+- [Table](/content/table#a-data-table-in-a-card)
+- [Data table recipe](/recipes/data-table/), the card on its own
+- [Toolbar](/layout/toolbar)
 - [Overflow auto](/layout/overflow-auto)
-- [Nav](/components/nav)
+- [Navigation](/components/nav)

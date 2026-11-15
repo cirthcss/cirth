@@ -5,6 +5,10 @@ layout: base.njk
 {% set pageHeaders = content | headings %}
 {% set pageOutlineData = pageHeaders | outline %}
 {% set pager = nav.pager[page.url] %}
+{#- The outline lists two headings or more. Without it the rail's track
+    stays empty (style.css), so the column keeps its place and width from
+    page to page; nothing is drawn there, not even an empty landmark. -#}
+{% set showOutline = pageHeaders.length > 1 %}
 {% set trail = nav.sidebar | breadcrumb(page.url) %}
 <main id="main-content" class="container docs-page-shell">
 	<div class="docs-mobile-tools">
@@ -14,7 +18,7 @@ layout: base.njk
 				{{ navTree(nav.sidebar, page.url) }}
 			</nav>
 		</details>
-		{% if pageHeaders.length > 1 %}
+		{% if showOutline %}
 			<details class="docs-toc-top">
 				<summary>On this page</summary>
 				<nav aria-label="On this page">
@@ -46,8 +50,9 @@ layout: base.njk
 			</nav>
 			{%- endif %}
 			{{ (content | frameworkGuide(framework) if framework else content) | safe }}
-			{#- Previous and next in the reading order (nav.js), not the sidebar's
-			    tree: a guide leads back to Installation, never to another guide. -#}
+			{#- Previous and next within the page's group (nav.js), not the whole
+			    sidebar: a guide leads back to its index, never to another guide,
+			    and the overview offers its destinations instead. -#}
 			{% if pager and (pager.prev or pager.next) %}
 				<nav class="docs-prev-next" aria-label="Previous and next page">
 					<ul>
@@ -60,8 +65,16 @@ layout: base.njk
 					</ul>
 				</nav>
 			{% endif %}
+			{%- if searchTerms %}
+			{#- Words a reader may search for that the page itself may not use
+			    (modal for a dialog, colour for color), indexed by Pagefind from
+			    the attribute of an empty element: neither shown nor announced.
+			    Pagefind reads such an attribute on an element inside the indexed
+			    body, not on the body itself. -#}
+			<span data-pagefind-index-attrs="data-search-terms" data-search-terms="{{ searchTerms }}"></span>
+			{%- endif %}
 		</div>
-		{% if pageHeaders.length > 1 %}
+		{% if showOutline %}
 			<aside class="docs-toc" data-docs-rail>
 				<nav aria-label="On this page" id="docs-toc-nav">
 					<strong>On this page</strong>
@@ -128,7 +141,7 @@ layout: base.njk
 				} catch {}
 			});
 		}
-		reveal(document.querySelector(".docs-sidebar [aria-current='page']"));
+		reveal(document.querySelector(".docs-sidebar [aria-current='page']") ?? document.querySelector(".docs-sidebar [aria-current='true']"));
 
 		// Scroll-spy for the "On this page" rail. aria-current is the state;
 		// the marker only follows its geometry. Purely additive: the static

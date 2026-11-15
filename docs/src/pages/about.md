@@ -17,8 +17,9 @@ Source, documentation, tests and release tooling are developed in the
 
 Cirth aims to make well-structured HTML useful before an application adopts
 a component abstraction. Its primary API is the browser's element
-vocabulary, with a small set of optional classes for patterns HTML does not
-name by itself.
+vocabulary. The project prioritizes good native defaults, a few composition
+primitives, small utilities for frequent needs, and recipes for application
+patterns.
 
 The project is designed for:
 
@@ -36,14 +37,16 @@ design system for every product-specific widget.
 
 ### Meaning before presentation
 
-Choose an element for what it represents. Cirth then styles it. Visual
-variants use a class only when HTML has no equivalent meaning.
+Choose an element for what it represents. Cirth then styles it. A new class
+must solve a demonstrated general need; the absence of an equivalent HTML
+element alone is insufficient. Native states remain the source of truth.
+Do not add ARIA or choose an inappropriate element merely to obtain styling.
 
 ### Browser behavior before imitation
 
-Native disclosure, dialog, popover, meter and form behavior stays owned by
-the browser. Cirth adds styling and bounded CSS enhancements. Application
-logic stays with the application.
+The browser keeps providing the behavior of disclosures, dialogs, popovers,
+meters and forms. Cirth adds styles and a few limited CSS enhancements. The
+application keeps its own logic.
 
 ### CSS as the customization surface
 
@@ -61,8 +64,15 @@ about every interface a consumer can build.
 ### Small, explicit scope
 
 New styles must justify the selector, token and maintenance surface they add.
-Cirth prefers native vocabulary and a focused component set over parallel
-APIs for every design pattern.
+Cirth prefers native vocabulary and a focused component set. Compare a
+native default, reuse of an existing primitive and an application recipe
+before adding core API. Keep useful utilities for common needs that native
+markup cannot express; a short CSS replacement alone is not a reason to
+remove them. Balance the API cost with clarity and repeated author CSS
+avoided. Recipes can include application CSS for contextual patterns.
+
+This direction guides future changes. Existing class contracts remain
+available until a documented migration is implemented.
 
 ## Relationship to Pico CSS
 

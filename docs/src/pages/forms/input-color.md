@@ -10,15 +10,16 @@ platform picker.
 
 {% demo "input-color" %}
 
-`value` provides the initial colour and is submitted as a colour string. The
-exact picker interface depends on the browser and operating system.
+`value` sets the initial colour. The form submits the chosen colour as a
+text value, such as `#336699`. The picker looks different in each browser
+and operating system.
 
 ## Native behavior and Cirth styling
 
-The browser owns the picker, keyboard interaction and returned value. Cirth
-gives the input the shared field geometry, removes extra internal padding and
-rounds the visible swatch. It styles the WebKit and Firefox swatch
-pseudo-elements but does not restyle the picker window.
+The browser provides the picker, the keyboard interaction and the value.
+Cirth gives the input the size and border of other fields, removes extra
+inner padding and rounds the colour swatch. It styles the swatch in WebKit,
+Chromium and Firefox, but not the picker window.
 
 ## Accessibility
 

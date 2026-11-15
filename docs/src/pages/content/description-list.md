@@ -6,9 +6,9 @@ description: Associate terms, names, or keys with one or more descriptions using
 
 # Description list
 
-`<dl>` is HTML's element for a term and its description: order metadata,
-product specifications, a detail panel, a glossary. It arrives finished: no
-class, no wrapper required.
+Use `<dl>` for terms and their descriptions, such as order details,
+product specifications, a detail panel or a glossary. Cirth styles it
+without a class or a wrapper.
 
 {% demo "description-list" %}
 
@@ -25,40 +25,38 @@ whose items happen to contain two pieces of text.
 
 ## Behavior
 
-Cirth leaves the browser's description-list semantics intact and changes only
-the presentation:
+Cirth keeps the HTML meaning of a description list and changes only its
+appearance:
 
-* `<dt>` is set at the label weight (`--cirth-font-weight-medium`), so the
-  term reads as the term rather than as another line of the description.
-* `<dd>` has the browser's 40px indent removed. That indent is a user-agent
-  default, not a typographic decision.
-* Consecutive pairs are a line apart (`--cirth-flow-line`), set on a `<dt>`
-  that follows a `<dd>`, so the space falls between pairs and never inside
-  one. Several `<dd>`s under one `<dt>`, or several `<dt>`s sharing one
-  `<dd>`, stay together.
-* The list itself is spaced from its neighbours like any other flow
-  element: by its relation to them.
+* `<dt>` uses the label weight (`--cirth-font-weight-medium`), so the term
+  stands apart from its description.
+* `<dd>` loses the browser's default 40px indent.
+* Consecutive pairs are one line apart (`--cirth-flow-line`). The space is set
+  on a `<dt>` that follows a `<dd>`, so it falls between pairs and never
+  inside one. Several `<dd>` elements under one `<dt>`, or several `<dt>`
+  elements that share one `<dd>`, stay together.
+* The space around the list follows the same rules as other elements in the
+  flow of the page.
 
 ## Laying pairs out in columns
 
-HTML allows a `<div>` around each term/description group, which gives the
-group a box that can participate in a layout. Combine it with
-[`.row`](/layout/row) and the pairs share a line, wrapping when it is full.
-Use [`.grid`](/layout/grid) instead when many pairs should line up in
-columns.
+HTML allows a `<div>` around each group of terms and descriptions. The
+`div` gives the group a box that a layout can place. Add
+[`.row`](/layout/row) to the list, and the pairs share a line and wrap when
+it is full. Use [`.grid`](/layout/grid) instead when many pairs should line
+up in columns.
 
 {% demo "description-list-row" %}
 
-Cirth deliberately puts **no** margin on that wrapper. A framework margin
-there would land on the row's items and pull every pair after the first out
-of line with the first, so it would have to be undone before the wrapper could
-do the one job it exists for. The elements inside it are styled either way;
-the box is yours.
+Cirth puts **no** margin on that `div`, on purpose. A margin there would
+move every pair after the first out of line with the first, and you would
+have to remove it before using the `div` in a layout. Cirth styles the
+elements inside the `div` either way.
 
-For the same reason `<dl>` ships no grid of its own. A metrics panel is a
-composition (`.grid` or [`.row`](/layout/row) plus a `<dl>`), not a
-component, and the hairlines and column counts a particular panel wants are
-that page's design, not the framework's.
+For the same reason, Cirth gives `<dl>` no grid of its own. A metrics panel
+is a composition (`.grid` or [`.row`](/layout/row) with a `<dl>`), not a
+component. The dividing lines and the number of columns are design choices
+of that page, which your application CSS sets.
 
 ## Common mistakes
 
@@ -68,12 +66,12 @@ that page's design, not the framework's.
 - Do not use a two-column table when the information is a simple list of
   names and values. Use a table only when row and column relationships both
   matter.
-- Do not add margins to every pair wrapper before using `.row` or `.grid`;
-  the gap already owns the space between pairs.
+- Do not add margins to each pair's `div` when you use `.row` or `.grid`:
+  the layout's gap already sets the space between pairs.
 
 ## Related pages
 
-- [Typography](/content/typography)
+- [Text and headings](/content/typography)
 - [Grid](/layout/grid)
 - [Row](/layout/row)
 - [Table](/content/table)

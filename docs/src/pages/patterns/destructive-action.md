@@ -38,7 +38,8 @@ always answered "yes" stops being read.
 
 Optional, and only as an enhancement of the page above. Keep the link to
 the confirmation page as the path that always works, and open a modal
-dialog with the same content when commands or a script are available. Put
+dialog with the same content when the browser supports button commands
+(`command` and `commandfor`) or a script is available. Put
 the same `POST` form in the dialog's footer, and make Cancel close the
 dialog:
 
@@ -59,19 +60,19 @@ dialog:
 
 This listing needs the server endpoint and, before Chrome 135, Firefox 144
 and Safari 26.2, a few lines of script to open and close the dialog: see
-[Modal](/components/modal#opening-and-closing). Focus goes to the first
+[Dialog](/components/modal#opening-and-closing). Focus goes to the first
 control, Keep it, so Enter does not delete.
 
 ## Who does what
 
 | | |
 | --- | --- |
-| Browser | Opens the modal dialog, traps focus, closes on Escape, submits the form |
+| Browser | Opens the modal dialog, makes the rest of the page inert, closes on Escape, submits the form |
 | Cirth | The confirmation card, the danger button, the dialog panel and backdrop, the success notice |
 | Your application | Authorising the action, deleting, the 303, the result message, never deleting on a `GET` |
 
 ## Related pages
 
-- [Modal](/components/modal)
+- [Dialog](/components/modal)
 - [Report an outcome](/patterns/outcomes)
 - [Button](/content/button)

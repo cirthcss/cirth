@@ -1,9 +1,10 @@
 ---
 layout: docs.njk
 description: Mark up horizontal, breadcrumb, site-header and sidebar navigation with native nav and list elements.
+searchTerms: nav navigation navbar menu breadcrumb sidebar
 ---
 
-# Nav
+# Navigation
 
 Use `nav` for a major set of links that helps people move through a site or
 application. Put the links in a list so their number and relationship remain
@@ -11,45 +12,47 @@ clear without the visual layout.
 
 {% demo "nav" %}
 
-The browser exposes `nav` as a navigation landmark. Use `aria-label` when a
-page has several navigation landmarks and their purposes are not already named
-by headings. `aria-current="page"` identifies the link for the current page;
+The browser exposes `nav` as a navigation landmark, which screen-reader users
+can jump to. Use `aria-label` when a page has several navigation landmarks
+and headings do not already name their purposes. `aria-current="page"` identifies the link for the current page;
 Cirth gives it a visible position marker.
 
 ## Breadcrumb
 
-A breadcrumb records the ordered path to the current page. Use an `ol`,
-because the order has meaning, real links for the ancestors, and
-`aria-current="page"` on the current item. Give the `nav` a name in the
-page's language and add `class="breadcrumb"`: the look comes from the
-class, so the name can be "Breadcrumb", "Percorso di navigazione" or an
-`aria-labelledby` that points at visible text.
+A breadcrumb shows the path from the top of the site to the current page.
+Use an `ol`, because the order has meaning, real links for the pages above,
+and `aria-current="page"` on the current item. Give the `nav` a name in the
+page's language and add `class="breadcrumb"`. The class sets the look, so
+the name can be "Breadcrumb", "Percorso di navigazione" or an
+`aria-labelledby` that points to visible text.
 
 {% demo "nav-breadcrumb" %}
 
-- Ancestors are links in the accent's text colour, underlined on hover.
-- Separators are drawn between items in a quieter ink, from
+- The links to the pages above are in the accent text colour, underlined on
+  hover.
+- Cirth draws a separator between items in a lighter text colour, from
   `--cirth-nav-breadcrumb-divider` (`>` by default, mirrored in a
-  right-to-left document). They are decoration: the generated character has
-  an empty text alternative, so it is not read out, and it is not a tab stop.
-- The current item is the full ink at a medium weight, without the
-  underline a navbar uses for the current page. A current link does not
-  respond to the pointer; if the page should not link to itself, write the
-  current item as text, `<li><span aria-current="page">Nav</span></li>`.
-- A trail too long for its width wraps, each divider closing the line it
-  ends, with rows about 40px apart.
-- Inside a page header the breadcrumb keeps this look; it is not styled as
-  the header's navbar.
+  right-to-left document). The separator is decoration: the generated
+  character has an empty text alternative, so screen readers do not read it,
+  and it is not a tab stop.
+- The current item uses the full text colour at a medium weight, without the
+  underline that a navbar uses for the current page. A current link does not
+  react to the pointer. If the page should not link to itself, write the
+  current item as text: `<li><span aria-current="page">Nav</span></li>`.
+- A trail that is too long for its width wraps. Each separator stays at the
+  end of its line, and the lines are about 40px apart.
+- Inside a page header, the breadcrumb keeps this look; Cirth does not style
+  it as the header's navbar.
 
 Without the class, `aria-label="breadcrumb"`, exactly in lowercase English,
-still applies the same look. It is the only way in the classless builds,
-which have no classes, and it keeps working in every build. Any other
-label without the class is an ordinary nav.
+gives the same look. It is the only way in the classless builds, which have
+no classes, and it works in every build. A nav with any other label and
+without the class is an ordinary nav.
 
 ## Navbar
 
-A `nav` that is a direct child of the page's banner `header` is styled as site
-or application chrome.
+Cirth styles a `nav` that is a direct child of the page's banner `header` as
+the site's or application's main navigation bar.
 
 ```html
 <header>
@@ -64,12 +67,13 @@ or application chrome.
 </header>
 ```
 
-The navbar wraps and aligns compact controls to a 40px band. Its links use a
-neutral contrast ladder instead of the accent edge used by in-page navigation.
-The current item also gains weight, so state is not conveyed by colour alone.
+The navbar wraps when it needs to and aligns its compact controls in a band
+40px tall. Its links use neutral text colours, not the accent line of in-page
+navigation. The current item is also heavier, so its state does not depend
+on colour alone.
 
-A nav inside an article or section header remains ordinary section navigation.
-It is not treated as page chrome.
+A nav inside the header of an `article` or a `section` stays ordinary section
+navigation, not the main navigation bar.
 
 ## Vertical nav
 
@@ -78,13 +82,13 @@ navigation list.
 
 {% demo "nav-vertical" %}
 
-The list and items stack, and the horizontal gutter a bar uses drops to zero,
-so hover surfaces and the current-page edge stay inside a clipped or
-scrolling panel. The current-page marker moves from the bottom edge to the
-inline-start edge, which keeps it visible in left-to-right and right-to-left
-layouts. Links and summaries draw their focus ring inside their own box, so a
-scrolling rail cannot clip it. A plain list in the aside or disclosure remains
-a plain list; only the nav receives this layout.
+The list and its items stack, and the side spacing that a bar uses becomes
+zero, so hover backgrounds and the current-page line stay inside a panel
+that clips or scrolls. The current-page line moves from the bottom edge to
+the start edge, in left-to-right and right-to-left layouts. Links and
+summaries draw their focus ring inside their own box, so a scrolling panel
+cannot cut it off. A plain list in the `aside` or disclosure stays a plain
+list; only the nav gets this layout.
 
 The same applies to a collapsible menu:
 
@@ -102,8 +106,8 @@ The same applies to a collapsible menu:
 
 ### A stacked nav in another container
 
-For a drawer in a `dialog` or a footer column, set the nav layout yourself
-and remove the horizontal gutter that a bar uses:
+For a drawer in a `dialog` or a footer column, set the nav layout in your
+application CSS and remove the side spacing that a bar uses:
 
 ```css
 .drawer nav {
@@ -123,18 +127,19 @@ styling hook; it is not a supported property for that role.
 
 ## Behavior
 
-Cirth lays out `nav`, `ol` and `ul` with flexbox by default. Two lists move to
-opposite ends, which supports a brand group and a link group. Links receive
-compact padding, a minimum inline target size and visible hover, focus and
-current states.
+By default Cirth lays out `nav`, `ol` and `ul` in a row. Two lists go to
+opposite ends, for example a brand group and a group of links. Links get
+compact padding, a minimum width and visible hover, focus and current
+states.
 
-Buttons and form controls inside nav items use the navigation rhythm and a
-40px minimum block size. A [Group](/components/group) or search form sizes to
-its contents, and a [Dropdown](/components/dropdown) aligns with sibling links.
+Buttons and form controls inside nav items use the nav's spacing and are at
+least 40px tall. A [Group](/components/group) or a search form is as wide as
+its content, and a [Dropdown](/components/dropdown) lines up with the links
+next to it.
 
-HTML supplies the landmark and link navigation. Cirth supplies layout and
-states. It does not create routes, control responsive disclosure or make an
-`aria-disabled` link inert for keyboard activation.
+HTML provides the landmark and the links. Cirth provides the layout and the
+states. It does not create routes, open or close a menu on small screens, or
+stop keyboard users from activating a link with `aria-disabled`.
 
 ## Accessibility
 
@@ -161,7 +166,7 @@ states. It does not create routes, control responsive disclosure or make an
 - Omitting a name when several navigation landmarks are present.
 - Adding `aria-current` to more than one page link in the same navigation.
 - Translating a breadcrumb's `aria-label` without adding `.breadcrumb`: the
-  label names the nav, the class draws it.
+  label names the nav, and the class gives it its look.
 - Expecting a stacked layout outside `aside` and `details` without applying
   layout CSS.
 

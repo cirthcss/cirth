@@ -5,8 +5,8 @@ description: Lay out a collection of cards in aligned columns that follow the av
 
 # Grid
 
-Use `.grid` for a collection of peers, such as cards, products or gallery
-items. The columns follow the space available to the grid, not the viewport
+Use `.grid` for a collection of items of the same kind, such as cards,
+products or gallery items. The columns follow the space available to the grid, not the viewport
 width, and stay aligned from one row to the next.
 
 {% demo "grid" %}
@@ -40,10 +40,10 @@ the same line. Set `align-items` on the grid to align its children differently; 
 The grid also:
 
 - uses `--cirth-grid-column-gap` and `--cirth-grid-row-gap` for spacing;
-- gives direct children `min-width: 0`, allowing long content to shrink
-  within its track;
-- removes direct-child flow margins because the grid gap owns the space
-  between cells.
+- gives direct children `min-width: 0`, so long content can shrink to fit
+  its column;
+- removes the margins of direct children, because the grid's gap sets the
+  space between cells.
 
 ## Grid or row
 
@@ -83,8 +83,8 @@ Change the gaps independently when needed:
 
 - Do not lay out form fields with `.grid`. A short row of fields leaves
   empty columns beside it; `.row` fills the line.
-- Do not set fixed widths on the direct children unless the design requires
-  them. Fixed widths can prevent the tracks from shrinking.
+- Do not set fixed widths on the direct children unless the design needs
+  them. Fixed widths can stop the columns from shrinking.
 - Do not combine `.grid` with `.container` on the same element. Nest the grid
   inside the container.
 

@@ -28,6 +28,11 @@
 		<link rel="stylesheet" href="/styles/style.css" />
 		{#- Page-specific stylesheets, loaded after the shared shell. -#}
 		{% for sheet in stylesheets %}<link rel="stylesheet" href="/styles/{{ sheet }}" />{% endfor %}
+		{#- A page with live examples restores the default theme on each preview
+		    from the first paint, whatever the site's preset (explorer.js). -#}
+		{%- if "<!--cirth-demo:" in content %}
+		<link rel="stylesheet" href="/styles/generated/preview/default.css" />
+		{%- endif %}
 		<script>
 			// Script runs: the demo explorer's script-only controls are drawn
 			// from the first paint (style.css), so nothing shifts when they work.

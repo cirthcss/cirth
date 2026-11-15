@@ -24,7 +24,7 @@ faq:
       <a href="/guides/accessibility">Accessibility</a>.
   - q: What does the package contain?
     a: >-
-      Compiled CSS builds, print stylesheets, presets and token JSON. It
+      Compiled CSS builds (each includes its print rules), presets and token JSON. It
       contains no runtime JavaScript and no published Sass API. See
       <a href="/package">Package and builds</a>.
   - q: Where can I read about the name and license?
@@ -36,9 +36,11 @@ faq:
 
 # Why Cirth
 
-Cirth is a semantic-first CSS framework. You write standard HTML and load one
-stylesheet. Cirth supplies a coherent visual system without requiring a
-component runtime or a large class vocabulary.
+Use this page to decide whether Cirth fits your project. Cirth is a
+semantic-first CSS framework: you write standard HTML and load one
+stylesheet, and Cirth gives the page a consistent visual system. It needs no
+component runtime, and it styles HTML without classes; a few classes add
+layout and some components.
 
 <div class="overflow-auto docs-table-scroll" tabindex="0" role="region" aria-label="Cirth at a glance">
 <table>
@@ -74,13 +76,13 @@ Start with the element that describes the content:
 ```
 
 The `article` groups a self-contained piece of content. Its `header` names
-that content, the `label` gives the field an accessible name, and the
-`footer` contains its action. The browser understands those relationships
-before Cirth is loaded. Cirth adds the card surface, typography, spacing and
-control styles.
+that content, the `label` gives the field an accessible name (the text a
+screen reader announces for it), and the `footer` holds its action. The
+browser knows these relationships without Cirth. Cirth adds the card
+surface, typography, spacing and control styles.
 
-This model keeps meaning in the markup. It also means that markup remains
-useful if you replace Cirth later.
+The meaning stays in the markup, so the markup is still useful if you
+replace Cirth later.
 
 ## Browser features remain browser features
 
@@ -90,8 +92,8 @@ A `dialog` can be shown as a modal through the browser's dialog API. A
 `popover` can enter the top layer, which is the browser-managed layer above
 normal page content.
 
-Cirth adds appearance and carefully bounded CSS behavior. It does not take
-ownership of application state, data submission or business rules.
+Cirth adds the appearance and a few behaviors that CSS alone can provide.
+It does not manage application state, data submission or business rules.
 
 <span id="pure-css-nothing-to-run"></span>
 
@@ -106,9 +108,9 @@ happens next. Cirth only styles the dialog and its controls.
 
 ## Works with different renderers
 
-Cirth sees the final DOM, not the tool that produced it. A button rendered by
-Laravel, Django, React, Vue or a static site generator is still a
-`button` in the browser.
+Cirth styles the elements on the page, whatever tool produced them. A
+button rendered by Laravel, Django, React, Vue or a static site generator is
+still a `button` in the browser.
 
 This makes Cirth a practical fit for server-rendered applications and for
 projects that change rendering tools over time. Stack-specific setup is
@@ -118,13 +120,16 @@ show where that import belongs.
 ## Customization uses CSS
 
 Cirth exposes `--cirth-*` custom properties for colour, typography,
-spacing, borders, motion and component slots. A custom property is a named
-CSS value that other declarations can reuse. Override it in your stylesheet
-and the dependent styles follow.
+spacing, borders, motion and the parts of components, such as the card's
+radius.
+A custom property is a named CSS value that other declarations can reuse.
+When you override one in your stylesheet, every style that uses it changes
+too.
 
-All shipped rules live in the `cirth` cascade layer. A cascade layer gives
-authors an explicit order for groups of CSS rules. Unlayered application CSS
-normally wins over Cirth without increasingly specific selectors.
+All of Cirth's rules are in the `cirth` cascade layer. A cascade layer gives
+a group of CSS rules an explicit place in the order in which rules apply.
+CSS that you write outside a layer normally overrides Cirth, so you do not
+need more specific selectors to change it.
 
 [Customization](/customization) explains the model. The
 [token reference](/tokens) lists the public properties.
@@ -217,5 +222,5 @@ Review [Compatibility](/compatibility) for environment limits and
   coexistence constraints.
 - [Installation](/installation/) adds the default build and verifies that it
   loaded.
-- [Recipes](/recipes/) shows pieces of interfaces made from documented
-  patterns, ready to copy.
+- [Recipes](/recipes/) has complete compositions to copy, with any
+  application CSS or script that they need.
