@@ -205,6 +205,10 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Checkbox-selected rows](selected-table-rows.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#148; table gate removed |
 | [Sticky table headers](sticky-table-headers.md) | Withdrawn from the core 2026-11-14; application recipe instead; gh#149 |
 | [Compact table density](compact-tables.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#150; nested boundary fixed |
+| [Interactive card links](interactive-card-links.md) | Draft 2026-11-15; native link case of the existing card primitive |
+| [Native links with button presentation](button-like-links.md) | Draft 2026-11-15; one presentation utility, native link semantics |
+| [Choice presentation and interaction motion](choice-presentation-and-motion.md) | Draft 2026-11-15; segmented treatment, switch state and reduced motion |
+| [Native hidden state](native-hidden-state.md) | Draft 2026-11-15; internal cascade defects and legacy ARIA exception |
 
 ## The evidence ledger
 

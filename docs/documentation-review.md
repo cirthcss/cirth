@@ -12,6 +12,14 @@ principale e conserva la pagina Coming soon**, per rendere visibile agli
 utenti ciò che è in preparazione. Non va rimosso o nascosto durante questo
 riordino.
 
+La successiva richiesta del 15 novembre è raccolta nell'
+[audit di interazione e motion](interaction-and-motion-review.md), con prove
+nuove e spec Draft per la libreria. Supera la preferenza di mantenere la
+colonna destra riservata sulla landing: ora l'overview deve occuparne lo
+spazio. Include anche la conversione richiesta di `check:size` in report
+informativo. Le sezioni seguenti conservano lo stato e le prove del lavoro
+precedente; non sono verifiche dei nuovi Draft.
+
 ## Revisione richiesta dopo l'implementazione
 
 14 novembre 2026, implementata il 15 novembre: vedi
