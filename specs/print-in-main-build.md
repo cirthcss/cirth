@@ -7,6 +7,22 @@
 | Baseline | `74c65f46f` on `feat/v0.17-finish` |
 | Breaking | Yes: a page that links only the main build now prints with the print pass, and the print stylesheets and their four exports are removed |
 
+## Next direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+selects the next contract. Keep print in the main builds. Moving sticky out of
+the core must remove its compensating rules and token together and preserve
+native table printing; an application sticky recipe owns its explicitly
+documented screen/print CSS.
+
+The implemented rules and acceptance below describe the existing candidate,
+not approval of the next API. Historical Verified/Reported/Invalid evidence
+retains its original scope; this edit changes no stylesheet.
+
+Current scope, 2026-11-13: The [sticky table draft](sticky-table-headers.md) must extend the main-build
+print pass for its positioning and scroll constraints. It does not restore
+any removed print entry point or require a separate print stylesheet.
+
 Since 0.13.0 the print pass has shipped as its own stylesheet,
 `cirth.print.min.css`, loaded after the main build with `media="print"`. A
 page that forgets it prints with no pass at all: printed while the dark

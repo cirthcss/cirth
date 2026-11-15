@@ -3,9 +3,24 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-05, item A5 (audit) |
-| Status | Implemented locally, 2026-11-07; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased; 2026-11-14 native card footers of commands (uncommitted). Dated sections retain their historical implementation and verification state |
 | Baseline | `171ac1052420ce7dce08a63606f3aea65d644f13` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0, with the local changes of [card collections and the page introduction](card-collections-and-page-intro.md) |
 | Breaking | Yes, in layout only: a dialog footer that holds nothing but actions becomes a wrapping flex row |
+
+## Implemented direction, 2026-11-14
+
+Implemented 2026-11-14 in the working tree over `b75dec5cc`, uncommitted:
+ordinary cards gain a native command-only footer with start alignment; a
+card that is a dialog's child is excluded from it, so this contract is
+unchanged (end alignment, block form, inline button margins), checked again
+by `tests/card-footer.spec.js`. See [native defaults and API reduction](native-defaults-and-api-reduction.md) (decision 7).
+
+The rules and acceptance below are the earlier candidate, kept as history;
+where they differ, the reduction spec owns the current clause. Their
+Verified/Reported/Invalid evidence keeps its original scope and artifact.
+
+Current scope, 2026-11-13: The [action bar draft](action-bar.md) is optional composition outside this
+contract. Existing dialog action alignment and target sizes remain intact.
 
 Follow-up, 2026-11-08: [natural-width actions](natural-width-actions.md)
 adds a public `.actions` line after all, for cards, forms and sections. A

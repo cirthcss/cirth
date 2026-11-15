@@ -7,6 +7,10 @@
 | Baseline | `806fea7a` on `design/technical-language-system` |
 | Breaking | Yes: default weights, sizes and inks of headings, labels, legends, table headers and code change; two tracking tokens are replaced |
 
+Current branch, 2026-11-13: later revisions in this file are recorded in
+`392b87aca` and remain unreleased. Earlier release/baseline and ledger entries
+are historical; they do not certify the current tree.
+
 Follow-up, 2026-11-04: the
 documentation work plan assigns reading
 page titles and section hierarchy to docs-scoped styling. It does not reopen
@@ -59,7 +63,7 @@ see new weights and a slightly smaller heading ladder; a consumer who set
 | Code and data | `pre`, `code`, `kbd`, `samp`, `var` | 0.875em | 400 | inherited; normal inside `pre` | ink |
 
 Heading sizes and weight are superseded by
-[elena-informed-theme-refresh](elena-informed-theme-refresh.md): 28, 24, 20,
+[default theme refresh](default-theme-refresh.md): 28, 24, 20,
 18, 16 and 14px from `h1` to `h6`, at 600, at every width. The rest of the
 table stands.
 
@@ -242,7 +246,7 @@ revision](framed-data-tables.md#revision-2026-11-12-tables-as-one-system).
 The Meta row above keeps its size, leading and ink for every element it
 lists, but `thead` and `tfoot` cells take the semibold weight (600, was
 500): column heads read as one band apart from the values, the hierarchy
-the audit found too flat against Primer's. A row head (`th` in `tbody`)
+the Cirth review found too flat. A row head (`th` in `tbody`)
 is the cell role at the medium weight (500) in the strong ink.
 
 | Claim | Evidence | Where | Verdict |

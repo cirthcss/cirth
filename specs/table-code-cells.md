@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-08, item R4 (audit) |
-| Status | Implemented locally, 2026-11-08; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0 |
 | Breaking | Yes, in layout: in a table that is the direct child of `.overflow-auto`, a cell holding code is at least 8.5rem wide |
 
@@ -18,10 +18,18 @@ changes, so a table never widens the page because of this.
 
 ## Contract
 
+The [table presentation draft](table-presentation.md) retains this minimum.
+A scrolling row head that contains code takes the larger minimum, 10rem.
+The code-cell selector weighs `(0,1,2)`, above the row-head selector at
+`(0,1,1)`, and on the baseline artifact a row head with code measured
+136px; an explicit rule at `(0,1,2)` after the code-cell rule now gives
+160px in three engines (table presentation, decision 3 and its ledger).
+
 After this lands, in the class builds:
 
 - In `.overflow-auto > table`, a `td` or `th` that contains `code` or `samp`
-  has `min-inline-size: 8.5rem`. The selector weighs `(0,1,2)` and sits in
+  has `min-inline-size: 8.5rem`. The selector weighs `(0,1,2)` (`table` and
+  `:has(code, samp)` each contribute one type; `:where(td, th)` contributes zero) and sits in
   `@layer cirth`, so any author rule outside the layer wins.
 - `code` and `samp` keep `overflow-wrap: anywhere`: an identifier still
   breaks at hyphens and slashes first, and inside a run only when the run is

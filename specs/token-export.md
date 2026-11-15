@@ -5,7 +5,7 @@
 | Issue | gh#93 |
 | Status | Landed in v0.16.0 |
 | Baseline | `c4dcd4c5` on `master`, branch `feat/issue-93-dtcg-tokens` |
-| Breaking | No — two files are added to the package; no stylesheet changes |
+| Breaking | No: two files are added to the package; no stylesheet changes |
 
 The npm package gains `@cirthcss/cirth/tokens/light` and
 `@cirthcss/cirth/tokens/dark`: the default theme's custom properties as DTCG

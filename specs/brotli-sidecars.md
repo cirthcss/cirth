@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | Release follow-up requested while preparing v0.16.0 |
-| Status | **Withdrawn** — built, then removed before v0.16.0 shipped. See Outcome. |
+| Status | **Withdrawn**: built, then removed before v0.16.0 shipped. See Outcome. |
 | Baseline | `92a32d7c` on `chore/brotli-size` |
 | Breaking | No |
 
@@ -76,7 +76,7 @@ cache by `Accept-Encoding`, and keep the original CSS as the fallback.
 - [x] `CHANGELOG.md`, `README.md` and `docs/src/pages/about.md` explain both
       the shipped artifacts and the hosting requirements.
 
-## Outcome — withdrawn
+## Outcome: withdrawn
 
 The contract above was met: the sidecars were built, verified and packed
 exactly as specified. It was withdrawn anyway, because measuring the delivery
@@ -104,7 +104,7 @@ version ever carried them and no deprecation was owed. `build-brotli.js` and
 gzip level 9 as the budgeted and quoted figure and Brotli quality 11 reported
 beside it as a best case a host arranges.
 
-### Evidence ledger — the withdrawal
+### Evidence ledger: the withdrawal
 
 | Claim | Evidence | Where | Verdict |
 | --- | --- | --- | --- |

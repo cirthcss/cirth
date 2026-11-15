@@ -1,4 +1,4 @@
-# Elena-informed default theme refresh
+# Default theme refresh
 
 | | |
 | --- | --- |
@@ -9,9 +9,8 @@
 
 Follow-up, 2026-11-04:
 [component rhythm and card composition](component-rhythm-and-card-composition.md)
-is a new draft for component geometry, while the
-documentation work plan separates reading
-hierarchy from compact navigation and live examples. The compact content
+is a new draft for component geometry, and keeps documentation reading hierarchy separate from compact navigation
+and live examples. The compact content
 ladder here remains the library default, not a required size for docs page
 titles. Descriptions of quiet or flat surfaces do not prohibit reconsidering
 card composition under that draft. Its palette freeze uses the current
@@ -31,14 +30,6 @@ outline has a static active rail. This refresh makes those choices deliberate
 and coherent while preserving Cirth's palette, CSS-only package, semantic-first
 modes, browser floor, and target sizes.
 
-Elena is a visual and interaction reference, not a source to transplant. The
-reference was inspected at commit
-[`8c51392b9db01d7e66bd1d238fdc51427ead60c6`](https://github.com/arielsalminen/elena/commit/8c51392b9db01d7e66bd1d238fdc51427ead60c6),
-especially
-[`custom.css`](https://github.com/arielsalminen/elena/blob/8c51392b9db01d7e66bd1d238fdc51427ead60c6/docs/.vitepress/theme/custom.css)
-and
-[`VPDocAsideOutline.vue`](https://github.com/arielsalminen/elena/blob/8c51392b9db01d7e66bd1d238fdc51427ead60c6/docs/.vitepress/theme/components/VPDocAsideOutline.vue).
-
 ## Goal
 
 The default theme should read as a calm technical interface at wide and narrow
@@ -49,38 +40,21 @@ same hierarchy. Documentation examples should change because the library
 theme changes, except for documentation-only patterns such as callouts and the
 page outline.
 
-## Adopted from the reference
+## Design scope
 
-- System UI typography with a compact hierarchy and predominantly 600-weight
-  headings.
-- Thin borders, quiet surfaces, modest radii, and shadows reserved for
-  genuinely elevated UI.
-- Fast tonal hover feedback and a vertical pressed response no greater than
-  1px.
-- A 2px page-outline marker with a short ease-out movement.
-- A soft primary tint for the current sidebar entry.
-- Small fade and transform entrances for overlays, with no layout animation.
+Use Cirth's existing system UI stacks, role tokens, thin edges and surface
+levels. Content headings use a compact 600-weight hierarchy. Tonal feedback,
+pressed motion of at most 1px and short overlay entrances express state.
+The documentation outline uses a decorative moving marker and an immediate
+static fallback.
 
-## Deliberately not adopted
-
-- Elena's orange, VitePress canvas values, and VitePress surface values. Cirth
-  keeps the palette and derivation graph present in this baseline. In this
-  worktree that means the current 324-degree primary accent and the
-  120-degree neutral canvas, not the copper from another branch and not
-  Elena's `#f95b1f`.
-- Elena's web font and branded monospace face. Both Cirth body and display
-  roles remain on the existing `system-ui` stack; code keeps the local
-  system monospace stack.
-- CSS Anchor Positioning. Elena uses it for navigation and sidebar markers
-  without a fallback, which does not meet Cirth's browser floor.
-- Elena's exact heading sizes. Cirth keeps its distinct display role and uses
-  the requested content ladder of approximately 28px, 24px, and 20px.
-- Elena's inline-code chip. Cirth keeps inline code as text in a code face, as
-  defined by `specs/control-emphasis.md`; block code receives the panel
-  treatment.
-- Elena's long search-backdrop transition and its exact overlay shadows.
-- A JavaScript runtime in the package. The page-outline controller remains
-  documentation-only.
+The palette and its derivation graph remain those of the named baseline:
+324-degree primary accent and 120-degree neutrals. The later
+[default palette](default-palette.md) revision owns the move to 132-degree
+neutrals. Inline code remains unboxed under
+[control emphasis](control-emphasis.md). The package remains CSS-only;
+outline scripting belongs to the documentation. No external stylesheet,
+component source, font download or runtime is required by this contract.
 
 ## Cirth invariants
 
@@ -234,21 +208,23 @@ still receive the open and closed states immediately.
 | Ordinary controls have a 44px floor and navigation uses 40px | Shared metric and nav override inspected; rendered behavior is already covered by `tests/form-sizing.spec.js` | Source and tests at `ed959bcf9` | Verified |
 | The desktop content ladder reaches about 40px, 28px, and 22px | Computed captures and the three clamp declarations agree | Chromium 149.0.7827.55 at 1440×900; `src/theme/_styles.scss` at `ed959bcf9` | Verified |
 | The default control and card radii are 4px and 6px | Root role tokens and rendered screenshots agree | Chromium 149.0.7827.55; source at `ed959bcf9` | Verified |
-| The current docs outline is a static rail with a current-link border | Source inspection and baseline captures at several scroll positions | `docs/src/styles/style.css`, `docs/src/_includes/docs.njk`, and `/tmp/cirth-elena-baseline-before/` | Verified |
-| Elena uses system UI, compact 600-weight headings, thin surfaces, and short pressed feedback | Source inspection and live computed styles | Elena commit `8c51392b`, Chromium 149.0.7827.55 at 1440×900 | Verified |
-| Elena's outline marker is 2×18px with a 250ms `cubic-bezier(0, 1, .5, 1)` position transition | Component source inspection | `VPDocAsideOutline.vue` at Elena commit `8c51392b` | Verified |
-| Elena's outline implementation meets Cirth's semantics and compatibility requirements unchanged | It uses `.active`, animates `top`, relies on literal offsets, and its navigation indicators depend on Anchor Positioning without a fallback | Same source and `custom.css` | Invalid |
-| Elena's button source itself proves a conforming 44px target | Its min-height calculation multiplies a font-family custom property and is not a valid target-size reference | Elena `packages/components/src/button/button.css` at `8c51392b` | Invalid |
+| The current docs outline is a static rail with a current-link border | Source inspection and baseline captures at several scroll positions | `docs/src/styles/style.css`, `docs/src/_includes/docs.njk`, and `historical temporary baseline captures` | Verified |
+| A moving outline can be used unchanged without checking Cirth semantics and compatibility | The inspected source used a private active class, animated `top`, relied on literal offsets and required Anchor Positioning without a fallback | Historical outline review; source no longer retained | Invalid |
+| An inspected button declaration proves a conforming 44px target | Its min-height calculation multiplied a font-family custom property, so it could not establish a target size | Historical target-size review; source no longer retained | Invalid |
 | The Cirth translation preserves its token graph and contrast checks on every supported engine | `check:tokens` accounted for 226 light and 227 dark tokens and passed 717 colour comparisons within ΔOklab 0.002; `check:a11y` found no new WCAG A/AA violations | Working tree based on `ed959bcf9`; Chromium 149.0.7827.55, Firefox 151.0, and WebKit 26.5 on 2026-10-12 | Verified |
 | The refreshed interaction and selector contracts work across engines and modes | 1,958 behavior tests passed with 17 expected skips | `npm run check:behavior`, working tree based on `ed959bcf9`, on 2026-10-12 | Verified |
 | The visual refresh is stable across theme, viewport, engine, open-state, and preset matrices | 1,294 visual comparisons passed with 122 expected skips after intentional baseline review | `npm run check:visual`, 12 project combinations, working tree based on `ed959bcf9`, on 2026-10-12 | Verified |
 
 ## Decisions
 
+Cleanup, 2026-11-13: design rationale is stated in Cirth terms. Retired
+comparison-based arguments are not local measurements; historical rendered
+results retain their artifact and verdict and were not rerun for this edit.
+
 | Decision | Basis | Rationale |
 | --- | --- | --- |
-| Preserve the current branch palette | User invariant and current baseline | Importing Elena orange or restoring another branch's copper would overwrite user work and break the active token graph |
-| Set content headings to 28/24/20 and 600 | User direction plus Elena hierarchy | A stable content ladder is calmer at desktop width; the separate display role retains expressive range |
+| Preserve the current branch palette | User invariant and current baseline | Changing palette inputs would exceed the geometry and interaction scope |
+| Set content headings to 28/24/20 and 600 | Cirth content hierarchy | A stable content ladder is calmer at desktop width; the separate display role retains expressive range |
 | Move the radius knob from 4px to 6px | Existing relation model | Controls reach the requested range and the existing 1.5 relation yields a 9px card without adding an independent literal |
 | Keep inline code unboxed | Existing `control-emphasis` contract | Code remains part of the sentence and does not become an indiscriminate pill |
 | Keep one contact shadow on cards | Existing `surface-depth` contract | The shadow is already slight and communicates the raised surface; overlay shadows remain clearly stronger |

@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-08, item R2 (audit) |
-| Status | Implemented locally, 2026-11-08; contract revised and implemented locally 2026-11-11 (an edge on four sides, no bar) and 2026-11-12 (fills, one edge rule, an optional icon); not landed |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0 |
 | Breaking | Yes, narrowly: a new class; an element that already carries `class="notice"` in a class build gains the notice's look. The 2026-11-11 revision changes how every notice of this unreleased class looks: no bar, a 1px edge on four sides, lighter fills |
 
@@ -166,7 +166,7 @@ were reopened on 2026-11-11 and replaced; see the revision below.
 Status: **decided 2026-11-09, implementing**: variant D, a quieter fill in
 the dark scheme only, written into the contract above. The historical
 evidence above stays as it was. See the
-Primer audit.
+Cirth notice review.
 
 Canonical markup follows content: div for a generic block message, p for
 a single paragraph where the pattern supports it, section for a genuinely
@@ -243,7 +243,7 @@ Pending acceptance for the refinement:
 
 Status: **decided by the maintainer (U1, 2026-11-11), contract above,
 implemented locally on 2026-11-11.** Source: the independent audit
-(A4) and the post-Primer plan (T2).
+(A4) and the Cirth refinement plan (T2).
 The maintainer asked for a lighter fill, a thin edge on all four sides and
 no bar, in both schemes, with severities, the neutral default, the
 rebound `--cirth-surface`, the error summary's focus and the split between
@@ -335,7 +335,7 @@ shadow" does not tell a notice from a card; padding (12/16px against
 
 | Decision | Basis | Rationale |
 | --- | --- | --- |
-| An edge on four sides, no bar, in both schemes and in forced colours | Maintainer (U1) | The reference banner and Cirth's surface model: an edge is a relation, not a colour block |
+| An edge on four sides, no bar, in both schemes and in forced colours | Maintainer (U1) | Cirth's surface model: an edge is a relation, not a colour block |
 | The least 10% step that keeps 3:1 on the page and in a card, per family and scheme | Rendered comparison | One percentage per scheme put light error at 6.8–7.3:1, near the invalid field, and left dark success at 2.87:1 in a card |
 | Fill mixed into `--cirth-card-background-color`, as the neutral fill and the dark fill before | Existing contract | The notice sits at the card's level and follows an override of it; a transparent card makes the fills translucent over the page, documented rather than prevented |
 | Neutral: raised fill and separator edge | Rendered comparison (D1 against D2) | The card's band is closer to the page in light; a container edge would make it a small card; a 3:1 neutral edge reads as a field |

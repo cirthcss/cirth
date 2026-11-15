@@ -7,6 +7,23 @@
 | Baseline | `806fea7a` on `design/technical-language-system` |
 | Breaking | 💥 Yes: every flow element loses its own outer margin |
 
+## Next direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+selects the next contract. Keep the global relation scale. Remove flow
+references to the withdrawn `.table-frame` only when its source migration
+is implemented. Retain `.toolbar` as a small flow-aware group layout; its
+form/field-specific normalization is removed by the target contract.
+
+The implemented rules and acceptance below describe the existing candidate,
+not approval of the next API. Historical Verified/Reported/Invalid evidence
+retains its original scope; this edit changes no stylesheet.
+
+Current scope, 2026-11-13: The [table presentation draft](table-presentation.md) will own zero-inset
+table-card body relations; [action bar](action-bar.md) will own direct group
+margins in `.toolbar`. They preserve the global spacing scale and remain
+drafts, so this file's current implementation is unchanged.
+
 Follow-up, 2026-11-04:
 [component rhythm and card composition](component-rhythm-and-card-composition.md)
 reviews the rendered application of this model at Cirth 0.17.0. Its draft
@@ -23,7 +40,7 @@ the relation table below and the rejected container `display: flex` stand.
 Space between two things is decided by what the two things are to each
 other and by the container they sit in, never by one of them carrying a
 margin. Today every block, field and button carries a bottom margin
-inherited from Pico, and the sums come out wrong: two fields in a form sit
+and the sums come out wrong: two fields in a form sit
 24px apart while two fieldsets sit 16px apart, so a group is closer to the
 next group than its own fields are to each other; stacked fields in a
 `.grid` alternate 40px and 24px at 390px because the gap adds to the

@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | No issue yet; audit of 2026-11-09, N4 |
-| Status | Implemented locally 2026-11-10; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page` plus local actions/notice/responsive changes; package 0.17.0; `dist/cirth.min.css` SHA-256 `a2bcbbd18b1ddb42112022f7e2033dac4ddc80074a9d2b39a0791096b355d20b` |
 | Breaking | Yes, narrowly: a new short class in class builds; planned visual refinement may also change existing breadcrumb rendering |
 
@@ -80,7 +80,7 @@ Chosen from the rendered comparison (variant B2) before implementation.
 | --- | --- | --- | --- |
 | Styling currently depends on the exact English accessible label | The breadcrumb block is nested under `&[aria-label="breadcrumb"]` | `src/components/_nav.scss`, source inspection on 2026-11-09 | Verified |
 | Translating the label changes separator/current-page appearance | The audit fixture compared two otherwise identical navs | Audit N4; Chromium 149.0.7827.55 over the baseline minified CSS; not rerun while preparing this draft | Reported |
-| Ancestors/current/separators can be differentiated without copying Primer colours | Proposed direction in the audit | Native alternative not yet implemented | Reported |
+| Ancestors/current/separators can be differentiated using Cirth surface and ink roles | Proposed direction in the audit | Native alternative not yet implemented | Reported |
 | The new class preserves all legacy/scoped/classless behaviour | No candidate artifact yet | Required acceptance work | Reported |
 | The translated label loses the treatment today | Rendered: "Percorso di navigazione" shows no dividers and the current link's accent underline; the same markup with `.breadcrumb` matches the legacy look | Prototype over `dist/cirth.min.css` `a2bcbbd1…`, Chromium 149.0.7827.55, 2026-11-09 | Verified |
 | B2 separates ancestors, separators and current | Accent ancestors at 5.77:1 or more, separators 3.21:1 or more against the page, current item in ink; B1 (muted ancestors) read as disabled in dark | Prototype, 4 presets × 2 schemes, Chromium; UX review of the captures | Verified (prototype) |
@@ -97,7 +97,7 @@ Implementation results, 2026-11-10, over `dist/cirth.min.css` SHA-256 `69b249afc
 | The divider is out of the accessibility tree | No `>` text node in the CDP tree with this change; the same test finds it on the baseline artifact | Chromium 149.0.7827.55 only | Verified |
 | A legacy breadcrumb in a `main` without gutter overflows by 8px at 320px | Measured identically before and after (the nav pulls its first and last link into a gutter); 0px inside `.container` | Probe on both artifacts | Verified (pre-existing, not changed) |
 | In forced colours the current item and separators stay distinct | Firefox with page colours overridden; ancestors also show the nav link's transparent bottom edge as a line, as every nav link does | Final fixture capture (temporary) | Verified |
-| Screen readers skip the divider | Not run with assistive technology | — | Reported |
+| Screen readers skip the divider | Not run with assistive technology |: | Reported |
 
 Final review fix, 2026-11-10, over `dist/cirth.min.css` SHA-256 `3f68716d7b2a86a5603256338ddfaf946ce70943fe3c5a55abace0631f1b1bae`: in real forced colours
 (Firefox 151.0 with `browser.display.document_color_use` 2) every nav link

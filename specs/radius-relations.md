@@ -7,6 +7,10 @@
 | Baseline | `cf4c9ae3` on `design/technical-language-system` |
 | Breaking | Yes: search fields lose the pill shape, and popovers take the container radius |
 
+Current scope, 2026-11-13: The [table presentation draft](table-presentation.md) preserves container
+radius derivation. It paints table corner cells without clipping card or
+control focus; it adds no independent radius token.
+
 Cirth has two radii from one knob: the control radius
 (`--cirth-border-radius`) and the container radius
 (`--cirth-card-border-radius`, one and a half times the first). Two things
@@ -71,7 +75,7 @@ Not promised:
 | Rejected: pill everywhere (every field and button) | Design | A look, not a relation, and it would make containers pills through the derivation; a theme can still choose it |
 | Rejected: pill on the standalone field only | Existing contract | Two search profiles by context is the current state, and it already needed a group exception to hold together |
 | Popovers take the container radius | Design | A popover holds content on the overlay level, as the dialog's article does |
-| Block code takes the container radius | `specs/elena-informed-theme-refresh.md` | A listing is a recessed content panel, not an operated control; inline code remains unboxed and `kbd` remains a small mark |
+| Block code takes the container radius | `specs/default-theme-refresh.md` | A listing is a recessed content panel, not an operated control; inline code remains unboxed and `kbd` remains a small mark |
 | The dropdown list keeps the control radius | Design, constraint | It belongs to its summary and matches its width. A larger radius would show the first and last items' hover fill past the curve (3px at `playroom`'s 12px against a 4px inset), and the list cannot clip because a nested dropdown opens inside it |
 | Rejected: concentric radii (inner = outer − inset) | Design | Needs the padding in the relation for every container, and a card's padding is fluid; "never rounder" is the promise that holds at any padding |
 

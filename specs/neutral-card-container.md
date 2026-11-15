@@ -3,9 +3,28 @@
 | | |
 | --- | --- |
 | Issue | No issue yet; audit of 2026-11-09, N9, and the [markup review](../docs/semantic-markup-review.md) |
-| Status | Implemented locally 2026-11-10; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page` plus local changes; package 0.17.0; `dist/cirth.min.css` SHA-256 `a2bcbbd18b1ddb42112022f7e2033dac4ddc80074a9d2b39a0791096b355d20b` |
 | Breaking | Yes, narrowly: a new short class, `.card`, in the class builds |
+
+## Next direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+selects the next contract. Keep semantic `.card` parity and use it as the
+canonical table container. A classless example must not use article merely for
+decoration; keep its existing native boundary or clearly identify application
+panel CSS.
+
+The implemented rules and acceptance below describe the existing candidate,
+not approval of the next API. Historical Verified/Reported/Invalid evidence
+retains its original scope; this edit changes no stylesheet.
+
+Current scope, 2026-11-13: The geometry here describes the branch implementation.
+[Table presentation](table-presentation.md), implemented in the working
+tree over `b75dec5cc` (uncommitted), adds a table-only body exception to
+card padding, equally for article and class-based cards, at the card
+selector's weight.
+Mixed-content cards and this selector-specificity contract remain unchanged.
 
 Cirth draws a card on `article` and nothing else, and a dialog's panel on
 `dialog > article`. So an author who wanted the frame had to call a
@@ -68,7 +87,7 @@ It does not promise:
 | A `div` panel would keep its bands semantic | `dialog > div > header` is exposed as `banner` and its footer as `contentinfo`; inside `section` (unnamed) they are section header and footer and the section is not in the tree, as with `article` (which is exposed as article) | Chromium 149.0.7827.55, CDP `Accessibility.getFullAXTree` on a fixture | Invalid |
 | `dialog > div` as a panel in every build is safe for consumers | It would restyle wrappers consumers already put in dialogs (portals, their own panels), with no class to opt out in the classless build | CSS review, from the source | Invalid |
 | `.card` written as a plain class would change weights inside the layer | `:has(article, .card)` would weigh (0,1,0) and beat `a.secondary`; adding `.card` to the navbar exclusion would lift the navbar's link rules above a breadcrumb's | CSS review, computed from the selectors | Reported |
-| Firefox and WebKit expose a dialog's `div > header` the same way | Not dumped from their accessibility trees here | — | Reported |
+| Firefox and WebKit expose a dialog's `div > header` the same way | Not dumped from their accessibility trees here |: | Reported |
 
 Implementation results, 2026-11-10, over `dist/cirth.min.css` SHA-256 `69b249afce3addb16b1e7c15e0fb9282dab28339fb7df32bacb17bb74726c975`; Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5.
 
@@ -115,6 +134,6 @@ Implementation results, 2026-11-10, over `dist/cirth.min.css` SHA-256 `69b249afc
 
 | If you | Then |
 | --- | --- |
-| Already use `class="card"` (Bootstrap and others name it so) | It now draws Cirth's card. Rename yours, or reset padding, border, radius, background, shadow and the band margins |
+| Already use `class="card"` | It now draws Cirth's card. Rename yours, or reset padding, border, radius, background, shadow and the band margins |
 | Wrote `<article>` only to get the frame | Change the element to what the content is and add `.card`; nothing else changes |
 | Use the classless build | Nothing changes; `article` is still the card |

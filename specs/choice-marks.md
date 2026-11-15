@@ -8,6 +8,10 @@
 | Breaking | Yes: the drawing of every checkbox and radio changes, and a wrapping label gains a hanging indent; no token renamed, removed or added |
 | Decisions | 2026-10-01, maintainer: radios look oversized, empty and set down at random beside their label, and inside `.segmented` they read as stray circles |
 
+Current branch, 2026-11-13: later revisions in this file are recorded in
+`392b87aca` and remain unreleased. Earlier release/baseline and ledger entries
+are historical; they do not certify the current tree.
+
 A radio and a checkbox keep their 24px box, which is the target, and draw a
 20px mark inside it instead of filling it. A checked radio is the accent
 with a dot in the label colour, the same family as a checked checkbox; an
@@ -178,7 +182,7 @@ Inside `fieldset.segmented`, centred by the label's flex box: −0.36px,
 | Edge as an inset ring, not the border | Constraint | The border is now the transparent band; the ring keeps `--cirth-border-width` and `--cirth-border-color`, so every state that rebinds the edge still reaches it |
 | Rejected: a 20px box | Existing contract | It would leave the target to the label |
 | Checked radio as accent fill and dot | Design | The same family as the checked checkbox and the switch beside it; the dot is the non-colour signal |
-| Rejected: ring and dot (Material, Fluent) for the plain radio | Design | Beside a filled checkbox it reads as a second, lighter family; kept only on the accent of a segment, where a fill cannot show |
+| Rejected: ring and dot for the plain radio | Design | Beside a filled checkbox it reads as a second, lighter family; kept only on the accent of a segment, where a fill cannot show |
 | Checkbox shrinks with the radio | Design | One size for the two marks that sit side by side in forms |
 | Hanging indent | Design | A wrapped option lines up under its own text, as in every platform's native checkbox |
 | The indent's selector at zero specificity | Constraint | Any author or component rule on a label's padding has to win, `.segmented` first |
@@ -223,13 +227,12 @@ Inside `fieldset.segmented`, centred by the label's flex box: −0.36px,
 
 Status: **compared 2026-11-09; no change.** The existing mark and state
 contract above remains the contract.
-See the Primer audit. This is a visual
+This is a visual
 review of radios, not permission to replace native controls or reskin every
 checkbox and switch.
 
 Compare a lighter ring/dot and, if useful, a smaller visible mark while
-retaining the radio's 1.5em/24px box at the default scale. Do not copy
-Primer's observed 16px input box as Cirth's target. Keep native group/name,
+retaining the radio's 1.5em/24px box at the default scale. A smaller drawing must not reduce the native input target. Keep native group/name,
 required/value, keyboard and submission behaviour; preserve the hanging
 label, RTL, the non-colour checked signal and every validation/disabled
 state. Keep the existing WebKit-compatible focus rule unless new evidence
@@ -244,7 +247,7 @@ dimensions or focus behaviour in the spec.
 | Claim | Evidence | Where | Verdict |
 | --- | --- | --- | --- |
 | Cirth's radio uses a 24px box and an 8px dot at default size | Source declares 1.5em and 0.5em respectively | `src/forms/_checkbox-radio-switch.scss`, inspected 2026-11-09, package 0.17.0 plus local changes | Verified |
-| Primer's example input is 16px and Cirth's lighter drawing should be reviewed | Measurements and visual judgement in the audit | Chromium 149.0.7827.55; not rerun for this preparation | Reported |
+| A lighter radio drawing would improve the existing Cirth control | Historical visual judgement only | Not reproduced for this revision | Reported |
 | A smaller or lighter Cirth mark remains distinguishable in all states | No candidate drawing yet | Required contrast and native behaviour checks | Reported |
 
 Pending acceptance: record the selected drawing before coding; compare

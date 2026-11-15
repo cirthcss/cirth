@@ -3,15 +3,28 @@
 | | |
 | --- | --- |
 | Issue | gh#108 |
-| Status | Draft — the core API decision is the maintainer's, taken at review of this branch |
+| Status | Implemented in the `v0.17.0` source tag; **`table.controls` removed 2026-11-14** on `docs/recipes-page` (uncommitted, breaking), its behavior now a native default of every table; historical draft decision text below is closed |
 | Baseline | `c4dcd4c5` on `master`, branch `feat/issue-108-table-controls` |
-| Breaking | No — a new opt-in class; existing tables render as before |
+| Breaking | No: a new opt-in class; existing tables render as before |
+
+## Implemented direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+removes the opt-in: in every table and every build, the classless ones
+included, a cell whose rendered children are controls only, one of them an
+input (not checkbox, radio or hidden), select, textarea or button, takes
+the quarter-spacing inset; a direct control loses its margin and a direct
+select keeps its content width. A cell with another element beside its
+control keeps its padding, a change from the opt-in. Controls keep borders, states, focus, text and the 44px floor;
+`.sort` keeps its own padding exception. A breaking change for tables that
+held controls without the class; Upgrading has the migration. The contract
+below, its weights and its evidence describe the `v0.17.0` opt-in.
 
 Class-based builds gain `table.controls`. When a cell holds a form control
 directly, the cell gives most of its padding to the control, and the control
 drops its stacking margin. A row of fields then stops reading as a box inside
-a box. The controls themselves do not change. The classless builds are
-byte-identical to `master`.
+a box. The controls themselves do not change. The original change left the classless builds byte-identical to its named
+baseline; this is not a claim about today's `master`.
 
 ## Contract
 
@@ -52,7 +65,7 @@ It does **not** promise:
 | RTL, forced colors and axe | Same run: controls stay inside their cells with the row header on the right in RTL; every control keeps a solid border under `forcedColors: "active"` in all three engines; axe finds nothing on the region. `npm run check:a11y`: no new violations across 50 pages × 3 themes × 3 modes | Same; `check:a11y` on Chromium 149 | Verified |
 | Cost | `cirth.min.css` +333 B minified, +53 B gzip-9 (14,255 → 14,308); `cirth.scoped.min.css` +354 B, +54 B; classless +0 | Compared with `dist/` built from `c4dcd4c5` | Verified |
 | Only one docs page changes visually | `class="controls"` appears only in `docs/dist/content/table/index.html`; its 12 Darwin baselines were regenerated | This branch | Verified |
-| A cell plus a full bordered control reads as a heavy double container | Described in gh#108, from picocss/pico discussion #495; also visible in a side-by-side render made for this branch | Not measured | Reported |
+| A cell plus a full bordered control reads as a heavy double container | Described in gh#108, also visible in a side-by-side render made for this branch | Not measured | Reported |
 
 A defect found along the way, not caused or fixed here: a `.sr-only` element
 inside `.overflow-auto` escapes the scroll container. It is absolutely
@@ -81,10 +94,16 @@ overflowed by 26px; the demo now uses a visible header.
 - [x] CSS cost measured (ledger).
 - [x] Documentation and live example: "Form controls in cells" in
       `docs/src/pages/content/table.md`, `docs/src/content/demos/table-controls.html`.
-- [ ] **Decision recorded on gh#108**: promote (merge this branch), revise, or
-      reject.
+- Historical decision: closed by the implementation present at the local
+  `v0.17.0` source tag (`git show v0.17.0:src/content/_table.scss`, inspected
+  2026-11-13). Tracker state and browser acceptance were not rerun here.
 
-## Open questions
+## Historical open questions
+
+The name and original size-budget decision are closed by the source at
+`v0.17.0`; old byte budgets below apply only to their baseline. The
+[table presentation draft](table-presentation.md) preserves the control-cell
+exception and coordinates later density/sort/selection changes.
 
 - **Name.** `.controls` names what the table holds. The alternatives
   considered were `.fields`, which does not cover buttons, `.flush`, which

@@ -5,7 +5,7 @@
 | Issue | gh#125 |
 | Status | Landed in v0.16.0 |
 | Baseline | `66aae745` on `develop` |
-| Breaking | No — new opt-out class; existing markup without it is unchanged |
+| Breaking | No: new opt-out class; existing markup without it is unchanged |
 
 `.no-cirth` lets a consumer place a third-party widget inside a Cirth page
 without Cirth's content, form, or component declarations directly styling the
@@ -56,7 +56,7 @@ Shadow DOM boundary.
 | The baseline default bundle is 14,241 B gzip-9 | `npm run build` size report | `dist/cirth.min.css` from `66aae745`, 2026-09-22 | Verified |
 | A subject guard preserves selector specificity | The guard is wholly inside `:where()` | CSS Selectors behavior relied on by gh#125; not yet re-measured on Cirth output | Reported |
 | `:where()` plus a complex selector in `:not()` is below Cirth's browser floor | Compatibility assessment in gh#125 | Upstream/browser data not reproduced for this spec yet | Reported |
-| The reference implementation keeps reset, inheritance and motion rules active | Measurements recorded by nimble.css and repeated in gh#125 | Not reproduced on Cirth yet | Reported |
+| Reset, inheritance and motion rules must remain active outside the component guard | Requirement recorded in Cirth gh#125 | Not reproduced on Cirth yet | Reported |
 | Guarding only the subject lets outside `:has()` and sibling selectors react across the boundary | Selector-model analysis in gh#125 | Not reproduced on Cirth yet | Reported |
 
 Implementation evidence, recorded after the contract above was written:
@@ -123,8 +123,8 @@ tree:
 
 ## Open questions
 
-1. **Exact compressed cost — closed.** The four-bundle table above replaces
+1. **Exact compressed cost: closed.** The four-bundle table above replaces
    the issue's broad upper bound. Gzip growth is 3.6–4.5%; budgets now retain
    roughly 300 B of headroom per screen bundle.
-2. **Real Safari verification — closed.** Safari 27.0 on macOS 26.7 passed
+2. **Real Safari verification: closed.** Safari 27.0 on macOS 26.7 passed
    both manual fixtures. Playwright WebKit remains recorded separately.

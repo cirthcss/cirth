@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | No issue yet; audit of 2026-11-09, N8; maintainer's badge decision in this session |
-| Status | Implemented locally 2026-11-10; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page`, package 0.17.0 plus the local actions/notice/responsive changes; baseline minified CSS SHA-256 `a2bcbbd18b1ddb42112022f7e2033dac4ddc80074a9d2b39a0791096b355d20b` |
 | Breaking | Yes, narrowly: the new short class can collide with a consumer's existing `.badge` in class-enabled builds |
 
@@ -107,7 +107,7 @@ These are preparation records, not results for the future component.
 | There is no badge component in the source registry inspected for this draft | No badge module in `src/_modules.scss` or `src/components/`; the Table demo uses ins/del for two states | Source inspection, 2026-11-09, named baseline plus local changes | Verified |
 | Primary and status families already exist | Their roles are declared in `src/theme/_light.scss` and `_dark.scss` | Source inspection, same state; not a rendered contrast measurement | Verified |
 | The default is primary, not neutral | Maintainer's explicit request: primary with `.badge`, then secondary/success/warning/error | Conversation, 2026-11-09 | Reported |
-| A subtle passive badge will improve state scanning | Design proposal in the audit, informed by Primer Label | Not implemented or tested with users | Reported |
+| A subtle passive badge will improve state scanning | Design proposal for Cirth state labels | Not implemented or tested with users | Reported |
 | All variants meet the contrast and reflow contract | No candidate artifact yet | Must be tested after implementation | Reported |
 
 

@@ -9,6 +9,11 @@
 | Supersedes | The tuning column of [surface-and-edge-model](surface-and-edge-model.md). Its grammar (four levels, three edges, one input) stands |
 | Decisions | 2026-09-30, maintainer: the light canvas reads too dark, the dark canvas too light, and the levels too close; the ratios recorded in surface-and-edge-model are not evidence that the page works |
 
+Current scope, 2026-11-13: The [table presentation draft](table-presentation.md) preserves surface and
+shadow roles; its ordinary card header remains unfilled while `.table-frame`
+retains its recessed header. [Sticky heads](sticky-table-headers.md) require
+opaque paint using those existing roles.
+
 Follow-up, 2026-11-04:
 [component rhythm and card composition](component-rhythm-and-card-composition.md)
 reviews card geometry and grouping while preserving the current palette and
@@ -143,7 +148,7 @@ dark step to keep three quarters of the light one.
 | Preset | Change | Why |
 | --- | --- | --- |
 | plain | Canvas `light-dark(oklch(97.8% 0 0deg), oklch(16.5% 0.006 264deg))`, was 97% and 20% | Plain is the default's quietest twin: same ends, no hue in light, a trace of blue in dark |
-| material | `--cirth-card-box-shadow: none` | M3 separates cards by tone and outline; its canvas and its own edges and shadows are M3's and do not move |
+| material | `--cirth-card-box-shadow: none` | This Cirth preset separates cards by tone and outline; its own canvas, edges and overlay shadows remain unchanged |
 | metro | `--cirth-card-box-shadow: none` | Metro is flat everywhere; its canvas (97% and 14%) is its own and does not move |
 
 The probe accent of [surface-and-edge-model](surface-and-edge-model.md)

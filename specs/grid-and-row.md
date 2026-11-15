@@ -7,6 +7,21 @@
 | Baseline | `e53192ce3` on `feat/v0.17-finish` |
 | Breaking | Yes: `.grid` columns are wider and at most three; `.row` wraps by the width of its items instead of switching at 768px |
 
+## Next direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+selects the next contract. Keep the distinct grid and flexible-row contracts.
+Retain `.full-line` as a small utility for a frequent layout need. The
+earlier removal proposal is withdrawn: a short author CSS replacement
+alone does not justify giving up its HTML-only use.
+
+The implemented rules and acceptance below describe the existing candidate,
+not approval of the next API. Historical Verified/Reported/Invalid evidence
+retains its original scope; this edit changes no stylesheet.
+
+Current scope, 2026-11-13: The [action bar draft](action-bar.md) adds independent start/end groups.
+It does not redefine `.row` equal tracks, `.group` joining or grid behavior.
+
 Follow-up, 2026-11-05: [card collections and the page introduction](card-collections-and-page-intro.md)
 puts the footer of a card in a `.grid` on the card's bottom edge; cells
 still take their row's height. Column counts and widths below are unchanged;

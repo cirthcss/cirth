@@ -8,6 +8,10 @@
 | Breaking | Yes: custom property defaults redefined; no token renamed, removed or added |
 | Decisions | 2026-09-29, maintainer: candidate F of the palette research, replacing candidate B chosen earlier the same day. 2026-10-13, maintainer: the accent at 85% of its chroma ceiling instead of 70%, the neutrals at 132° instead of 120° |
 
+Current branch, 2026-11-13: later revisions in this file are recorded in
+`392b87aca` and remain unreleased. Earlier release/baseline and ledger entries
+are historical; they do not certify the current tree.
+
 The default theme changes colour. The accent moves from hue 44° to 324°, a
 magenta; the neutral family from 280° to 132°, a grey with a trace of green;
 the light canvas takes the neutral hue instead of the accent's; and the three
@@ -33,6 +37,10 @@ improves every neutral-to-status distance (see Decisions). Both earlier
 values are kept below as rejected decisions.
 
 ## Contract
+
+The 2026-11-12 revision below supersedes the error/warning inputs and text
+derivations here. [Accent text contrast](accent-text-contrast.md) owns later
+text clamps. Measurement tables retain their named historical artifacts.
 
 ### Scales
 
@@ -107,8 +115,8 @@ success-300 and warning-250 in dark), ink and muted ink.
 
 ### Derivations
 
-Unchanged, byte for byte: the accent text clamp (0.52 in light, 0.72 in
-dark), every mix toward black, the surface levels, the three edges and the
+For this historical revision, unchanged byte for byte: the accent text clamp
+(0.52 in light, 0.72 in dark), every mix toward black, the surface levels, the three edges and the
 danger fill. The palette changes what they are applied to, not what they do.
 Two comments that described a derivation in terms of the old anchor are
 restated, not the derivation: the light hover and active mixes land exactly
@@ -128,8 +136,8 @@ dark contrast pass's coefficients no longer land on a step
   - playroom set its own ink, muted ink, visited link and status inputs,
     and inherited the default secondary text. It has since been replaced
     by material (`specs/material-preset.md`), which sets its own ink,
-    muted ink, secondary text and error, and inherits success, warning and
-    the visited link.
+    muted ink, secondary text and error, and inherits success and warning; it
+    sets its own visited link.
 
 ### Meter order
 
@@ -316,30 +324,14 @@ WebKit 26.5, as installed for Playwright 1.61.
 | In dark `more`, an accent at 250 would read 7.06:1 on the overlay | Was 6.86:1 at 70% | Chromium, `--cirth-primary` set to `$accent-250` | Verified |
 | Known defect 1 | Hue range and worst value as listed | Computed from the literals and the derivation on today's canvas, channels clipped to sRGB; the same model gives 5.10:1 for the 70% accent, as Chromium paints it | Verified |
 | The brand marks follow the scale | `logo_brand.svg` `#B431C1`, `favicon_dark.svg` `#D93EE9`; `npm run check:brand-assets` passes after `npm run docs:brand-assets` | This change | Verified |
-| The research's weighted proximity, re-run on its own data | The landscape (81 colours, 63 systems with a chromatic accent) and the W1 and W3 weights read from the research report's table, the formula from the research's scripts: Σ w · exp(−(ΔE / 0.10)²), ΔE the smallest Oklab distance between either Cirth accent and any colour of the system. Reproduces the report within +0.00 to +0.04 (F 5.00 against 4.96, G 5.14 exact, B 6.57 against 6.55, 44° 3.26 against 3.22), the offset of weights printed to two decimals | Computed; the competitors' colours stay Reported | Verified |
-| At 85% the accent is less crowded in every weighting | W3 5.00 → 3.99. Lower in all eight scenarios the research used: W1, W2, W3, W3 with Sass at 2 and at 3, σ 0.08 and 0.12, Emotion halved | Same | Verified |
-| At 85% the accent moves away from every CSS tool | Sass 0.096 → 0.133 (its site's action colour), Emotion 0.077 → 0.103, Linaria 0.056 → 0.084, StyleX 0.079 → 0.103, Milligram 0.045 → 0.060 (0.061 from its published `#9b4dca`) | Same | Verified |
-| At 85% two logo gradients come closer | The centre of Angular's logo gradient (`#ba10b2`, interpolated, not a declared colour) 0.064 → 0.037 from the light accent; Angular's declared colours stay at 0.071 or more. The magenta stop of Kotlin's logo (`#d212ec`) 0.090 → 0.049 from the dark accent | Same | Verified |
-| Moving the hue would not escape them | Swept 306° to 342° at 85%: the nearest system weighted 0.70 or more sits between 0.029 and 0.051 at every hue, always Angular or Kotlin. 324° is 6% above the band's minimum (W3 3.86 at 316° to 318°), against 4% at 70% | Same | Verified |
 | Known defect 1 still holds, measured again | For an accent at 85% of its chroma ceiling, the light accent text (clamped at 0.52) reads 4.33:1 to 4.49:1 on the recessed level for hues 120° to 220°; the largest light lightness that keeps 4.5:1 there is 0.51 to 0.555 by hue, and 0.51 at its lowest (near 150°). The dark clamp at 0.72 holds for every hue. Customization now tells consumers to keep a green, teal or cyan accent at 0.51 or darker | `dist/cirth.css` built from `3857cfea3`, Chromium 149.0.7827.55, 36 hues at 10° steps, 2026-10-25 (gh#89) | Verified |
 
-### Reported: the maintainer's palette research
-
-Not reproduced here. The research compared candidates against the accents
-of other systems; this change records its conclusions as reported. Its
-distances were measured for the 70% accent; the rows under Verified re-run
-them at 85% on the research's own landscape and weights.
+### Reported: palette design intent
 
 | Claim | Source | Verdict |
 | --- | --- | --- |
-| Competitors were compared by brand colour (the accent and the logo, in light and in dark), not by states: no hover, visited link, focus ring or example colours | Maintainer's research, 2026-09 | Reported |
-| 63 systems, including CSS tools (Sass, Emotion, Linaria, StyleX, vanilla-extract, PostCSS and others) and brands the maintainer named (GraphQL, Storybook, Angular, Angular Material, RxJS, Appwrite, React Hook Form, Milligram, Kotlin, Mermaid, Jest, Gatsby) | Same | Reported |
-| Weights by npm downloads, 2026-08-29 to 2026-09-27, with an estimated exposure for Material 3, Primer, Fluent, Atlassian, Geist, the CSS logo and Kotlin, and Sass at 1.5 on the maintainer's instruction | Same | Reported |
-| With the signals above their thresholds (pairs containing the accent ≥ 0.06, accent ≥ 0.08 from the neutrals), only the magenta band 308°–338° remains. Blue and violet are crowded; cyan and green cannot hold the signal; orange, yellow and green are status colours | Same | Reported |
-| The old 44° is the least crowded hue but sits in the warning's band and fails the signal (worst pair 0.009) | Same. The 0.009 matches B's own baseline measurement of the 44° build (error and warning text, deuteranopia) | Reported |
-| Between 316° and 324° the weighted proximity is flat (W3 4.95–4.96). The formal minimum of the nine criteria is 318°, where the accent is 0.025 from Milligram, another CSS framework; 324° keeps it at 0.045, keeps the developer-tool pinks at 0.110 or more, and has the highest separation from the neutrals | Same | Reported |
-| ΔOklab from F to: Milligram 0.045; Linaria 0.057; the centre of Angular's logo gradient 0.064 (interpolated); Emotion 0.077; Kotlin, the logo's magenta, 0.091; Sass 0.096 (the site's action colour) and 0.104 (logo); GraphQL 0.110; React Hook Form 0.135; Gatsby 0.146; RxJS 0.154; Jest 0.160; vanilla-extract 0.163; Storybook 0.164; the accent of Angular Material's old indigo-pink theme 0.166; Appwrite 0.180; Mermaid 0.180 | Same | Reported |
-| With today's rules a dark label does not work for any hue in the light scheme: hover and pressed darken the fill, and the fill has to hold 3:1 on the canvas and the raised level because it is also a checkbox, a switch and a progress bar | Same. The two halves of the rule are Cirth's (`src/theme/_light.scss`, `src/content/_button.scss`); the sweep across hues is the research's | Reported |
+| The selected accent should remain distinct from Cirth status families and neutrals | Maintainer palette direction, 2026-09; local measurements above test those relationships | Reported |
+| A dark label cannot satisfy all existing fill, hover and pressed constraints across every hue in light | Historical Cirth palette sweep; not rerun here | Reported |
 
 ### Carried from B, not re-run for F
 
@@ -360,24 +352,28 @@ them at 85% on the research's own landscape and weights.
 
 ## Decisions
 
+Cleanup, 2026-11-13: design rationale is stated in Cirth terms. Retired
+comparison-based arguments are not local measurements; historical rendered
+results retain their artifact and verdict and were not rerun for this edit.
+
 | Decision | Basis | Rationale |
 | --- | --- | --- |
-| Accent at 324° | Design | Within the magenta band that holds the signals, the flat stretch of weighted proximity is 316°–324°; 324° keeps the most distance from Milligram and the developer-tool pinks and separates best from the neutrals (research, Reported) |
+| Accent at 324° | Design | Maintainer choice within the magenta band; local acceptance depends on separation from Cirth status signals and neutrals |
 | Accent anchors 500 in light and 450 in dark | Design | Maintainer's choice with F. The white label reads 5.06:1 in light and 7.86:1 on the dark fill (4.95:1 and 7.75:1 at 70%); the dark anchor is never set as text on its own, since the text role lifts it to L 0.72 |
-| Rejected: B, 338° | Design | Emotion 0.041 and Linaria 0.037 away, and 0.0799 from the neutrals, under the 0.08 threshold (Verified: 0.0799) |
-| Rejected: G, 330° | Design | Linaria 0.037 away |
-| Rejected: 318°–320° | Design | The formal minimum of the criteria, but 0.025–0.032 from Milligram, another CSS framework |
+| Rejected: B, 338° | Design | 0.0799 from Cirth neutrals, under the 0.08 threshold (historically Verified: 0.0799) |
+| Rejected: G, 330° | Design | Not selected by the maintainer; no additional Cirth behavior is promised by that candidate |
+| Rejected: 318°–320° | Design | Not selected; the contract uses the 324° input and measures its Cirth roles |
 | Rejected: cyan, 226° | Design | 0.075 from the neutrals |
-| Rejected: blue, 258° | Design | 0.017 from Fluent 2 |
-| Rejected: 44°, the copper | Design | The least crowded hue, but in the warning's band; worst signal pair 0.009 |
-| Accent at 85% of its chroma ceiling | Design | Maintainer, 2026-10-13: at 70% the accent read as dull, beside the status colours and beside the mascot it seeds. 85% is the status families' fraction, so the rule has one value. Lightness and hue do not move, so the white label and the text clamp keep their contrast. Against the research's landscape the weighted proximity falls by a fifth and every CSS tool moves further away; the price is Angular's and Kotlin's logo gradients at 0.037 and 0.049 |
+| Rejected: blue, 258° | Design | Not selected for the default; the existing Plain preset already offers a blue accent |
+| Rejected: 44°, the copper | Design | In Cirth's warning band; worst signal pair 0.009 |
+| Accent at 85% of its chroma ceiling | Design | Maintainer, 2026-10-13: at 70% the accent read as dull, beside the status colours and beside the mascot it seeds. 85% is the status families' fraction, so the rule has one value. Lightness and hue do not move, so the white label and the text clamp keep their contrast. Local acceptance remains the contrast and signal-separation checks above |
 | Rejected: accent at 70% | Design | F as first committed. The 70% rationale was that the accent covers whole surfaces; in Cirth it fills controls (a button, a check, a switch, a progress bar), never a page |
 | Neutrals at 132° | Design | Maintainer, 2026-10-13: keep a tint, lose the khaki. Swept 96° to 160° in 4° steps against the 85% accent: accent separation peaks at 120°–124° (0.148 to 0.149) and is 0.146 at 132°; every neutral-to-status distance (ink and muted ink against warning and success text, both schemes, worst of normal vision and three simulations) is equal or better at 132° than at 120°. Past about 140° the grey reads as sage, and it closes on the success hue (160°) |
 | Rejected: neutrals at 120° | Design | F as first committed: the hue that separated the 70% accent most (0.121). Read as khaki beside the accent and in the mascot's mid greys, where the neutral bell peaks |
 | Rejected: achromatic neutrals | Design | Maintainer, 2026-10-13: pure greys rejected on taste. Admissible on the numbers: 0.124 from the 85% accent, above the 0.121 F had at 70% |
 | Rejected: a dark fill that keeps the accent's chroma | Design | Maintainer, 2026-10-13: the dark fill mixed toward black may lose chroma; interface colours are expected to drift a little from the logo's |
 | Canvas at the neutral hue in both schemes | Design | As in B: the accent stays reserved for action and position, and light and dark share one hue |
-| Label stays white | Constraint | A dark label fails in the light scheme for every hue under today's rules (research, Reported): hover and pressed darken the fill, and the fill must hold 3:1 on the canvas and the raised level as a checkbox, a switch and a progress bar |
+| Label stays white | Constraint | A dark label fails in the light scheme for every hue under today's rules (historical Cirth palette sweep, Reported): hover and pressed darken the fill, and the fill must hold 3:1 on the canvas and the raised level as a checkbox, a switch and a progress bar |
 | Status inputs, steps and contrast-pass steps as in B | Constraint | B chose them to maximise the smallest CVD separation among the five signals under two constraints: status text at 7:1, because the contrast pass does not restate it, and the meter's lightness order. Neither F nor the 2026-10-13 revision moves them; the worst pair is 0.049 on today's surfaces |
 | Rejected, with B: dark error at step 250; error at 14°; restating the status colours in the contrast pass | Design | Worst pair 0.039; error 36° from B's accent; no gain |
 | Contrast pass: accent-200 in dark | Design | From accent-250 the text role reads 7.06:1 on the overlay at 85% (6.86:1 at 70%): over 7:1, by too little to rely on |
@@ -442,12 +438,6 @@ the brand files and `npm run check:brand-assets` passed.
    outside the 44°–89.5° signal range, from about 160° to 310°. With the
    accent at 324° the keyword colour (`#6b3991`, 308°) sits 16° from it, so
    a keyword can read as a link.
-6. **Competitor proximity at 85%.** Closed on 2026-10-13: re-run on the
-   research's data (ledger). The accent is less crowded in every weighting
-   and further from every CSS tool, Sass included. What comes closer is the
-   saturated magenta inside two logo gradients, Angular's (0.037, an
-   interpolated midpoint) and Kotlin's (0.049); no hue in the band avoids
-   them at this chroma.
 
 ## Revision 2026-11-12: status inputs that read as their family
 
@@ -456,7 +446,7 @@ the brand files and `npm run check:brand-assets` passed.
 | Issue | R3 of `docs/design-audit-2026-11-12.md` |
 | Status | Contract written before the code, implemented locally 2026-11-12; not landed |
 | Baseline | `dist/cirth.min.css` `8d1f9b35…` (the accent-text revision of the same day on top of `67d013e4…`) |
-| Breaking | No markup changes. Every border, meter reading, danger fill and badge edge of the error family, and the warning family's in light, paints a new colour; the status text roles paint as before |
+| Breaking | Yes: public status defaults and text derivations change; no markup changes. Every border, meter reading, danger fill and badge edge of the error family, and the warning family's in light, paints a new colour; the status text roles paint as before |
 
 The audit measured what the maintainer described as washed out: in light
 the error input was `#811b1b`, a maroon, and the warning input `#876422`,

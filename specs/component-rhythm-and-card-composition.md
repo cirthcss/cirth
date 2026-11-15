@@ -3,10 +3,27 @@
 | | |
 | --- | --- |
 | Issue | None yet: maintainer-requested aesthetic refinement |
-| Status | Implemented locally, revised 2026-11-05; functional checks pass, historical snapshot gate remains red; media in the header band added 2026-11-07 |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `171ac1052420ce7dce08a63606f3aea65d644f13` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0 |
 | Breaking | Yes when public spacing or card defaults change; enumerate the exact changes before implementation |
 | Related | Documentation work plan; implementation prompt |
+
+## Next direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+selects the next contract. Preserve normal card geometry; the reduction draft
+owns the dedicated table-card inset alignment and native command-footer
+exception. This does not authorize a global card redesign or smaller text.
+
+The implemented rules and acceptance below describe the existing candidate,
+not approval of the next API. Historical Verified/Reported/Invalid evidence
+retains its original scope; this edit changes no stylesheet.
+
+Current scope, 2026-11-13: [Table presentation](table-presentation.md), implemented in the
+working tree over `b75dec5cc` (uncommitted), gives table-only cards a
+zero-inset body. It supersedes only their body-padding/band-margin
+relations; the normal 24px body padding, media and mixed-content contracts
+here remain in force for every other card.
 
 Follow-up, 2026-11-05: card height in a `.grid`, the page introduction's
 relation and the metadata/action patterns are specified in
@@ -395,7 +412,7 @@ across the card.
 
 | Decision | Basis | Rationale |
 | --- | --- | --- |
-| Full bleed for an image alone in the header | Design, after both reviews | Media cards in Radix (Inset), Material and Bootstrap put the image at the card's edges; a mat the size of the band's padding reads as an accident |
+| Full bleed for an image alone in the header | Design, after both reviews | The image belongs to the full card width; a mat the size of the band padding interrupts that composition |
 | Rejected: equal padding on all four sides | Design | It keeps the mat, only even |
 | Rejected: a class for bleeding media | Prompt | The markup already says it: a header that is only a figure of an image |
 | A `figure` is required, a bare `img` is not enough | Independent CSS review, 2026-11-07 | A figure marks self-contained media; a bare image alone in a header is as often a logo or an icon, which must not grow to the card's width |

@@ -7,6 +7,10 @@
 | Baseline | `395698bda` on `feat/v0.17-finish` |
 | Breaking | No: the default theme and every preset paint the same accent text; only accents that failed 4.5:1 get darker (light) or lighter (dark) text |
 
+Current branch, 2026-11-13: later revisions in this file are recorded in
+`392b87aca` and remain unreleased. Earlier release/baseline and ledger entries
+are historical; they do not certify the current tree.
+
 `--cirth-primary-text` is the accent as text: links, the current position,
 focus rings. [surface-and-edge-model](surface-and-edge-model.md) promises it
 reads 4.5:1 on every surface level for any accent, and it does not. In light

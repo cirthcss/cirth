@@ -5,7 +5,7 @@
 | Issue | gh#124, superseding the "do not wrap" decision recorded in gh#110 |
 | Status | Landed in v0.16.0 |
 | Baseline | `c4dcd4c5` on `master`; implemented in `7a98b5d6` on `feat/issue-124-cascade-layers` |
-| Breaking | Yes — cascade only; no class, token, file or markup change |
+| Breaking | Yes: cascade only; no class, token, file or markup change |
 
 Every stylesheet Cirth publishes (the four screen builds, their four print
 sheets and every preset) puts all of its rules inside one cascade layer,
@@ -102,20 +102,19 @@ the source committed in `7a98b5d6`.
 | gh#124 says gh#110 "documents the opt-in `@import … layer(cirth)` path" | No page documents it. `git grep "layer(cirth"` finds nothing on any local or remote branch, no PR references gh#110, and gh#110 is still open. The guidance exists only in the issue body | Every local and remote ref except this branch, 2026-09-19 | Invalid |
 | Inside a scoped wrapper, host element rules lose today and win once layered | `button {background-color}`, `a {color}` and `h1 {font-size}` in an unlayered sheet: Cirth's values hold as shipped; the host's values apply when Cirth is wrapped | Baseline dist, Chromium 149 | Verified |
 | Cascade layers are inside the browser floor | `@layer` shipped in Chrome 99, Firefox 97 and Safari 15.4; the floor is Chrome 123 / Firefox 130 / Safari 18.2 | MDN compatibility data, not reproduced on floor browsers | Reported |
-| Prior art: nimble.css layers every rule, in `nimble.reset`, `nimble.base` and `nimble.utilities` | Quoted in gh#124 | Not inspected here | Reported |
 
 ## Decisions
 
 | Decision | Basis | Rationale |
 | --- | --- | --- |
 | Layer everything Cirth emits | Design | "Unlayered consumer CSS beats all of Cirth" is a rule with no exceptions to learn. |
-| — rejected: layer the reset and base, leave components and utilities unlayered | Design | Leaves the specificity contest in place for the rules people override most, and unlayered Cirth rules would beat layered Cirth rules at any specificity, which reorders Cirth's own cascade. |
-| — rejected: leave the defensive rules (`[hidden]`, `.sr-only`, reduced motion) unlayered | Design | The same internal reordering, plus an exception list in the public contract. What they stop doing is recorded under Migration instead. |
+|: rejected: layer the reset and base, leave components and utilities unlayered | Design | Leaves the specificity contest in place for the rules people override most, and unlayered Cirth rules would beat layered Cirth rules at any specificity, which reorders Cirth's own cascade. |
+|: rejected: leave the defensive rules (`[hidden]`, `.sr-only`, reduced motion) unlayered | Design | The same internal reordering, plus an exception list in the public contract. What they stop doing is recorded under Migration instead. |
 | One flat layer named `cirth` | Evidence | The only arrangement that is provably neutral for Cirth's own cascade: same rules, same order, same specificity. |
-| — rejected: ordered sub-layers (`cirth.reset`, `cirth.base`, …, nimble-style) | Evidence, Design | Moving rules into ordered layers overrides specificity *between Cirth's own rules*, and the measurement shows that changes rendered output. Sub-layer names would also become API, and a consumer has no use for interleaving with them. Flat now keeps the door open, because sub-layers can be added inside `cirth` later without moving it. |
+|: rejected: ordered sub-layers (`cirth.reset`, `cirth.base`, …) | Evidence, Design | Moving rules into ordered layers overrides specificity *between Cirth's own rules*, and the measurement shows that changes rendered output. Sub-layer names would also become API, and a consumer has no use for interleaving with them. Flat now keeps the door open, because sub-layers can be added inside `cirth` later without moving it. |
 | The existing artifacts become layered; no new artifact | Constraint | A second set doubles 8 root builds plus presets and splits the documentation. It would also add nothing, because anyone wanting unlayered-then-layered behaviour already had the gh#110 import. |
 | Scoped builds are layered too | Constraint, Design | A preset is one file for every build. Next to an unlayered scoped build, a layered preset always loses to the wrapper's own declarations. An unlayered preset would fall back into the consumer's tier and fight their overrides on specificity. The protection given up was partial, accidental and undocumented, and the project already isolates its own embedded demo in a shadow root. |
-| — rejected: keep scoped builds unlayered | Design | Splits the rule into "layered except in two of eight builds" and breaks presets, as above. |
+|: rejected: keep scoped builds unlayered | Design | Splits the rule into "layered except in two of eight builds" and breaks presets, as above. |
 | Presets emit into `cirth`, after the build, rather than into a later layer | Design | Source order already puts them after the theme, exactly as today. A second top-level name (`cirth-presets`) would make ordering depend on which file a page happened to load first, unless every file carried an order statement. |
 | Presets declare on `.cirth` as well as `:root, :host` | Existing contract | The docs promise presets work with scoped builds. Per-build preset files would grow the matrix. |
 | The layer is added in SCSS, through one mixin (`src/helpers/_cascade.scss`): `_index.scss` loads the unchanged module list, now `_modules.scss`, inside it with `meta.load-css()`; `utilities/_print.scss` and each preset wrap themselves | Design | The docs site compiles `src` directly (`scripts/build-docs.js`), so a wrapper added by a build script or in the entrypoints would leave the site dogfooding a different cascade from the package. `@use` cannot be nested; `meta.load-css()` emits the same modules with the same configuration in the same order. |

@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Issue | gh#107 |
-| Status | Draft — the promote/revise/reject decision is the maintainer's, taken at review of this branch |
+| Status | Implemented in the `v0.17.0` source tag; historical draft decision text below is closed |
 | Baseline | `c4dcd4c5` on `master`, branch `feat/issue-107-segmented-radio` |
-| Breaking | No — a new opt-in class; existing markup renders as before |
+| Breaking | No: a new opt-in class; existing markup renders as before |
 
 Follow-up, 2026-11-08: [segmented row or column](segmented-row-or-column.md)
 replaces the wrapping described under "does not promise": a group is one
@@ -84,8 +84,9 @@ It does **not** promise:
 - [x] Documentation and a live example: "Segmented choice" in
       `docs/src/pages/forms/checkbox-radio-switch.md`,
       `docs/src/content/demos/segmented.html`.
-- [ ] **Decision recorded on gh#107**: promote (merge this branch), revise, or
-      reject.
+- Historical decision: implementation is present at the local `v0.17.0`
+  source tag (`src/forms/_segmented.scss`, inspected 2026-11-13); tracker
+  decision and browser acceptance were not rerun in this cleanup.
 
 ## Open questions
 

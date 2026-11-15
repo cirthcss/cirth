@@ -3,9 +3,26 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-05, items A1, A5 and A6 (audit) |
-| Status | Implemented locally; card contract revised by the maintainer on 2026-11-06; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `171ac1052420ce7dce08a63606f3aea65d644f13` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0, with the local diff recorded in [component rhythm and card composition](component-rhythm-and-card-composition.md) |
 | Breaking | Yes: in a `.grid`, a card with a direct `footer` lays out its children in a column and puts the footer on its bottom edge; the first block after a page's `main > header` gains the section step |
+
+## Next direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+selects the next contract. Retain grid/footer stretching and document flow
+while allowing the reduction draft to own table-card insets and native
+command-footer layout. Do not restore padding/gaps removed by the qualifying
+body contract.
+
+The implemented rules and acceptance below describe the existing candidate,
+not approval of the next API. Historical Verified/Reported/Invalid evidence
+retains its original scope; this edit changes no stylesheet.
+
+Current scope, 2026-11-13: The [table presentation draft](table-presentation.md) proposes a table-only
+card-body exception. It preserves grid stretching and footer placement;
+those layouts must not restore outer padding or gaps in a qualifying table
+card once that draft is implemented.
 
 A card in a `.grid` used to stretch to the height of the tallest card in its
 row while its content kept the normal block flow, so a closing `footer` band

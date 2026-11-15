@@ -5,7 +5,7 @@
 | Issue | gh#96, gh#97 |
 | Status | Landed |
 | Baseline | `c4dcd4c5` on `master`; CI run `35379220685` passed |
-| Breaking | Yes — custom properties only, no markup change |
+| Breaking | Yes: custom properties only, no markup change |
 
 The three public accent families (`primary`, `secondary`, `contrast`) rename
 their downstream custom properties to say what they paint before naming a

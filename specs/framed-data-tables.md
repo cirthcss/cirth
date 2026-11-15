@@ -3,9 +3,34 @@
 | | |
 | --- | --- |
 | Issue | No issue yet; audit of 2026-11-09, N3/N7 and table presentation proposal |
-| Status | Implemented locally 2026-11-10; not landed |
+| Status | Branch implementation in `392b87aca`; **removed before release 2026-11-14** (uncommitted), superseded by the table card and a container-independent `.numeric`. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page` plus local actions/notice/responsive changes; package 0.17.0; `dist/cirth.min.css` SHA-256 `a2bcbbd18b1ddb42112022f7e2033dac4ddc80074a9d2b39a0791096b355d20b` |
 | Breaking | Yes, narrowly: new `.table-frame` wrapper class and a scoped numeric-cell modifier; ordinary tables keep their existing presentation |
+
+## Implemented direction, 2026-11-14
+
+Removed before release, 2026-11-14, in the working tree over `b75dec5cc`
+(uncommitted): `.table-frame` is in no build. The table card is the one
+data-table container: its `header` and `footer` are the bands, a band with
+two groups is a `.toolbar`, a nav list in a card band wraps, and the bands
+take the cells' inline inset. `.numeric` applies to any explicitly marked
+cell in the class builds. The recessed head and shadowless perimeter are a
+labelled application-CSS example on the Table page. See [native defaults and API reduction](native-defaults-and-api-reduction.md); the
+contract and evidence below are history.
+
+The rules and acceptance below are the earlier candidate, kept as history;
+where they differ, the reduction spec owns the current clause. Their
+Verified/Reported/Invalid evidence keeps its original scope and artifact.
+
+Current scope, 2026-11-13: The 2026-11-12 revision below owns the branch implementation; it supersedes
+older statements that ordinary headings stay unchanged and that filter
+layout is still pending. [Editorial tables and card composition](table-presentation.md)
+changes default rhythm and table-card insets while retaining this frame
+API; it and gh#146–150 are implemented in the working tree over
+`b75dec5cc` (uncommitted). The frame's own "no rule under the last row"
+rule is removed there because every table now has it. The overlap of the
+8.5rem code-cell and 10rem row-head minima now resolves to 10rem through an
+explicit rule at the code cell's weight (table presentation, decision 3).
 
 Add an optional presentation for application data tables: a restrained
 frame, a distinct column header band and optional surrounding table-level
@@ -40,8 +65,8 @@ In class-enabled default and scoped builds:
   outside the frame or on non-cell elements. Do not infer numerical data
   from a column index or apply end alignment to every cell.
 - Keep the existing readable body scale and editable controls at least
-  16px. No density API and no transfer of Primer's observed 12px demo text
-  or 37px rows as Cirth defaults. Interactive controls retain their targets.
+  16px. Density is unchanged by this revision; a later opt-in is specified in
+  [compact tables](compact-tables.md). Interactive controls retain their targets.
 - The table may scroll internally at narrow widths without widening the
   page. The documented scroll region is focusable and named when needed;
   its focus ring and those of cell controls must not be clipped by radius
@@ -127,7 +152,7 @@ JS runtime or new icon dependency is part of this contract.
 | Current tables have separators and a muted metadata header, without a framing opt-in | Source declarations in `src/content/_table.scss` | Source inspection, 2026-11-09, baseline plus local changes | Verified |
 | The code-cell minimum is currently 8.5rem inside a direct scroll-wrapper table | Explicit selector and value in the table source | Same source inspection; [existing contract](table-code-cells.md) | Verified |
 | Two Colors tables scroll in a 704px desktop reading column | Scroll widths 807px and 733px in the audit | Audit N7; Chromium 149.0.7827.55 over the docs CSS, not rerun for this draft | Reported |
-| A framed pattern and explicit numerical alignment will improve scanning | Comparison with Primer DataTable in the audit | Design proposal, not a user study or implemented component | Reported |
+| A framed pattern and explicit numerical alignment will improve scanning | Cirth design proposal for framed tables | Design proposal, not a user study or implemented component | Reported |
 | New structure preserves radius, focus, native semantics and current variants | No candidate artifact yet | Acceptance work below | Reported |
 | Rounded cell corners follow the frame without clipping | The first header cell's `border-start-start-radius` paints a rounded fill under `border-collapse: collapse`; the region's focus ring is whole | Prototype, default dark, Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5, 4× captures | Verified (prototype) |
 | The band surface (`--cirth-card-sectioning-background-color`) marks the header | 1.02–1.07:1 against the body; lighter than the body in light | Prototype, 4 presets × 2 schemes | Invalid |
@@ -206,7 +231,7 @@ and WebKit 26.5:
 ## Decisions after the independent audit, 2026-11-11
 
 Recorded before any code, from the independent audit
-(A6, A12) and the post-Primer plan.
+(A6, A12) and the Cirth refinement plan.
 Nothing below is implemented yet.
 
 **A6, the filter's select fills its band.** Measured by the audit on
@@ -307,7 +332,7 @@ It does **not** promise:
 - a data grid: no sort, filter or pagination behaviour; the server does
   that through the GET form and the links;
 - a band layout for markup other than the documented ones;
-- Primer's density: the body size and row height stay Cirth's.
+- a different density: the body size and row height stay at this revision's Cirth values; see [compact tables](compact-tables.md) for the later proposal.
 
 ### Migration
 

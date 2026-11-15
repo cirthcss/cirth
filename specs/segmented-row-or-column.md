@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-08, item R3 (audit); follows [segmented radio](segmented-radio.md) |
-| Status | Implemented locally, 2026-11-08; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0 |
 | Breaking | Yes, in layout: the group no longer wraps; narrower than a width set by its number of options it becomes one column. The fieldset's box is as wide as its container |
 

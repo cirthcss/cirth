@@ -3,9 +3,24 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-08, item R1 (audit); open question 2 of [card collections](card-collections-and-page-intro.md) |
-| Status | Implemented locally, 2026-11-08; not landed |
+| Status | Branch implementation in `392b87aca`; unreleased; 2026-11-14 native card footers of commands (uncommitted). Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0, with the uncommitted suspension of the CRUD example (no `src/` change) |
 | Breaking | Yes, narrowly: a new class; an element that already carries `class="actions"` in a class build becomes a wrapping flex row (table cells excepted). A dialog footer that holds an `.actions` element becomes a flex row at the end of the band |
+
+## Implemented direction, 2026-11-14
+
+Implemented 2026-11-14 in the working tree over `b75dec5cc`, uncommitted:
+a card footer of commands only (buttons, links, forms of commands) is laid
+out as this line without the class, from the inline start; dialogs keep
+their own end-aligned footer. `.actions` and `.group` keep their distinct
+contracts. Open question 1 is closed by [native defaults and API reduction](native-defaults-and-api-reduction.md) (decision 7).
+
+The rules and acceptance below are the earlier candidate, kept as history;
+where they differ, the reduction spec owns the current clause. Their
+Verified/Reported/Invalid evidence keeps its original scope and artifact.
+
+Current scope, 2026-11-13: The [action bar draft](action-bar.md) reuses `.actions` within start/end
+groups; it does not add justification or group ownership to `.actions` itself.
 
 Buttons written in a paragraph wrap with no space between lines, and the
 only alternative Cirth offered, `.row`, makes every action as wide as its
@@ -130,9 +145,11 @@ three modes.
 
 ## Open questions
 
-1. Whether a card footer should infer `.actions` from its content (a footer
-   of only buttons and links). Not now: a footer often holds state or text,
-   and inference is what the dialog footer already needed a spec for.
+1. Whether a card footer should infer action layout from its content.
+   Originally deferred because footers can hold state or text. Direction
+   resolved 2026-11-14: the reduction draft selects a bounded command-only
+   native default and preserves normal flow for mixed content. It remains
+   unimplemented and needs the draft's rendered acceptance.
 
 ## Note, 2026-11-09: the element the documentation teaches
 

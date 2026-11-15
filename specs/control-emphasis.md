@@ -7,6 +7,19 @@
 | Baseline | `806fea7a` on `design/technical-language-system` |
 | Breaking | Yes: the secondary variant, disabled state, focus ring, submit width, status borders and inline code change by default |
 
+## Next direction, 2026-11-14
+
+[Native defaults and API reduction](native-defaults-and-api-reduction.md)
+selects the next contract. Preserve `.contrast`, `.ghost` and their current
+roles/combinations in this scope. The earlier removal decision is withdrawn:
+a smaller catalog alone is insufficient. Any later proposal must compare
+actual use cases, useful distinctions, repeated author CSS and migration
+cost; no render-equivalence or removal is asserted here.
+
+The implemented rules and acceptance below describe the existing candidate,
+not approval of the next API. Historical Verified/Reported/Invalid evidence
+retains its original scope; this edit changes no stylesheet.
+
 In a group of actions the primary is the heaviest element, in both schemes
 and with any accent; today it is not. The filled secondary button (a dark
 neutral) outweighs the primary in light, 5.99:1 against 5.18:1 on the
