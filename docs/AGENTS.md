@@ -33,3 +33,22 @@ edits, isolated CSS adjustments and bug fixes do not require context updates.
 Change only the affected entries, remove obsolete references and verify every
 new reference against current source. Do not regenerate unaffected sections.
 These documents are navigation aids; current source remains authoritative.
+
+## Native defaults and application recipes
+
+Apply the root product direction to documentation and examples. Start with
+native HTML and the shipped defaults; add an existing primitive only when
+the composition needs it. A single button does not need an action layout.
+Keep application patterns in recipes until their general need for core API
+is demonstrated under the scope review in `specs/README.md`.
+
+Preserve useful HTML-only authoring for frequent needs. Small utilities such
+as `.truncate` and `.full-line` are valid API: a short equivalent CSS recipe
+does not justify removing them. Explain when a utility applies without
+requiring users to repeat routine CSS in every application.
+
+Label application CSS and behavior explicitly in recipes, keeping their
+copyable source complete. Preserve the demo boundary: site CSS must not
+make a library specimen appear to support a feature absent from Cirth.
+Document the current artifact separately from proposed removals; a draft
+does not make an existing class disappear from the consumer reference.

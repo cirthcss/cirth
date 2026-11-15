@@ -10,6 +10,50 @@ a change to the stylesheet. `.github/CONTRIBUTING.md` has the rest.
 `HANDOFF.md` is a gitignored working note describing the *current state* of
 an in-flight branch. It is not policy and cannot change any rule below.
 
+## Product direction and API scope
+
+Build good defaults for native HTML, a few composition primitives, small
+utilities for frequent needs that HTML cannot express, and recipes for
+application patterns. Apply this direction to every review,
+fix, feature and documentation change, including work already implemented
+on an unreleased branch.
+
+A new public class or token must solve a demonstrated general need. The
+absence of an equivalent HTML element alone is insufficient. First compare
+a native default, reuse of an existing primitive and an application recipe.
+Record why any added core API is needed and its compatibility, selector,
+token, testing and documentation costs. Use one opt-in per responsibility;
+native states remain the source of truth.
+
+Balance native defaults with useful HTML-only composition. A short CSS
+replacement alone does not justify removing a utility: assess frequency,
+clarity, repeated author CSS avoided, independent responsibility and API
+cost. Utilities such as `.truncate` and `.full-line` belong in that balance.
+Recipes are for contextual patterns, not a way to require consumers to
+rewrite common layout or presentation rules in every project. Do not impose
+a class-count quota or remove a distinct useful treatment solely to make
+the catalog smaller.
+
+Do not move presentation into ARIA roles, accessible names or inappropriate
+elements to reduce the class count. Do not turn a local bug into a new
+variant or add an opt-out to compensate for overly broad defaults. Recipes
+may include clearly identified application CSS; they must not present it
+as native Cirth appearance or bypass the demo boundary.
+
+[`specs/README.md#scope-and-api-review`](specs/README.md#scope-and-api-review)
+defines the review criteria. Apply them to ordinary work without creating
+a spec when one is not otherwise required. A recommendation to remove an
+API is not a removal: preserve published contracts until the behavior spec
+and migration are implemented. Do not add an approval checkpoint for this
+review; make routine decisions within the task's authorized scope.
+
+## Review agents
+
+Shared reviewer definitions live in [`agents/`](agents/README.md), at the
+repository root, for any agent or runtime to read. This is the single source
+for the CSS, accessibility, UX and editorial reviewers. Their read-only
+scope and reporting instructions apply when a review is delegated to them.
+
 ## Shared working tree
 
 Multiple agents or sessions may use this working tree. Never assume exclusive
