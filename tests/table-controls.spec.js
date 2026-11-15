@@ -4,11 +4,13 @@ const { AxeBuilder } = require("@axe-core/playwright");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
 
-// table.controls (gh#108): form controls placed directly in table cells,
-// without the box-inside-a-box of cell padding around a full control. The
-// variant may only take padding away. Everything that makes a control a
-// control (its border, its states, its focus ring, its 44px target, its
-// name) has to arrive unchanged, and that is most of what this pins.
+// Form controls placed directly in table cells (gh#108), a native default
+// of every table and every build since table.controls was removed
+// (specs/native-defaults-and-api-reduction.md): no box-inside-a-box of cell
+// padding around a full control. The default may only take padding away.
+// Everything that makes a control a control (its border, its states, its
+// focus ring, its 44px target, its name) has to arrive unchanged, and that
+// is most of what this pins.
 
 /** @param {string} file */
 const readCss = (file) =>
@@ -22,7 +24,7 @@ const demo = fs.readFileSync(
 
 // Controls outside any table, in the same states as the demo's, to compare
 // against: a state that looks different inside the table has been changed
-// by the variant.
+// by the default.
 const reference = `
 	<form id="reference">
 		<input id="ref-number" type="number" value="12" aria-label="r1">
@@ -83,7 +85,7 @@ const cellPadding = (page, selector) =>
 		};
 	});
 
-const row = "table.controls tbody tr";
+const row = "table tbody tr";
 
 test("cells holding a control give up most of their padding; text cells keep theirs", async ({
 	page,
@@ -280,10 +282,48 @@ test("axe finds no violations in the table", async ({ page }) => {
 	expect(results.violations.map((violation) => violation.id)).toEqual([]);
 });
 
-test("the classless build has no variant", async ({ page }) => {
-	await render(page, { stylesheet: readCss("cirth.classless.css") });
+test("the classless builds have the same default", async ({ page }) => {
+	for (const file of ["cirth.classless.css", "cirth.classless.scoped.css"]) {
+		await setContent(
+			page,
+			`<html><head><style>${readCss(file)}</style></head><body><div class="cirth"><main>${demo}</main></div></body></html>`,
+		);
+		const control = await cellPadding(page, `${row} td:has(> input)`);
+		const header = await cellPadding(page, `${row} th`);
+		expect(control.inline, file).toBe(4);
+		expect(header.inline, file).toBe(16);
+		expect(await look(page, `${row} input[type="number"]`).then((c) => c.marginBottom), file).toBe(0);
+	}
+});
 
-	const control = await cellPadding(page, `${row} td:has(> input)`);
-	const header = await cellPadding(page, `${row} th`);
-	expect(control).toEqual(header);
+test("only a cell of rendered controls takes the inset; compact keeps it; text cells and mixed cells keep their own", async ({ page }) => {
+	await setContent(
+		page,
+		`<html><head><style>${css}</style></head><body><main class="container">
+		<table class="compact"><tbody><tr><td id="compact-control"><input aria-label="Quantity" value="2"></td><td id="compact-text">Ready</td></tr></tbody></table>
+		<table><tbody><tr><td id="hidden-control"><button type="button" hidden>Retry</button>Failed</td><td id="nested-control"><span><input aria-label="Note"></span></td><td id="hidden-input"><input type="hidden" name="id" value="3">Text</td><td id="checkbox"><input type="checkbox" aria-label="Pick"></td></tr>
+		<tr><th scope="row" id="mixed"><code>--cirth-primary</code> <button type="button">Copy</button> <small>input</small></th><td id="with-metadata"><input type="hidden" name="id" value="3"><template><p>x</p></template><button type="button">Delete</button></td><td id="sr-label"><label for="q" class="sr-only">Quantity</label><input id="q" value="2"></td><td id="two-controls"><input type="checkbox" aria-label="Keep"><input aria-label="Note"></td></tr></tbody></table>
+		</main></body></html>`,
+	);
+	const padding = await page.evaluate(() =>
+		Object.fromEntries(
+			["compact-control", "compact-text", "hidden-control", "nested-control", "hidden-input", "checkbox", "mixed", "with-metadata", "sr-label", "two-controls"].map((id) => {
+				const style = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById(id)));
+				return [id, `${style.paddingTop} ${style.paddingLeft}`];
+			}),
+		),
+	);
+	expect(padding).toEqual({
+		"compact-control": "4px 4px",
+		"compact-text": "6px 12px",
+		"hidden-control": "12px 16px",
+		"nested-control": "12px 16px",
+		"hidden-input": "12px 16px",
+		checkbox: "12px 16px",
+		// Code and a note beside a copy button: a mixed cell keeps its padding.
+		mixed: "12px 16px",
+		"with-metadata": "4px 4px",
+		"sr-label": "4px 4px",
+		"two-controls": "4px 4px",
+	});
 });

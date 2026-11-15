@@ -59,7 +59,9 @@ const surfaces = {
 	canvas: `<p>${row("canvas")}</p>`,
 	raised: `<article><p>${row("raised")}</p></article>`,
 	band: `<article><p>A card</p><footer>${row("band")}</footer></article>`,
-	recessed: `<div class="table-frame"><table><thead><tr><th>${row("recessed")}</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table></div>`,
+	// An application's recessed panel, declared as colors.md asks of any
+	// container that paints a level of its own.
+	recessed: `<div style="--cirth-surface: var(--cirth-surface-recessed); background-color: var(--cirth-surface-recessed)"><p>${row("recessed")}</p></div>`,
 	"neutral notice": `<div class="notice"><p>${row("neutral notice")}</p></div>`,
 	...Object.fromEntries(families.map((family) => [`${family} notice`, `<div class="notice ${family}"><p>${row(`${family} notice`)}</p></div>`])),
 	dialog: `<dialog data-open="dialog"><article><p>${row("dialog")}</p>${families

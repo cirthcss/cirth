@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /**
    * Table
@@ -45,11 +46,14 @@
 }
 
 // Cells stay transparent so a table inherits the surface it sits on
-// (upstream #497).
+// (upstream #497). An editorial table: open sides, three quarters of the
+// flow knob above and below each line (12px at the default), and a rule
+// under every row; the final rendered row's is removed below
+// (specs/table-presentation.md).
 
 #{$parent-selector} th,
 #{$parent-selector} td {
-  padding: calc(var(--cirth-spacing) / 2) var(--cirth-spacing);
+  padding: calc(var(--cirth-spacing) * 0.75) var(--cirth-spacing);
   border-bottom: var(--cirth-border-width) solid var(--cirth-table-border-color);
   font-weight: var(--cirth-font-weight);
   font-variant-numeric: tabular-nums;
@@ -78,39 +82,31 @@
   font-weight: var(--cirth-font-weight-medium);
 }
 
-// Footer
+// Rules are drawn between rows only. The last body row's rule is the
+// boundary with a footer, and two bodies keep the rule between them; the
+// final rendered row (the footer's, or else the last body's, or a lone
+// head's) has none, so a container's edge or the next band closes the
+// table. A row or a row group with the hidden attribute is not rendered,
+// so it is stepped over, as are a body or footer without a rendered row.
+// Zero weight past the cells', and later.
 
-#{$parent-selector} tfoot {
-  th,
-  td {
-    border-top: var(--cirth-border-width) solid var(--cirth-table-border-color);
-    border-bottom: 0;
-  }
-}
+$table-row: "tr:not([hidden])";
+$table-last-row: "#{$table-row}:not(:has(~ #{$table-row}))";
 
-// Form controls placed directly in cells (gh#108): the cell hands most of
-// its padding to the control, so a row of fields reads as one surface. The
-// controls keep their borders, states, focus ring and target size. Name
-// each control, e.g. with aria-labelledby pointing at its headers.
-
-$cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea, button';
-
-@if $enable-classes {
-  #{$parent-selector} table.controls {
-    :is(th, td):has(> :is(#{$cell-control})) {
-      padding: calc(var(--cirth-spacing) * 0.25);
-    }
-
-    :is(th, td) > :is(#{$cell-control}) {
-      margin: 0;
-    }
-
-    // Auto table layout would squeeze a select below its own value; held at
-    // its content width, the table scrolls instead.
-    :is(th, td) > select {
-      min-inline-size: max-content;
-    }
-  }
+#{$parent-selector}
+  :where(
+    table
+      > tfoot:not([hidden]):not(:has(~ tfoot:not([hidden]) > #{$table-row}))
+      > #{$table-last-row},
+    table:not(:has(> tfoot:not([hidden]) > #{$table-row}))
+      > tbody:not([hidden]):not(:has(~ tbody:not([hidden]) > #{$table-row}))
+      > #{$table-last-row},
+    table:not(:has(> :is(tbody, tfoot):not([hidden]) > #{$table-row}))
+      > thead:not([hidden])
+      > #{$table-last-row}
+  )
+  > :is(th, td) {
+  border-bottom: 0;
 }
 
 // Code in a scrolling table: `code` breaks anywhere, which in a cell lets
@@ -133,6 +129,12 @@ $cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), s
   #{$parent-selector} .overflow-auto > table :where(tbody th) {
     min-inline-size: 10rem;
   }
+
+  // A row head that holds code matches both rules and keeps the larger
+  // minimum: at the code cell's weight, (0,1,2), and after it.
+  #{$parent-selector} .overflow-auto > table :where(tbody th):has(code, samp) {
+    min-inline-size: 10rem;
+  }
 }
 
 // Striped
@@ -148,179 +150,250 @@ $cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), s
   }
 }
 
-// Framed table: an opt-in frame for an application's data table, with
-// optional bands above and below for a title, a GET form or a pager. The
-// body is one .overflow-auto holding the table. No clipping anywhere, so no
-// focus ring is cut: the corner cells take the inner radius instead
-// (specs/framed-data-tables.md).
+// Compact density (gh#150): half the base's block space and three quarters
+// of its inline space in the table's own cells, 6px and 12px at the
+// default; a table nested in one of them keeps its own density. Text,
+// wrapping and every control floor are unchanged. At the base cells'
+// weight, so a control cell, a sort heading and a selection cell keep
+// their own padding (specs/compact-tables.md).
 
 @if $enable-classes {
-  $frame-rendered: ":not(#{$unrendered-selector})";
-  $frame-inner-radius: max(
-    0px,
-    calc(var(--cirth-card-border-radius) - var(--cirth-border-width))
-  );
+  #{$parent-selector}
+    :where(table.compact > :is(thead, tbody, tfoot) > tr)
+    > :is(th, td) {
+    padding: calc(var(--cirth-spacing) * 0.375)
+      calc(var(--cirth-spacing) * 0.75);
+  }
+}
 
-  #{$parent-selector} .table-frame {
-    // The raised level, as a card's, so the recessed header band reads on
-    // whatever surface the frame sits on.
-    --cirth-surface: var(--cirth-surface-raised);
+// Form controls placed directly in cells (gh#108), in every table since
+// the native default replaced `table.controls`: a cell whose rendered
+// children are all controls hands most of its padding to them, so a row of
+// fields reads as one surface. A cell that also holds text in an element,
+// such as code beside a copy button, keeps its padding; other controls,
+// children that never render, and a visually hidden label in the class
+// builds, do not count.
+// The controls keep their borders, states, focus ring and target size.
+// Name each control, e.g. with aria-labelledby pointing at its headers
+// (specs/native-defaults-and-api-reduction.md).
 
-    border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-    border-radius: var(--cirth-card-border-radius);
-    background-color: var(--cirth-surface-raised);
+$cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea, button';
+$cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
 
-    // The frame owns the space inside it: its children carry no flow
-    // margin, and each rendered one after another draws the separator.
-    > :where(*) {
-      margin-block: 0;
+@if $enable-classes {
+  $cell-quiet: "#{$cell-quiet}, .sr-only";
+}
+
+#{$parent-selector}
+  :is(th, td):has(> :is(#{$cell-control}):where(:not([hidden]))):where(
+    :not(:has(> :not(#{$cell-quiet})))
+  ) {
+  padding: calc(var(--cirth-spacing) * 0.25);
+}
+
+#{$parent-selector} :is(th, td) > :is(#{$cell-control}) {
+  margin: 0;
+}
+
+// Auto table layout would squeeze a select below its own value; held at its
+// content width, it widens the table as a long word does, and a table in a
+// scrolling region scrolls instead.
+#{$parent-selector} :is(th, td) > select {
+  min-inline-size: max-content;
+}
+
+// A numeric column, marked by the author on each of its cells: the logical
+// end, on one line, in the tabular figures every cell has. Nothing is
+// inferred from the content, and no container is needed.
+
+@if $enable-classes {
+  #{$parent-selector} :is(th, td).numeric {
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+// Sortable headings (gh#147): a .sort link or button directly in a column
+// heading becomes the heading's one hit area, its label where the cell's
+// text would be. The control is the only opt-in: a heading's other buttons
+// stay buttons. The heading's aria-sort, set by the application, is the
+// only state: a chevron up or down, a pair when the column is sortable but
+// not sorted, a bar for "other". The marks are borders in the current ink,
+// so they survive forced colours and printing; their empty content gives
+// assistive technology nothing to read (specs/sortable-table-headers.md).
+
+@if $enable-classes {
+  $sort-heading: "thead > tr > th";
+  $sort-control: "#{$sort-heading} > :is(a, button).sort";
+
+  #{$parent-selector} #{$sort-heading}:has(> :is(a, button).sort) {
+    padding: 0;
+  }
+
+  #{$parent-selector} #{$sort-control} {
+    // A column of its own content, centred on the 44px floor, so the label
+    // keeps the heading's alignment (start, or the end of a .numeric
+    // column).
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: metrics.$control-block-size;
+    max-width: none;
+    min-block-size: metrics.$control-block-size;
+    margin: 0;
+    padding: calc(var(--cirth-spacing) * 0.75) var(--cirth-spacing);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    transform: none;
+
+    // The ring is drawn inside the control, so a scroller never cuts it.
+    &:focus-visible {
+      outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
+      outline-offset: calc(var(--cirth-outline-width) * -1);
     }
 
-    > :where(#{$frame-rendered}) ~ :where(#{$frame-rendered}) {
-      border-block-start: var(--cirth-border-width)
-        solid
-        var(--cirth-table-border-color);
+    &:hover {
+      background-color: var(--cirth-secondary-surface);
+      text-decoration: underline;
     }
 
-    // A band: any rendered child but the scroller, padded like the cells'
-    // edge, at (0,1,0) so a band that is a row, a group or a line of
-    // actions keeps its own layout. A pager in it sits on the band's own
-    // padding, its links still a 40px band, and wraps rather than running
-    // past the frame (WCAG 1.4.10).
-    > :where(#{$frame-rendered}):where(:not(.overflow-auto)) {
-      --cirth-nav-element-spacing-vertical: var(--cirth-space-1);
-
-      padding: var(--cirth-space-3) var(--cirth-spacing);
-
-      :where(nav) :where(ol, ul) {
-        flex-wrap: wrap;
-      }
-
-      // Inside a band, a form is one line of labels and controls that
-      // wraps, and a group takes its content's width, so a short select
-      // does not fill the band. The documented anatomy only (the band or
-      // its search is the form, or holds it as a child), so a dialog or a
-      // popover inside a band keeps its own layout.
-      &:where(form),
-      > :where(form),
-      &:where(search) > :where(form),
-      > :where(search) > :where(form) {
-        gap: var(--cirth-space-2) var(--cirth-space-3);
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-
-        > :where(label) {
-          margin: 0;
-        }
-
-        // At (0,2,0), past the group's own rule later in the build.
-        > :is(#{$group-selector}, [role="search"]) {
-          width: auto;
-          max-width: 100%;
-          margin: 0;
-        }
-      }
-
-      > :where(h1, h2, h3, h4, h5, h6),
-      > :where(hgroup) > :where(h1, h2, h3, h4, h5, h6) {
-        font-size: var(--cirth-font-size-lg);
-      }
-
-      > :where(p:has(+ nav)),
-      :where(hgroup) > p:not(:first-child):last-child {
-        color: var(--cirth-muted-color);
-        font-size: var(--cirth-font-size-sm);
-      }
+    &:active {
+      background-color: var(--cirth-secondary-surface-active);
     }
 
-    // A toolbar: a band whose children include a search, a form, a nav or
-    // a line of actions puts them on one line with the rest, the rest first
-    // and growing, the controls at their own width at the end, wrapping
-    // when they do not fit. A band that is a layout of its own keeps it.
-    > :where(#{$frame-rendered}):where(
-        :not(
-          .overflow-auto,
-          .row,
-          .actions,
-          .group,
-          [role="search"],
-          form,
-          search,
-          nav
-        )
-      ):where(:has(> :is(search, form, nav, .actions))) {
-      gap: var(--cirth-space-2) var(--cirth-space-6);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-
-      > :where(:not(search, form, nav, .actions)) {
-        flex: 1 1 14rem;
-        margin: 0;
-      }
-
-      > :where(search, form, nav, .actions) {
-        margin: 0;
-      }
+    &:is([disabled], [aria-disabled="true"]) {
+      background-color: transparent;
+      color: var(--cirth-disabled-color);
+      text-decoration: none;
     }
 
-    caption {
-      padding: var(--cirth-space-3) var(--cirth-spacing) 0;
+    // Two chevrons in the inline-end padding, one up and one down. Physical
+    // borders: the marks point along the block axis and must not mirror.
+    &::before,
+    &::after {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: calc(var(--cirth-spacing) * 0.5 - 0.4375em / 2);
+      box-sizing: border-box;
+      inline-size: 0.4375em;
+      block-size: 0.4375em;
+      border: 0 solid currentColor;
+      content: "";
     }
 
-    // Column heads on the recessed level, and the surface a control in them
-    // paints.
-    thead :is(th, td) {
-      --cirth-surface: var(--cirth-surface-recessed);
-
-      background-color: var(--cirth-surface-recessed);
+    &::before {
+      border-top-width: var(--cirth-border-width-2);
+      border-left-width: var(--cirth-border-width-2);
+      transform: translateY(-90%) rotate(45deg);
     }
 
-    // The frame's edge or the next band's rule closes the last row.
-    > .overflow-auto
-      > table
-      > :is(tbody, tfoot):last-child
-      > tr:last-child
-      > :is(th, td) {
-      border-bottom: 0;
+    &::after {
+      border-right-width: var(--cirth-border-width-2);
+      border-bottom-width: var(--cirth-border-width-2);
+      transform: translateY(-10%) rotate(45deg);
     }
+  }
 
-    // Corners: the first row's outer cells when the scroller is on the
-    // frame's top edge and the table has no caption above its first row
-    // group (a colgroup draws nothing), the last row's when it is on the
-    // bottom edge.
-    > .overflow-auto:not(:where(#{$frame-rendered}) ~ *)
-      > table:not(:has(> caption))
-      > :is(thead, tbody):not(:where(thead, tbody, tfoot) ~ *)
-      > tr:first-child {
-      > :is(th, td):first-child {
-        border-start-start-radius: $frame-inner-radius;
-      }
+  // Sorted: one chevron, centred.
+  #{$parent-selector} #{$sort-heading}[aria-sort="ascending"] > .sort::before {
+    transform: translateY(-15%) rotate(45deg);
+  }
 
-      > :is(th, td):last-child {
-        border-start-end-radius: $frame-inner-radius;
-      }
-    }
+  #{$parent-selector} #{$sort-heading}[aria-sort="descending"] > .sort::after {
+    transform: translateY(-85%) rotate(45deg);
+  }
 
-    > .overflow-auto:not(:has(~ #{$frame-rendered}))
-      > table
-      > :is(tbody, tfoot):last-child
-      > tr:last-child {
-      > :is(th, td):first-child {
-        border-end-start-radius: $frame-inner-radius;
-      }
+  #{$parent-selector}
+    #{$sort-heading}:is([aria-sort="ascending"], [aria-sort="other"])
+    > .sort::after,
+  #{$parent-selector}
+    #{$sort-heading}:is([aria-sort="descending"], [aria-sort="other"])
+    > .sort::before {
+    display: none;
+  }
 
-      > :is(th, td):last-child {
-        border-end-end-radius: $frame-inner-radius;
-      }
-    }
+  // Another order: a bar, neither direction.
+  #{$parent-selector} #{$sort-heading}[aria-sort="other"] > .sort::before {
+    display: block;
+    inline-size: 0.5em;
+    border-width: var(--cirth-border-width-2) 0 0;
+    transform: translateY(-50%);
+  }
 
-    // A numeric column, marked by the author: the logical end, on one line.
-    :is(th, td).numeric {
-      text-align: end;
-      white-space: nowrap;
+  #{$parent-selector} table.compact > #{$sort-control} {
+    padding: calc(var(--cirth-spacing) * 0.375)
+      calc(var(--cirth-spacing) * 0.75);
+  }
+
+  #{$parent-selector} table.compact > #{$sort-control}::before,
+  #{$parent-selector} table.compact > #{$sort-control}::after {
+    inset-inline-end: calc(var(--cirth-spacing) * 0.375 - 0.4375em / 2);
+  }
+}
+
+// Selected rows (gh#148): a row's checkbox, in its .selection cell, is its
+// only selection source; the cell is the only opt-in. Checked, the row's
+// cells paint a tint of the accent and rebind the surface their controls
+// paint; the checkbox itself keeps every state, and the 44px label is the
+// target, not the row (specs/selected-table-rows.md).
+
+@if $enable-classes {
+  $selection-cell: ":is(thead, tbody, tfoot) > tr > :is(th, td).selection";
+
+  #{$parent-selector} #{$selection-cell} {
+    inline-size: 0;
+    padding-block: 0;
+    padding-inline: 0;
+    white-space: nowrap;
+  }
+
+  #{$parent-selector} #{$selection-cell} > label {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: metrics.$control-block-size;
+    min-block-size: metrics.$control-block-size;
+    margin: 0;
+    padding-inline: var(--cirth-spacing);
+    text-indent: 0;
+  }
+
+  #{$parent-selector} #{$selection-cell} > label > [type="checkbox"] {
+    margin: 0;
+  }
+
+  #{$parent-selector} table.compact > #{$selection-cell} > label {
+    padding-inline: calc(var(--cirth-spacing) * 0.75);
+  }
+
+  // The tint: an eighth of the accent over the surface the row sits on.
+  // The row rebinds the surface slot to it (a custom property cannot read
+  // its own inherited value), and its cells paint it and hand it to their
+  // controls as their surface. Every text role keeps 4.5:1 on it.
+  #{$parent-selector}
+    tbody
+    > tr:has(> td.selection > label > [type="checkbox"]:checked) {
+    --cirth-background-color: color-mix(
+      in oklab,
+      var(--cirth-primary) 8%,
+      var(--cirth-surface)
+    );
+
+    > :is(th, td) {
+      --cirth-surface: var(--cirth-background-color);
+
+      background-color: var(--cirth-background-color);
     }
   }
 }

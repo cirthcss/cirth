@@ -56,9 +56,16 @@ const budgets = {
 	// The active text role's luminance caps, the status inputs and the
 	// table headings' hierarchy (specs/accent-text-contrast.md,
 	// specs/default-palette.md, specs/framed-data-tables.md, revisions of
-	// 2026-11-12) add about 100 B here.
-	"cirth.classless.min.css": 15_900,
-	"cirth.classless.scoped.min.css": 16_050,
+	// 2026-11-12) add about 100 B here. The editorial table base (terminal
+	// rules, the table card and its corners, specs/table-presentation.md)
+	// adds about 360 B. The native control cells, card footers of commands,
+	// wrapping navs in card bands and table-card corners that follow the
+	// rows a table shows, of 2026-11-14
+	// (specs/native-defaults-and-api-reduction.md), add about 325 B. The
+	// build of 2026-11-15 measures 16,321 B and 16,524 B, past that estimate
+	// by about 20 B: the budgets gain 100 B each.
+	"cirth.classless.min.css": 16_400,
+	"cirth.classless.scoped.min.css": 16_600,
 	// The Elena-informed refresh adds one public press role and transform
 	// states for buttons and overlays. The filled icon family then adds the
 	// vector paths described above, and the print pass its 690 B. Card
@@ -78,8 +85,16 @@ const budgets = {
 	// selectors they share. The revisions of 2026-11-12 (the active text
 	// role, the status inputs, the notice's optional icon and the framed
 	// table's toolbar bands, heading hierarchy and row-head width) add about 590 B.
-	"cirth.min.css": 20_050,
-	"cirth.scoped.min.css": 20_300,
+	// The table system of 2026-11-13 (editorial base and table card, the
+	// toolbar, compact density, sortable headings, selected rows and sticky
+	// heads; specs/table-presentation.md and the five specs it coordinates)
+	// adds about 1,530 B: most of it the sort marks, the card's corner
+	// selectors and the sticky clearance. The API reduction of 2026-11-14
+	// (specs/native-defaults-and-api-reduction.md) takes about 650 B of it
+	// back: the frame, the table gates, the toolbar's form rules and the
+	// sticky rules go. The budgets were not changed for it.
+	"cirth.min.css": 21_750,
+	"cirth.scoped.min.css": 22_050,
 	"presets/plain.min.css": 400,
 	"presets/material.min.css": 1_000,
 	"presets/metro.min.css": 1_000,

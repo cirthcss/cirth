@@ -1,0 +1,36 @@
+@use "../config" as *;
+
+@if $enable-classes {
+  /**
+   * Toolbar
+   * Two groups on one line, the first at the inline start and the second
+   * at the end, each at its own width; they wrap as units when the line is
+   * too short, the second staying at the end. Layout only: a group lays
+   * out its own content (.actions, .group, a form in its normal flow), and
+   * this sets no padding, surface, type or role, so meaning and keyboard
+   * behaviour stay native (specs/action-bar.md).
+   */
+
+  #{$parent-selector} .toolbar {
+    gap: calc(var(--cirth-spacing) * 0.5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+
+    // The container owns the space: a group keeps no flow margin, and
+    // shrinks no further than the line it is on.
+    > * {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      margin: 0;
+    }
+
+    // The end group: the second rendered child, after any number of
+    // children that never render.
+    > :where(:not(#{$unrendered-selector}))
+      ~ :where(:not(#{$unrendered-selector})) {
+      margin-inline-start: auto;
+    }
+  }
+}

@@ -21,7 +21,7 @@ $flow-field: "input:not([type='checkbox'], [type='radio'], [type='submit'], [typ
 $flow-block: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup, form, fieldset, label, article, section, aside, progress, meter, [role='search'], #{$flow-field}";
 
 @if $enable-classes {
-  $flow-block: "#{$flow-block}, .grid, .row, .actions, .group, .notice, .overflow-auto, .card, .table-frame";
+  $flow-block: "#{$flow-block}, .grid, .row, .actions, .toolbar, .group, .notice, .overflow-auto, .card";
 } @else {
   $flow-block: "#{$flow-block}, [role='group']:not(fieldset)";
 }

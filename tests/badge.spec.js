@@ -27,10 +27,10 @@ const markup = `
 	<article><header><h3>Billing worker</h3></header><p>${chips("card")}</p></article>
 	<div class="notice success"><p>${chips("success-notice")}</p></div>
 	<div class="notice error"><p>${chips("error-notice")}</p></div>
-	<div class="table-frame"><div class="overflow-auto" tabindex="0" role="region" aria-label="States"><table class="striped">
+	<section class="card"><div class="overflow-auto" tabindex="0" role="region" aria-label="States"><table class="striped">
 		<thead><tr><th scope="col">State ${chips("thead")}</th></tr></thead>
 		<tbody><tr><td>${chips("row")}</td></tr><tr><td>${chips("row-even")}</td></tr></tbody>
-	</table></div></div>`;
+	</table></div></section>`;
 
 /** @param {import("@playwright/test").Page} page @param {string} [preset] @param {string} [body] */
 const render = (page, preset = "", body = markup) =>
@@ -138,10 +138,10 @@ test("badge: at 320px a label wraps between words, never inside one, and the pag
 	const labels = ["Live", "Rolled back", "Canary", "Overdue", "In attesa di approvazione del responsabile"];
 	const body = `
 		<p>${labels.map((label) => `<span class="badge warning">${label}</span>`).join(" ")}</p>
-		<div class="table-frame"><div class="overflow-auto" tabindex="0" role="region" aria-label="Deployments"><table>
+		<section class="card"><div class="overflow-auto" tabindex="0" role="region" aria-label="Deployments"><table>
 			<thead><tr><th scope="col">Service</th><th scope="col">Region</th><th scope="col">Version</th><th scope="col">State</th><th scope="col" class="numeric">Errors</th></tr></thead>
 			<tbody>${labels.map((label) => `<tr><th scope="row">billing-worker-eu</th><td>eu-central</td><td>4.18.2</td><td><span class="badge error">${label}</span></td><td class="numeric">1,284</td></tr>`).join("")}</tbody>
-		</table></div></div>
+		</table></div></section>
 		<div class="overflow-auto" tabindex="0" role="region" aria-label="Plain"><table><tbody>${labels.map((label) => `<tr><th scope="row">billing-worker-eu</th><td>eu-central</td><td>4.18.2</td><td><span class="badge">${label}</span></td></tr>`).join("")}</tbody></table></div>`;
 	await render(page, "", body);
 	const result = await page.evaluate(() => {

@@ -235,11 +235,11 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
 // header inside sectioning content or a component belongs to that section,
 // so its nav keeps the ordinary language above.
 // A breadcrumb in that header keeps its own treatment, and a header inside
-// a card or a table frame is that component's; both at zero weight.
+// a card is that component's; both at zero weight.
 $navbar-exclusions: "";
 
 @if $enable-classes {
-  $navbar-exclusions: ", :where(.card, .table-frame)";
+  $navbar-exclusions: ", :where(.card)";
 }
 
 $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, section, td#{$navbar-exclusions}) *) > nav:not(:where(#{$breadcrumb-selector}))";

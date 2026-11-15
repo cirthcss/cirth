@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -41,6 +42,12 @@
     background-color: var(--cirth-card-sectioning-background-color);
   }
 
+  // A nav in a band, a pager or a set of views, wraps inside the band
+  // rather than running past the card (WCAG 1.4.10).
+  > :is(header, footer) :where(nav) > :where(ol, ul) {
+    flex-wrap: wrap;
+  }
+
   > header {
     margin-top: calc(var(--cirth-block-spacing-vertical) * -1);
     margin-bottom: var(--cirth-block-spacing-vertical);
@@ -79,6 +86,160 @@
     border-top: var(--cirth-border-width) solid var(--cirth-card-border-color);
     border-bottom-right-radius: var(--cirth-card-border-radius);
     border-bottom-left-radius: var(--cirth-card-border-radius);
+  }
+}
+
+// A footer of commands only: buttons, links, and forms holding nothing but
+// commands. Its commands share a line from the inline start, in document
+// order, at their own widths, and wrap with half the flow knob between
+// them on both axes, as a line of .actions does; a link keeps a control's
+// height, so it is an ordinary target beside the buttons. Hidden metadata
+// takes no place. A footer with anything else in it (text, metadata, a
+// field) keeps the normal flow. A dialog's card keeps its own footer, at
+// the end (components/_modal.scss). Zero weight past the card's footer
+// (specs/native-defaults-and-api-reduction.md).
+
+$footer-command: "button, input:is([type='submit'], [type='reset'], [type='button']), a[href]";
+$command-footer: ":where(:has(> :is(#{$footer-command}, form)):not(:has(> :not(#{$footer-command}, form, #{$unrendered-selector}))):not(:has(> form > :not(#{$footer-command}, #{$unrendered-selector}))))";
+
+#{$parent-selector}
+  #{$card-selector}:where(:not(dialog > *))
+  > footer#{$command-footer} {
+  &,
+  > :where(form) {
+    gap: calc(var(--cirth-spacing) * 0.5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    > :where(*) {
+      margin: 0;
+    }
+
+    > :where(a:not([role="button"])) {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: metrics.$control-block-size;
+    }
+  }
+}
+
+// A card whose body is one table (gh#146–150): the table itself, or one
+// .overflow-auto holding it, between an optional header and footer. Its
+// outer padding goes, so the rows run from one inner edge to the other and
+// the cells' own padding insets the text; the bands keep theirs, without
+// the margins that reached into a padded card. Any other rendered child
+// keeps the ordinary card. Nothing is clipped: the corner cells take the
+// inner radius, so a striped or selected corner follows the edge and
+// every focus ring stays whole. Zero weight past the card's, so .card
+// and article answer alike (specs/table-presentation.md).
+
+$table-card-body: "table";
+$table-card-holds: "> table";
+$table-card-other: "";
+
+@if $enable-classes {
+  $table-card-body: "table, .overflow-auto";
+  $table-card-holds: "> table, > .overflow-auto > table";
+  $table-card-other: ", > .overflow-auto > :not(table, #{$unrendered-selector})";
+}
+
+$table-card-rendered: ":is(#{$table-card-body}):not(#{$unrendered-selector})";
+$table-card: ":where(:has(#{$table-card-holds}):not(:has(> :not(header, footer, #{$table-card-body}, #{$unrendered-selector})#{$table-card-other}, > #{$table-card-rendered} ~ #{$table-card-rendered})))";
+$table-card-inner-radius: max(
+  0px,
+  calc(var(--cirth-card-border-radius) - var(--cirth-border-width))
+);
+$table-card-row: "tr:not([hidden])";
+$table-card-last-row: "#{$table-card-row}:not(:has(~ #{$table-card-row}))";
+
+// The table in the body: the body itself, or in the class builds the table
+// its .overflow-auto holds. A classless body can only be the table.
+$table-card-table: "&:is(table)";
+
+@if $enable-classes {
+  $table-card-table: "&:is(table), > table";
+}
+
+#{$parent-selector} #{$card-selector}#{$table-card} {
+  padding: 0;
+
+  > header,
+  > footer,
+  > :is(#{$table-card-body}) {
+    margin: 0;
+  }
+
+  // The bands and the caption inset their text like the cells, so a title,
+  // a filter, a count and the first column start on one line.
+  > header,
+  > footer {
+    padding-inline: var(--cirth-spacing);
+  }
+
+  > table > caption {
+    padding: var(--cirth-space-3) var(--cirth-spacing) 0;
+  }
+
+  @if $enable-classes {
+    > :where(.overflow-auto) > table > caption {
+      padding: var(--cirth-space-3) var(--cirth-spacing) 0;
+    }
+
+    // A compact table moves them with its cells.
+    &:has(> table.compact, > .overflow-auto > table.compact) {
+      > header,
+      > footer,
+      > table > caption,
+      > :where(.overflow-auto) > table > caption {
+        padding-inline: calc(var(--cirth-spacing) * 0.75);
+      }
+    }
+  }
+
+  // The corners: the first rendered row's outer cells when nothing
+  // rendered comes before the body and no caption sits above its first row
+  // group (a colgroup draws nothing, a footer is drawn last); the last
+  // rendered row's when nothing rendered follows. A row or group with the
+  // hidden attribute is stepped over, as by the table's final rule.
+  > :is(#{$table-card-body}):not(:where(:not(#{$unrendered-selector})) ~ *) {
+    #{$table-card-table} {
+      &:not(:has(> caption))
+        > :is(thead, tbody):not([hidden]):not(
+          :where(:is(thead, tbody):not([hidden]):has(> #{$table-card-row})) ~ *
+        )
+        > #{$table-card-row}:not(#{$table-card-row} ~ tr) {
+        > :is(th, td):first-child {
+          border-start-start-radius: $table-card-inner-radius;
+        }
+
+        > :is(th, td):last-child {
+          border-start-end-radius: $table-card-inner-radius;
+        }
+      }
+    }
+  }
+
+  > :is(#{$table-card-body}):not(:has(~ :not(#{$unrendered-selector}))) {
+    #{$table-card-table} {
+      > tfoot:not([hidden]):not(
+          :has(~ tfoot:not([hidden]) > #{$table-card-row})
+        )
+        > #{$table-card-last-row},
+      &:not(:has(> tfoot:not([hidden]) > #{$table-card-row}))
+        > tbody:not([hidden]):not(
+          :has(~ tbody:not([hidden]) > #{$table-card-row})
+        )
+        > #{$table-card-last-row} {
+        > :is(th, td):first-child {
+          border-end-start-radius: $table-card-inner-radius;
+        }
+
+        > :is(th, td):last-child {
+          border-end-end-radius: $table-card-inner-radius;
+        }
+      }
+    }
   }
 }
 
