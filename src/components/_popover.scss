@@ -33,8 +33,6 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
   display: none;
 
   &:popover-open {
-    display: var(--cirth-popover-display);
-
     // Centred here rather than by the user agent's margin, which any page
     // rule touching margins would break.
     inset: 0;
@@ -70,6 +68,13 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
     opacity: 0;
     transform: translateY(calc(var(--cirth-space-1) * -1)) scale(0.99);
   }
+}
+
+// Open, it is displayed at (0,2,0), no more than the hidden state weighs, so
+// an open popover that also has the hidden attribute stays hidden, as it
+// does without Cirth (specs/native-hidden-state.md).
+#{$parent-selector} :is(#{$popover-selector}):where(:not(dialog)):popover-open {
+  display: var(--cirth-popover-display);
 }
 
 /* cirth-component:end */

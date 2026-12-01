@@ -105,7 +105,7 @@
     // A line of actions (layout/_actions.scss) is a member of the footer
     // like a button; inside it the line's own gap spaces the actions
     // (specs/natural-width-actions.md).
-    $footer-member: "button, [type='submit'], [type='reset'], [type='button'], [role='button'], form";
+    $footer-member: "button, [type='submit'], [type='reset'], [type='button'], #{$button-like-selector}, form";
     $footer-own-spacing: "";
 
     @if $enable-classes {
@@ -122,7 +122,7 @@
         [type="submit"],
         [type="reset"],
         [type="button"],
-        [role="button"]
+        #{$button-like-selector}
       ) {
         margin-block: 0;
 
@@ -153,7 +153,7 @@
           [type="submit"],
           [type="reset"],
           [type="button"],
-          [role="button"]
+          #{$button-like-selector}
         ) {
           margin-inline-start: 0;
         }

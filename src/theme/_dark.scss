@@ -231,7 +231,7 @@
           [type="submit"],
           [type="button"],
           [type="reset"],
-          [role="button"]
+          #{$button-like-selector}
         ):not(.outline) {
         &::before {
           filter: brightness(0);

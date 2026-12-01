@@ -89,6 +89,65 @@
   }
 }
 
+// A card that is one link, in the classes build: `<a class="card" href>`.
+// The browser owns the link (Enter, the address, a new tab); Cirth draws a
+// block card in the card's ink, never the paragraph link's underline,
+// accent or visited colour (content/_link.scss leaves it out). Hover
+// darkens the edge to the control edge, a press adds one tonal step of the
+// ink, darker in light and lighter in dark, and focus is the ring every
+// control draws, at once. In forced colours its edge is the system's link
+// colour, so it stays apart from a passive card. Zero weight past the
+// card's own rule, so an author's override needs no more; nothing in it
+// makes a passive card interactive (specs/interactive-card-links.md).
+
+@if $enable-classes {
+  #{$parent-selector} a:where(.card[href]) {
+    display: block;
+    outline: none;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--cirth-transition);
+
+    &:hover {
+      border-color: var(--cirth-form-element-border-color);
+    }
+
+    &:active {
+      background-image: linear-gradient(
+        oklch(from var(--cirth-ink) l c h / 5%) 0 0
+      );
+    }
+
+    &:focus-visible {
+      outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
+      outline-offset: var(--cirth-outline-offset);
+    }
+
+    // The link's colour on the edge, at rest and under the pointer: the
+    // hover edge above outweighs a rule on the card alone.
+    @media (forced-colors: active) {
+      &,
+      &:hover {
+        border-color: LinkText;
+      }
+    }
+  }
+
+  // The press settles one edge, as a button's does, only when motion is
+  // not reduced; the tonal step above stays either way.
+  @media (prefers-reduced-motion: no-preference) {
+    #{$parent-selector} a:where(.card[href]) {
+      transition:
+        border-color var(--cirth-transition),
+        translate var(--cirth-transition);
+
+      &:active {
+        translate: 0 var(--cirth-control-press-offset);
+      }
+    }
+  }
+}
+
 // A footer of commands only: buttons, links, and forms holding nothing but
 // commands. Its commands share a line from the inline start, in document
 // order, at their own widths, and wrap with half the flow knob between
@@ -116,7 +175,7 @@ $command-footer: ":where(:has(> :is(#{$footer-command}, form)):not(:has(> :not(#
       margin: 0;
     }
 
-    > :where(a:not([role="button"])) {
+    > :where(a:not(#{$link-exclusions})) {
       display: inline-flex;
       align-items: center;
       min-block-size: metrics.$control-block-size;

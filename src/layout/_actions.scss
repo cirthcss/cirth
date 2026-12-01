@@ -24,8 +24,9 @@
     }
 
     // A text link beside 44px buttons keeps an ordinary target, centred on
-    // the line like them.
-    & > a:not([role="button"]) {
+    // the line like them. Its weight stays at the container's, (0,1,1), so
+    // the hidden state still wins over it (specs/native-hidden-state.md).
+    & > :where(a:not(#{$link-exclusions})) {
       display: inline-flex;
       align-items: center;
       min-block-size: metrics.$control-block-size;

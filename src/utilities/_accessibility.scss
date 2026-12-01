@@ -27,15 +27,29 @@
   cursor: not-allowed;
 }
 
-// Change the display on visually hidden accessible elements in all browsers (opinionated)
+// The hidden attribute (specs/native-hidden-state.md). An element in the
+// ordinary hidden state renders nothing and takes no focus, whatever display
+// a component, a control or a layout of Cirth gives it: this rule comes
+// after all of them (the utilities that follow weigh less) and weighs
+// (0,2,0), as much as any of them sets on an
+// element (scripts/check-dist.js holds every build to that). An embed is
+// left out, as the HTML rendering rules leave it: the browser draws a
+// hidden embed at zero size. It names no
+// !important and sits in Cirth's layer, so an unlayered rule of yours that
+// sets display still wins. hidden="until-found", in any letter case, keeps
+// the browser's own path: find-in-page and a fragment can reveal it. The
+// browser skips its content with content-visibility; that rule is repeated
+// here, as the HTML rendering rules write it, so that a component's display
+// does not show that content in a browser that only knows the ordinary
+// hidden state. [aria-hidden="false"] no longer reveals a hidden element:
+// use .sr-only for text that only assistive technology reads.
 
-#{$parent-selector} [aria-hidden="false"][hidden] {
-  display: initial;
+#{$parent-selector} [hidden]:not([hidden="until-found" i], embed) {
+  display: none;
 }
 
-#{$parent-selector} [aria-hidden="false"][hidden]:not(:focus) {
-  clip-path: inset(50%);
-  position: absolute;
+#{$parent-selector} [hidden="until-found" i]:not(embed) {
+  content-visibility: hidden;
 }
 
 // Cirth

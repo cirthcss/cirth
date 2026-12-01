@@ -66,9 +66,10 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
     padding: var(--cirth-nav-element-spacing-vertical)
       var(--cirth-nav-element-spacing-horizontal);
 
-    // a[role="button"] takes the button rule below alone: the link's
-    // negative margins would misalign it (upstream #568).
-    :where(a:not([role="button"]), [role="link"]) {
+    // A link drawn as a button takes the button rule below alone: the
+    // link's negative margins would misalign it (upstream #568). A card
+    // link keeps the card's box.
+    :where(a:not(#{$link-exclusions}), [role="link"]) {
       // Navigation is position, not action: at rest an entry takes the ink
       // of its container.
       --cirth-color: inherit;
@@ -128,7 +129,7 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
     }
 
     button,
-    [role="button"],
+    #{$button-like-selector},
     [type="button"],
     input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
     select {
@@ -254,7 +255,7 @@ $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, secti
   // to actions: muted at rest, halfway to full ink on hover and focus, full
   // ink and a heavier weight when current, faded toward transparent when
   // disabled so the step holds on whatever the bar sits on.
-  li :where(a:not([role="button"]), [role="link"]) {
+  li :where(a:not(#{$link-exclusions}), [role="link"]) {
     --cirth-color: var(--cirth-muted-color);
     --cirth-text-decoration: none;
 
@@ -319,7 +320,8 @@ $stacked-nav: ":is(aside, details) nav";
   li {
     padding: calc(var(--cirth-nav-element-spacing-vertical) * 0.5) 0;
 
-    a {
+    // A card link keeps the card's box and edge.
+    a#{$not-card-link} {
       display: block;
       border-inline-start: var(--cirth-border-width-2) solid transparent;
 
@@ -329,7 +331,7 @@ $stacked-nav: ":is(aside, details) nav";
       }
     }
 
-    [role="button"] {
+    :is(#{$button-like-selector}) {
       margin: inherit;
     }
   }
@@ -340,7 +342,7 @@ $stacked-nav: ":is(aside, details) nav";
 #{$parent-selector}
   #{$stacked-nav}
   :is(
-    a:not([role="button"]),
+    a:not(#{$link-exclusions}),
     [role="link"],
     summary:not([role])
   ):focus-visible {

@@ -5,7 +5,8 @@
 // Where the :visited repaint stands aside: states that own the link colour
 // while they last, the colour variants, navigation (entries that grey out
 // one by one read as broken, gh#58) and links wrapped around a card, which
-// keep the card's ink. The visited cue is for links in running text.
+// keep the card's ink. The visited cue is for links in running text; a link
+// drawn as a button or as a whole card is not one ($link-exclusions).
 $visited-class-exceptions: "";
 
 @if $enable-classes {
@@ -20,7 +21,7 @@ $visited-exceptions: $visited-class-exceptions +
    * Link
    */
 
-#{$parent-selector} :where(a:not([role="button"])),
+#{$parent-selector} :where(a:not(#{$link-exclusions})),
 #{$parent-selector} [role="link"] {
   --cirth-color: var(--cirth-primary-text);
   --cirth-background-color: transparent;
@@ -90,21 +91,21 @@ $visited-exceptions: $visited-class-exceptions +
 // unvisited tint.
 
 #{$parent-selector}
-  :where(a:not([role="button"])):visited:not(#{$visited-exceptions}) {
+  :where(a:not(#{$link-exclusions})):visited:not(#{$visited-exceptions}) {
   color: var(--cirth-link-visited-color);
 }
 
 // A link wrapped around a card takes the ink of the surface it wraps:
 // painting a whole card in the accent turns a grid of cards into
 // decoration. Hover, focus and :active still bring the accent back.
-#{$parent-selector} :where(a:not([role="button"])):has(#{$card-selector}) {
+#{$parent-selector} :where(a:not(#{$link-exclusions})):has(#{$card-selector}) {
   --cirth-color: inherit;
 }
 
-#{$parent-selector} a {
-  &[role="button"] {
-    display: inline-block;
-  }
+// A link drawn as a button is a box on the line, so its padding sizes the
+// line as a native button's does.
+#{$parent-selector} a:is(#{$button-like-selector}) {
+  display: inline-block;
 }
 
 /* cirth-component:end */

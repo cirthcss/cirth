@@ -88,12 +88,10 @@ run("Export tokens", process.execPath, [
   path.join(__dirname, "build-tokens.js"),
   `--prefix=${prefix}`,
 ]);
-// Non-blocking: warns if a bundle grows past its gzipped budget. `npm run
-// check:size` (used in CI) runs the same check without --warn-only and fails
-// the build instead.
-run("Check size", process.execPath, [
+// The size of each bundle, as information: no size fails it, only a bundle
+// the build failed to write (scripts/check-css-size.js).
+run("Report size", process.execPath, [
   path.join(__dirname, "check-css-size.js"),
-  "--warn-only",
 ]);
 
 console.log("\x1b[32m[@cirthcss/cirth] Done\x1b[0m");

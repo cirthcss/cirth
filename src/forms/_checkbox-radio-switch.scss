@@ -186,10 +186,12 @@
   // 1.8:1 track proportion.
   $switch-height: 1.5em;
   $switch-width: 2.7em;
-  $switch-transition: var(--cirth-duration-fast) var(--cirth-ease-in-out);
 
-  // A track, not a mark: no band, no ring, the thumb laid out in flow.
+  // A track, not a mark: no band, no ring, the thumb laid out in flow from
+  // the inline start. The mark's centring is undone: Chromium applies
+  // place-items to a block child and would centre the thumb at rest.
   display: inline-block;
+  place-items: normal;
   width: $switch-width;
   height: $switch-height;
   margin-top: -0.125em;
@@ -212,7 +214,6 @@
     background-color: var(--cirth-color);
     box-shadow: var(--cirth-switch-thumb-box-shadow);
     content: "";
-    transition: margin $switch-transition;
   }
 
   &:focus {
@@ -220,12 +221,22 @@
     --cirth-border-color: var(--cirth-switch-background-color);
   }
 
+  // The thumb's place is the state, so it is set with no media query: under
+  // reduced motion it is there at once. A translation, not a margin, so
+  // nothing is laid out again while it moves; its sign follows the
+  // element's directionality, which the dir attribute sets. A direction
+  // set only by CSS is not seen by :dir(): a recorded limit
+  // (specs/choice-presentation-and-motion.md).
   &:checked {
     --cirth-background-color: var(--cirth-switch-checked-background-color);
     --cirth-border-color: var(--cirth-switch-checked-background-color);
 
     &::before {
-      margin-inline-start: calc(#{$switch-width} - #{$switch-height});
+      translate: calc(#{$switch-width} - #{$switch-height});
+    }
+
+    &:dir(rtl)::before {
+      translate: calc((#{$switch-width} - #{$switch-height}) * -1);
     }
   }
 
@@ -233,6 +244,58 @@
   // the disabled ink, since a white thumb would vanish on it.
   &:disabled::before {
     background-color: var(--cirth-disabled-color);
+  }
+}
+
+// The thumb travels with the theme's transition, so a preset's timing and
+// curve reach it, and only when motion is not reduced. The track's colours
+// already follow the same token (forms/_basics.scss).
+@media (prefers-reduced-motion: no-preference) {
+  #{$parent-selector} [type="checkbox"][role="switch"]::before {
+    transition: translate var(--cirth-transition);
+  }
+}
+
+// Forced colours drop the track's and the thumb's fills, and a white thumb
+// on a white track says nothing. System colours are kept: off is an outlined
+// track with a filled thumb at the start, on a filled track with its thumb
+// at the end, disabled the same in GrayText. The engine still draws the
+// focus ring. After the disabled rules of forms/_basics.scss, at their
+// weight or more.
+@media (forced-colors: active) {
+  #{$parent-selector} input[type="checkbox"][role="switch"] {
+    border-color: CanvasText;
+    background-color: Canvas;
+
+    &::before {
+      background-color: CanvasText;
+    }
+
+    &:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+
+      &::before {
+        background-color: HighlightText;
+      }
+    }
+
+    &:disabled {
+      border-color: GrayText;
+      background-color: Canvas;
+
+      &::before {
+        background-color: GrayText;
+      }
+    }
+
+    &:checked:disabled {
+      background-color: GrayText;
+
+      &::before {
+        background-color: Canvas;
+      }
+    }
   }
 }
 

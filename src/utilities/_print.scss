@@ -152,7 +152,7 @@ $print-root-selector: "body";
 
     #{$parent-selector}
       .notice:is(.success, .warning, .error)
-      a:not([role="button"]) {
+      a:not(#{$link-exclusions}) {
       color: var(--cirth-print-color);
     }
 
@@ -176,7 +176,7 @@ $print-root-selector: "body";
       [type="submit"],
       [type="reset"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ),
   #{$parent-selector} [type="file"]::file-selector-button {
     border-color: var(--cirth-print-border-color);
@@ -194,9 +194,11 @@ $print-root-selector: "body";
   }
 
   // Absolute link targets are printed after the link, except in
-  // navigation and on controls, where the label is the point.
+  // navigation and on controls, where the label is the point. A card link
+  // keeps its address: the destination is what it offers.
 
-  #{$parent-selector} a[href^="http"]:not([role="button"], nav a)::after {
+  #{$parent-selector}
+    a[href^="http"]:not(#{$button-like-selector}, nav a)::after {
     content: " (" attr(href) ")";
     color: var(--cirth-print-muted-color);
     font-size: var(--cirth-font-size-sm);

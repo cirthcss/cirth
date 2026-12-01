@@ -46,7 +46,7 @@
 #{$parent-selector} [type="reset"],
 #{$parent-selector} [type="button"],
 #{$parent-selector} [type="file"]::file-selector-button,
-#{$parent-selector} [role="button"] {
+#{$parent-selector} :is(#{$button-like-selector}) {
   --cirth-background-color: var(--cirth-primary-surface);
   --cirth-border-color: var(--cirth-primary-border);
   --cirth-color: var(--cirth-primary-on-surface);
@@ -102,7 +102,8 @@
   #{$parent-selector} [type="submit"]:not([disabled]),
   #{$parent-selector} [type="reset"]:not([disabled]),
   #{$parent-selector} [type="button"]:not([disabled]),
-  #{$parent-selector} [role="button"]:not([disabled], [aria-disabled="true"]) {
+  #{$parent-selector}
+    :is(#{$button-like-selector}):not([disabled], [aria-disabled="true"]) {
     &:active {
       transform: translateY(var(--cirth-control-press-offset));
     }
@@ -115,7 +116,7 @@
 #{$parent-selector} [type="submit"],
 #{$parent-selector} [type="reset"],
 #{$parent-selector} [type="button"],
-#{$parent-selector} [role="button"] {
+#{$parent-selector} :is(#{$button-like-selector}) {
   &:is([aria-current]:not([aria-current="false"])) {
     @extend %button-active;
   }
@@ -141,7 +142,7 @@
 #{$parent-selector} [type="submit"],
 #{$parent-selector} [type="reset"],
 #{$parent-selector} [type="button"],
-#{$parent-selector} [role="button"] {
+#{$parent-selector} :is(#{$button-like-selector}) {
   &:focus-visible {
     outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
     outline-offset: var(--cirth-outline-offset);
@@ -153,7 +154,12 @@
 @if $enable-classes {
   // Secondary
   #{$parent-selector}
-    :is(button, [type="submit"], [type="button"], [role="button"]).secondary,
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      #{$button-like-selector}
+    ).secondary,
   #{$parent-selector} [type="reset"],
   #{$parent-selector} [type="file"]::file-selector-button {
     --cirth-background-color: var(--cirth-secondary-surface);
@@ -174,7 +180,7 @@
       button,
       [type="submit"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ).secondary:focus-visible,
   #{$parent-selector} [type="reset"]:focus-visible {
     outline-color: var(--cirth-secondary-focus);
@@ -182,7 +188,12 @@
 
   // Contrast
   #{$parent-selector}
-    :is(button, [type="submit"], [type="button"], [role="button"]).contrast {
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      #{$button-like-selector}
+    ).contrast {
     --cirth-background-color: var(--cirth-contrast-surface);
     --cirth-border-color: var(--cirth-contrast-border);
     --cirth-color: var(--cirth-contrast-on-surface);
@@ -204,7 +215,12 @@
   // red and green. The label is its own role, --cirth-danger-on-surface
   // (specs/fill-labels.md).
   #{$parent-selector}
-    :is(button, [type="submit"], [type="button"], [role="button"]).danger {
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      #{$button-like-selector}
+    ).danger {
     --cirth-background-color: light-dark(
       var(--cirth-error),
       color-mix(in oklch, var(--cirth-error) 55%, black)
@@ -233,7 +249,12 @@
   // the surface it paints, in oklab so the hue does not drift. Ghost keeps a
   // transparent border, so every variant has the same geometry.
   #{$parent-selector}
-    :is(button, [type="submit"], [type="button"], [role="button"]).outline,
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      #{$button-like-selector}
+    ).outline,
   #{$parent-selector} [type="reset"].outline {
     --cirth-background-color: var(
       --cirth-form-element-background-color,
@@ -242,14 +263,24 @@
   }
 
   #{$parent-selector}
-    :is(button, [type="submit"], [type="button"], [role="button"]).ghost,
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      #{$button-like-selector}
+    ).ghost,
   #{$parent-selector} [type="reset"].ghost {
     --cirth-background-color: transparent;
   }
 
   // Outline (primary)
   #{$parent-selector}
-    :is(button, [type="submit"], [type="button"], [role="button"]).outline,
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      #{$button-like-selector}
+    ).outline,
   #{$parent-selector} [type="reset"].outline {
     --cirth-color: var(--cirth-primary-text);
     --cirth-border-color: var(--cirth-primary-text);
@@ -271,7 +302,7 @@
       button,
       [type="submit"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ).outline.secondary,
   #{$parent-selector} [type="reset"].outline.secondary {
     --cirth-color: var(--cirth-secondary-text);
@@ -294,7 +325,7 @@
       button,
       [type="submit"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ).outline.contrast,
   #{$parent-selector} [type="reset"].outline.contrast {
     --cirth-color: var(--cirth-contrast-text);
@@ -313,7 +344,12 @@
 
   // Ghost (primary)
   #{$parent-selector}
-    :is(button, [type="submit"], [type="button"], [role="button"]).ghost,
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      #{$button-like-selector}
+    ).ghost,
   #{$parent-selector} [type="reset"].ghost {
     --cirth-color: var(--cirth-primary-text);
     --cirth-border-color: transparent;
@@ -335,7 +371,7 @@
       button,
       [type="submit"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ).ghost.secondary,
   #{$parent-selector} [type="reset"].ghost.secondary {
     --cirth-color: var(--cirth-secondary-text);
@@ -358,7 +394,7 @@
       button,
       [type="submit"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ).ghost.contrast,
   #{$parent-selector} [type="reset"].ghost.contrast {
     --cirth-color: var(--cirth-contrast-text);
@@ -383,7 +419,7 @@
       button,
       [type="submit"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ).outline.danger {
     --cirth-background-color: var(
       --cirth-form-element-background-color,
@@ -404,7 +440,7 @@
       button,
       [type="submit"],
       [type="button"],
-      [role="button"]
+      #{$button-like-selector}
     ).ghost.danger {
     --cirth-background-color: transparent;
     --cirth-color: var(--cirth-error-text);
@@ -446,7 +482,9 @@
 // A state, not a transparency: every variant becomes the same neutral wash
 // with its label at half the ink, and keeps its geometry. The variants set
 // their slots at a higher weight, so the paint itself is set here, at the
-// weight of the base rule and later in the sheet.
+// weight of the base rule and later in the sheet. A link drawn with
+// `.button` is not listed: a link has no disabled state, and a disabled
+// fieldset does not stop it navigating (specs/button-like-links.md).
 
 #{$parent-selector}
   :where(

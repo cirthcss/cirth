@@ -24,6 +24,35 @@ $card-selector: if(
   sass($enable-classes): ":is(article, :where(.card))"; else: "article"
 );
 
+// What takes a button's presentation without being a native button: a
+// widget with the button role and, in the classes build, a native link with
+// `.button` (specs/button-like-links.md). The class weighs (0,1,0), as the
+// role does, inside :is() and :not() alike, so the link takes the role's
+// place in every rule that names it. A link has no disabled state: the
+// rules for [disabled] and a disabled fieldset keep naming the role alone.
+$button-like-selector: if(
+  sass($enable-classes): '[role="button"], :where(a[href]).button';
+    else: '[role="button"]'
+);
+
+// A whole card that is one link, in the classes build
+// (specs/interactive-card-links.md). Zero weight: it only narrows a rule.
+$card-link-selector: ":where(a[href].card)";
+
+// Links that do not take a text link's presentation: the button-like ones,
+// and a card link. Inside :not() the list weighs (0,1,0), as the role alone
+// did, so excluding the two classes changes no rule's weight.
+$link-exclusions: if(
+  sass($enable-classes): "#{$button-like-selector}, #{$card-link-selector}";
+    else: $button-like-selector
+);
+
+// Narrows a link rule to the links that are not a whole card, at zero
+// weight; nothing in the classless build, which has no card link.
+$not-card-link: if(
+  sass($enable-classes): ":where(:not(#{$card-link-selector}))"; else: ""
+);
+
 // Children that are never rendered, stepped over where a layout reads
 // "first", "last" or "next to": the grid's card footer, the page
 // introduction's flow and the table frame's bands.

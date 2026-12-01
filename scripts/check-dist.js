@@ -6,6 +6,7 @@ const selectorParser = require("postcss-selector-parser");
 const {
 	EXCLUSION_CLASS,
 	auditFinalCss,
+	isPseudoElement,
 } = require("./lib/component-exclusion");
 const {
 	layerName,
@@ -428,6 +429,186 @@ for (const file of allFiles) {
 	}
 }
 
+// --- The hidden state wins over every display Cirth sets ---------------
+
+// specs/native-hidden-state.md. One rule enforces the hidden attribute in
+// each build, after every component (later utilities weigh less): every
+// rule that sets a display
+// on an element (not on a pseudo-element, which goes with its element) has
+// to lose to it inside the layer, by weighing less, or as much and coming
+// before it. A component that sets a display at a higher weight would show
+// a hidden element again, and this is where that is caught, in all four
+// builds, @media and @container rules included.
+
+/** @typedef {[number, number, number]} Specificity */
+/** @param {Specificity} a @param {Specificity} b */
+const compareSpecificity = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
+/**
+ * Selectors Level 4 specificity of one complex selector.
+ *
+ * @param {import("postcss-selector-parser").Selector} selector
+ * @returns {Specificity}
+ */
+const specificityOf = (selector) => {
+	/** @type {Specificity} */
+	const total = [0, 0, 0];
+	/** @param {Specificity} value */
+	const add = (value) => {
+		total[0] += value[0];
+		total[1] += value[1];
+		total[2] += value[2];
+	};
+	/** @param {import("postcss-selector-parser").Pseudo} pseudo */
+	const mostSpecific = (pseudo) =>
+		pseudo.nodes
+			.map((inner) => specificityOf(/** @type {import("postcss-selector-parser").Selector} */ (inner)))
+			.reduce((best, value) => (compareSpecificity(value, best) > 0 ? value : best), /** @type {Specificity} */ ([0, 0, 0]));
+	for (const node of selector.nodes) {
+		if (node.type === "id") add([1, 0, 0]);
+		else if (node.type === "class" || node.type === "attribute") add([0, 1, 0]);
+		else if (node.type === "tag") add([0, 0, 1]);
+		else if (node.type === "pseudo") {
+			const name = node.value.toLowerCase();
+			if (name === ":where") continue;
+			if (name === ":is" || name === ":not" || name === ":has") add(mostSpecific(node));
+			else if ((name === ":nth-child" || name === ":nth-last-child") && node.nodes.length > 0) {
+				// An `of S` list sits in the pseudo's first selector after the
+				// An+B, which postcss-selector-parser reads as nodes of it.
+				add([0, 1, 0]);
+				const text = node.toString();
+				const of = text.match(/\bof\s+(.+)\)$/s);
+				if (!of && /\sof\s/.test(text)) {
+					throw new Error(`check-dist: cannot read the \`of\` list of \`${text}\``);
+				}
+				if (of) {
+					selectorParser((list) => {
+						add(
+							list.nodes
+								.map((inner) => specificityOf(inner))
+								.reduce((best, value) => (compareSpecificity(value, best) > 0 ? value : best), /** @type {Specificity} */ ([0, 0, 0])),
+						);
+					}).processSync(of[1]);
+				}
+			} else if (isPseudoElement(node)) add([0, 0, 1]);
+			else add([0, 1, 0]);
+		}
+	}
+	return total;
+};
+
+/** @param {import("postcss-selector-parser").Selector} selector */
+const subjectIsPseudoElement = (selector) => {
+	const nodes = selector.nodes;
+	let index = nodes.length - 1;
+	while (index >= 0 && nodes[index].type !== "combinator") {
+		if (isPseudoElement(nodes[index])) return true;
+		index -= 1;
+	}
+	return false;
+};
+
+/** @param {import("postcss-selector-parser").Selector} selector */
+const isHiddenRule = (selector) => {
+	const text = selector.toString().replace(/\s+/g, "").trim();
+	return /\[hidden\]:not\(\[hidden="?until-found"?i\],embed\)$/.test(text);
+};
+
+// The expanded and the minified file of each build: the CDN serves the
+// second, and a minifier is free to merge or reorder rules.
+const rootFiles = rootBuilds.flatMap(({ name }) => [`${name}.css`, `${name}.min.css`]);
+
+for (const file of rootFiles) {
+	if (!fs.existsSync(path.join(distDir, file))) continue;
+	const root = parseDist(file);
+	/** @type {{ specificity: Specificity, order: number, selector: string, display: string }[]} */
+	const displays = [];
+	/** @type {{ specificity: Specificity, order: number }[]} */
+	const hidden = [];
+	// content-visibility on an element: the until-found rule Cirth repeats
+	// from the HTML rendering rules, and any other rule that could undo it.
+	/** @type {{ specificity: Specificity, order: number, selector: string, value: string, untilFound: boolean }[]} */
+	const visibility = [];
+	let order = 0;
+	walkStyleRules(root, (rule) => {
+		order += 1;
+		const visibilityDecl = /** @type {import("postcss").Declaration[]} */ (rule.nodes.filter((node) => node.type === "decl" && node.prop === "content-visibility")).at(-1);
+		if (visibilityDecl) {
+			selectorParser((selectors) => {
+				for (const selector of selectors.nodes) {
+					if (subjectIsPseudoElement(selector)) continue;
+					const text = selector.toString().replace(/\s+/g, "");
+					visibility.push({ specificity: specificityOf(selector), order, selector: selector.toString().trim(), value: visibilityDecl.value, untilFound: visibilityDecl.value === "hidden" && /\[hidden="?until-found"?i\]:not\(embed\)$/.test(text) });
+				}
+			}).processSync(rule.selector);
+		}
+		// Every display the rule declares: a later one in the same block wins.
+		// !important cannot appear (the layer check above refuses it).
+		const decls = /** @type {import("postcss").Declaration[]} */ (rule.nodes.filter((node) => node.type === "decl" && node.prop === "display"));
+		const decl = decls.at(-1);
+		if (!decl) return;
+		selectorParser((selectors) => {
+			for (const selector of selectors.nodes) {
+				if (subjectIsPseudoElement(selector)) continue;
+				const entry = { specificity: specificityOf(selector), order, selector: selector.toString().trim() };
+				if (decl.value === "none" && isHiddenRule(selector)) hidden.push(entry);
+				else if (decl.value !== "none") displays.push({ ...entry, display: decl.value });
+			}
+		}).processSync(rule.selector);
+	});
+	if (hidden.length !== 1) {
+		fail(file, `expected one rule enforcing [hidden], found ${hidden.length}.`);
+		continue;
+	}
+	const [enforced] = hidden;
+	const untilFound = visibility.filter((entry) => entry.untilFound);
+	if (untilFound.length !== 1) {
+		fail(file, `expected one rule repeating content-visibility for hidden="until-found", found ${untilFound.length}.`);
+	} else {
+		for (const entry of visibility.filter((item) => !item.untilFound)) {
+			const weight = compareSpecificity(entry.specificity, untilFound[0].specificity);
+			if (weight > 0 || (weight === 0 && entry.order > untilFound[0].order)) {
+				fail(file, `\`content-visibility: ${entry.value}\` on \`${entry.selector.slice(0, 160)}\` (${entry.specificity}) can undo hidden="until-found" (${untilFound[0].specificity}).`);
+			}
+		}
+	}
+	for (const entry of displays) {
+		const weight = compareSpecificity(entry.specificity, enforced.specificity);
+		if (weight > 0 || (weight === 0 && entry.order > enforced.order)) {
+			fail(
+				file,
+				`\`display: ${entry.display}\` on \`${entry.selector.slice(0, 160)}\` (${entry.specificity}) wins over the hidden state (${enforced.specificity}).`,
+			);
+		}
+	}
+}
+
+// --- Motion that a preference can stop --------------------------------
+
+// specs/choice-presentation-and-motion.md. A transition built on
+// --cirth-transition stops under reduced motion wherever it is declared,
+// because utilities/_reduce-motion.scss sets that token to 0ms. One that
+// names a duration token directly does not, whatever its weight (the
+// switch's thumb did, and moved under reduced motion), so it has to sit in
+// @media (prefers-reduced-motion: no-preference).
+// The same holds for a custom property that carries a named duration into a
+// transition: --cirth-transition is the one that may, because the utility
+// redefines it; any other would escape the preference.
+for (const file of rootFiles) {
+	if (!fs.existsSync(path.join(distDir, file))) continue;
+	parseDist(file).walkDecls(/^(transition|transition-duration|transition-delay|animation|animation-duration|animation-delay|--(?!cirth-transition$|cirth-duration-).*)$/, (decl) => {
+		const durations = [...decl.value.matchAll(/--cirth-duration-([a-z]+)/g)].map((match) => match[1]);
+		if (durations.every((duration) => duration === "instant")) return;
+		/** @type {import("postcss").Node | undefined} */
+		let node = decl.parent;
+		for (; node; node = node.parent) {
+			if (node.type === "atrule" && /** @type {import("postcss").AtRule} */ (node).name === "media" && /^\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)$/.test(/** @type {import("postcss").AtRule} */ (node).params.trim())) return;
+		}
+		const rule = /** @type {import("postcss").Rule} */ (decl.parent);
+		fail(file, `\`${decl.prop}: ${decl.value}\` on \`${String(rule.selector).slice(0, 120)}\` names a duration outside @media (prefers-reduced-motion: no-preference).`);
+	});
+}
+
 // --- Report ----------------------------------------------------------
 
 if (failures.length > 0) {
@@ -446,5 +627,6 @@ console.log(
 		`classless builds only expose .${EXCLUSION_CLASS}, scoped builds stay ` +
 		`inside .${scopeClass}, presets only touch custom properties; no ` +
 		`:is(), :where(), :not() or :has() is empty; every custom property ` +
-		`is under ${DEFAULT_PREFIX}.`,
+		`is under ${DEFAULT_PREFIX}; the hidden state outweighs every display; ` +
+		`a named duration only moves under prefers-reduced-motion: no-preference.`,
 );

@@ -40,7 +40,7 @@
   );
   background-color: $fill;
 
-  a:not([role="button"]) {
+  a:not(#{$link-exclusions}) {
     color: $text;
     text-decoration-color: currentcolor;
   }

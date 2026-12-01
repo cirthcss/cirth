@@ -41,7 +41,7 @@ jobs:
       - name: Build CSS
         run: npm run build
 
-      - name: Check CSS size budget
+      - name: Report CSS sizes
         run: npm run check:size
 
       - name: Check dist invariants

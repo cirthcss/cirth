@@ -312,7 +312,7 @@
   [type="submit"],
   [type="reset"],
   [type="button"],
-  [role="button"] {
+  #{$button-like-selector} {
     --cirth-font-weight: var(--cirth-font-weight-medium);
     --cirth-form-element-spacing-horizontal: var(--cirth-space-4);
   }
@@ -337,7 +337,7 @@
     button,
     [type="submit"],
     [type="button"],
-    [role="button"] {
+    #{$button-like-selector} {
       --cirth-form-element-spacing-horizontal: var(--cirth-space-8);
     }
   }

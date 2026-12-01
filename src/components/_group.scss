@@ -79,7 +79,7 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
   [type="submit"],
   [type="reset"],
   [type="button"],
-  [role="button"],
+  #{$button-like-selector},
   input:not([type="checkbox"], [type="radio"]),
   select {
     &:not(:nth-child(1 of #{$visible-group-item})) {
@@ -91,7 +91,7 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
   [type="submit"],
   [type="reset"],
   [type="button"],
-  [role="button"] {
+  :is(#{$button-like-selector}) {
     width: auto;
   }
 
@@ -120,7 +120,14 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
     outline-color: var(--cirth-form-element-invalid-focus-color);
   }
 
-  :is(button, input, select, textarea, [role="button"], [type]):focus-visible {
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    #{$button-like-selector},
+    [type]
+  ):focus-visible {
     outline: none;
   }
 }

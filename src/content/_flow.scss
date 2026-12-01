@@ -27,7 +27,7 @@ $flow-block: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, detail
 }
 
 $flow-heading: "h1, h2, h3, h4, h5, h6";
-$flow-button: "button, [type='submit'], [type='reset'], [type='button'], [role='button']";
+$flow-button: "button, [type='submit'], [type='reset'], [type='button'], #{$button-like-selector}";
 $flow-option: "label:has(> [type='checkbox'], > [type='radio'])";
 
 // Element: a block after any block among its siblings; `~`, so a script,

@@ -28,9 +28,5 @@
 
 /* cirth-component:end */
 
-// Hide [hidden] elements, except hidden="until-found", which find-in-page
-// has to be able to reveal.
-
-#{$parent-selector} [hidden]:where(:not([hidden="until-found"])) {
-  display: none;
-}
+// The hidden attribute is enforced at the end of the sheet, after every
+// rule that sets a display (utilities/_accessibility.scss).

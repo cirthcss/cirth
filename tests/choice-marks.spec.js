@@ -242,16 +242,15 @@ test("the mark centres on the capital height, and a wrapped label hangs under it
 	}
 });
 
-test("inside .segmented the chosen radio is a ring and a dot on the accent, and the segment keeps its padding", async ({
+test("inside .segmented the radio is unseen in its segment, which keeps its padding", async ({
 	page,
 }) => {
 	await render(page);
-	const on = await mark(page, "#segment-on input");
-	const off = await mark(page, "#segment-off input");
-	expect(on.fill).toBe("rgba(0, 0, 0, 0)");
-	expect(on.ringColor).toBe(on.label);
-	expect(on.dot?.scale).toBe("1");
-	expect(off.dot?.scale).toBe("0");
+	// The segment shows the choice (tests/segmented.spec.js); its radio is
+	// the native control, kept in the tab order at no opacity.
+	for (const id of ["#segment-on input", "#segment-off input"]) {
+		expect(await page.locator(id).evaluate((radio) => getComputedStyle(radio).opacity)).toBe("0");
+	}
 
 	const segment = await page.locator("#segment-on").evaluate((label) => {
 		const style = getComputedStyle(label);

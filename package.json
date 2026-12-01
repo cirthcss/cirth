@@ -71,7 +71,7 @@
 		"check:brand-assets": "node scripts/check-brand-assets.js",
 		"check:doc-links": "node scripts/check-doc-links.js",
 		"check:size": "node scripts/check-css-size.js",
-		"check:tooling": "node scripts/check-audit-snapshot.js && node scripts/check-interaction-model.js && node scripts/check-flaky-report.js && node scripts/check-guards.js && node scripts/check-accent-distance.js",
+		"check:tooling": "node scripts/check-audit-snapshot.js && node scripts/check-interaction-model.js && node scripts/check-flaky-report.js && node scripts/check-guards.js && node scripts/check-accent-distance.js && node scripts/check-size-report.js",
 		"check:guards": "node scripts/check-guards.js",
 		"check:hooks": "node scripts/setup-git-hooks.js --check",
 		"check:release": "node scripts/check-release.js",
@@ -96,7 +96,6 @@
 		"docs:dev": "npm run dev --",
 		"docs:build": "npm run docs:assets && eleventy --config=docs/eleventy.config.js && node scripts/check-doc-links.js",
 		"docs:brand-assets": "node scripts/build-brand.js && node scripts/capture-brand-assets.js",
-		"docs:recipe-previews": "node scripts/capture-recipes.js",
 		"check:tree-noise": "node scripts/check-tree-noise.js"
 	},
 	"devDependencies": {

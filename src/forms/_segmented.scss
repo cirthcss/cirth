@@ -5,24 +5,60 @@
    * Segmented radio group (fieldset.segmented, classes build only)
    */
 
-// A single choice drawn as joined segments that stays a real radio group
-// (gh#107): each radio keeps its keyboard behaviour, its form value and its
-// dot, the non-colour signal forced colours keeps.
-// Markup: a fieldset with a legend, one label wrapping one radio each.
-// Opt-in by class only, so semantic groups are never restyled (gh#19).
+// A single choice drawn as a recessed track with the chosen option raised
+// on it, that stays a real radio group (gh#107): each radio keeps its
+// keyboard behaviour and its form value, unseen inside its label, which is
+// the target. Markup: a fieldset with a legend, one label wrapping one
+// radio each. Opt-in by class only, so semantic groups are never restyled
+// (gh#19). The legend stays above the track, as any legend does
+// (specs/choice-presentation-and-motion.md).
 
 /* cirth-component:start */
 
-// One row or one column, never a wrapped joined line: CSS cannot tell
-// where a line wraps, so the corners of a wrapped group cannot be right.
-// The group's own width decides, against a width per option: 6.5rem for
-// two or three short options, 7.5rem from four on, where a row of short
-// labels has to keep every word whole (specs/segmented-row-or-column.md).
+// One row or one column, never a wrapped line: CSS cannot tell where a
+// line wraps, so the ends of a wrapped track cannot be right. The group's
+// own width decides, against a width per rendered option: 6rem for two or
+// three options, 6.5rem from four on. A query sees the group's width, never
+// its labels, so the widths hold common labels whole in the system fonts,
+// the widest measured being DejaVu Sans, system-ui on many Linux desktops:
+// there Monthly, Yearly and Lifetime take 5.7rem each, four words of seven
+// or eight letters 6.3rem. Below the threshold the group is a column. A
+// longer word breaks inside its option rather than overflow the group
+// (below; specs/choice-presentation-and-motion.md).
 $segmented-counted: 8;
 
 @function segmented-threshold($count) {
-  @return if(sass($count <= 3): 6.5rem; else: 7.5rem) * $count;
+  @return if(sass($count <= 3): 6rem; else: 6.5rem) * $count;
 }
+
+// The labels draw the track between them, so its ends are the first and the
+// last rendered option, and the threshold counts rendered options: a hidden
+// one is stepped over.
+$segment: "label:not([hidden])";
+$first: ":nth-child(1 of #{$segment})";
+$last: ":nth-last-child(1 of #{$segment})";
+
+// A group with at least $count rendered options.
+@function segmented-has($count) {
+  @return ":has(> :nth-child(#{$count} of #{$segment}))";
+}
+
+// The track's edge is the separator, a container's outline; the chosen
+// surface takes the control edge, which reads 3:1 on the track.
+$track-edge: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+$track-radius: var(--cirth-border-radius);
+
+// An option that loses the choice fades on a curve that falls fast, from a
+// point already 32ms in, two frames: its first frame is under half. Its ink
+// takes the same curve, so the text never outlasts its surface.
+$leaving-curve: cubic-bezier(0, 0.9, 0.3, 1);
+$leaving-start: -32ms;
+
+// The chosen surface sits one edge's width inside the track's edge, its
+// own edge rounded one edge's width less than the track's corner (none
+// where the corner is square): the docs' original Preview/Code control.
+$inset: var(--cirth-border-width);
+$chosen-radius: max(0px, calc(var(--cirth-border-radius) - #{$inset}));
 
 @if $enable-classes {
   #{$parent-selector} fieldset.segmented {
@@ -41,121 +77,235 @@ $segmented-counted: 8;
     grid-auto-flow: column;
     justify-content: start;
 
-    // The rendered legend is not a grid item, so it stays above the segments.
+    // The rendered legend is not a grid item, so it stays above the track.
 
     @for $count from 3 through $segmented-counted {
-      &:has(> label:nth-of-type(#{$count})) {
+      &#{segmented-has($count)} {
         contain-intrinsic-inline-size: segmented-threshold($count);
       }
     }
 
+    // Each option paints its own part of the track: at a fractional device
+    // pixel ratio two edges that only meet can leave a hairline of the page
+    // between them, so every option after the first rendered one overlaps
+    // the one before it by an edge's width.
+    > #{$segment} ~ label {
+      margin-inline-start: calc(var(--cirth-border-width) * -1);
+    }
+
+    // In a row each segment carries the track's block edges, and the two
+    // ends its inline ones and its corners: no divider between options.
     > label {
       display: inline-flex;
       position: relative;
+      isolation: isolate;
       align-items: center;
+      justify-content: center;
       width: auto;
       min-block-size: metrics.$control-block-size;
       margin: 0;
       padding: var(--cirth-form-element-spacing-vertical)
         var(--cirth-form-element-spacing-horizontal);
-      border: var(--cirth-border-width)
-        solid
-        var(--cirth-form-element-border-color);
-      font-weight: var(--cirth-font-weight);
+      border-block: $track-edge;
+      background-color: var(--cirth-surface-recessed);
+      color: var(--cirth-muted-color);
+      font-weight: var(--cirth-font-weight-medium);
+      text-align: center;
 
-      & + label {
-        margin-inline-start: calc(var(--cirth-border-width) * -1);
-      }
-
-      &:first-of-type {
-        border-start-start-radius: var(--cirth-border-radius);
-        border-end-start-radius: var(--cirth-border-radius);
-      }
-
-      &:last-of-type {
-        border-start-end-radius: var(--cirth-border-radius);
-        border-end-end-radius: var(--cirth-border-radius);
-      }
-
-      // The segment centres its radio: no lift for a first line, no hang,
-      // and the gap a segment's padding calls for. A label narrowed in a row
-      // wraps between its words; only a single word longer than its segment
-      // breaks inside.
+      // The segment holds its text alone: no lift for a first line, no
+      // hang. Labels wrap between words; break-word keeps a word whole
+      // unless it is longer than its option. A group that can become a
+      // column breaks earlier (below).
       text-indent: 0;
       overflow-wrap: break-word;
+      transition: color var(--cirth-transition);
+      transition-timing-function: $leaving-curve;
+      transition-delay: $leaving-start;
 
+      &#{$first} {
+        border-inline-start: $track-edge;
+        border-start-start-radius: $track-radius;
+        border-end-start-radius: $track-radius;
+      }
+
+      &#{$last} {
+        border-inline-end: $track-edge;
+        border-start-end-radius: $track-radius;
+        border-end-end-radius: $track-radius;
+      }
+
+      // The radio covers its segment, unseen: still a native radio in the
+      // tab order, taking the arrow keys and the form value, whose box is
+      // the segment's for magnifiers and pointers alike. Never display:
+      // none, which would remove it.
       > [type="radio"] {
-        // A narrowed segment wraps its label, never squeezes its radio.
-        flex-shrink: 0;
-        margin-block: 0;
-        margin-inline-end: 0.375em;
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: inherit;
+        opacity: 0;
+        cursor: inherit;
 
-        // The segment carries the ring (below); a second one on the radio
-        // inside it would sit on the accent fill.
+        // The segment carries the ring (below).
         &:focus {
           outline: none;
         }
       }
 
-      // The primary button's fill and label pair, so the contrast is one the
-      // theme already verifies. The radio on it is a ring and a dot in the
-      // label colour: a shape on the accent, which a filled radio could not
-      // show.
-      &:has(:checked) {
-        z-index: 1;
-        border-color: var(--cirth-primary-border);
-        background-color: var(--cirth-primary-surface);
-        color: var(--cirth-primary-on-surface);
+      // The chosen surface: raised on the track, with the control edge, so
+      // the choice reads by its shape and edge as well as its tone, and on
+      // paper, where surfaces print transparent.
+      &::before {
+        position: absolute;
+        z-index: -1;
+        inset: $inset;
+        border: var(--cirth-border-width) solid transparent;
+        border-radius: $chosen-radius;
+        background-color: var(--cirth-surface-raised);
+        content: "";
+        opacity: 0;
 
-        > [type="radio"]:checked {
-          --cirth-background-color: transparent;
-          --cirth-border-color: var(--cirth-primary-on-surface);
+        // The surface an option loses fades with the theme's duration, on a
+        // curve that is under half from the first frame (the fade starts
+        // 32ms in): the edge, the mark of the choice, goes at once, so two
+        // options are never both shown as chosen.
+        transition: opacity var(--cirth-transition);
+        transition-timing-function: $leaving-curve;
+        transition-delay: $leaving-start;
+      }
+
+      // The new choice is there at once, surface, edge and ink; only the
+      // option it replaces moves. A transition takes the duration of the
+      // state it ends in, so the arriving state has none.
+      &:has(:checked) {
+        color: var(--cirth-ink-strong);
+        transition-duration: 0s;
+        transition-delay: 0s;
+
+        &::before {
+          border-color: var(--cirth-form-element-border-color);
+          opacity: 1;
+          transition-duration: 0s;
+          transition-delay: 0s;
         }
       }
 
-      // The ring goes around the segment, on the page surface, rather than
-      // on the radio over the accent fill.
+      // The ring goes around the segment, outside the chosen surface: focus
+      // and choice are two shapes. Above its neighbours, so a chosen
+      // segment beside it never covers it. :focus as well: WebKit does not
+      // match :focus-visible on a radio its arrow keys moved to.
       &:has(:focus-visible, [type="radio"]:focus) {
         z-index: 2;
         outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
         outline-offset: var(--cirth-outline-offset);
       }
 
-      // The disabled state every control takes, on the segment.
+      // Disabled: the disabled ink; a disabled choice keeps its surface,
+      // drawn in the disabled wash and the separator edge.
       &:has(:disabled) {
-        border-color: var(--cirth-muted-border-color);
-        background-color: var(--cirth-disabled-surface);
         color: var(--cirth-disabled-color);
         cursor: not-allowed;
+
+        &::before {
+          background-color: var(--cirth-disabled-surface);
+        }
+
+        &:has(:checked)::before {
+          border-color: var(--cirth-muted-border-color);
+        }
+      }
+    }
+  }
+
+  // A group that can become a column (a size container, the default) has
+  // a fixed width in a row, so a word that does not fit its option breaks
+  // inside it (anywhere also lowers the option's smallest width, which
+  // break-word does not): a wider font, a translation or text spacing
+  // never pushes the track over the next control. A group set to
+  // container-type: normal is sized by its options, and keeps its words.
+  @container cirth-segmented (width >= 0) {
+    #{$parent-selector} fieldset.segmented > label {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // In a line of actions or a toolbar the group is as wide as its threshold,
+  // its intrinsic width, and the options share that width, so the next
+  // item follows at the line's gap and an end group meets the line's end.
+  // A table cell that carries .actions is not a line (layout/_actions).
+  #{$parent-selector} :is(.actions:not(td, th), .toolbar) > fieldset.segmented {
+    justify-content: stretch;
+  }
+
+  // An option under a fine pointer takes the body ink: a hint, not the
+  // surface, which only the choice has.
+  @media (hover: hover) and (pointer: fine) {
+    #{$parent-selector}
+      fieldset.segmented
+      > label:hover:not(:has(:checked, :disabled)) {
+      color: var(--cirth-color);
+    }
+  }
+
+  // Forced colours drop the surfaces: the choice keeps a wider edge in the
+  // selection colour, the disabled options GrayText, and the engine draws
+  // the focus ring.
+  @media (forced-colors: active) {
+    #{$parent-selector} fieldset.segmented > label {
+      &::before {
+        border-width: var(--cirth-border-width-2);
+      }
+
+      &:has(:checked)::before {
+        border-color: Highlight;
+      }
+
+      &:has(:disabled) {
+        color: GrayText;
+      }
+
+      &:has(:checked:disabled)::before {
+        border-color: GrayText;
       }
     }
   }
 
   // Narrower than its options need, the group is one column: every segment
-  // as wide as the widest, joined vertically, the first one's top corners
-  // and the last one's bottom corners rounded. n counts from 2; more than
-  // $segmented-counted options count as that many.
+  // as wide as the widest, the track's inline edges on each, the first one
+  // with the top edge and corners, the last one with the bottom ones. n
+  // counts rendered options from 2; more than $segmented-counted count as
+  // that many.
   @for $count from 2 through $segmented-counted {
     @container cirth-segmented (width < #{segmented-threshold($count)}) {
       #{$parent-selector}
-        fieldset.segmented:has(> label:nth-of-type(#{$count}))
-        > label {
+        fieldset.segmented#{segmented-has($count)}
+        > #{$segment}
+        ~ label {
+        margin-block-start: calc(var(--cirth-border-width) * -1);
+      }
+
+      #{$parent-selector} fieldset.segmented#{segmented-has($count)} > label {
         grid-column: 1;
         margin-inline-start: 0;
+        border-block: 0;
+        border-inline: $track-edge;
         border-radius: 0;
 
-        & + label {
-          margin-block-start: calc(var(--cirth-border-width) * -1);
+        &#{$first} {
+          border-block-start: $track-edge;
+          border-radius: $track-radius $track-radius 0 0;
         }
 
-        &:first-of-type {
-          border-start-start-radius: var(--cirth-border-radius);
-          border-start-end-radius: var(--cirth-border-radius);
+        &#{$last} {
+          border-block-end: $track-edge;
+          border-radius: 0 0 $track-radius $track-radius;
         }
 
-        &:last-of-type {
-          border-end-start-radius: var(--cirth-border-radius);
-          border-end-end-radius: var(--cirth-border-radius);
+        &#{$first}#{$last} {
+          border-radius: $track-radius;
         }
       }
     }

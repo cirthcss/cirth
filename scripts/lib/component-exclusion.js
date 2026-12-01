@@ -274,6 +274,7 @@ module.exports = {
   appendGuard,
   auditFinalCss,
   hasValidGuard,
+  isPseudoElement,
   transformCss,
   transformRoot,
 };
