@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-08, item R3 (audit); follows [segmented radio](segmented-radio.md) |
-| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state |
+| Status | Branch implementation in `392b87aca`; unreleased. Dated sections retain their historical implementation and verification state. The thresholds (`n × 6.5rem`, `n × 7.5rem`) and the joined segments with their radio dots are superseded by [choice presentation and motion](choice-presentation-and-motion.md) (2026-11-16): `n × 6rem` and `n × 6.5rem` for n rendered options, a track drawn by the options. The wrapping recipe below no longer gives a usable group with that track (wrapped lines lose their ends and radii); `container-type: normal` keeps a row instead. The `break-word` decision below, and the promise to break a label inside a word only when that word is longer than its segment, now hold only for a group set to `container-type: normal`: a group that can become a column breaks a word that does not fit with `anywhere` (choice presentation and motion, Decisions) |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0 |
 | Breaking | Yes, in layout: the group no longer wraps; narrower than a width set by its number of options it becomes one column. The fieldset's box is as wide as its container |
 

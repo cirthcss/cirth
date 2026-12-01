@@ -143,10 +143,12 @@ as history.
 | Surface grammar | [Surface and edge model](surface-and-edge-model.md); numerical depth tuning is superseded by [surface depth](surface-depth.md) |
 | Palette and text | [Default palette](default-palette.md), including its 2026-11-12 status revision; [accent text contrast](accent-text-contrast.md) owns later accent-text formulas |
 | Content type | [Typographic roles](typographic-roles.md); [default theme refresh](default-theme-refresh.md) replaces its fluid content heading ladder; the 2026-11-12 table-head revision is explicit |
-| Cards | [Component rhythm](component-rhythm-and-card-composition.md) owns insets/media; [collections](card-collections-and-page-intro.md) owns grid/footer and page-intro relations; [neutral cards](neutral-card-container.md) owns semantic class parity |
+| Cards | [Component rhythm](component-rhythm-and-card-composition.md) owns insets/media; [collections](card-collections-and-page-intro.md) owns grid/footer and page-intro relations; [neutral cards](neutral-card-container.md) owns semantic class parity; [interactive card links](interactive-card-links.md) owns `a.card[href]` |
 | Tables | [Editorial tables and card composition](table-presentation.md) owns the base rhythm, terminal rules and table-card body; [native defaults and API reduction](native-defaults-and-api-reduction.md) owns control cells, `.numeric`, the table card's band insets, the gate-free `.sort` and `.selection`, the compact boundary and the sticky recipe; [code cells](table-code-cells.md) retains its minimum; [compact](compact-tables.md), [sortable](sortable-table-headers.md) and [selected](selected-table-rows.md) keep their remaining clauses. [Framed tables](framed-data-tables.md), [sticky heads](sticky-table-headers.md) and the [controls](table-controls.md) opt-in are history |
 | Action layouts | [Natural-width actions](natural-width-actions.md) and [dialog footers](dialog-footer-actions.md) remain; card footers of commands and the layout-only `.toolbar` are in [native defaults and API reduction](native-defaults-and-api-reduction.md), with [action bar](action-bar.md) as their history |
-| Choices | [Choice marks](choice-marks.md) owns input state/shape; [segmented radio](segmented-radio.md) owns native option semantics; [row or column](segmented-row-or-column.md) replaces its old wrapping behavior |
+| Choices | [Choice marks](choice-marks.md) owns input state/shape; [segmented radio](segmented-radio.md) owns native option semantics; [row or column](segmented-row-or-column.md) replaces its old wrapping behavior; [choice presentation and motion](choice-presentation-and-motion.md) owns the segmented track and selection, the row thresholds and switch motion and forced colours |
+| Buttons and links | [Control emphasis](control-emphasis.md) and [default theme refresh](default-theme-refresh.md) own the button treatments; [button-like links](button-like-links.md) owns `a.button[href]` |
+| Hidden state | [Native hidden state](native-hidden-state.md) owns the enforcement of `hidden` and until-found inside the layer |
 | Notices | [Page notices](page-notices.md), 2026-11-12 revision; earlier bar/tint designs are historical |
 | Print | [Print in main builds](print-in-main-build.md) replaces the separate sheets; [visibility utilities](print-visibility.md) remain in main builds |
 | Withdrawn grid proposal | [Full-span grid item](grid-span-full.md) is superseded by [grid and row](grid-and-row.md) |
@@ -205,10 +207,10 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Checkbox-selected rows](selected-table-rows.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#148; table gate removed |
 | [Sticky table headers](sticky-table-headers.md) | Withdrawn from the core 2026-11-14; application recipe instead; gh#149 |
 | [Compact table density](compact-tables.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#150; nested boundary fixed |
-| [Interactive card links](interactive-card-links.md) | Draft 2026-11-15; native link case of the existing card primitive |
-| [Native links with button presentation](button-like-links.md) | Draft 2026-11-15; one presentation utility, native link semantics |
-| [Choice presentation and interaction motion](choice-presentation-and-motion.md) | Draft 2026-11-15; segmented treatment, switch state and reduced motion |
-| [Native hidden state](native-hidden-state.md) | Draft 2026-11-15; internal cascade defects and legacy ARIA exception |
+| [Interactive card links](interactive-card-links.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; native link case of the existing card primitive |
+| [Native links with button presentation](button-like-links.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; one presentation utility, native link semantics |
+| [Choice presentation and interaction motion](choice-presentation-and-motion.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; segmented track, thresholds, switch state and reduced motion |
+| [Native hidden state](native-hidden-state.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; internal cascade defects and legacy ARIA exception |
 
 ## The evidence ledger
 

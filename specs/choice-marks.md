@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: documentation redesign, `design/technical-language-system` |
-| Status | Landed on `develop` |
+| Status | Landed on `develop`. Switch thumb motion and forced colours refined by [choice presentation and motion](choice-presentation-and-motion.md) (2026-11-16), which also stops drawing the radio inside `.segmented` (transparent and as large as its option): the clauses below on the segmented radio's ring and dot are history |
 | Baseline | `a0c077e5` on `design/technical-language-system` |
 | Breaking | Yes: the drawing of every checkbox and radio changes, and a wrapping label gains a hanging indent; no token renamed, removed or added |
 | Decisions | 2026-10-01, maintainer: radios look oversized, empty and set down at random beside their label, and inside `.segmented` they read as stray circles |

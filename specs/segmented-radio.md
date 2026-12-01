@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | gh#107 |
-| Status | Implemented in the `v0.17.0` source tag; historical draft decision text below is closed |
+| Status | Implemented in the `v0.17.0` source tag; historical draft decision text below is closed. Its presentation (joined segments, accent fill, visible radios) is superseded on this branch by [choice presentation and motion](choice-presentation-and-motion.md) (2026-11-16); the native option semantics remain its contract |
 | Baseline | `c4dcd4c5` on `master`, branch `feat/issue-107-segmented-radio` |
 | Breaking | No: a new opt-in class; existing markup renders as before |
 
