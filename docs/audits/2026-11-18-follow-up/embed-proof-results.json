@@ -1,0 +1,83 @@
+[
+  {
+    "browser": "chromium",
+    "before": [
+      {
+        "id": "empty",
+        "width": 0,
+        "height": 0
+      },
+      {
+        "id": "image",
+        "width": 0,
+        "height": 0
+      }
+    ],
+    "after": [
+      {
+        "id": "empty",
+        "width": 0,
+        "height": 0
+      },
+      {
+        "id": "image",
+        "width": 50,
+        "height": 50
+      }
+    ]
+  },
+  {
+    "browser": "firefox",
+    "before": [
+      {
+        "id": "empty",
+        "width": 0,
+        "height": 16
+      },
+      {
+        "id": "image",
+        "width": 80,
+        "height": 80
+      }
+    ],
+    "after": [
+      {
+        "id": "empty",
+        "width": 50,
+        "height": 70
+      },
+      {
+        "id": "image",
+        "width": 130,
+        "height": 130
+      }
+    ]
+  },
+  {
+    "browser": "webkit",
+    "before": [
+      {
+        "id": "empty",
+        "width": 0,
+        "height": 0
+      },
+      {
+        "id": "image",
+        "width": 0,
+        "height": 0
+      }
+    ],
+    "after": [
+      {
+        "id": "empty",
+        "width": 0,
+        "height": 0
+      },
+      {
+        "id": "image",
+        "width": 50,
+        "height": 50
+      }
+    ]
+  }
+]

@@ -1,0 +1,580 @@
+{
+  "browsers": {
+    "chromium": "149.0.7827.55",
+    "firefox": "151.0",
+    "webkit": "26.5"
+  },
+  "validation": [
+    {
+      "browser": "chromium",
+      "states": [
+        {
+          "id": "normal",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.57 0.228 324)",
+          "inputOpacity": "0"
+        },
+        {
+          "id": "invalid",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.483 0.167 26)",
+          "inputOpacity": "0"
+        },
+        {
+          "id": "valid",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.57 0.11 160)",
+          "inputOpacity": "0"
+        }
+      ]
+    },
+    {
+      "browser": "firefox",
+      "states": [
+        {
+          "id": "normal",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.57 0.228 324)",
+          "inputOpacity": "0"
+        },
+        {
+          "id": "invalid",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.483 0.167 26)",
+          "inputOpacity": "0"
+        },
+        {
+          "id": "valid",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.57 0.11 160)",
+          "inputOpacity": "0"
+        }
+      ]
+    },
+    {
+      "browser": "webkit",
+      "states": [
+        {
+          "id": "normal",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.57 0.228 324)",
+          "inputOpacity": "0"
+        },
+        {
+          "id": "invalid",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.483 0.167 26)",
+          "inputOpacity": "0"
+        },
+        {
+          "id": "valid",
+          "text": "oklch(0.223 0.023 132)",
+          "border": "oklch(0.608 0.003 132)",
+          "fill": "oklch(0.9978 0.00075 132)",
+          "inputColor": "oklch(0.57 0.11 160)",
+          "inputOpacity": "0"
+        }
+      ]
+    }
+  ],
+  "contrast": [
+    {
+      "browser": "chromium",
+      "preset": "default",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          88,
+          98,
+          81
+        ],
+        "fill": [
+          234,
+          235,
+          233
+        ],
+        "ratio": 5.351832444577732,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "chromium",
+      "preset": "default",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          154,
+          161,
+          148
+        ],
+        "fill": [
+          5,
+          7,
+          4
+        ],
+        "ratio": 7.606002025094949,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "chromium",
+      "preset": "plain",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          88,
+          98,
+          81
+        ],
+        "fill": [
+          234,
+          234,
+          234
+        ],
+        "ratio": 5.320516988490813,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "chromium",
+      "preset": "plain",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          154,
+          161,
+          148
+        ],
+        "fill": [
+          6,
+          6,
+          9
+        ],
+        "ratio": 7.612302295979269,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "chromium",
+      "preset": "material",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          73,
+          69,
+          79
+        ],
+        "fill": [
+          241,
+          234,
+          242
+        ],
+        "ratio": 7.916297752990156,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "chromium",
+      "preset": "material",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          202,
+          196,
+          208
+        ],
+        "fill": [
+          11,
+          9,
+          15
+        ],
+        "ratio": 11.618628249802043,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "chromium",
+      "preset": "metro",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          94,
+          94,
+          94
+        ],
+        "fill": [
+          232,
+          232,
+          232
+        ],
+        "ratio": 5.292036123440038,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "chromium",
+      "preset": "metro",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          158,
+          158,
+          158
+        ],
+        "fill": [
+          3,
+          3,
+          3
+        ],
+        "ratio": 7.698093747714029,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "default",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          88,
+          98,
+          81
+        ],
+        "fill": [
+          234,
+          235,
+          233
+        ],
+        "ratio": 5.351832444577732,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "default",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          154,
+          161,
+          148
+        ],
+        "fill": [
+          5,
+          7,
+          4
+        ],
+        "ratio": 7.606002025094949,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "plain",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          88,
+          98,
+          81
+        ],
+        "fill": [
+          234,
+          234,
+          234
+        ],
+        "ratio": 5.320516988490813,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "plain",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          154,
+          161,
+          148
+        ],
+        "fill": [
+          6,
+          6,
+          9
+        ],
+        "ratio": 7.612302295979269,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "material",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          73,
+          69,
+          79
+        ],
+        "fill": [
+          241,
+          234,
+          242
+        ],
+        "ratio": 7.916297752990156,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "material",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          202,
+          196,
+          208
+        ],
+        "fill": [
+          11,
+          9,
+          15
+        ],
+        "ratio": 11.618628249802043,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "metro",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          94,
+          94,
+          94
+        ],
+        "fill": [
+          232,
+          232,
+          232
+        ],
+        "ratio": 5.292036123440038,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "firefox",
+      "preset": "metro",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          158,
+          158,
+          158
+        ],
+        "fill": [
+          3,
+          3,
+          3
+        ],
+        "ratio": 7.698093747714029,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "default",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          88,
+          98,
+          81
+        ],
+        "fill": [
+          234,
+          235,
+          233
+        ],
+        "ratio": 5.351832444577732,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "default",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          154,
+          161,
+          148
+        ],
+        "fill": [
+          5,
+          7,
+          4
+        ],
+        "ratio": 7.606002025094949,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "plain",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          88,
+          98,
+          81
+        ],
+        "fill": [
+          234,
+          234,
+          234
+        ],
+        "ratio": 5.320516988490813,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "plain",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          154,
+          161,
+          148
+        ],
+        "fill": [
+          6,
+          6,
+          9
+        ],
+        "ratio": 7.612302295979269,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "material",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          73,
+          69,
+          79
+        ],
+        "fill": [
+          241,
+          234,
+          242
+        ],
+        "ratio": 7.916297752990156,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "material",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          202,
+          196,
+          208
+        ],
+        "fill": [
+          11,
+          9,
+          15
+        ],
+        "ratio": 11.618628249802043,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "metro",
+      "scheme": "light",
+      "result": {
+        "ink": [
+          94,
+          94,
+          94
+        ],
+        "fill": [
+          232,
+          232,
+          232
+        ],
+        "ratio": 5.292036123440038,
+        "weight": "500"
+      }
+    },
+    {
+      "browser": "webkit",
+      "preset": "metro",
+      "scheme": "dark",
+      "result": {
+        "ink": [
+          158,
+          158,
+          158
+        ],
+        "fill": [
+          3,
+          3,
+          3
+        ],
+        "ratio": 7.698093747714029,
+        "weight": "500"
+      }
+    }
+  ],
+  "direction": [
+    {
+      "browser": "chromium",
+      "state": {
+        "direction": "rtl",
+        "semanticRTL": false,
+        "translate": "19.2px"
+      }
+    },
+    {
+      "browser": "firefox",
+      "state": {
+        "direction": "rtl",
+        "semanticRTL": false,
+        "translate": "19.2px"
+      }
+    },
+    {
+      "browser": "webkit",
+      "state": {
+        "direction": "rtl",
+        "semanticRTL": false,
+        "translate": "19.200001px"
+      }
+    }
+  ]
+}

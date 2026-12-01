@@ -1,0 +1,28 @@
+{
+  "root": "/Users/riccardopastori/crithcss/cirth-docs-redesign",
+  "work": "/private/tmp/cirth-review-20261118-notqf27l/work",
+  "head": "eb8ce232cd44a802cbedb18eb310e78584e9e399",
+  "package": "0.17.0",
+  "date": "2026-11-18",
+  "checks": {
+    "lint": 0,
+    "build": 0,
+    "check:dist": 0,
+    "docs:build": 0,
+    "size-report-self-tests": 6,
+    "targeted-behavior": {
+      "passed": 265,
+      "skipped": 3,
+      "failed": 0,
+      "retries": 0,
+      "workers": 2
+    }
+  },
+  "artifacts": {
+    "cirth.classless.scoped.min.css": "c6ac2a3ad9b2f40a2daace991f2f44d17b899f860552e47d2372347ae59eb04f",
+    "cirth.classless.min.css": "4ca798d3a5aa37fd1d46e29a19d95ca11155eb09a74b9a4d4650237607ce13e7",
+    "cirth.min.css": "f32d80095743c643360643d8dc32557eb3ae1c3c931b004870dac18b9f4b1c38",
+    "cirth.scoped.min.css": "619ade197d7c67b1251b3e3be3cf5b96062d3622daa0297a95f823542081416d"
+  },
+  "docs_css_sha256": "5e79202cb5108139f2d6fd2cc6c0d479382a45f784ebdec72c94aa030464f130"
+}

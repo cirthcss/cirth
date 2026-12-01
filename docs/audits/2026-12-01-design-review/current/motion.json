@@ -1,0 +1,50 @@
+{
+ "animations": {
+  "dialog": [
+   {
+    "property": "opacity",
+    "target": "DIALOG",
+    "duration": 200
+   },
+   {
+    "property": "opacity",
+    "target": "SECTION",
+    "duration": 200
+   },
+   {
+    "property": "transform",
+    "target": "SECTION",
+    "duration": 200
+   }
+  ],
+  "dropdown": [
+   {
+    "property": "color",
+    "target": "SUMMARY",
+    "duration": 200
+   },
+   {
+    "property": "opacity",
+    "target": "UL",
+    "duration": 200
+   },
+   {
+    "property": "transform",
+    "target": "UL",
+    "duration": 200
+   }
+  ],
+  "popover": [
+   {
+    "property": "opacity",
+    "target": "SPAN",
+    "duration": 200
+   },
+   {
+    "property": "transform",
+    "target": "SPAN",
+    "duration": 200
+   }
+  ]
+ }
+}
