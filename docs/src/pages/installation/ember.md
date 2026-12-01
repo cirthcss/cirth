@@ -24,7 +24,8 @@ import "@cirthcss/cirth";
 import Application from "@ember/application";
 ```
 
-Your own `app/styles/app.css` still loads after it.
+Your own unlayered stylesheets override Cirth's wherever they load,
+because Cirth's rules are in a cascade layer ([Existing CSS](/guides/existing-css#cascade-layers)).
 
 ## 3. Keep the targets current
 

@@ -28,12 +28,14 @@ import express from "express";
 const app = express();
 const cirth = path.dirname(fileURLToPath(import.meta.resolve("@cirthcss/cirth")));
 
-app.use("/css", express.static(cirth, { maxAge: "1y", immutable: true }));
+app.use("/css", express.static(cirth));
 ```
 
 `import.meta.resolve` returns the package's main file, `dist/cirth.min.css`,
-so its folder holds every build. Use the long cache lifetime only with the
-version in the URL, or drop the options.
+so its folder holds every build. To let browsers keep the file for a year,
+pass `{ maxAge: "1y", immutable: true }` to `express.static`, but only when
+the URL changes with each Cirth version: otherwise browsers keep the old
+file after an upgrade.
 
 ## 3. Link it
 

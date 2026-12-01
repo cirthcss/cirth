@@ -147,7 +147,6 @@ no page load reads it out.
 ## Related pages
 
 - [Table](/content/table#a-data-table-in-a-card)
-- [Data table recipe](/recipes/data-table/), the card on its own
 - [Toolbar](/layout/toolbar)
 - [Overflow auto](/layout/overflow-auto)
 - [Navigation](/components/nav)

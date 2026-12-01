@@ -27,7 +27,8 @@ layout: base.njk
 			</details>
 		{% endif %}
 	</div>
-	<div class="docs-layout">
+	{#- `wide` (the documentation overview) also takes the outline's track. -#}
+	<div class="docs-layout{% if wide %} docs-layout-wide{% endif %}">
 		{#- Every group folds; the one holding this page arrives open. -#}
 		<aside class="docs-sidebar" data-docs-rail>
 			<nav aria-label="docs navigation">
@@ -199,8 +200,16 @@ layout: base.njk
 			// for 1.125px.
 			const markerHeight = marker.getBoundingClientRect().height || linkBox.height;
 			const y = linkBox.top - tocBox.top + (linkBox.height - markerHeight) / 2;
+			// The first place is taken without moving: the marker appears on the
+			// entry, it does not slide down to it or fade in when the page loads.
+			const first = !toc.hasAttribute("data-toc-marker-ready");
+			if (first) marker.style.transition = "none";
 			toc.style.setProperty("--docs-toc-marker-y", `${y}px`);
 			toc.setAttribute("data-toc-marker-ready", "");
+			if (first) {
+				marker.getBoundingClientRect();
+				marker.style.removeProperty("transition");
+			}
 		};
 
 		const update = () => {

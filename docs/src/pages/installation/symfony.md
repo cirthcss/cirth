@@ -47,7 +47,7 @@ digest.
 
 ## 4. Write Twig
 
-Form themes render labels and inputs Cirth styles as they are; the default
+Form themes render labels and inputs that Cirth styles as they are; the default
 `form_div_layout.html.twig` needs no Bootstrap theme:
 
 ```twig

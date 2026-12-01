@@ -61,23 +61,10 @@ const semverTagPattern = /^v\d+\.\d+\.\d+$/;
 //   /forms/, no extension), resolved against docs/src/pages/ instead.
 const markdownLinkPattern = /(?<!!)\[[^\]]*\]\(([^)]+)\)/g;
 
-// A recipe's page is paginated from docs/src/_data/recipes.js by one
-// template: its route resolves when a ready recipe has that slug.
-const readyRecipes = new Set(
-	/** @type {{ ready: { slug: string }[] }} */ (require("../docs/src/_data/recipes.js")).ready.map(({ slug }) => slug),
-);
-
 /** @param {string} targetPath */
 const resolveDocRoute = (targetPath) => {
 	const withoutFragment = targetPath.split("#")[0].split("?")[0];
 	const pagesRoot = path.join(projectRoot, "docs/src/pages");
-
-	const recipe = /^\/recipes\/([\w-]+)\/?$/.exec(withoutFragment);
-	if (recipe) {
-		return readyRecipes.has(recipe[1])
-			? path.join(pagesRoot, "recipes/recipe.njk")
-			: path.join(pagesRoot, `recipes/${recipe[1]}.njk`);
-	}
 
 	// A route can be written in Markdown or as a Nunjucks template (the
 	// examples showcase is one), and both build to the same URL.

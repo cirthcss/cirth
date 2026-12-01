@@ -34,18 +34,23 @@ indent.
 - The `indeterminate` state displays a dash. It is a JavaScript property, not
   an HTML attribute, and does not change the submitted value by itself.
 - A checked radio uses the primary surface and a visible dot, so selection is
-  not conveyed by colour alone.
+  not conveyed by colour alone. Inside `.segmented` the radio is transparent
+  and the option shows the choice ([Segmented choice](#segmented-choice)).
 - Pointer hover changes the border or the checked fill. Focus draws the same
   ring as on other controls. Radios use the focus state needed to keep arrow-key navigation
   visible across supported browsers.
 - A disabled choice uses the disabled surface, edge and text treatment.
-- A switch has a rounded track and a thumb that moves to the side of its
-  state. With `role="switch"`, assistive technology announces the state as
-  on or off; the form control is still a checkbox.
-- In forced colours mode, the switch's thumb can take the colour of its
-  track, so the switch may not show its state there. This is a current
-  limit of Cirth: show the result near the switch, in visible text or with
-  another cue that does not depend on colour.
+- A switch has a rounded track and a thumb at the start when it is off and
+  at the end when it is on. With `role="switch"`, assistive technology
+  announces the state as on or off; the form control is still a checkbox.
+  The thumb slides with the theme's transition (`--cirth-transition`) only
+  when the reader has not asked for reduced motion; otherwise it is at its
+  end at once. Its side follows the `dir` attribute (`dir="rtl"` puts "on"
+  at the left), not a `direction` set only in CSS.
+- In forced colours mode (such as a Windows contrast theme), the switch
+  keeps system colours: off is an outlined track with a filled thumb at the
+  start, on is a filled track with its thumb at the end, and a disabled
+  switch uses the system's grey (`GrayText`) in either state.
 - `aria-invalid="true"` and `aria-invalid="false"` use the shared validation
   colours. See [Validation and states](/forms/validation).
 
@@ -77,31 +82,79 @@ For a group's error, see [Form errors](/patterns/form-errors).
 
 ## Segmented choice
 
-The class-based builds can draw a compact radio group as joined segments. The
-markup stays a real fieldset with labelled radios:
+The class-enabled builds can draw a short radio group as a segmented choice:
+add `.segmented` to the fieldset. The markup stays a real fieldset with a
+legend and labelled radios:
 
 {% demo "segmented" %}
 
-The inputs still work with the keyboard, with form submission and with
-assistive technology. The arrow keys move through the radio group, and the
-focus ring appears around the active segment. The classless builds do not
-include `.segmented`; there the fieldset is an ordinary radio group.
+Cirth draws the options as one recessed track, below the legend, and the
+chosen option as a raised surface with an edge, in the strong text colour.
+Each option is at least 44px tall, so the track stands as tall as a button
+or a field beside it; an option whose label wraps is taller. The radios are
+still there: each one covers its option and is transparent (`opacity: 0`),
+so a click anywhere on the option chooses it and a screen magnifier follows
+the whole option.
+
+The inputs work with the keyboard, with form submission and with assistive
+technology as any radio group does. The arrow keys move through the group
+and choose; the focus ring goes around the option, outside its surface, so
+focus and choice are two different shapes. A disabled option takes the
+disabled text colour. In forced colours mode the chosen surface takes a
+wider edge in the system's selection colour, and on paper it keeps its
+edge. The classless builds do not include `.segmented`; there the fieldset
+is an ordinary radio group.
+
+A new choice is shown at once. The option it replaces loses its edge at
+once and its surface fades with the theme's transition, unless the reader
+has asked for reduced motion. Each option fades on its own.
 
 A segmented group is one row or one column; it never wraps onto several
-lines. It stays a row, with its four outer corners rounded, while it has at
-least 6.5rem of width for each option, or 7.5rem for each from four options
-(19.5rem for three options, 37.5rem for five). When it is narrower, the
-options stack in one column of equal segments, with the first segment's top
-corners and the last segment's bottom corners rounded.
+lines. It stays a row, its track rounded at both ends, while it has at
+least 6rem of width per option for two or three options, and 6.5rem per
+option from four: 18rem for three options, 32.5rem for five. More than eight
+options count as eight (52rem). This width is the group's threshold. When
+the group is narrower, the options stack in one column, each as wide as the
+widest, the track rounded at the top and at the bottom. To hide an option,
+put `hidden` on its label (not `hidden="until-found"`, which keeps its box):
+the track then ends at the options that are shown, and only those count
+toward the threshold.
 
 The group's own width decides, so the same markup is a row on a wide page
-and a column in a narrow card or on a phone. The group is as wide as its
-container. In a flex row or a table cell, where nothing gives it a width, it
-stays a row as wide as that threshold, so put a table that holds one in
-`.overflow-auto`. The threshold assumes short labels: when the group is wider
-than its threshold, a long label wraps between its words inside its
-segment. For many options or
-long labels, prefer a column of radios or a `select`.
+and can be a column in a narrow card or on a phone. In a block the group is
+as wide as its container. In a flex row or a table cell, where nothing gives
+it a width, its width is the threshold when the row has room, and a
+narrower flex row makes it a column. In a line of actions (not a
+`td.actions` cell) or a toolbar the options share that width, so the next
+item follows at the line's gap; in another flex row they keep their own
+widths, and space can remain after the last one. When a line of actions or
+a toolbar is narrower than the group and the next item together, as on
+most phones, the group takes a line of its own: three options stay a row
+at their threshold, and four or more become a column as wide as the line.
+In a table cell the threshold is also the cell's minimum width and can
+widen the table, so put the table in `.overflow-auto`.
+
+In a line of actions or a toolbar, give the group a visually hidden legend
+(`class="sr-only"`) when the line's visible text already names the choice:
+the line centres its items, and a visible legend above the track moves the
+track lower than the button beside it, out of line with it. When nothing
+else on the line names the choice, put the group on a line of its own.
+
+The thresholds hold common labels of up to about eight letters, such as
+Monthly or Settings, on one line each, in the system font of macOS and in
+the wider one of many Linux desktops. At the threshold, a label of two
+words, or one with a hyphen, can take two lines inside its option. A longer
+word, or text spacing set for reading, can break inside its option at or
+near the threshold, and in a line of actions or a toolbar at any page
+width, since the group's width is fixed there; the row does not spill over
+the control beside it. For many options or long labels, prefer a column of
+radios or a `select`.
+
+To keep a group in one row at every width, for example in a toolbar beside
+a button, set `container-type: normal` on the fieldset in your own CSS. The
+group is then as wide as its options, keeps its words whole and never
+becomes a column, so give it enough room: in a narrower container the row
+overflows.
 
 ## Accessibility
 
@@ -109,8 +162,10 @@ long labels, prefer a column of radios or a `select`.
   question; it does not replace each choice label.
 - Use a switch only for an immediate setting. Use a checkbox for a choice that
   is collected and applied when a form is submitted.
-- Do not hide native radio inputs to build a segmented control. The Cirth
-  pattern deliberately leaves them operable.
+- Do not hide native radio inputs with `display: none` or `hidden` to build
+  your own segmented control: the browser then removes them from the
+  keyboard and from assistive technology. `.segmented` keeps them in place
+  and operable, and only makes them transparent.
 - If the switch thumb colour is customised, preserve at least 3:1 contrast
   against both track states.
 
@@ -123,6 +178,9 @@ long labels, prefer a column of radios or a `select`.
 | `--cirth-switch-background-color` | Off track |
 | `--cirth-switch-checked-background-color` | On track |
 | `--cirth-switch-color` | Switch thumb |
+| `--cirth-surface-recessed`, `--cirth-muted-border-color` | Segmented track and its edge |
+| `--cirth-surface-raised`, `--cirth-form-element-border-color` | Chosen segmented option and its edge |
+| `--cirth-transition` | The switch thumb's slide and a segmented option's fade |
 
 ## Common mistakes
 

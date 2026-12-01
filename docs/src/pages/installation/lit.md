@@ -47,7 +47,8 @@ export class SignUp extends LitElement {
 customElements.define("sign-up", SignUp);
 ```
 
-The browser parses the sheet once and shares it between every instance.
+Lit creates the stylesheet once for the component class, and every instance
+shares it.
 `unsafeCSS` is safe here: the text is Cirth's file, not user input.
 
 ## 3. Set the CSS target
@@ -72,7 +73,7 @@ inside, but one on the component's own element does: Cirth reads the
 shadow host's attribute from within the shadow root.
 
 ```html
-<order-panel data-theme="dark"></order-panel>
+<sign-up data-theme="dark"></sign-up>
 ```
 
 An attribute on an element in the template themes just that part:
@@ -90,4 +91,4 @@ render() {
 Build for production: the component is dark on a light page. If it is not,
 check the CSS target above.
 
-{{ nextSteps("in the component's own css after Cirth's, or as custom properties set on its element") }}
+{{ nextSteps("in the component's own `css` block after Cirth's, or as custom properties set on its element") }}

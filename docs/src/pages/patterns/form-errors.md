@@ -92,6 +92,5 @@ script does not.
 ## Related pages
 
 - [Validation and states](/forms/validation)
-- [Sign in recipe](/recipes/sign-in/)
 - [Notices](/components/notice)
 - [Checkbox, radio and switch](/forms/checkbox-radio-switch)

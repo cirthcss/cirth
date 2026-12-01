@@ -64,9 +64,9 @@ Link a stylesheet of your own after it to override `--cirth-*` properties.
 | Templates | `src/main/resources/templates` | `src/main/webapp/WEB-INF/jsp` |
 | Use it for | A new app | An existing app, or a traditional deployment |
 
-Spring Boot's documentation is plain about the difference: JSPs are not
-supported in an executable jar. With Tomcat or Jetty they work in a WAR,
-and an executable WAR runs with `java -jar` and also deploys to a standard
+Spring Boot's documentation states that JSPs are not supported in an
+executable jar. With Tomcat or Jetty they work in a WAR, and an executable
+WAR runs with `java -jar` and also deploys to a standard
 container. The stylesheet is served the same way in both.
 
 ## 5. Check it
@@ -143,12 +143,15 @@ public class SubscribeController {
 java -jar target/demo-0.0.1-SNAPSHOT.jar
 ```
 
-To give the file a long cache lifetime, let Spring Boot put a content hash
-in its name, in `src/main/resources/application.properties`:
+A long cache lifetime is safe only when the file's name changes with its
+content. Let Spring Boot put a content hash in the name, in
+`src/main/resources/application.properties`, and set the lifetime itself
+with `spring.web.resources.cache.period`:
 
 ```properties
 spring.web.resources.chain.strategy.content.enabled=true
 spring.web.resources.chain.strategy.content.paths=/**
+spring.web.resources.cache.period=365d
 ```
 
 `th:href` then links `/css/cirth.min-<hash>.css`, and the file behind it is
@@ -221,7 +224,7 @@ JSPs go in the web application folder, which only a WAR packages, under
 The context path is empty under `java -jar` and is the WAR's name in a
 container, so the link is right in both. Expression language prints values
 as they are, unescaped; print text that comes from a user with JSTL's
-`<c:out>`.
+`<c:out>`, after you add a JSTL implementation to the project.
 
 ### The controller
 
@@ -257,7 +260,7 @@ The same file deploys to a container. With Tomcat 11, copy it to
 cp target/demo-0.0.1-SNAPSHOT.war "$CATALINA_HOME/webapps/demo.war"
 ```
 
-Spring Boot 4 deploys to any container that implements Servlet 6.1 or
-later, Tomcat 11 among them.
+Spring Boot 4 requires a container that implements Servlet 6.1 or later,
+such as Tomcat 11.
 
 {{ nextSteps("in a stylesheet in static/css, linked after Cirth") }}

@@ -492,7 +492,7 @@ module.exports = (eleventyConfig) => {
 			.join("");
 		const toolbar = `<div class="docs-explorer-toolbar" data-pagefind-ignore>
 <div class="docs-explorer-tools">
-<fieldset class="docs-explorer-switch" data-explorer-view><legend class="sr-only">View</legend>${radio("view", "preview", "Preview", true)}${radio("view", "code", "Code", false)}</fieldset>
+<fieldset class="segmented docs-explorer-view" data-explorer-view><legend class="sr-only">View</legend>${radio("view", "preview", "Preview", true)}${radio("view", "code", "Code", false)}</fieldset>
 <button type="button" class="docs-explorer-copy" data-explorer-copy data-explorer-js>${iconSvg("copy", 16)}<span data-explorer-copy-label aria-hidden="true">Copy</span><span class="sr-only">Copy code</span></button>
 </div>
 <div class="docs-explorer-appearance" data-explorer-js data-explorer-local>
@@ -548,8 +548,8 @@ ${note ? `<p class="docs-demo-caption docs-demo-note">${escapeHtml(note)}</p>\n`
 		return `<!--cirth-demo:${src}${options || encoded ? `:${options}${encoded}` : ""}-->`;
 	});
 
-	// The snippet alone, with no stage or source band: a standalone render of
-	// a recipe (/lab/recipes/) is the snippet and nothing of the docs.
+	// The snippet alone, with no stage or source band, for a standalone
+	// render that shows the snippet and nothing of the docs.
 	eleventyConfig.addShortcode("snippet", readSnippet);
 
 	// A snippet's full source, highlighted, for a page that shows it apart

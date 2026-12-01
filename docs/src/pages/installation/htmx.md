@@ -5,8 +5,9 @@ description: Use Cirth with htmx. Link it once in the page htmx swaps into; ever
 ---
 {% from "guide.njk" import checkIt, nextSteps %}
 
-htmx asks the server for HTML and swaps it into the page. Cirth styles
-elements, not components. Link the stylesheet once in the `<head>` of the
+htmx asks the server for HTML and swaps it into the page. Cirth's rules
+apply to every matching element in the document, including HTML that htmx
+adds later. Link the stylesheet once in the `<head>` of the
 initial full document. Fragments returned later reuse that global CSS and
 need no stylesheet link of their own.
 
@@ -34,17 +35,27 @@ attributes:
 
 ```html
 <article>
-  <header>Subscribed</header>
+  <header>Subscribe</header>
   <label>
     Email
     <input type="email" name="email" aria-invalid="true" aria-describedby="email-error">
+    <small id="email-error">That address bounced.</small>
   </label>
-  <small id="email-error">That address bounced.</small>
 </article>
 ```
 
-An element with `class="htmx-indicator"` and `aria-busy="true"` is Cirth's
-spinner, and htmx shows it only while a request is in flight.
+Cirth colours the `<small>` as an error because it follows the invalid
+field directly.
+
+Cirth draws a spinner on an element while it has `aria-busy="true"`. Set
+the attribute on the element a request updates (a region or the button,
+not a form or a field, where Cirth draws no spinner) when the request
+starts, and
+remove it when the response arrives, for example from htmx's
+`htmx:beforeRequest` and `htmx:afterRequest` events. Do not leave it on an
+element that htmx only hides, such as an `htmx-indicator`: assistive
+technology would read that element as loading all the time
+([Loading](/components/loading)).
 
 ## 3. Check it
 

@@ -53,6 +53,6 @@ scheme, but a `data-theme` subtree stops changing colour.
 
 ## 3. Check it
 
-{{ checkIt(true, "check that minification is off for it") }}
+{{ checkIt(true, "check that minification is off for the Cirth asset") }}
 
 {{ nextSteps("in a second asset!() linked after Cirth") }}

@@ -34,6 +34,7 @@ target to set.
 
 {{ checkIt() }}
 
-Routes and islands render ordinary Preact elements, styled as they are.
+Routes and islands (the components Fresh hydrates in the browser) render
+ordinary Preact elements, styled as they are.
 
 {{ nextSteps("after the @import in assets/styles.css") }}

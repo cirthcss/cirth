@@ -8,14 +8,14 @@ description: Use Cirth in a Laravel application. Import it in resources/css/app.
 
 Laravel builds its front end with Vite, and a new application imports
 Tailwind from `resources/css/app.css`. Cirth takes Tailwind's place in that
-file, and Vite gets one line of configuration.
+file, and Vite needs one setting, `build.cssTarget`.
 
 ## 1. Install
 
 {{ packageManagers("laravel") }}
 
-A new application also installs Tailwind, which styles the same elements
-from the opposite direction. Remove it:
+A new application also installs Tailwind. Cirth replaces it, so remove its
+packages:
 
 ```sh
 npm uninstall tailwindcss @tailwindcss/vite
@@ -23,8 +23,8 @@ npm uninstall tailwindcss @tailwindcss/vite
 
 ## 2. Import it
 
-Replace the contents of `resources/css/app.css`, Tailwind's `@import`,
-`@source` and `@theme`, with:
+Replace the contents of `resources/css/app.css` (Tailwind's `@import`,
+`@source` and `@theme` rules) with:
 
 ```css
 @import "@cirthcss/cirth";
@@ -35,6 +35,7 @@ Rules of your own go after this line.
 ## 3. Configure Vite
 
 Remove the `tailwindcss()` plugin and its import from `vite.config.js`.
+
 {{ whyTarget("Vite") }}
 
 Add `build.cssTarget` beside the Laravel plugin:

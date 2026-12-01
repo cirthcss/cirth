@@ -1424,7 +1424,7 @@ const guides = [
 			status: "verified",
 			date: "2026-10-01",
 			with: "Phoenix 1.8.15 (`mix phx.new --no-tailwind`), esbuild 0.25.4, Elixir 1.20.4 on OTP 28",
-			result: "`mix assets.deploy` kept all 46 `light-dark()` values. esbuild warns about one empty `:is()` in 0.16.0; the rule still works in every browser.",
+			result: "`mix assets.deploy` kept all 46 `light-dark()` values. esbuild warns about one empty `:is()` in Cirth 0.16.0; the rule still works in every supported browser.",
 		},
 	},
 	{

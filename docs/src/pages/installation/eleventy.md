@@ -29,8 +29,8 @@ export default function (eleventyConfig) {
 In a CommonJS project, the same function is `module.exports = function
 (eleventyConfig) { … }`.
 
-If you would rather not install anything, link the
-[CDN link](/installation/#cdn) instead and skip this step.
+If you would rather not install anything, put the
+[CDN link](/installation/#cdn) in the layout instead and skip this step.
 
 ## 3. Link it
 

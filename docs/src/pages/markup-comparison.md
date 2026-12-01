@@ -125,8 +125,9 @@ npm run benchmark
 npm run check:benchmark
 ```
 
-The first command prints the current values. The second fails if fixture
-changes and stored results no longer agree.
+The first command measures the fixtures, prints the values and writes
+`docs/benchmark/results.json`. The second fails when the fixtures and the
+stored results no longer agree.
 
 When changing the comparison, preserve the shared brief and element parity.
 Document any new metric before presenting it as evidence.

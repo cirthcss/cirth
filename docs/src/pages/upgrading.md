@@ -5,13 +5,13 @@ description: Migrate existing Cirth projects across breaking selector, token, la
 
 # Upgrading
 
-Cirth is pre-1.0, so a breaking change ships in a minor release. Every one
-gets an entry here saying what stopped working and what to do about it, and
-one that leaves the documented API behind it also starts a new line of
-documentation: the selector in the header switches between them.
+Cirth is pre-1.0, so a breaking change ships in a minor release. Each
+breaking change has an entry here: what stopped working and what to do. A
+change that makes the documented API obsolete also starts a new line of
+documentation; switch lines with the version selector in the header.
 
 After 1.0 the same boundary becomes a major release, and this page keeps
-working the way it already does.
+the same format.
 
 ## Next release, from v0.17.x
 
@@ -42,10 +42,10 @@ padding tokens. Band padding is clamped at zero rather than becoming negative.
 ### Media in a card's header
 
 A card's direct `header` that holds only a `figure` of an image no longer
-frames it in the band: the image meets the card's top and side edges. A
-bare image alone in the header, such as a logo, an image inside a link, and
-a header with an image and a heading keep the band's padding. To frame a
-figure again, wrap it in a `div`.
+frames it in the band: the image meets the card's top and side edges. The
+band keeps its padding for a bare image alone in the header (such as a
+logo), an image inside a link, and a header with an image and a heading. To
+frame a figure again, wrap it in a `div`.
 
 ### Dialog footers
 
@@ -70,7 +70,7 @@ The element right after a page's introduction, `main > header`, now starts
 48px below it (the section step), the space a block already takes before an
 `h2`. It used to touch the header. A dialog or a popover there keeps its own
 margins, and a script or another element that is never rendered in between
-is stepped over. If you spaced the introduction yourself,
+is skipped. If you spaced the introduction yourself,
 remove that margin, or zero the new relation with
 `main > header + * { margin-block-start: 0; }`.
 
@@ -80,7 +80,7 @@ A new class, `.actions`, lays out buttons and links at their own widths,
 8px apart, wrapping 8px apart. If your markup already uses
 `class="actions"` on an element other than a table cell, that element now
 becomes a wrapping flex row, its children lose their margins and a direct
-link becomes a 44px box: rename the class. In a dialog footer
+link becomes at least 44px tall: rename the class. In a dialog footer
 an `.actions` element counts as an action, so such a footer lays its actions
 out at the end of the band. [Actions](/layout/actions).
 
@@ -88,7 +88,7 @@ out at the end of the band. [Actions](/layout/actions).
 
 A new class, `.notice`, with `.success`, `.warning` and `.error`, draws a
 message about the page: a 1px edge on all four sides and a light fill in
-the family's colours. An inline `svg` as its first child is an optional
+the family's colours, or neutral without a family. An inline `svg` as its first child is an optional
 icon in the family's colour, beside the title. It adds no role and no announcement, and in forced
 colours and in print every notice is the same 1px box, so the title has to
 name the outcome. If your markup already uses `class="notice"`, that
@@ -98,12 +98,20 @@ rename the class. [Messages](/components/notice).
 ### Segmented groups
 
 A `fieldset.segmented` no longer wraps. It is one row while it is at least
-6.5rem wide per option (7.5rem from four options), and one column of equal
-segments below that; the
-fieldset is now as wide as its container. In a flex row or a table cell it
-keeps a row as wide as its threshold, which can widen a table that has no
-scroll wrapper. To get the wrapping row back:
-`fieldset.segmented { display: flex; flex-wrap: wrap; width: fit-content; container-type: normal; contain-intrinsic-inline-size: none; }`.
+6rem wide per shown option (6.5rem from four options), and one column below
+that width (the group's threshold); the fieldset is now as wide as its
+container. In a flex row or a table cell it takes its threshold as its
+width when there is room, which can widen a table that has no scroll
+wrapper. In `.actions` (not a table cell) and `.toolbar` its options fill
+that width; where the line is narrower than the group and the next item,
+the group takes a line of its own, and four or more options become a column
+there. A word longer than about eight letters can break inside its option
+at or near the threshold; use
+a column of radios or a `select` for long labels. To keep a group a row as
+wide as its options, set `container-type: normal` on it; it then keeps its
+words whole but never becomes a column, and in a narrower container the
+row overflows
+([Segmented choice](/forms/checkbox-radio-switch#segmented-choice)).
 
 ### Code in a scrolling table
 
@@ -124,9 +132,9 @@ table inside `.overflow-auto` a badge keeps one line and the table scrolls.
 
 ### Breadcrumbs
 
-`nav.breadcrumb` draws a breadcrumb whatever its accessible name, so the
-name can be in the page's language. `aria-label="breadcrumb"` still works,
-in every build. Both now draw ancestors in the accent's text colour, the
+In the class-enabled builds, `nav.breadcrumb` draws a breadcrumb whatever
+its accessible name, so the name can be in the page's language.
+`aria-label="breadcrumb"` still works, in every build. Both now draw ancestors in the accent's text colour, the
 current item in the full ink at a medium weight, and quieter separators
 that are not read aloud; a one-line trail is 16px shorter. To get the
 previous height back, set
@@ -144,7 +152,8 @@ else, rename it. [Table](/content/table#a-data-table-in-a-card).
 ### Table headings
 
 Every table's column and footer headings now use the semibold weight, the
-column headings close on the container edge instead of the row rule, and
+line under the column headings takes the card's edge colour
+(`--cirth-card-border-color`) instead of the row rule's, and
 a row heading (`th` in `tbody`) is set in the strong ink at the medium
 weight. To keep the previous look:
 `:is(thead, tfoot) :is(th, td) { font-weight: var(--cirth-font-weight); }`,
@@ -200,8 +209,8 @@ padding in a particular table, in your own CSS:
 ### Card footers of commands
 
 A card's footer (an `article`'s, or `.card`'s in the class-enabled builds)
-whose children are only commands (buttons, links, and forms holding only
-buttons) now lays them out as a line of actions without a class: from the
+whose children are only commands (buttons, links, submit, reset and button
+inputs, and forms holding only those) now lays them out as a line of actions without a class: from the
 inline start, 8px apart, wrapping 8px apart, a link as tall as a control.
 Hidden inputs and other unrendered elements do not count. A footer with
 text, metadata, a field or another layout keeps the block flow, and a
@@ -210,7 +219,7 @@ longer needed. To keep the block flow in a footer of commands:
 
 ```css
 article > footer { display: block; }
-article > footer > a { display: inline; min-block-size: 0; }
+article > footer > :is(a, form) { display: inline; min-block-size: 0; }
 ```
 
 [Card](/components/card#footer-commands).
@@ -226,12 +235,14 @@ card, wrap the table in a `div`; or restore the padding and band margins
 together:
 
 ```css
-article:has(> table) {
+article:has(> table, > .overflow-auto > table) {
   padding: var(--cirth-block-spacing-vertical) var(--cirth-block-spacing-horizontal);
 }
 ```
 
-(and the header's and footer's negative margins with it). The header and the
+This rule alone leaves the header and the footer inside the padding, away
+from the card's edges. To keep the bands as well, wrap the table in a `div`
+instead. The header and the
 footer of such a card start their text where the cells do: 16px from the
 card's edge instead of 24px, 12px beside a `.compact` table. To keep the
 previous inset:
@@ -241,8 +252,9 @@ card. [Card](/components/card#a-table-as-the-body).
 
 ### Table variants and the toolbar
 
-New classes, available only in the class-enabled builds: `.toolbar` (two
-groups at the start and the end of a line, and nothing inside them),
+New classes, available only in the class-enabled builds: `.toolbar` (a line
+with a start group and an end group; Cirth does not style the groups'
+content),
 `table.compact` (denser cells in that table only), `.sort` on a link or
 button in a column heading (marks drawn from `aria-sort`) and `.selection`
 on the cell holding a row's checkbox (a tint on rows whose checkbox is
@@ -261,12 +273,12 @@ CSS and script.
 
 ### Status colours
 
-The default error input is a red in both schemes (`$error-600` in light,
-`oklch(80% 0.12 26deg)` in dark, from a maroon and a pale pink) and the
-light warning input an amber (`oklch(55% 0.12 70deg)`, from a brown):
-invalid-field edges, the danger fill, meter readings and badge edges
-follow. The default theme's status text paints as before: its formulas
-changed so that it lands where it stood. That means a theme that sets
+The default error input is a red in both schemes
+(`oklch(48.3% 0.167 26deg)` in light and `oklch(80% 0.12 26deg)` in dark;
+it was a maroon and a pale pink) and the light warning input an amber
+(`oklch(55% 0.12 70deg)`; it was a brown): invalid-field edges, the danger
+fill, meter readings and badge edges follow. The default theme's status
+text keeps its previous colour, because its formulas changed to compensate. That means a theme that sets
 `--cirth-error` or `--cirth-warning` itself, and Material (which sets its
 own error), gets slightly darker error and warning text in light and a
 lighter error text in dark from the same input; each still reads 4.5:1.
@@ -279,10 +291,10 @@ To keep the previous text:
 ghost control or an open accordion summary is hovered, pressed, focused or
 current, now has a contrast
 floor like the resting text: its luminance is at most 0.068 in light and at
-least 0.40 in dark. Its label reads 4.5:1 on every surface, notices and
-dialogs included; before, the default dark outline fell to 3.97:1 over a
-success notice and the light pressed state to 3.89:1 over a framed table's
-column heads. The default theme's active text is a little darker in light
+least 0.40 in dark. The label of a link or of an outline or ghost control
+now reads at least 4.5:1 on every surface, notices and dialogs included;
+before, the default dark outline fell to 3.97:1 over a success notice and
+the light pressed state to 4.33:1 on the page. The default theme's active text is a little darker in light
 and lighter in dark, as are Plain's and Metro's in light; nothing else
 changes. If you set `--cirth-primary-active` yourself, your value still
 wins. [Colors](/colors).
@@ -295,6 +307,70 @@ keep it as the only card. If your markup already uses `class="card"` (a
 common name in other frameworks), it now draws Cirth's card: rename it, or
 reset padding, border, radius, background and shadow.
 [Card](/components/card#choosing-the-element).
+
+### Hidden elements
+
+An element with the `hidden` attribute is now never displayed by a Cirth
+rule, in every build. Before, an element with `.actions`, `.badge`,
+`.group` or `fieldset.segmented`, a `role="search"` element, a checkbox, a
+radio, a switch, a link with `role="button"`, an open popover and, in the
+classless builds, a `role="group"` element stayed visible with `hidden`, and
+its controls could take focus. If your page relied on that, remove
+`hidden` from the element. `hidden="until-found"` is left to the browser in
+any letter case; `hidden="UNTIL-FOUND"` used to be hidden for good.
+
+`aria-hidden="false"` no longer shows an element that has `hidden`: Cirth
+used to display it and clip it out of sight. For text that only assistive
+technology reads, remove `hidden` and use `.sr-only`, or with a classless
+build a rule of your own ([Screen-reader only](/utilities/sr-only)).
+[Breaks and hidden content](/content/misc#hidden-content).
+
+### A card that is a link
+
+`<a class="card" href="…">` is now drawn as a block card: on its own line,
+in the card's text colour, with no underline and no visited colour. Hover
+gives it a control's edge colour, a press adds a tonal step to its surface
+and, unless reduced motion is requested, moves it down 1px; focus draws the
+ring of every control. In forced colours its edge takes the system's link
+colour, under the pointer as well.
+Before, it stayed inline outside a grid and its text was underlined on
+hover. To keep an inline card link, set `display: inline` on it in your own
+CSS. [Card](/components/card#a-card-that-is-one-link).
+
+### Links with `.button`
+
+In the class-enabled builds, a link with `class="button"` and an `href` now
+takes Cirth's button appearance, with the colour and quiet modifiers. If
+your markup already uses `class="button"` on links for another style,
+rename the class. For a navigation link that has `role="button"` only to
+look like a button, replace the role with `class="button"`; keep
+`role="button"` only on a widget that behaves as a button.
+[Button](/content/button#a-link-drawn-as-a-button).
+
+### Segmented choice
+
+`fieldset.segmented` is now drawn as one recessed track, below its legend,
+with the chosen option raised on it and its radios transparent over their
+options; it used to draw joined segments, an accent fill and visible
+radios. The markup, the keyboard and the submitted values are unchanged,
+and each option keeps its 44px minimum height; the row or column layout is
+under [Segmented groups](#segmented-groups). A new choice is shown at once;
+the previous one loses its edge at once and its surface fades with
+`--cirth-transition`, unless reduced motion is requested. There is no class
+for the previous look: if you need it, write it in your own CSS.
+[Checkbox, radio and switch](/forms/checkbox-radio-switch#segmented-choice).
+
+### Switch
+
+A switch's thumb now moves with `translate` and the theme's transition,
+`--cirth-transition` (200ms by default; it was 100ms), unless reduced
+motion is requested; under `reduce` it is at its end at once. In Chromium
+the thumb of a switch that is off now sits at the start of the track, as in
+Firefox and Safari; it used to sit about 10px in from it.
+In forced colours the switch draws its states in system colours. If your
+CSS moved the thumb with `margin-inline-start` on
+`[role="switch"]::before`, move it with `translate` instead.
+[Checkbox, radio and switch](/forms/checkbox-radio-switch#states).
 
 ## To v0.17.0, from v0.16.x
 
@@ -734,7 +810,7 @@ To vary a token by scheme, write the pair rather than two rules:
 The pair is resolved wherever the token is used, against the color scheme in
 effect at that point, so one line covers the page and any subtree that
 forces a scheme. See
-[Customization](/themes#light-and-dark).
+[Colour schemes and themes](/themes#light-and-dark).
 
 ### The presets are renamed and redesigned
 
@@ -806,8 +882,8 @@ Neither of these is breaking, but both change what you have to write:
 
 * **The accent is an input.** Setting `--cirth-primary` now retunes the
   background, hover, focus and underline tint with it. If you were setting
-  all of them to keep them in step, you can delete every line but the first
-   Unless you meant them to diverge, in which case they still do.
+  all of them to keep them in step, you can delete every line but the first,
+  unless you meant them to diverge, in which case they still do.
 * **Status colors exist.** `--cirth-error`, `--cirth-success` and
   `--cirth-warning` drive the validation borders, the meter readings, the
   `<ins>`/`<del>` inks and status surfaces. Retuning a status treatment used
@@ -893,8 +969,8 @@ engine ships yet.
 ### A `:root` override of a color token now applies
 
 This one breaks by starting to work. Overriding a color from `:root` used
-to do nothing: the scheme roots outweighed it, whatever the loading order
-, so an override written, found ineffective and left in the codebase now
+to do nothing: the scheme roots outweighed it, whatever the loading order.
+An override written, found ineffective and left in the codebase therefore
 takes effect on upgrade.
 
 ```css
@@ -903,11 +979,11 @@ takes effect on upgrade.
 }
 ```
 
-Worth grepping your stylesheets for `--cirth-` before upgrading. Two
+Search your stylesheets for `--cirth-` before upgrading. Two
 things to know: a bare `:root` override now applies to **both** color
 schemes, and anything written against the old workaround
 (`:root:not([data-theme="dark"])`, `[data-theme="dark"]`) is more specific
-and keeps winning. [Customization](/themes#light-and-dark)
+and keeps winning. [Colour schemes and themes](/themes#light-and-dark)
 covers overriding one scheme at a time.
 
 ### The browser floor moved

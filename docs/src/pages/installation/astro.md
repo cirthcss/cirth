@@ -39,8 +39,9 @@ const { title } = Astro.props;
 </html>
 ```
 
-A `<style>` block in a component is scoped by Astro and comes after Cirth, so
-it wins without any specificity of its own.
+Astro scopes a component's `<style>` block to it. Its rules are not in a
+cascade layer, so they win over Cirth's layered rules whatever their
+specificity.
 
 ## 3. Check it
 

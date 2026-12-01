@@ -32,6 +32,7 @@ html {
   --docs-index-title-size: 0.9375rem;
   --docs-rail-width: 15rem;
   --docs-toc-width: 13rem;
+  --docs-layout-gap: clamp(1.5rem, 2.5vw, 3rem);
   /* The sticky header's height. Rails stick a step under it and are at
      most a window tall below it; the home page's held scenes stick to it. */
   --docs-header-height: 4.5rem;
@@ -485,13 +486,19 @@ html {
 }
 
 .docs-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   /* 40px square, clear of WCAG 2.5.8's 24px; the nav band sets the height. */
   width: 2.5rem;
   padding: 0;
   line-height: 1;
+}
+
+/* The sun and the moon share one cell, so the button never changes size:
+   the scheme's icon is shown, the other faded out, a little turned and
+   smaller. */
+.docs-theme-toggle > svg {
+  grid-area: 1 / 1;
 }
 
 /* Pinned under the sticky header; .sr-only-focusable does the rest. */
@@ -659,11 +666,42 @@ html {
 /* Show the icon for the active scheme. */
 .docs-theme-icon-moon,
 [data-theme="dark"] .docs-theme-icon-sun {
-  display: none;
+  opacity: 0;
+  rotate: -45deg;
+  scale: 0.8;
 }
 
 [data-theme="dark"] .docs-theme-icon-moon {
-  display: inline;
+  opacity: 1;
+  rotate: none;
+  scale: none;
+}
+
+/* The change is a turn into place for the icon that arrives, with the
+   theme's transition; the icon that leaves goes in half that time, so the
+   two are never seen half drawn together. Only when motion is not reduced:
+   otherwise the icon is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .docs-theme-toggle > svg {
+    transition:
+      opacity var(--cirth-transition),
+      rotate var(--cirth-transition),
+      scale var(--cirth-transition);
+  }
+
+  .docs-theme-icon-moon,
+  [data-theme="dark"] .docs-theme-icon-sun {
+    transition-duration: var(--cirth-duration-fast);
+  }
+}
+
+/* While the site changes scheme, nothing else fades: the page, its
+   controls and its links take their new colours in the same frame as the
+   canvas (site-header.njk sets this for one style update). */
+:root[data-docs-scheme-changing] *:not(.docs-theme-toggle > svg),
+:root[data-docs-scheme-changing] *::before,
+:root[data-docs-scheme-changing] *::after {
+  transition: none;
 }
 
 /* Below 64rem the header is one row (brand, search, menu toggle) and the
@@ -748,7 +786,7 @@ html {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: clamp(1.5rem, 2.5vw, 3rem);
+  gap: var(--docs-layout-gap);
 }
 
 /* The container width is an inherited token: set once on body so the
@@ -792,6 +830,33 @@ html {
 @media (width >= 80rem) {
   .docs-layout {
     grid-template-columns: var(--docs-rail-width) minmax(0, 1fr) var(--docs-toc-width);
+  }
+
+  /* The documentation overview (docs/index.md, `wide`) has no outline and
+     takes the outline's track too. Its title and sentence keep the reading
+     measure and start where every other page's text starts, its column's
+     share of the space before the measure; only what follows them, the
+     destinations, runs on to the end of the outline's track. */
+  .docs-layout-wide > .docs-content {
+    --docs-wide-start: max(
+      0px,
+      (100% - var(--docs-toc-width) - var(--docs-layout-gap) - var(--docs-reading-max)) / 2
+    );
+
+    grid-column: 2 / -1;
+    max-width: none;
+  }
+
+  .docs-layout-wide > .docs-content > * {
+    max-width: min(
+      var(--docs-reading-max),
+      100% - var(--docs-toc-width) - var(--docs-layout-gap)
+    );
+    margin-inline-start: var(--docs-wide-start);
+  }
+
+  .docs-layout-wide > .docs-content > .docs-destinations {
+    max-width: none;
   }
 }
 
@@ -1466,8 +1531,13 @@ pre > button.copy.copied::before {
   margin-block-start: var(--cirth-space-1);
 }
 
-.docs-token-now {
+/* Shown by tokens.js once it has a value to show. This sheet is outside
+   Cirth's layer, so its display would win over the hidden attribute. */
+.docs-token-now:not([hidden]) {
   display: block;
+}
+
+.docs-token-now {
   margin-block-start: var(--cirth-space-1);
   color: var(--cirth-muted-color);
   font-size: var(--cirth-meta-font-size);
@@ -1735,43 +1805,45 @@ button.copy.docs-token-copy.copied::before {
 }
 
 
-/* Documentation overview (/docs/): six destinations, one link each. The
-   page keeps the grid and the reading measure of every other page, the
-   outline's track included, so its column does not move or widen on the
-   way to the reference. The whole card is the target and holds nothing
-   else to operate. The cards fill the column, as many to a line as fit. */
+/* Documentation overview (/docs/): six destinations, one link each, in
+   Cirth's .grid (at most three columns, none under 16rem) of card links
+   (a.card). The library draws each card, its hover, press and focus; the
+   site lays them out: every row as tall as the tallest card, so all six
+   are one height, and the "Learn more" line at the bottom of each. Nothing
+   is cut or fixed: a longer text makes every row taller. */
 .docs-destinations {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--cirth-space-3);
   margin-block: var(--cirth-space-6) var(--cirth-space-4);
   padding: 0;
   list-style: none;
+}
+
+/* Equal heights only where cards stand side by side: in one column they
+   would align nothing and only lengthen the page. Two 16rem columns and
+   the grid's gap need 33rem. */
+.docs-layout-wide > .docs-content {
+  container-type: inline-size;
+}
+
+@container (width >= 33rem) {
+  .docs-destinations {
+    grid-auto-rows: 1fr;
+  }
 }
 
 /* Cirth sets the marker on the item, not the list. A fragment that targets
    a card stops short of it, so the page's title and sentence stay in view
    where the window is tall enough; on a low window the card comes first. */
 .docs-destinations > li {
+  display: grid;
   margin: 0;
   list-style: none;
   scroll-margin-block-start: min(14rem, 25dvh);
 }
 
-.docs-destinations a {
-  display: grid;
-  align-content: start;
+.docs-destinations > li > a {
+  display: flex;
+  flex-direction: column;
   gap: var(--cirth-space-1);
-  block-size: 100%;
-  padding: var(--cirth-space-4) var(--cirth-space-5);
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-  border-radius: var(--cirth-card-border-radius);
-  background: var(--cirth-surface-raised);
-  color: var(--cirth-secondary-text);
-  text-decoration: none;
-  transition:
-    border-color var(--cirth-transition),
-    background-color var(--cirth-transition);
 }
 
 .docs-destinations strong {
@@ -1780,13 +1852,17 @@ button.copy.docs-token-copy.copied::before {
   font-size: var(--cirth-font-size-lg);
 }
 
-.docs-destinations a:hover {
-  border-color: var(--cirth-form-element-border-color);
-  background: var(--cirth-surface-recessed);
+.docs-destinations > li > a > span:not(.docs-destination-more) {
+  color: var(--cirth-secondary-text);
 }
 
-.docs-destinations a:hover strong {
-  text-decoration: underline;
+/* The call to follow is part of the one link, in the link's accent, at the
+   bottom however short the description. */
+.docs-destination-more {
+  margin-block-start: auto;
+  padding-block-start: var(--cirth-space-3);
+  color: var(--cirth-primary-text);
+  font-weight: var(--cirth-font-weight-medium);
 }
 
 /* /docs/#reference, the address of the reference links this page once
@@ -1896,69 +1972,22 @@ button.copy.docs-token-copy.copied::before {
   align-items: stretch;
 }
 
-.docs-explorer-switch {
-  display: inline-flex;
-  flex-wrap: wrap;
-  inline-size: auto;
-  min-inline-size: 0;
+/* Preview and Code: Cirth's segmented choice (fieldset.segmented), which
+   draws the track, the chosen surface, the focus ring and their forced
+   colours. The shell sets only its size among compact tools: a 38px track
+   whose chosen surface is 32px tall within its edge, the size of the
+   original control, and the small text, clear of WCAG 2.5.8's 24px.
+   `container-type: normal` is the documented way to keep a group a row as
+   wide as its options (Checkbox, radio and switch). */
+.docs-explorer-view {
+  container-type: normal;
   margin: 0;
-  padding: 2px;
-  border: var(--cirth-border-width) solid var(--cirth-muted-border-color);
-  border-radius: var(--cirth-border-radius);
-  background: var(--cirth-surface-recessed);
 }
 
-.docs-explorer-switch > label {
-  display: inline-flex;
-  position: relative;
-  flex: none;
-  align-items: center;
-  min-block-size: 2rem;
-  margin: 0;
+.docs-explorer-view > label {
+  min-block-size: 2.375rem;
   padding: 0 var(--cirth-space-3);
-  border-radius: calc(var(--cirth-border-radius) - 2px);
-  color: var(--cirth-muted-color);
-  font-weight: var(--cirth-font-weight-medium);
   font-size: var(--cirth-font-size-sm);
-  text-indent: 0;
-  cursor: pointer;
-}
-
-/* The radio stays in the accessibility tree and takes the keyboard; the
-   label is what is seen. */
-.docs-explorer-switch > label > input {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-/* The chosen segment: the raised fill and the control edge, which reads
-   3:1 or more against the recessed track in both schemes (WCAG 1.4.11),
-   and the strong ink. */
-.docs-explorer-switch > label:has(> input:checked) {
-  background: var(--cirth-surface-raised);
-  box-shadow: 0 0 0 var(--cirth-border-width) var(--cirth-form-element-border-color);
-  color: var(--cirth-ink-strong);
-}
-
-/* :focus, not :focus-visible: WebKit does not match the latter on a radio
-   reached with the arrow keys, and the ring would vanish there. */
-.docs-explorer-switch > label:has(> input:focus) {
-  outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
-  outline-offset: 1px;
-}
-
-/* In forced colours the chosen segment is the system's selection. */
-@media (forced-colors: active) {
-  .docs-explorer-switch > label:has(> input:checked) {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-  }
 }
 
 /* The preview's own scheme and preset: a switch between a sun and a moon,
@@ -1995,7 +2024,8 @@ button.copy.docs-token-copy.copied::before {
 /* The sun and the moon mark the switch's two ends and grow with the text.
    The side shown is drawn filled and in the strong ink, the other in
    outline: a difference of shape as well as of tone, beside the knob's
-   own side. */
+   own side. Both drawings of each icon stay in place, one over the other,
+   and the change is a fade between them, so nothing moves in the line. */
 .docs-explorer-scheme > svg {
   flex: none;
   inline-size: 1.25em;
@@ -2005,17 +2035,30 @@ button.copy.docs-token-copy.copied::before {
 .docs-explorer-scheme > svg > .docs-icon-filled,
 .docs-explorer-scheme:has(input:not(:checked)) > .docs-explorer-light > .docs-icon-outline,
 .docs-explorer-scheme:has(input:checked) > .docs-explorer-dark > .docs-icon-outline {
-  display: none;
+  opacity: 0;
 }
 
 .docs-explorer-scheme:has(input:not(:checked)) > .docs-explorer-light > .docs-icon-filled,
 .docs-explorer-scheme:has(input:checked) > .docs-explorer-dark > .docs-icon-filled {
-  display: inline;
+  opacity: 1;
 }
 
 .docs-explorer-scheme:has(input:not(:checked)) > .docs-explorer-light,
 .docs-explorer-scheme:has(input:checked) > .docs-explorer-dark {
   color: var(--cirth-ink-strong);
+}
+
+/* The fade and the change of ink take the theme's transition, only when
+   motion is not reduced: this sheet is outside Cirth's layer, where the
+   reduced-motion reset would not reach a duration of its own. */
+@media (prefers-reduced-motion: no-preference) {
+  .docs-explorer-scheme > svg {
+    transition: color var(--cirth-transition);
+  }
+
+  .docs-explorer-scheme > svg > path {
+    transition: opacity var(--cirth-transition);
+  }
 }
 
 /* The switch's name (aria-labelledby): unseen at rest (clipped, never
@@ -2129,6 +2172,16 @@ button.copy.docs-token-copy.copied::before {
 
 [data-explorer]:not([data-explorer-ready]) [data-explorer-local] {
   visibility: hidden;
+}
+
+/* Nor does a first state animate: until then the controls take no
+   transition, so a switch set to a dark site's scheme is already there
+   when it appears (explorer.js reads the state back before it says
+   ready). */
+[data-explorer]:not([data-explorer-ready]) [data-explorer-local] *,
+[data-explorer]:not([data-explorer-ready]) [data-explorer-local] *::before,
+[data-explorer]:not([data-explorer-ready]) [data-explorer-local] *::after {
+  transition: none;
 }
 
 /* What a page needs to look like the preview, when the reader chose a
@@ -3176,171 +3229,6 @@ fieldset.docs-choice {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 1.5rem 0;
-}
-
-/* Recipe page. The width control sizes the stage around the live example,
-   never the example: the stage is what a narrow column or a phone would
-   give the recipe. Radios and :has(), so no script is involved. */
-/* The width control belongs to the stage it sizes, so it sits just above
-   it; the introduction keeps Cirth's distance above the control. */
-.docs-recipe-width {
-  margin-block-end: 0;
-}
-
-.docs-recipe-width > legend {
-  margin-block-end: var(--cirth-space-2);
-  color: var(--cirth-muted-color);
-  font-weight: var(--cirth-font-weight-medium);
-  font-size: var(--cirth-font-size-sm);
-}
-
-.docs-recipe-stage {
-  max-inline-size: 100%;
-}
-
-.docs-recipe-page:has(input[name="recipe-width"][value="narrow"]:checked) .docs-recipe-stage {
-  max-inline-size: 360px;
-}
-
-.docs-recipe-page:has(input[name="recipe-width"][value="medium"]:checked) .docs-recipe-stage {
-  max-inline-size: 768px;
-}
-
-.docs-recipe-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cirth-space-1) var(--cirth-space-3);
-  font-size: var(--cirth-font-size-sm);
-}
-
-.docs-recipe-meta > span {
-  color: var(--cirth-muted-color);
-}
-
-.docs-recipe-related {
-  margin-block-start: var(--cirth-space-10);
-}
-
-/* Recipes index. The context filter is radios and :has(): one pair of
-   rules per context in docs/src/_data/recipes.js (the card outside it, and
-   a section left with no card in it). tests/docs-recipes.spec.js checks
-   every context, so a new one without its rules fails there. */
-.docs-recipes-page:has(input[name="recipe-context"][value="marketing"]:checked) .docs-recipe-card:not([data-contexts~="marketing"]),
-.docs-recipes-page:has(input[name="recipe-context"][value="marketing"]:checked) .docs-recipe-section:not(:has([data-contexts~="marketing"])) {
-  display: none;
-}
-
-.docs-recipes-page:has(input[name="recipe-context"][value="application"]:checked) .docs-recipe-card:not([data-contexts~="application"]),
-.docs-recipes-page:has(input[name="recipe-context"][value="application"]:checked) .docs-recipe-section:not(:has([data-contexts~="application"])) {
-  display: none;
-}
-
-.docs-recipes-page:has(input[name="recipe-context"][value="ecommerce"]:checked) .docs-recipe-card:not([data-contexts~="ecommerce"]),
-.docs-recipes-page:has(input[name="recipe-context"][value="ecommerce"]:checked) .docs-recipe-section:not(:has([data-contexts~="ecommerce"])) {
-  display: none;
-}
-
-.docs-recipes-page:has(input[name="recipe-context"][value="blog"]:checked) .docs-recipe-card:not([data-contexts~="blog"]),
-.docs-recipes-page:has(input[name="recipe-context"][value="blog"]:checked) .docs-recipe-section:not(:has([data-contexts~="blog"])) {
-  display: none;
-}
-
-/* The catalog's filter: native radios laid in a line that wraps, the
-   legend above them. Layout only; each option is the library's radio. */
-.docs-recipes-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--cirth-space-2) var(--cirth-space-5);
-  margin-block-end: var(--cirth-space-4);
-}
-
-.docs-recipes-filter > label {
-  margin: 0;
-}
-
-.docs-recipe-section {
-  margin-block-start: var(--cirth-space-12);
-}
-
-/* Every section lays its cards out in the columns of a full one, so a
-   section with one or two recipes does not stretch them across the page.
-   The track copies src/layout/_grid.scss with auto-fill instead of
-   auto-fit; keep the two in step. */
-.docs-recipe-section > .grid {
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(
-      max(
-        min(100%, var(--cirth-grid-min-column)),
-        calc(
-          (100% - (var(--cirth-grid-max-columns) - 1) * var(--cirth-grid-column-gap)) /
-            var(--cirth-grid-max-columns)
-        )
-      ),
-      1fr
-    )
-  );
-}
-
-.docs-recipe-section > header {
-  margin-block-end: var(--cirth-space-6);
-}
-
-.docs-recipe-section > header > h2 {
-  margin-block-end: var(--cirth-space-1);
-}
-
-.docs-recipe-section > header > p {
-  margin: 0;
-  color: var(--cirth-muted-color);
-}
-
-/* A catalog card's preview is a picture of the recipe (scripts/capture-
-   recipes.js), in the card's own media anatomy: a figure alone in the
-   header meets the card's edges. The picture of the site's scheme is
-   shown; the other is not drawn, and a lazy image that is not drawn is not
-   fetched. */
-.docs-recipe-card img[data-scheme="dark"] {
-  display: none;
-}
-
-:root[data-theme="dark"] .docs-recipe-card img[data-scheme="dark"] {
-  display: block;
-}
-
-:root[data-theme="dark"] .docs-recipe-card img[data-scheme="light"] {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .docs-recipe-card img[data-scheme="dark"] {
-    display: block;
-  }
-
-  :root:not([data-theme]) .docs-recipe-card img[data-scheme="light"] {
-    display: none;
-  }
-}
-
-/* What the previews are and which builds the recipes cover, after the
-   catalog and after the filter, quietly. */
-.docs-recipes-about {
-  margin-block: 0 var(--cirth-space-4);
-  color: var(--cirth-muted-color);
-  font-size: var(--cirth-font-size-sm);
-}
-
-.docs-showcase-next {
-  margin-block-start: var(--cirth-space-12);
-  padding-block-start: var(--cirth-space-8);
-  border-block-start: var(--cirth-border-width) solid
-    var(--cirth-muted-border-color);
-  text-align: center;
-}
-
-.docs-showcase-next .docs-hero-actions {
-  justify-content: center;
 }
 
 /* A page kept only to forward an old address. */

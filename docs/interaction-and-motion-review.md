@@ -1,5 +1,62 @@
 # Audit di interazione, card e motion
 
+La verifica indipendente del 18 novembre è nel
+[nuovo audit successivo](interaction-and-motion-follow-up-audit.md).
+Conserva qui sotto il registro e le conclusioni delle revisioni precedenti.
+
+## Stato dell'implementazione (16 e 17 novembre 2026)
+
+L'audit sotto è del 15 novembre e resta com'era scritto. Il 15 e 16
+novembre l'implementazione ha realizzato le quattro spec, ora in stato di
+branch implementation non committata sopra `eb8ce232c`:
+[native hidden state](../specs/native-hidden-state.md),
+[interactive card links](../specs/interactive-card-links.md),
+[button-like links](../specs/button-like-links.md),
+[choice presentation and motion](../specs/choice-presentation-and-motion.md).
+I registri delle prove nelle spec distinguono le misure nuove da quelle di
+questo audit.
+
+| ID | Esito |
+| --- | --- |
+| I1 | Regola unica `[hidden]:not([hidden="until-found" i], embed)` a (0,2,0) alla fine delle utility; invariante in `check:dist` su tutti i build, espansi e minificati. La matrice nuova ha trovato più perdite dell'audit: checkbox, link con `role="button"`, label dopo una checkbox, opzione del segmented, popover aperto, `.actions` dentro `.no-cirth`. Eccezione `[aria-hidden="false"][hidden]` rimossa, con migrazione anche per i build classless. |
+| I2 | Switch in colori di sistema senza `forced-color-adjust: none`; quattro stati e focus distinti in Chromium e Firefox emulati. Windows reale non verificato. |
+| I3 | Pomello con `translate` come stato e transizione solo con `no-preference`: nessun fotogramma intermedio con reduce, `::before` compreso. Trovato un difetto ulteriore: in Chromium il pomello spento era centrato (13px invece di 3px) per il `place-items` della regola delle marche. Limite registrato: `:dir()` segue l'attributo `dir`, non `direction` impostata solo da CSS. |
+| I4 | `a.card[href]` a blocco, ink della card, nessuna decorazione o visited, hover sul bordo, pressione tonale immediata e 1px con `no-preference`; in forced colors `LinkText` a riposo e sotto il puntatore, e nessuna ombra alla pressione perché il motore elimina il gradiente; esclusa da tutte le regole dei link di contesto. |
+| I5 | `.button` sui link con il peso del ruolo in ogni regola; nessun peso cambiato nei quattro build; 12 migrazioni fuori da Examples, 11 in Examples invariate. |
+| I6 | Pista dipinta dalle label, selezione rialzata con la geometria del controllo Preview/Code originale delle docs (bordo a un pixel dalla pista, raggio della pista meno un pixel, etichette medium; la prima versione, rientrata di 4px con raggio di 1px, leggeva come un riquadro), radio a copertura, legend fuori dalla pista. Soglie di 6rem per opzione resa fino a tre e 6,5rem da quattro, che contano solo le opzioni rese, anche quando `hidden` cambia dopo il primo render; le prime, 4,5/5,5rem, lasciavano sbordare Monthly/Yearly/Lifetime, le seconde, 5,5/6rem, reggevano con il font di macOS ma non con DejaVu Sans, il system-ui di Ubuntu (due righe Invalid nella spec). In un gruppo che può diventare colonna una parola che non entra si spezza dentro l'opzione invece di far coprire alla pista il controllo accanto; con `container-type: normal` le parole restano intere. In `.actions` (non nelle celle di tabella) e `.toolbar` le opzioni riempiono il gruppo; la sovrapposizione di un bordo segue le opzioni rese. Docs Preview/Code e larghezza delle ricette sulla primitiva, con sole misure del sito. |
+| I7 | Uscita asimmetrica del segmented, icone sole/luna con dissolvenza solo in `no-preference`, cambio di schema senza palette che resta indietro, nessuna animazione al primo render (corretto anche il marcatore dell'indice). Pillola condivisa: prototipo non valido al floor, resta la transizione per opzione. |
+| D1 | Overview larga solo su `/docs/`: titolo e frase alla misura e al bordo di `/reference/`, sei `a.card` in `.grid` a tre colonne, altezze uguali da due colonne, CTA in fondo. |
+| D2 | Lette per intero le 53 guide, Upgrading, Contributions, Markup comparison e 404 dal revisore editoriale; correzioni applicate e verificate (registro in [documentation-review](documentation-review.md)). |
+| T1 | `check:size` è un report: byte minificati, gzip -9, Brotli q11; esce con 1 solo se non può misurare. Self-test in `check:tooling`. |
+
+Revisori invocati: `cirth-css-reviewer` (P0, L1, L2, L3, L4, L5),
+`cirth-a11y-reviewer` (P0, L1, L2), `cirth-ux-reviewer` (P0, L1, L2, L3, L4, L5),
+`cirth-editorial-reviewer` (G1, G2, U1, E1, L3, L4, L5). Il primo tentativo di P0
+per CSS e UX e di L1 per tutti e tre si è interrotto per limite di sessione
+senza consegnare nulla ed è stato rilanciato da capo; L4 si è interrotto
+per lo stesso motivo e L5 per uno stallo di rete; entrambi sono stati
+ripresi dal punto in cui erano. Prove manuali non
+eseguite: lettori di schermo, Windows con tema a contrasto e Segoe UI,
+zoom reale al 400%, touch, find-in-page su until-found, motori del floor,
+reduced motion dalle impostazioni di sistema, anteprima di stampa reale, la
+suite in CI su Ubuntu.
+
+Rilievi UX L2 riaperti:
+
+- Spazio vuoto di un segmented in una riga flex (n. 2): in L2 non adottato,
+  riaperto in L3 con le misure (138px vuoti prima di Export a 1440px) e
+  risolto per `.actions` e `.toolbar`, dove le opzioni riempiono il gruppo;
+  nelle altre righe flex le opzioni mantengono la loro larghezza. Resta non
+  adottato un gruppo largo quanto le sue opzioni in `.actions`, perché non
+  diventerebbe mai colonna; l'override `container-type: normal` lo offre a
+  chi lo vuole.
+- Pressione della card con `background-image` (n. 4): resta, motivazione
+  confermata in L3. Le regole d'autore unlayered vincono comunque su
+  `@layer cirth`, e un `background-color` d'autore resta visibile sotto il
+  velo tonale.
+
+## Audit del 15 novembre (storico)
+
 15 novembre 2026. **Audit e contratti Draft; nessun cambiamento alla
 libreria implementato in questo intervento.** Questa revisione segue
 `documentation-review.md` e lo stato della rifinitura del 15 novembre.

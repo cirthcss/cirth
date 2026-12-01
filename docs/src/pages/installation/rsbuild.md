@@ -28,6 +28,8 @@ import "./index.css";
 
 {{ whyTarget("Rsbuild") }}
 
+Add a `browserslist` field to `package.json`:
+
 ```json
 {
   "browserslist": [

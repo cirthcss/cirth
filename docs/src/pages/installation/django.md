@@ -47,12 +47,10 @@ In your base template, load the `static` tag and link the file:
 </html>{% endraw %}
 ```
 
-Link a stylesheet of your own after it to override `--cirth-*` properties
-([Customization](/customization)).
-
 ## 3. Write templates
 
-A Django form renders labels and inputs, which Cirth styles as they are:
+A template writes labels and inputs as plain HTML, which Cirth styles
+without classes:
 
 ```html
 {% raw %}{% extends "pages/base.html" %}

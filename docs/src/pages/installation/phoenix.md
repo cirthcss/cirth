@@ -43,9 +43,10 @@ beside the script: `priv/static/assets/js/app.css`.
 
 ## 4. Link it
 
-In `lib/my_app_web/components/layouts/root.html.heex`, link that file in
-place of `default.css`, the daisyUI styles a project made without Tailwind
-ships so that its generated components are not unstyled:
+In `lib/my_app_web/components/layouts/root.html.heex`, replace the link to
+`default.css` with a link to that file. A project generated without Tailwind
+ships `default.css`, a copy of daisyUI's styles, so that its generated
+components are not unstyled:
 
 ```heex
 <link phx-track-static rel="stylesheet" href={~p"/assets/js/app.css"} />
@@ -62,11 +63,13 @@ HEEx templates render ordinary elements:
 <main class="container">
   <article>
     <header><h1>Hello, Phoenix</h1></header>
-    <label>
-      Email
-      <input type="email" name="email" required />
-    </label>
-    <footer><button type="submit">Subscribe</button></footer>
+    <form>
+      <label>
+        Email
+        <input type="email" name="email" required />
+      </label>
+      <button type="submit">Subscribe</button>
+    </form>
   </article>
 </main>
 ```

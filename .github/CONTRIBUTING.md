@@ -92,8 +92,12 @@ Run the standard checks before opening a pull request:
 npm run lint
 npm run build
 npm run check:dist
-npm run check:size
 ```
+
+`npm run build` also prints the minified, gzip and Brotli size of each
+bundle; `npm run check:size` prints the same report on its own. The report
+is information: no size fails it; it fails only when it cannot measure a
+bundle.
 
 CI additionally audits the built docs site and all three shipped themes for
 accessibility (axe, WCAG 2.0–2.2 A/AA), reflow and input parity, plus visual

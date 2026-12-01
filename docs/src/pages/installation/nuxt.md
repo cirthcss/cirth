@@ -7,8 +7,8 @@ description: Use Cirth in a Nuxt app. Add it to the css array in nuxt.config.ts 
 {% from "guide.njk" import whyTarget, checkIt, nextSteps %}
 
 Nuxt loads global stylesheets from the `css` array of its configuration, and
-builds with Vite. Cirth is one entry in that array, and Vite takes one more
-line beside it.
+builds with Vite. Cirth is one entry in that array, and Vite needs one
+setting beside it, `build.cssTarget`.
 
 ## 1. Install
 

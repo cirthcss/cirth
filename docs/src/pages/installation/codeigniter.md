@@ -51,8 +51,7 @@ Create `app/Views/layouts/main.php`:
 
 `link_tag()` comes with the HTML helper and builds the address from
 `app.baseURL`, so that has to be where the app is served (step 5). A plain
-`<link rel="stylesheet" href="/css/cirth.min.css">` works as well. Link a
-stylesheet of your own after Cirth's to override `--cirth-*` properties.
+`<link rel="stylesheet" href="/css/cirth.min.css">` works as well.
 
 ## 4. Write a view
 
@@ -117,7 +116,7 @@ php spark serve
 ```
 
 `php spark serve` is for trying the app on your machine. In production,
-point the web server's document root at `public/` and give the stylesheet a
+point the web server's web root at `public/` and give the stylesheet a
 long cache lifetime, with the version in its name or query string.
 
 ## 6. Check it

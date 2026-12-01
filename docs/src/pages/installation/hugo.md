@@ -8,7 +8,8 @@ description: Use Cirth on a Hugo site. Put the file in assets/, fingerprint it w
 Files in Hugo's `assets/` directory become public only when a pipeline reads
 them. The base template wraps every generated page, so its Cirth link makes
 the stylesheet global. Hugo Pipes fingerprints that file and provides its
-Subresource Integrity hash.
+Subresource Integrity hash, which the browser checks before it applies the
+file.
 
 ## 1. Add the file
 

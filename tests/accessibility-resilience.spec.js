@@ -335,7 +335,7 @@ for (const theme of themeVariants) {
 				page,
 			}) => {
 				await openPage(page, "forms/index.html", theme);
-				const field = page.locator("input:not([type='hidden'])").first();
+				const field = page.locator(".docs-demo-body input:not([type='hidden'], [type='radio'], [type='checkbox'])").first();
 				await field.focus();
 				const focus = await field.evaluate((element) => {
 					const style = getComputedStyle(element);
@@ -346,6 +346,17 @@ for (const theme of themeVariants) {
 				});
 				expect(focus.style).not.toBe("none");
 				expect(focus.width).toBeGreaterThan(0);
+
+				// The explorer's view switch is Cirth's segmented choice: its
+				// radio is transparent and the ring is drawn on the option.
+				const view = page.locator("[data-explorer-view] input").first();
+				await view.focus();
+				const option = await page.locator("[data-explorer-view] label:has(> input:focus)").first().evaluate((element) => {
+					const style = getComputedStyle(element);
+					return { style: style.outlineStyle, width: Number.parseFloat(style.outlineWidth) };
+				});
+				expect(option.style).not.toBe("none");
+				expect(option.width).toBeGreaterThan(0);
 
 				await openPage(page, "index.html", theme);
 				// Where motion is welcome the story shows one picture at a

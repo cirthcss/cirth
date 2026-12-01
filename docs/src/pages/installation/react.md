@@ -6,7 +6,11 @@ description: Use Cirth in a React app built with Vite. Import it where the app m
 {% from "install.njk" import packageManagers %}
 {% from "guide.njk" import whyTarget, checkIt, nextSteps %}
 
-A React app built with Vite, as React's own documentation suggests for a new app, imports CSS from JavaScript. Cirth is one import where the app mounts. For Next.js, React Router and the other React frameworks, see their own guides.
+A React app built with Vite imports CSS from JavaScript; React's
+documentation lists Vite as one way to build a React app from scratch.
+Cirth is one import where the app mounts. For [Next.js](/installation/nextjs),
+[React Router](/installation/react-router) and the other React frameworks,
+see their own guides.
 
 ## 1. Install
 
@@ -29,8 +33,12 @@ createRoot(document.getElementById("root")).render(
 );
 ```
 
-JSX writes `className` for `class`; nothing else changes. A custom property
-set inline rethemes a subtree: {% raw %}`style={{ "--cirth-primary": "#2563eb" }}`{% endraw %}.
+JSX writes `className` for `class`; nothing else changes. To change the
+accent, set `--cirth-primary` on `:root` in your own stylesheet
+([Customization](/customization)). A value set inline on another element
+does not change the colours Cirth derives from it, such as a button's fill,
+unless the element also has `data-theme="light"` or `"dark"`, which also
+fixes that subtree's colour scheme ([Themes](/themes#light-and-dark)).
 
 ## 3. Set the CSS target
 

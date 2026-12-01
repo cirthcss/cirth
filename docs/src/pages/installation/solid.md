@@ -6,7 +6,7 @@ description: Use Cirth in a Solid app built with Vite. Import it in src/index.js
 {% from "install.njk" import packageManagers %}
 {% from "guide.njk" import whyTarget, checkIt, nextSteps %}
 
-Solid's Vite starter imports CSS from `src/index.jsx`. Cirth is one import there. For SolidStart, see its own guide.
+Solid's Vite starter imports CSS from `src/index.jsx`. Cirth is one import there. For SolidStart, see [its own guide](/installation/solidstart).
 
 ## 1. Install
 

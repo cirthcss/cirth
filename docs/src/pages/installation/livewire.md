@@ -28,8 +28,8 @@ component, loads the build:
 </head>
 ```
 
-Livewire injects its own small stylesheet and script; they style nothing
-Cirth does.
+Livewire injects its own small stylesheet and script; neither changes the
+elements Cirth styles.
 
 ## 3. Write components
 

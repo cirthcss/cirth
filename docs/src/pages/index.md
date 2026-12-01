@@ -13,6 +13,6 @@ hero:
       text: Get started
       link: /installation
     - theme: alt
-      text: Recipes
-      link: /recipes
+      text: Documentation
+      link: /docs/
 ---

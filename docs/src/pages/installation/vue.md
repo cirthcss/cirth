@@ -6,7 +6,7 @@ description: Use Cirth in a Vue app built with Vite. Import it in src/main.js an
 {% from "install.njk" import packageManagers %}
 {% from "guide.njk" import whyTarget, checkIt, nextSteps %}
 
-Vue's starter builds with Vite and imports CSS from `src/main.js`. Cirth is one import there. For Nuxt, see its own guide.
+Vue's starter builds with Vite and imports CSS from `src/main.js`. Cirth is one import there. For Nuxt, see [its own guide](/installation/nuxt).
 
 ## 1. Install
 
@@ -24,9 +24,12 @@ import App from "./App.vue";
 createApp(App).mount("#app");
 ```
 
-A `<style scoped>` block in a component comes after Cirth and wins without
-extra specificity. `:style="{ '--cirth-primary': accent }"` rethemes a
-subtree.
+Rules in a component's `<style scoped>` block are outside Cirth's cascade
+layer, so they override Cirth's. A value bound with
+`:style="{ '--cirth-primary': accent }"` does not change the colours Cirth
+derives from it, such as a button's fill, unless the element also has
+`data-theme="light"` or `"dark"`, which also fixes that subtree's colour
+scheme ([Themes](/themes#light-and-dark)).
 
 ## 3. Set the CSS target
 

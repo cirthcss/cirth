@@ -6,7 +6,7 @@ description: Use Cirth in a Yew application built with Trunk. Add the stylesheet
 {% from "guide.njk" import checkIt, nextSteps %}
 
 Trunk builds a Yew application from its `index.html`, and copies every
-stylesheet that file links. Cirth is one file in the project and one
+stylesheet that file marks with `data-trunk`. Cirth is one file in the project and one
 `<link>`.
 
 ## 1. Add the file
@@ -54,11 +54,13 @@ fn app() -> Html {
         <main class="container">
             <article>
                 <header><h1>{ "Hello, Yew" }</h1></header>
-                <label>
-                    { "Email" }
-                    <input type="email" name="email" required=true />
-                </label>
-                <footer><button type="submit">{ "Subscribe" }</button></footer>
+                <form>
+                    <label>
+                        { "Email" }
+                        <input type="email" name="email" required=true />
+                    </label>
+                    <button type="submit">{ "Subscribe" }</button>
+                </form>
             </article>
         </main>
     }

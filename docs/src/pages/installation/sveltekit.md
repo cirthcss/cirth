@@ -8,7 +8,7 @@ description: Use Cirth in a SvelteKit app. Import it in the root layout and set 
 
 SvelteKit's root layout, `src/routes/+layout.svelte`, wraps every page, so a
 stylesheet imported there reaches the whole app. SvelteKit builds with Vite,
-which takes one line.
+which needs one setting, `build.cssTarget`.
 
 ## 1. Install
 

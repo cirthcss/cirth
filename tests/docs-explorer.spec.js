@@ -184,10 +184,11 @@ test("the scheme switch keeps its name, shows it on hover and focus, and Escape 
 	await page.keyboard.press(`Shift+${tab}`);
 	expect(await named(), "back after the focus left").toBe(true);
 	// The icon of the side shown is drawn filled: a cue of shape, not only
-	// of tone, that forced colours keep.
+	// of tone, that forced colours keep. Both drawings stay in place and
+	// the shown one is opaque, so the change can fade without moving.
 	const filled = () =>
 		scheme.evaluate((element) =>
-			[...element.querySelectorAll(":scope > svg")].map((icon) => getComputedStyle(/** @type {Element} */ (icon.querySelector(".docs-icon-filled"))).display !== "none"),
+			[...element.querySelectorAll(":scope > svg")].map((icon) => Number(getComputedStyle(/** @type {Element} */ (icon.querySelector(".docs-icon-filled"))).opacity) > 0.5),
 		);
 	const checked = await dark.isChecked();
 	expect(await filled()).toEqual([!checked, checked]);
@@ -505,7 +506,7 @@ for (const [width, spacing] of /** @type {const} */ ([[320, false], [390, false]
 		expect(metrics.page).toBeLessThanOrEqual(width);
 		// The controls a reader operates: 24px or more (WCAG 2.5.8).
 		const operated = await page.evaluate(() =>
-			[...document.querySelectorAll(".docs-explorer-toolbar :is(.docs-explorer-switch > label, select, input[role=switch], button)")].map((element) => {
+			[...document.querySelectorAll(".docs-explorer-toolbar :is(.docs-explorer-view > label, select, input[role=switch], button)")].map((element) => {
 				const box = element.getBoundingClientRect();
 				return Math.min(box.width, box.height);
 			}),
@@ -649,12 +650,6 @@ test("a still keeps its request line and an inert preview, with the same tools",
 	await expect(toolsOf(figure).preset).toBeVisible();
 });
 
-test("the catalogue's pictures offer no appearance they cannot show", async ({ page }) => {
-	await page.goto(`${origin}/recipes/`);
-	await expect(page.locator("[data-explorer]")).toHaveCount(0);
-	await expect(page.getByRole("combobox", { name: "Preview preset" })).toHaveCount(0);
-});
-
 test("the site's appearance and a preview's are named apart", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto(`${origin}/components/card/`);
@@ -683,7 +678,7 @@ test("in forced colours the scheme shown keeps its filled icon", async ({ browse
 	await ready(figure);
 	const filled = () =>
 		figure.locator(".docs-explorer-scheme").evaluate((element) =>
-			[...element.querySelectorAll(":scope > svg")].map((icon) => getComputedStyle(/** @type {Element} */ (icon.querySelector(".docs-icon-filled"))).display !== "none"),
+			[...element.querySelectorAll(":scope > svg")].map((icon) => Number(getComputedStyle(/** @type {Element} */ (icon.querySelector(".docs-icon-filled"))).opacity) > 0.5),
 		);
 	const { dark } = toolsOf(figure);
 	await dark.uncheck();
@@ -693,19 +688,28 @@ test("in forced colours the scheme shown keeps its filled icon", async ({ browse
 	await context.close();
 });
 
-test("in forced colours the chosen segment is the system's selection", async ({ browser }) => {
+// The view switch is Cirth's segmented choice (fieldset.segmented): in
+// forced colours its chosen surface keeps an edge in the system's
+// selection colour, and no other option has one.
+test("in forced colours the chosen segment keeps the system's selection edge", async ({ browser, browserName }) => {
+	test.skip(browserName === "webkit", "WebKit's emulation keeps author colours");
 	const context = await browser.newContext({ forcedColors: "active" });
 	const page = await context.newPage();
 	await page.goto(`${origin}/components/notice/`);
-	const chosen = await page
-		.locator("figure.docs-demo [data-explorer-view] label:has(> input:checked)")
-		.first()
-		.evaluate((label) => {
-			const probe = document.createElement("i");
-			probe.style.backgroundColor = "Highlight";
-			document.body.append(probe);
-			return [getComputedStyle(label).backgroundColor, getComputedStyle(probe).backgroundColor];
-		});
-	expect(chosen[0]).toBe(chosen[1]);
+	const view = page.locator("figure.docs-demo [data-explorer-view]").first();
+	await expect(view).toHaveClass(/\bsegmented\b/);
+	const [chosen, other, highlight] = await view.evaluate((fieldset) => {
+		const probe = document.createElement("i");
+		probe.style.color = "Highlight";
+		document.body.append(probe);
+		const edge = (/** @type {Element} */ label) => {
+			const before = getComputedStyle(label, "::before");
+			return { color: before.borderTopColor, opacity: before.opacity };
+		};
+		return [edge(/** @type {Element} */ (fieldset.querySelector("label:has(> input:checked)"))), edge(/** @type {Element} */ (fieldset.querySelector("label:has(> input:not(:checked))"))), getComputedStyle(probe).color];
+	});
+	expect(chosen.color).toBe(highlight);
+	expect(chosen.opacity).toBe("1");
+	expect(other.opacity).toBe("0");
 	await context.close();
 });

@@ -95,8 +95,9 @@ a changed public contract. Examples include:
 - a changed default or browser floor;
 - a breaking change.
 
-Documentation, tests, tooling, dependency maintenance and visual polish do
-not need a spec when they do not change the published artifact.
+A bug fix with an obvious contract does not need a spec. Documentation,
+tests, tooling, dependency updates and visual polish do not need one when
+they leave the public surface unchanged.
 
 Use `specs/TEMPLATE.md`. Its evidence ledger distinguishes:
 
@@ -126,25 +127,11 @@ and behavior test with the implementation.
 
 Edit current pages under `docs/src/pages/`. Put live-example markup in
 `docs/src/content/demos/` so the preview and copyable source stay aligned.
-`{% raw %}{% demo "name" %}{% endraw %}` renders it in the demo explorer: a toolbar to switch
-between the preview and the code, to copy the code, and to try the example
-in another colour scheme and preset; then the preview, or the code. Every id in a snippet must be unique on its page; the build refuses a
-duplicate. The explorer's script is `docs/public/explorer.js`; the switch
+`{% raw %}{% demo "name" %}{% endraw %}` renders the snippet in the demo explorer. Its toolbar
+switches between the preview and the code, copies the code and previews the
+example in another colour scheme and preset. Every id in a snippet must be
+unique on its page; the build refuses a duplicate. The explorer's script is `docs/public/explorer.js`; the switch
 between preview and code works without it.
-
-The Recipes catalog shows a picture of each ready recipe, taken from its
-standalone render in the default theme. After changing a recipe's snippet,
-its `preview` settings in `docs/src/_data/recipes.js` or anything in
-`src/`, rebuild the docs and take the pictures again:
-
-```sh
-npm run docs:build
-npm run docs:recipe-previews            # or: npm run docs:recipe-previews -- pricing
-```
-
-`tests/docs-recipes.spec.js` compares each picture's recorded snippet and
-stylesheet with the current ones and fails on a stale preview. Look at the
-new pictures before committing them.
 
 Each topic has one main page. Other pages should give only the context
 needed there and link to that page. Keep migration-only information
@@ -179,7 +166,7 @@ Choose additional checks in proportion to the change:
 | `npm run check:package` | packed file inventory and public exports |
 | `npm run check:consumer` | real consumer resolution and sealed internals |
 | `npm run check:tokens` | generated light and dark token JSON |
-| `npm run check:size` | compressed bundle budgets |
+| `npm run check:size` | minified, gzip and Brotli size of each bundle (a report: no size fails it; it fails only when it cannot measure a bundle) |
 | `npm run check:behavior` | interaction and rendering invariants in Chromium, Firefox and WebKit |
 | `npm run check:a11y` | axe audits across built documentation pages and states |
 | `npm run check:visual` | screenshot regressions |
@@ -196,8 +183,8 @@ npx playwright install chromium firefox webkit
 ### What the broad checks mean
 
 `check:behavior` exercises native states, reflow, forced colours and
-interaction parity. Current Playwright engines provide regression coverage;
-they do not claim that every exact browser-floor release was launched.
+interaction parity. The suite runs on the engines Playwright ships now, not
+on each browser version at Cirth's floor.
 
 `check:a11y` tests the built documentation and maintained specimens. A
 clean result is a verified baseline for those pages, not automatic proof that
@@ -258,7 +245,8 @@ wording.
 
 A useful page:
 
-- starts with a complete example;
+- opens by saying when to use the element or class, then gives a minimal
+  complete example;
 - separates browser behavior from Cirth styling;
 - explains uncommon elements and attributes on first use;
 - uses only selectors, tokens and imports present in the built artifact;

@@ -49,8 +49,12 @@ export default class extends Controller {
 </form>
 ```
 
-The same goes for `aria-invalid` on a field, `aria-expanded` on a toggle, and
-`open` on a `<details>` or `<dialog>`.
+Remove `aria-busy` when the save finishes, and set `disabled` as well if a
+second submission would be unsafe ([Loading](/components/loading)).
+
+The same goes for `aria-invalid` on a field and `open` on a `<details>`. For
+a `<dialog>`, call `showModal()` instead of setting `open`
+([Dialog](/components/modal)).
 
 ## 4. Check it
 

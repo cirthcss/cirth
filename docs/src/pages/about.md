@@ -114,16 +114,17 @@ metadata. It does not contain runtime JavaScript or the source SCSS. The
 complete consumer surface is documented on
 [Package and builds](/package).
 
-## Size, and what it is a budget for
+## Size, and how it is reported
 
-Compressed size is a maintained regression budget. It helps reviewers notice
-when a change expands every consumer's download.
+`npm run build` reports the minified, gzip and Brotli size of each bundle.
+Reviewers use these numbers to notice when a change expands every
+consumer's download.
 
-The budget is not the project's main product goal, and a current measurement
-is not a permanent promise. A justified browser fix, accessibility
-improvement or supported element may add bytes. The build records current
-gzip and Brotli measurements, while [Delivery](/delivery#compression)
-explains how to check what a real server transfers.
+The report is information, not a limit: no check fails because a bundle
+grows. A justified browser fix, accessibility improvement or supported
+element may add bytes, and a current measurement is not a permanent promise.
+[Delivery](/delivery#compression) explains how to check what a real server
+transfers.
 
 Size does not replace other measures. Selector ownership, compatibility,
 rendered behavior and accessibility are checked separately.

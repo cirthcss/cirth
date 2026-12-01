@@ -34,7 +34,28 @@ This is different from the `hidden` attribute, `display: none` and
 `visibility: hidden`, which normally remove the content from the
 accessibility tree as well as from the screen.
 
-The utility is available only in class-enabled builds.
+The utility is available only in class-enabled builds. With a classless
+build, write the same rule in your own stylesheet, under a class name of
+your choice. This rule is your application's CSS, not part of Cirth:
+
+```css
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+```
+
+This rule keeps a focused element hidden too. For a skip link, which must
+show when it receives focus, write it as
+`.visually-hidden:not(:focus, :focus-within) { … }` instead, and give the
+focused link a visible style of your own.
 
 ## Focusable content
 

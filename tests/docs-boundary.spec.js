@@ -64,17 +64,6 @@ const properties = [
 /** @type {Case[]} */
 const cases = [
 	{
-		name: "the recipe catalog's native cards",
-		url: "/recipes/",
-		container: ".docs-recipe-section .grid",
-		classes: "grid",
-		extraProperties: ["margin-top", "margin-bottom", "display", "gap"],
-		// The article, its media header, heading, description and metadata
-		// are native Cirth; which preview is drawn is the site's.
-		exclude: ".docs-recipe-card > header img",
-		targets: [{ selector: "article > h3 > a", states: ["hover", "focus"] }],
-	},
-	{
 		name: "the copyable catalog card",
 		url: "/components/card/",
 		container: ".docs-demo:has(> .docs-demo-preview > .docs-demo-body > article > header > figure) .docs-demo-body",
@@ -179,7 +168,7 @@ const lookIn = async (page, target, state) => {
 // preview: the same elements with the same attributes, the same computed
 // look and the same boxes, within a pixel. The pasted code sits in a box as
 // wide as the preview, on the page canvas the preview paints too; the
-// default build at 1280 and 390px, and the scoped build for recipes. Every
+// default build at 1280 and 390px. Every
 // demo on every page of the built site is covered, and a dialog is compared
 // open too; the build refuses a markup listing written right after a demo
 // (docs/eleventy.config.js).
@@ -254,8 +243,7 @@ const openModal = (dialog) =>
 		return [rect.left, rect.top, rect.width, rect.height].map(Math.round).join(",");
 	});
 
-// Both schemes on a desktop, a phone in light, and, for recipes, which
-// promise the scoped build, that build too.
+// Both schemes on a desktop and a phone in light.
 /** @typedef {{ scheme: "light" | "dark", width: number, build: "default" | "scoped" }} ParityRun */
 /** @param {string} url @returns {ParityRun[]} */
 const parityRuns = (url) => {
@@ -265,7 +253,6 @@ const parityRuns = (url) => {
 		{ scheme: "dark", width: 1280, build: "default" },
 		{ scheme: "light", width: 390, build: "default" },
 	];
-	if (url.startsWith("/recipes/")) runs.push({ scheme: "light", width: 1280, build: "scoped" });
 	return runs;
 };
 

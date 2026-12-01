@@ -154,7 +154,8 @@ public class SignupServlet extends HttpServlet {
 ```
 
 Expression language prints values as they are, unescaped. For text that
-comes from a user, print it with JSTL's `<c:out>`.
+comes from a user, print it with JSTL's `<c:out>`, after you add a JSTL
+implementation to the project.
 
 ## 5. Build and deploy the WAR
 
@@ -163,9 +164,10 @@ mvn package
 cp target/signup.war "$CATALINA_HOME/webapps/"
 ```
 
-Tomcat 10.1 and later implement the Jakarta namespace; Tomcat 11 deploys
-the WAR under `/signup` as soon as the file lands in `webapps/`. Any other
-container that implements Servlet 6 and Pages takes the same file.
+Tomcat 11 implements Servlet 6.1, which this project declares, and Pages
+4.0, and deploys the WAR under `/signup` as soon as the file lands in
+`webapps/`. Any other container that implements those versions takes the
+same file.
 
 ## 6. Check it
 

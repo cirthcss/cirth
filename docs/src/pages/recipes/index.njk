@@ -2,78 +2,29 @@
 layout: base.njk
 bodyClass: docs-recipes-page
 title: Recipes
-description: Compositions built from semantic HTML and Cirth, by component, from cards and forms to navigation. Every recipe shows its exact source and says whether it needs your application's code.
+description: Complete compositions for application interfaces, each with its source. Coming soon.
 ---
-{#- A showcase, not a documentation page: no sidebar, no pager. Sections
-    follow the component a recipe is built around; the context filter is a
-    radio group and :has() rules in style.css, so it needs no script. A
-    card's preview is a picture per scheme (scripts/capture-recipes.js).
-    tests/docs-recipes.spec.js checks every context, so a context added to
-    the data without its rules fails there. -#}
+{#- A showcase, not a documentation page: no sidebar, no pager. The catalog
+    is being rebuilt for application interfaces; until it returns, the page
+    keeps its place in the header and says where to look instead. -#}
 <main id="main-content" class="container docs-showcase-page" data-pagefind-body>
 	<header class="docs-showcase-intro">
 		<h1>Recipes</h1>
 		<p>
-			Compositions built from Cirth's documented elements. Open one and copy
-			all its code, with any CSS or script it needs.
+			Complete compositions for application interfaces, built from Cirth's
+			documented elements, each with all of its source.
 		</p>
 	</header>
 
-	{#- Plain radios in a line that wraps: five options as a segmented
-	    control fall into a column on a phone, a 248px block before the
-	    first recipe. The segmented contract is right for that; a catalog
-	    filter wants the options at a glance. -#}
-	<fieldset class="docs-recipes-filter">
-		<legend>Show recipes for</legend>
-		<label><input type="radio" name="recipe-context" value="all" checked> All</label>
-		{% for context in recipes.contexts %}
-			<label><input type="radio" name="recipe-context" value="{{ context.id }}"> {{ context.label }}</label>
-		{% endfor %}
-	</fieldset>
-
-	{% for section in recipes.sections %}
-		<section class="docs-recipe-section" id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
-			<header>
-				<h2 id="{{ section.id }}-title">{{ section.title }}</h2>
-				<p>
-					{{ section.recipes.length }} {{ "recipe" if section.recipes.length == 1 else "recipes" }} in all
-					· <a href="{{ section.doc }}">{{ section.title }} reference</a>
-				</p>
-			</header>
-			<div class="grid">
-				{% for recipe in section.recipes %}
-					<article class="docs-recipe-card" data-recipe="{{ recipe.slug }}" data-contexts="{{ recipe.contexts | join(' ') }}">
-						{% if recipe.status == "ready" %}
-							<header>
-								<figure>
-									<img data-scheme="light" src="/images/recipes/previews/{{ recipe.slug }}-light.webp" alt="{{ recipe.preview.alt }}" width="800" height="500" loading="lazy" decoding="async">
-									<img data-scheme="dark" src="/images/recipes/previews/{{ recipe.slug }}-dark.webp" alt="{{ recipe.preview.alt }}" width="800" height="500" loading="lazy" decoding="async">
-								</figure>
-							</header>
-						{% endif %}
-						{% if recipe.status == "ready" %}
-							<h3><a class="contrast" href="/recipes/{{ recipe.slug }}/">{{ recipe.title }}</a></h3>
-						{% else %}
-							<h3>{{ recipe.title }}</h3>
-							<p><strong>Coming soon</strong> · <a href="https://github.com/cirthcss/cirth/issues/{{ recipe.issue }}">Why it is not here yet</a></p>
-						{% endif %}
-						<p>{{ recipe.summary }}</p>
-						<p><small>{{ recipes.requirements[recipe.requires].label }}</small></p>
-						<p><small>{% for id in recipe.contexts %}{% if not loop.first %} · {% endif %}{% for context in recipes.contexts %}{% if context.id == id %}{{ context.label }}{% endif %}{% endfor %}{% endfor %}</small></p>
-					</article>
-				{% endfor %}
-			</div>
-		</section>
-	{% endfor %}
-
-	<p class="docs-recipes-about">
-		The pictures show each recipe in the default theme; open one to try it
-		live, at several widths and in every preset. Every recipe works in the
-		default and scoped builds, in every preset, light and dark. Recipes use
-		classes, so they do not cover the classless builds. Each card says what
-		a recipe needs: Cirth only, or Cirth and application code (CSS or a
-		script included in the source you copy). That code becomes part of
-		your application, not of Cirth, and this site adds nothing to a recipe
-		that its source does not show.
-	</p>
+	<div class="notice">
+		<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+		<p>
+			<strong>Coming soon.</strong> The recipes are being rebuilt for
+			application interfaces, such as sign-in, data tables, settings and
+			navigation. Until they return,
+			<a href="/patterns/">Patterns</a> shows how to build common
+			application flows, and the <a href="/reference/">Reference</a>
+			documents every element and component.
+		</p>
+	</div>
 </main>

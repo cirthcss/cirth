@@ -109,7 +109,13 @@
 						syncThemeToggle();
 						themeToggle?.addEventListener("click", () => {
 							const next = root.dataset.theme === "dark" ? "light" : "dark";
+							// The whole page takes the new scheme at once; only the
+							// toggle's icons move (style.css). The style is computed
+							// before the guard goes, so nothing is left to fade.
+							root.setAttribute("data-docs-scheme-changing", "");
 							root.dataset.theme = next;
+							root.getBoundingClientRect();
+							root.removeAttribute("data-docs-scheme-changing");
 							localStorage.setItem("cirth-theme", next);
 							syncThemeToggle();
 						});

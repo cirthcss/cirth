@@ -6,7 +6,7 @@ description: Use Cirth in a Svelte app built with Vite. Import it in src/main.js
 {% from "install.njk" import packageManagers %}
 {% from "guide.njk" import whyTarget, checkIt, nextSteps %}
 
-Svelte's Vite starter imports CSS from `src/main.js`. Cirth is one import there. For SvelteKit, see its own guide.
+Svelte's Vite starter imports CSS from `src/main.js`. Cirth is one import there. For SvelteKit, see [its own guide](/installation/sveltekit).
 
 ## 1. Install
 
@@ -26,7 +26,8 @@ const app = mount(App, { target: document.getElementById("app") });
 export default app;
 ```
 
-A component's `<style>` is scoped by Svelte and comes after Cirth.
+A component's `<style>` is scoped by Svelte and is outside Cirth's cascade
+layer, so its rules override Cirth's.
 
 ## 3. Set the CSS target
 

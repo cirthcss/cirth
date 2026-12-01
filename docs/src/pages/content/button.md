@@ -1,6 +1,6 @@
 ---
 layout: docs.njk
-description: Use native buttons for actions, choose an explicit button type, and apply Cirth's color, quiet, focus, disabled, and loading states.
+description: Use native buttons for actions, choose an explicit button type, and apply Cirth's color, quiet, focus, disabled, and loading states; give a navigation link a button's appearance with .button.
 ---
 
 
@@ -38,8 +38,9 @@ A `<button>` inside a form submits it when `type` is missing. Add
 performs the action of a `type="button"` button.
 
 Cirth gives the same base style to `button`, to `input` elements of type
-`submit`, `reset` and `button`, to `[role="button"]` and to a file input's
-selector button.
+`submit`, `reset` and `button`, to `[role="button"]`, to a link with
+[`.button`](#a-link-drawn-as-a-button) and to a file input's selector
+button.
 
 ## Several buttons together
 
@@ -113,7 +114,8 @@ to them.
   the same colour.
 * `[disabled]` gives every variant the same neutral state: the
   `--cirth-disabled-surface` wash and the `--cirth-disabled-color` label,
-  with no opacity and no accent. It also disables pointer events.
+  with no opacity and no accent. It also disables pointer events. A link
+  drawn as a button has no disabled state.
 * After the reader leaves a field invalid (`:user-invalid`), the form's
   submit button (`[type="submit"]`, or a `button` without `type`, which
   submits by default) loses its colour (`filter: grayscale(1)`). It stays
@@ -140,7 +142,30 @@ represent the control, and only with its complete keyboard interaction.
 For navigation, keep the link a link. Do not add `role="button"` to an
 `<a href>` only to change its appearance: assistive technology announces a
 link differently from a button, the two respond to different keys, and CSS
-cannot fix that difference.
+cannot fix that difference. In class-enabled builds, add `.button` to the
+link instead.
+
+## A link drawn as a button
+
+When a control navigates, such as "New project" opening a creation page,
+keep it a link and add `.button` to it. The `.button` class is available in
+class-enabled builds, on an `<a>` with an `href`.
+
+{% demo "button-links" %}
+
+The link takes a button's size, colours, focus ring and press, and the
+modifiers above: `.secondary`, `.contrast`, `.danger`, `.outline` and
+`.ghost`. It stays a link: assistive technology announces it as a link,
+Enter follows it, and the browser can show its address or open it in a new
+tab. Space does not follow a link; in most browsers it scrolls the page.
+
+A link has no disabled state. Cirth does not draw `disabled` on a link, and
+a disabled `fieldset` does not stop it. To show that a destination is not
+available, remove the link or replace it with text, or use a
+`<button disabled>` when the control is an action. On a link with
+`aria-disabled="true"`, Cirth changes the cursor to `not-allowed` and
+removes the press movement; the link keeps its colours. Your application
+must still stop the navigation.
 
 ## Common mistakes
 
@@ -152,6 +177,8 @@ cannot fix that difference.
   label such as “Delete project”.
 - Do not add `role="button"` to a generic element unless the application also
   implements focus, Enter and Space activation, and disabled-state behavior.
+- Do not add `.button` to a link that performs an action on the page, such
+  as deleting an item. Use a `<button>`.
 
 ## Related pages
 

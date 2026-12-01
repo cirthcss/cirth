@@ -1,7 +1,7 @@
 ---
 layout: docs.njk
 framework: postcss
-description: Use Cirth in a PostCSS pipeline. Inline it with postcss-import from your own stylesheet; Autoprefixer leaves it as it is.
+description: Use Cirth in a PostCSS pipeline. Inline it with postcss-import from your own stylesheet; Autoprefixer keeps its light-dark() colours.
 ---
 {% from "install.njk" import packageManagers %}
 {% from "guide.njk" import checkIt, nextSteps %}
@@ -28,8 +28,8 @@ At the top of your stylesheet, say `src/app.css`:
 
 ## 3. Add the plugin
 
-In `postcss.config.js`, `postcss-import` first, so later plugins see Cirth's
-rules:
+In `postcss.config.js`, list `postcss-import` first, so later plugins see
+Cirth's rules:
 
 ```js
 module.exports = {
@@ -37,8 +37,8 @@ module.exports = {
 };
 ```
 
-Autoprefixer, if your pipeline has it, adds two prefixed rules and changes
-nothing else. Then build:
+With its default browsers, Autoprefixer, if your pipeline has it, adds two
+prefixed rules and changes nothing else. Then build:
 
 ```sh
 npx postcss src/app.css -o dist/app.css

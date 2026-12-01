@@ -37,9 +37,14 @@ while its text colour changes.
 - `:focus-visible` draws the standard focus outline.
 - Visited links in running content use `--cirth-link-visited-color`.
   Navigation links, current links, links with a colour modifier and links
-  that wrap cards keep the colour of their context.
-- An anchor with `role="button"` receives button styling. This does not make
-  it a correct replacement for `<button>`.
+  that are or wrap cards keep the colour of their context.
+- In class-enabled builds, a link with `.button` takes a button's
+  appearance and keeps a link's behavior
+  ([Button](/content/button#a-link-drawn-as-a-button)), and a link with
+  `.card` is a whole card that leads to one place
+  ([Card](/components/card#a-card-that-is-one-link)).
+- An anchor with `role="button"` also receives button styling. The role does
+  not make it a correct replacement for `<button>`.
 
 `aria-current` identifies the link for the page or step currently being
 shown. For example:
@@ -78,8 +83,9 @@ with Enter and navigate. Prefer `<a href>` whenever the destination is a URL.
 
 - Do not use `href="#"` as a placeholder action. It changes the URL and can
   move focus to the top of the page.
-- Do not add `role="button"` to a link merely to change its appearance. Link
-  and button interaction differ, including Space-key behavior.
+- Do not add `role="button"` to a link merely to change its appearance: use
+  `.button` (class-enabled builds). Link and button interaction differ,
+  including Space-key behavior.
 - Do not open a new tab without a clear reason and appropriate context for the
   user.
 - Do not remove the focus outline unless an equally visible replacement is

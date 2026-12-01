@@ -34,8 +34,7 @@ scripts and markup classes can go too; Cirth needs neither.
 
 ## 3. Write Razor
 
-Tag helpers render ordinary elements, and the validation helpers add the
-attributes Cirth reads:
+Tag helpers render ordinary elements, which Cirth styles as they are:
 
 ```html
 <form method="post">

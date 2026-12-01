@@ -7,7 +7,8 @@ description: Use Cirth in a SolidStart app. Import it in src/app.jsx and set Vit
 {% from "guide.njk" import whyTarget, checkIt, nextSteps %}
 
 SolidStart imports its global stylesheet from `src/app.jsx` and builds with
-Vite. Cirth is one import there, and Vite takes one line.
+Vite. Cirth is one import there, and Vite needs one setting,
+`build.cssTarget`.
 
 ## 1. Install
 

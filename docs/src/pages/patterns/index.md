@@ -45,6 +45,5 @@ does.
 | Cirth | How the result looks: fields and their invalid state, notices, badges, tables, dialogs, spacing |
 | Your application | Validating and saving data, choosing the status code, rendering the right state, messages people can act on, where focus goes after a reload |
 
-[Recipes](/recipes/) lists compositions that you can copy; each one says
-whether it needs your application's code. These pages show when to combine
-them and what must happen before and after.
+Each page shows which elements to combine for a task and what must happen
+before and after.

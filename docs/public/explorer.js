@@ -166,11 +166,16 @@ const initialise = (figure) => {
 	scheme.checked = siteDark;
 	applyScheme(figure);
 	syncView(figure);
-	// The controls are drawn hidden until they show what the preview shows.
-	figure.setAttribute("data-explorer-ready", "");
 };
 
-for (const figure of document.querySelectorAll("[data-explorer]")) initialise(figure);
+// The controls are drawn hidden, with no transition, until they show what
+// the preview shows. Their style is computed once, before any is ready, so
+// the state just set is where they start, not a change to animate
+// (style.css).
+const figures = [...document.querySelectorAll("[data-explorer]")];
+for (const figure of figures) initialise(figure);
+document.documentElement.getBoundingClientRect();
+for (const figure of figures) if (states.has(figure)) figure.setAttribute("data-explorer-ready", "");
 
 document.addEventListener("change", (event) => {
 	const target = event.target;

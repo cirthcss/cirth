@@ -222,5 +222,5 @@ Review [Compatibility](/compatibility) for environment limits and
   coexistence constraints.
 - [Installation](/installation/) adds the default build and verifies that it
   loaded.
-- [Recipes](/recipes/) has complete compositions to copy, with any
-  application CSS or script that they need.
+- [Patterns](/patterns/) shows how to build common application flows
+  from native elements and Cirth.

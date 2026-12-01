@@ -9,7 +9,7 @@ conserva, come cronologia, il progetto dell'11 novembre e
 l'implementazione del 12, che non descrivono più il comportamento
 corrente.
 
-## Contratto implementato (14 novembre 2026, toolbar del 15 novembre)
+## Contratto implementato (14 novembre 2026, toolbar del 15 novembre, primitive del 16 novembre)
 
 ### Struttura
 
@@ -21,7 +21,7 @@ snippet in `docs/src/content/demos/`:
   <figcaption class="docs-demo-caption">…</figcaption>          <!-- solo still -->
   <div class="docs-explorer-toolbar" data-pagefind-ignore>
     <div class="docs-explorer-tools">
-      <fieldset class="docs-explorer-switch" data-explorer-view>…Preview | Code…</fieldset>
+      <fieldset class="segmented docs-explorer-view" data-explorer-view>…Preview | Code…</fieldset>
       <button class="docs-explorer-copy" data-explorer-copy data-explorer-js>
         <svg aria-hidden="true">copy</svg><span data-explorer-copy-label aria-hidden="true">Copy</span><span class="sr-only">Copy code</span>
       </button>
@@ -51,8 +51,8 @@ snippet in `docs/src/content/demos/`:
 Gli strumenti stanno sul fondo della pagina, sopra una cornice sottile
 disegnata sui pannelli stessi (preview e nota, oppure codice): il `figure`
 resta una sola unità con strumenti, esempio, sorgente e didascalia, e il
-DOM non viene spezzato. Le classi sono del sito; nessuna `.toolbar` o
-altra API pubblica. Le opzioni `narrow` e `still` restano; le miniature del
+DOM non viene spezzato. Le classi sono del sito, salvo `.segmented` di
+Preview/Code (dal 16 novembre): nessuna `.toolbar` o altra API pubblica. Le opzioni `narrow` e `still` restano; le miniature del
 catalogo Recipes sono immagini e non hanno explorer.
 
 Due gruppi nel DOM, nell'ordine visivo e di tabulazione: vista e Copy a
@@ -70,8 +70,8 @@ restano indicizzati.
 
 | Controllo | Comportamento |
 | --- | --- |
-| Preview / Code | Radio nativi seguiti da `:has()` in `style.css`: funzionano senza script e cambiano solo `display`, quindi campi e stato dell'esempio restano. |
-| Dark preview | Checkbox nativa con `role="switch"`, checked = scuro, due stati, nessun Auto. Nome stabile "Dark preview" via `aria-labelledby` verso `.docs-explorer-hint`, sempre nel DOM (nascosto solo con clip). Sole e luna ai due capi, `aria-hidden`, fuori dal controllo e inerti: un clic su di essi non cambia lo schema. Il lato mostrato ha l'icona piena (variante fill) e l'inchiostro forte, l'altro il contorno: segnale di forma, che resta in forced colors. |
+| Preview / Code | `fieldset.segmented` della libreria (spec [choice presentation and motion](../specs/choice-presentation-and-motion.md)): pista, superficie scelta, focus e forced colors sono di Cirth. Il CSS del sito imposta solo le misure compatte (opzioni da 2rem, testo small) e `container-type: normal`, l'override documentato che tiene il gruppo in riga largo quanto le opzioni. Radio nativi seguiti da `:has()` in `style.css`: funzionano senza script e cambiano solo `display`, quindi campi e stato dell'esempio restano. La stessa primitiva, alla stessa misura, regola la larghezza della preview nelle pagine delle ricette. |
+| Dark preview | Checkbox nativa con `role="switch"`, checked = scuro, due stati, nessun Auto. Nome stabile "Dark preview" via `aria-labelledby` verso `.docs-explorer-hint`, sempre nel DOM (nascosto solo con clip). Sole e luna ai due capi, `aria-hidden`, fuori dal controllo e inerti: un clic su di essi non cambia lo schema. Il lato mostrato ha l'icona piena (variante fill) e l'inchiostro forte, l'altro il contorno: segnale di forma, che resta in forced colors. I due disegni di ogni icona restano sovrapposti e si dissolvono l'uno nell'altro con `--cirth-transition`, solo con `prefers-reduced-motion: no-preference`; lo switch è quello della libreria, con il pomello che scorre solo nella stessa condizione. |
 | Etichetta | `.docs-explorer-hint` compare sopra lo switch, dall'inizio del controllo, con `@media (hover: hover)` su hover e con `:focus-visible` dello switch. Sta nello spazio che la demo riserva sopra la toolbar (32px di margine) e tra le righe della toolbar (`--docs-explorer-hint-room`, 32px; 8px con `hover: none`, dove compare solo con il focus da tastiera): non copre controlli. Il margine superiore della demo è il maggiore tra 32px e quello spazio. Ogni controllo della toolbar ha `scroll-margin-block-start: 2rem`, così il focus che lo porta in vista lascia spazio all'etichetta sotto l'header sticky. Un clic su di essa non fa nulla. Escape la nasconde (`data-explorer-hint-dismissed`, senza `preventDefault`); torna con il prossimo hover o focus che arriva da fuori del controllo. Nessun `title`, `aria-describedby` o `role="tooltip"`. |
 | Preview preset | `select` nativa, nome "Preview preset" (testo `sr-only`; la parola visibile "Preset" è `aria-hidden`). Default più i preset di `src/presets/` (`listPresetNames`), mai un elenco scritto a mano. |
 | Copy | Testo visibile "Copy" con icona decorativa; nome stabile "Copy code". Copia il `textContent` del codice: esattamente lo snippet, comprese le eventuali CSS e script della ricetta, senza nulla del preset o dello schema scelti. Riuscita e rifiuto annunciati in `[data-copy-status]`; la parola visibile diventa "Copied" o "Not copied" per due secondi, contati dall'ultimo clic. |
@@ -101,8 +101,11 @@ del sito all'arrivo. Il codice copiato non cambia mai.
   controlli e resa com'erano; `pageshow` riallinea la preview ai controlli.
 - Primo paint: con script, `base.njk` marca la radice (`data-docs-js`)
   prima del paint, quindi gli strumenti occupano già il loro spazio; i
-  controlli locali restano `visibility: hidden` finché `explorer.js` non
-  ha impostato lo stato (`data-explorer-ready`). La preview mostra il
+  controlli locali restano `visibility: hidden` e senza transizioni finché
+  `explorer.js` non ha impostato lo stato (`data-explorer-ready`): lo
+  script calcola lo stile una volta per tutte le preview prima di segnarle
+  pronte, quindi uno switch impostato su uno schema scuro del sito non
+  anima al primo render. La preview mostra il
   Default da subito grazie al foglio statico; senza `data-theme` proprio
   segue lo schema della radice, come prima dell'inizializzazione.
 

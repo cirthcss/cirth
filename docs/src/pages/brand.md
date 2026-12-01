@@ -14,8 +14,8 @@ project identifiable.
   <img class="docs-logo-dark" src="/wordmark_dark.svg" alt="Cirth" width="{{ brandLockup.width | round }}" height="{{ brandLockup.height }}" />
   <p class="docs-brand-hero-line">A semantic-first CSS framework for the HTML the browser already understands.</p>
   <p class="docs-brand-hero-actions">
-    <a href="/logo_brand.svg" download role="button">Download the mark<span class="sr-only">, SVG</span></a>
-    <a href="/wordmark.svg" download role="button" class="secondary outline">Download the lockup<span class="sr-only">, SVG for light backgrounds</span></a>
+    <a href="/logo_brand.svg" download class="button">Download the mark<span class="sr-only">, SVG</span></a>
+    <a href="/wordmark.svg" download class="button secondary outline">Download the lockup<span class="sr-only">, SVG for light backgrounds</span></a>
     <a href="#downloads">Every variant</a>
   </p>
 </section>

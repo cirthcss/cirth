@@ -8,7 +8,7 @@ description: Use Cirth in an AdonisJS app. Import it in resources/css/app.css an
 
 An AdonisJS app bundles `resources/css/app.css` with Vite and loads it with
 the `@vite` tag in its Edge layouts. Cirth is one `@import` at the top of
-that file, and Vite takes one line.
+that file, and `vite.config.ts` needs one setting.
 
 ## 1. Install
 

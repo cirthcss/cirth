@@ -70,8 +70,9 @@ Create `src/main/resources/templates/subscribe.html`:
 
 ## 4. Return HTML from an endpoint
 
-The injected template takes its name from the field,
-`src/main/java/org/acme/SubscribeResource.java`:
+Create `src/main/java/org/acme/SubscribeResource.java`. Qute finds the
+injected template by the field's name: `subscribe` loads
+`templates/subscribe.html`.
 
 ```java
 package org.acme;

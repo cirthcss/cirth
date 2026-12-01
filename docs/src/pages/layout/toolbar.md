@@ -32,7 +32,7 @@ forms and their labels look and work as they do anywhere else.
     </form>
   </search>
   <div class="actions">
-    <a href="/releases/new" role="button">New release</a>
+    <a href="/releases/new" class="button">New release</a>
   </div>
 </div>
 ```
@@ -40,10 +40,8 @@ forms and their labels look and work as they do anywhere else.
 - The **first child that the browser renders** is the start group, and the
   **second** is the end group. A child that is not normally shown
   (`template`, `script`, a hidden element, a `dialog`) takes no place, so a
-  group that your application hides does not move the other. In this
-  version a `.actions` or `.group` group stays visible with `hidden`
-  ([a known limit](/content/misc#hidden-content)): hide it by removing it,
-  or wrap it in an element that you hide.
+  group that your application hides with `hidden` does not move the other
+  ([Breaks and hidden content](/content/misc#hidden-content)).
 - A group lays out its own content with what Cirth already has:
   [`.actions`](/layout/actions) for a line of separate buttons and links, a
   [`.group`](/components/group) for a field joined to its button, or a

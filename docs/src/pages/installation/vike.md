@@ -8,7 +8,7 @@ description: Use Cirth in a Vike app. Import it in pages/+Layout and set Vite's 
 
 Vike wraps every page in `pages/+Layout`, so a stylesheet imported there
 reaches the whole app, with React, Vue or Solid alike. Vike builds with Vite,
-which takes one line.
+which needs one setting, `build.cssTarget`.
 
 ## 1. Install
 
@@ -16,8 +16,8 @@ which takes one line.
 
 ## 2. Import it
 
-At the top of `pages/+Layout.tsx` (or `.jsx`, `.vue`), before the starter's
-`Layout.css`:
+At the top of `pages/+Layout.tsx` (or `.jsx`; in a `.vue` layout, in its
+`<script>` block), before the starter's `Layout.css`:
 
 ```tsx
 import "@cirthcss/cirth";
@@ -28,7 +28,8 @@ import "./Layout.css";
 
 {{ whyTarget("Vite") }}
 
-Add `build.cssTarget` in `vite.config.ts`, beside the plugins already there:
+Add `build.cssTarget` in `vite.config.ts`, beside the plugins already there
+(React is shown; keep your renderer's plugin):
 
 ```ts
 import vike from "vike/plugin";

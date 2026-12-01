@@ -24,10 +24,16 @@ border on a layout element instead.
 
 ## Hidden content
 
-The native `hidden` attribute tells the browser that an element is not
-relevant now. Cirth sets `display: none` on an element with `hidden`. CSS
-of yours outside the `cirth` cascade layer wins over this rule: if your rule
-sets `display` on an element that you hide with `hidden`, add
+The native [`hidden`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden)
+attribute tells the browser that an element is not relevant now. The
+browser does not render it, and its controls are not in the Tab order.
+Cirth keeps that true for every element it lays out: an element with a
+component, form control or layout class is not displayed when it has
+`hidden`, in every build.
+Remove the attribute and the element takes its layout back.
+
+CSS of yours outside the `cirth` cascade layer wins over Cirth's rules. If
+your rule sets `display` on an element that you hide with `hidden`, add
 `:not([hidden])` to it, for example `.panel:not([hidden]) { display: flex; }`.
 
 ```html
@@ -39,17 +45,20 @@ relevant. Do not use `hidden` for content that must remain available to
 screen readers; use [`.sr-only`](/utilities/sr-only) for visually hidden
 text.
 
-A known limit of this version: some Cirth rules set their own `display` and
-win over this one. An element with `.actions`, `.badge` or `.group`, a
-`role="search"` element, and in the classless builds a `role="group"`
-element stay visible when they have `hidden`. Hide an element around it
-instead, or remove the element from the page.
+`hidden="until-found"` is a separate browser feature. The browser keeps the
+element's box but does not render its content, and find-in-page or a link to
+a fragment inside it can reveal it: the browser removes the attribute. Cirth
+leaves that value, in any letter case, to the browser, so the feature keeps
+working. Browsers that do not support it, such as Firefox before version 139
+(versions 139 to 147 support it partially) and Safari before 18.4
+([MDN compatibility data](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden#browser_compatibility)),
+treat it as the ordinary hidden state; there Cirth still hides the
+element's content, but a component's box can stay visible, empty. The box
+stays in supporting browsers too, so put `hidden="until-found"` on a plain
+wrapper, such as a `div` around the component. If your project depends on
+the feature, test it in the browsers you support.
 
-`hidden="until-found"` is a separate browser feature. In browsers that
-support it, the browser's find-in-page can still find the content and show
-it when it matches. Cirth leaves that value out of its `display: none` rule
-on purpose, so the feature keeps working. If your project depends on it,
-test it in the browsers you support.
+`aria-hidden="false"` does not show an element that has `hidden`.
 
 ## Common mistakes
 

@@ -52,6 +52,5 @@ request. Answer with an error status, so monitoring and caches know.
 ## Related pages
 
 - [Filter, sort and paginate a table](/patterns/data-table)
-- [Data table recipe](/recipes/data-table/)
 - [Report an outcome](/patterns/outcomes)
 - [Table](/content/table#a-data-table-in-a-card)

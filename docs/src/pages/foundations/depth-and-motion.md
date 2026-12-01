@@ -45,6 +45,10 @@ Quicker state changes:
 }
 ```
 
+The override reaches every Cirth transition built on the token, such as
+those of buttons, links and fields, the switch's thumb, a segmented
+option's fade and a card link's press.
+
 Under `prefers-reduced-motion: reduce`, Cirth makes transitions instant,
 whatever you choose here. A busy indicator keeps moving, because stopping it
 would suggest that nothing is happening. Reduce your own animations

@@ -257,8 +257,8 @@ test("Docs opens the overview and marks the section; Get started installs; Examp
 		await expect(docs, url).toHaveAttribute("aria-current", "true");
 	}
 	const recipes = main.locator("a", { hasText: /^Recipes$/ });
-	await page.goto(`${origin}/recipes/faq/`, { waitUntil: "domcontentloaded" });
-	await expect(recipes).toHaveAttribute("aria-current", "true");
+	await page.goto(`${origin}/recipes/`, { waitUntil: "domcontentloaded" });
+	await expect(recipes).toHaveAttribute("aria-current", "page");
 	await expect(docs).not.toHaveAttribute("aria-current", /.*/);
 	await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
 	await expect(docs).not.toHaveAttribute("aria-current", /.*/);
@@ -965,7 +965,7 @@ test("the overview is a title, one sentence and six destinations, one link each,
 	expect(await content.evaluate((element) => [...element.children].map((child) => child.localName + (child.className ? `.${child.className}` : "")))).toEqual([
 		"h1",
 		"p",
-		"ul.docs-destinations",
+		"ul.grid docs-destinations",
 		"span",
 	]);
 	// No second index beside it, and nothing in its place: no landmark, no
@@ -981,21 +981,35 @@ test("the overview is a title, one sentence and six destinations, one link each,
 			items.map((item) => {
 				const controls = item.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]");
 				const link = /** @type {HTMLAnchorElement} */ (item.querySelector("a"));
-				return [controls.length, link.querySelector("strong")?.textContent, link.getAttribute("href")];
+				return [controls.length, link.className, link.querySelector("strong")?.textContent, link.getAttribute("href")];
 			}),
 		),
 	).toEqual([
-		[1, "Get started", "/installation"],
-		[1, "Reference", "/reference/"],
-		[1, "Foundations", "/foundations/"],
-		[1, "Customization", "/customization"],
-		[1, "Patterns", "/patterns/"],
-		[1, "Recipes", "/recipes"],
+		[1, "card", "Get started", "/installation"],
+		[1, "card", "Reference", "/reference/"],
+		[1, "card", "Foundations", "/foundations/"],
+		[1, "card", "Customization", "/customization"],
+		[1, "card", "Patterns", "/patterns/"],
+		[1, "card", "Recipes", "/recipes"],
 	]);
-	// Two to a line in this column, all six in the first screen.
-	const boxes = await destinations.evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ left, bottom }) => ({ left, bottom })));
-	expect(new Set(boxes.map(({ left }) => Math.round(left))).size).toBe(2);
+	// Each card link is named by its own words: title, sentence, call. The
+	// arrow is not read, and no two names are alike.
+	const names = await destinations.locator("a").evaluateAll((links) => links.map((link) => link.textContent?.replace(/\s+/g, " ").trim()));
+	await expect(destinations.first().locator("a")).toHaveAccessibleName("Get started Load Cirth and check your first page. Learn more");
+	expect(new Set(names).size).toBe(6);
+	// Three to a line, all six in the first screen, every card as tall as
+	// the tallest, the call to follow on each card's bottom line.
+	const boxes = await destinations.evaluateAll((items) =>
+		items.map((item) => {
+			const card = /** @type {HTMLElement} */ (item.querySelector("a")).getBoundingClientRect();
+			const more = /** @type {HTMLElement} */ (item.querySelector(".docs-destination-more")).getBoundingClientRect();
+			return { left: card.left, bottom: card.bottom, height: card.height, gap: card.bottom - more.bottom };
+		}),
+	);
+	expect(new Set(boxes.map(({ left }) => Math.round(left))).size).toBe(3);
 	expect(Math.max(...boxes.map(({ bottom }) => bottom))).toBeLessThanOrEqual(900);
+	expect(Math.max(...boxes.map(({ height }) => height)) - Math.min(...boxes.map(({ height }) => height))).toBeLessThanOrEqual(1);
+	expect(Math.max(...boxes.map(({ gap }) => gap)) - Math.min(...boxes.map(({ gap }) => gap))).toBeLessThanOrEqual(1);
 	// The focus ring shows on the link that is the card.
 	await destinations.first().locator("a").focus();
 	expect(await destinations.first().locator("a").evaluate((link) => getComputedStyle(link).outlineStyle)).not.toBe("none");
@@ -1008,21 +1022,37 @@ test("the overview is a title, one sentence and six destinations, one link each,
 	}
 });
 
-test("the overview's column is the reference's: same place, same width, at every width", async ({ page }) => {
-	for (const width of [1440, 1280, 1279, 1024, 1023, 768, 390, 320]) {
+// The overview alone takes the outline's track too (docs/index.md, `wide`),
+// where there is one: its title and sentence keep the reference's place and
+// measure, and only the destinations run on to the end of that track.
+// Narrower, it is the reference's column.
+test("the overview's text starts and ends where the reference's does; only its cards widen", async ({ page }) => {
+	for (const width of [1920, 1440, 1280, 1279, 1024, 1023, 768, 390, 320]) {
 		await page.setViewportSize({ width, height: 900 });
-		const columns = [];
-		for (const url of ["/docs/", "/reference/", "/components/card/"]) {
-			await page.goto(`${origin}${url}`, { waitUntil: "domcontentloaded" });
-			columns.push(
-				await page.locator(".docs-content").evaluate((element) => {
-					const { left, width: size } = element.getBoundingClientRect();
-					return [Math.round(left * 10) / 10, Math.round(size * 10) / 10];
-				}),
-			);
+		const read = () =>
+			page.evaluate(() => {
+				const box = (/** @type {string} */ selector) => {
+					const element = document.querySelector(selector);
+					if (!element) return null;
+					const { left, right } = element.getBoundingClientRect();
+					return [Math.round(left * 10) / 10, Math.round(right * 10) / 10];
+				};
+				return { title: box(".docs-content > h1"), lead: box(".docs-content > p"), content: box(".docs-content"), cards: box(".docs-destinations"), toc: box(".docs-toc") };
+			});
+		await page.goto(`${origin}/docs/`, { waitUntil: "domcontentloaded" });
+		const docs = await read();
+		await page.goto(`${origin}/reference/`, { waitUntil: "domcontentloaded" });
+		const reference = await read();
+		await page.goto(`${origin}/components/card/`, { waitUntil: "domcontentloaded" });
+		const card = await read();
+		expect(Math.abs((docs.title?.[0] ?? 0) - (reference.title?.[0] ?? 0)), `${width}px: title start`).toBeLessThanOrEqual(1);
+		expect(Math.abs((docs.lead?.[1] ?? 0) - (reference.content?.[1] ?? 0)), `${width}px: sentence end`).toBeLessThanOrEqual(1);
+		if (card.toc && card.toc[1] > card.toc[0]) {
+			// The cards reach the end of the outline's track.
+			expect(Math.abs((docs.cards?.[1] ?? 0) - card.toc[1]), `${width}px: cards end`).toBeLessThanOrEqual(1);
+		} else {
+			expect(docs.content, `${width}px: /docs/ against /reference/`).toEqual(reference.content);
 		}
-		expect(columns[0], `${width}px: /docs/ against /reference/`).toEqual(columns[1]);
-		expect(columns[0], `${width}px: /docs/ against /components/card/`).toEqual(columns[2]);
 	}
 });
 

@@ -142,8 +142,8 @@ Aperti o accettati, con motivo:
 
 | Rilievo | Stato |
 | --- | --- |
-| Pomello dello switch invisibile in forced colors (a11y R1, emulazione Chromium e Firefox) | Difetto della libreria, aperto. Fuori perimetro: il prompt vieta modifiche agli SCSS. Dichiarato in Checkbox, radio and switch e nella guida Accessibility; nella toolbar lo stato si legge dalla forma delle icone |
-| `.actions`, `.badge`, `.group`, `role="search"` e, nei build classless, `role="group"` restano visibili con `hidden` (verificato nei tre motori su `dist/` del branch) | Difetto della libreria, aperto, fuori perimetro. Dichiarato in Breaks and hidden content e in Toolbar |
+| Pomello dello switch invisibile in forced colors (a11y R1, emulazione Chromium e Firefox) | Chiuso il 16 novembre nella libreria ([choice presentation and motion](../specs/choice-presentation-and-motion.md)); le note sul limite sono state tolte dalle docs |
+| `.actions`, `.badge`, `.group`, `role="search"` e, nei build classless, `role="group"` restano visibili con `hidden` (verificato nei tre motori su `dist/` del branch) | Chiuso il 16 novembre nella libreria ([native hidden state](../specs/native-hidden-state.md)); la nota è stata tolta da Breaks and hidden content |
 | Ritorno visibile da una pagina di riferimento all'indice (UX L1-2) | Accettato: la sidebar elenca tutti i gruppi e la voce Reference; un breadcrumb su 45 pagine sarebbe un cambio di struttura fuori da questa rifinitura |
 | Etichetta su una demo still a larghezze intermedie (UX L1-5, a11y D) | Accettato: può coprire la riga della richiesta, testo passivo, durante l'hover; Escape la chiude |
 | Etichetta con `hover: none` e tastiera fisica (a11y C) | Accettato con test in contesto touch (Chromium, WebKit) |
@@ -161,7 +161,7 @@ pagine in `docs/src/pages/`.
 | Landing e indice | `docs/index.md`, `reference/index.md` | Riscritti | UX, a11y, CSS, editoriale E2 |
 | Start | `installation/index.md`, `why-cirth.md`, `compatibility.md`, `package.md`, `framework-guides.md` | Modificati | E2, E4 |
 | Guide di integrazione | `_includes/guide.njk` (testo comune) | Modificato | E2 |
-| Guide di integrazione | 53 pagine `installation/*.md` | Lette a campione (Vite) e scansionate per i termini da correggere; nessuna modifica per pagina; comandi, versioni e prove intatti | Principale; parziale |
+| Guide di integrazione | 53 pagine `installation/*.md` | Lette a campione (Vite) e scansionate per i termini da correggere; nessuna modifica per pagina; comandi, versioni e prove intatti. Lette per intero il 16 novembre (lotti G1 e G2, sotto) | Principale; parziale, poi editoriale G1 e G2 |
 | Text and data | `typography`, `link`, `button`, `table`, `description-list`, `code`, `embedded`, `misc`, `figure` | Modificati | E2, E4 |
 | Forms | `index`, `text-inputs`, `select`, `textarea`, `validation`, `checkbox-radio-switch`, `input-color`, `input-date`, `input-file`, `input-range`, `input-search` | Modificati | E1, E3, E4 |
 | Components | `accordion`, `badge`, `card`, `dropdown`, `group`, `loading`, `meter`, `modal`, `nav`, `notice`, `popover`, `progress` | Modificati | E1, E3, E4 |
@@ -174,10 +174,32 @@ pagine in `docs/src/pages/`.
 | Project | `about` | Due frasi; licenza invariata | E5 |
 | Project | `markup-comparison` | Letto, invariato | Principale |
 | Project | `contributions` | Letto per intero; corretta la descrizione superata dell'explorer e una formula; procedura e comandi invariati | Principale |
-| Project | `upgrading` | Escluso come documento di rilascio (registro delle migrazioni per versione) | |
+| Project | `upgrading` | Escluso come documento di rilascio (registro delle migrazioni per versione); letto per intero il 16 novembre (lotto U1, sotto) | |
 | Recipes | `recipes/index.njk`, `_data/recipes.js` (testi), `recipes/recipe.njk` (letto) | Modificati | E5 |
 | Testo condiviso | `404.njk` | Modificato | Principale |
 | Esclusi | homepage `index.md`, Examples e Coming soon, `docs/versions/`, `attributions`, `brand` (termini d'uso), spec, release notes, policy agenti | Invariati per richiesta | |
+
+### Copertura completata il 15-16 novembre (interazione e motion)
+
+Il lavoro di [interaction-and-motion-review](interaction-and-motion-review.md)
+ha completato le letture rimaste parziali qui sopra, con
+`cirth-editorial-reviewer` in sola lettura e il principale come unico
+writer. Ogni lotto è stato letto per intero; le pagine invariate risultano
+verificate perché lette.
+
+| Lotto | File | Esito | Rilievi |
+| --- | --- | --- | --- |
+| G1 | 27 guide (`adonisjs` … `nextjs`), `guide.njk`, `install.njk`, filtro `frameworkGuide` | Invariate, verificate: angular, blazor, elysia, fastapi, flask, go-templates, micronaut. Modificate le altre 20 | Esempi copiabili corretti (htmx, lit, express, nextjs con `className="button"`); Tomcat 10.1 ristretto a Tomcat 11 (fonte: tabella delle versioni Apache); Astro, ASP.NET ed Ember riformulati su fatti verificabili. Aperto: link "Helidon SE Quickstart" a `docs/v4` per una guida su Helidon 27 (nessuna quickstart v27 trovata) |
+| G2 | 26 guide (`nuxt` … `zola`) | Invariate, verificate: preact, qwik, rails, slim, vite, zola, yii. Modificate le altre 19 | Stimulus (`aria-expanded`, `open` sul dialog, `aria-busy`); React e Vue (token inline: provato nei tre motori che non ricalcola il riempimento del pulsante, `data-theme="light"`/`"dark"` sì); form attorno ai submit di Phoenix e Yew; WordPress `title-tag`; PostCSS; Spring Boot. Da verificare in un'esecuzione: `spring.web.resources.cache.period`, `title-tag` su WordPress 7.1, la frase di react.dev su Vite |
+| U1 | `upgrading.md`, `contributions.md`, `markup-comparison.md`, `404.njk` | Modificati | Due frasi rotte dalla rimozione degli em dash, un frammento nelle tabelle in card, un esempio di contrasto su una tabella rimossa, nome Sass del rosso. Fatti storici delle versioni pubblicate non toccati, salvo il testo di due link a `/themes` |
+| E1 | Card, Button, Link, Checkbox radio and switch, Breaks and hidden content, Screen-reader only, Accessibility, Depth and motion, Upgrading (Next release), About, Overview, README, CONTRIBUTING, home | Scritti o modificati in questo lavoro, poi corretti | Sei bloccanti chiusi (bordo che si schiarisce in scuro, `aria-disabled`, frase rotta, card con tabella, `data-theme` senza valore, durata dello switch); consigli applicati. Fonte esterna citata: compatibilità MDN di until-found |
+| L3 | Checkbox radio and switch (Switch, Segmented choice, Accessibility, Tokens), Upgrading (Segmented groups, Hidden elements, A card that is a link, Links with `.button`, Segmented choice, Switch), spec della presentazione delle scelte | Modificati, poi riscritti con le soglie definitive (6/6,5rem) e il comportamento nuovo | Applicati i rilievi da correggere: "wraps" diventato "can take two lines", colonna "can be" su telefono, motivo di `.overflow-auto`, limite di otto opzioni, `hidden` sulla label, conseguenza dell'override, contraddizione sul layout in Upgrading, rischio delle etichette lunghe, riga del registro su un'osservazione non coperta dal test (ora riga separata con strumento e motori), migrazione rispetto a 0.17.0. Note applicate: "class-enabled", condizione del movimento ridotto, ripetizione nello switch, "transparent" |
+| L4 | Le stesse sezioni dopo la riscrittura (soglie 6/6,5rem, opzioni rese, parole spezzate solo nei gruppi che diventano colonna, opzioni che riempiono il gruppo in `.actions` e `.toolbar`), Card (stati della card-link), le due spec, lo stato dell'audit | Modificati | Applicati: "threshold" definito prima dell'uso, larghezza in riga flex vera solo se c'è spazio, opzioni che non riempiono le altre righe flex, parola e non etichetta che si spezza, conseguenza dell'override in Upgrading, "tonal step" al posto di "shades", forced colors spostato nel paragrafo degli stati della card, riga del registro sul gap distinta per larghezza, Decisions coerenti con il Contract, ripetizione nello stato dell'audit. Aggiunti dalla revisione UX: legend nascosta visivamente in una riga, gruppo che va a capo su telefono |
+| L5 | Le stesse sezioni e righe dopo L4 | Modificati | Rilievi L4 chiusi. Corretti: la frase sul telefono (tre opzioni restano una riga alla soglia, da quattro una colonna larga quanto la riga), la cella di tabella che non diventa colonna ma allarga la tabella, l'esclusione di `td.actions` nominata in pagina, Upgrading e audit, "threshold" in Upgrading, la legenda che porta la pista più in basso del pulsante; righe riavvolte |
+
+`brand.md` (termini d'uso), le versioni archiviate e Examples restano
+esclusi; in `brand.md` sono cambiati solo i due link di download, da
+`role="button"` a `.button`.
 
 ### Prove eseguite il 15 novembre
 
@@ -317,7 +339,7 @@ normative o fonti di codice per Cirth.
   [`Why Cirth`](src/pages/why-cirth.md),
   [`Examples`](src/pages/examples.njk),
   [`Framework guides`](src/pages/framework-guides.md).
-- D2: [`recipes.js`](src/_data/recipes.js),
+- D2: `recipes.js` (rimosso il 1° dicembre 2026 con il catalogo),
   [`catalogo Recipes`](src/pages/recipes/index.njk),
   [`pattern Data table`](src/pages/patterns/data-table.md),
   [`ricetta sticky`](src/content/demos/pattern-sticky-table.html).

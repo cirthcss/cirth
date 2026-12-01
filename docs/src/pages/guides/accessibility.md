@@ -58,15 +58,18 @@ A few interaction hints are applied by attribute rather than by class:
 - `[aria-controls]` gets `cursor: pointer`, a hint that the element toggles
   something else.
 - `[aria-disabled="true"]` and `[disabled]` get `cursor: not-allowed`.
-- `[aria-hidden="false"][hidden]` is shown (`display: initial`) and visually
-  clipped until it is focused, for content that must stay in the
-  accessibility tree without taking space.
+- `[hidden]` keeps an element from rendering, and its controls out of the Tab
+  order, whatever display a component, control or layout class of Cirth
+  gives it. Cirth leaves `hidden="until-found"` to the browser
+  ([Breaks and hidden content](/content/misc#hidden-content)). Adding
+  `aria-hidden="false"` does not show a hidden element.
 - `[dir="rtl"]` sets `direction: rtl`. Components that draw icons or
   directional spacing (breadcrumbs, dropdowns, form icons) mirror under it;
   each component page notes its own behaviour.
 
 For text that only assistive technology should read, use the
-[screen-reader only](/utilities/sr-only) utility.
+[screen-reader only](/utilities/sr-only) utility, or with a classless build
+the same rule in your own CSS.
 
 ## Increased contrast
 
@@ -109,8 +112,9 @@ as described in [Themes](/themes#light-and-dark).
 ## Forced colors
 
 `forced-colors: active` (Windows contrast themes) is a different mechanism:
-the operating system replaces the page's colours. Cirth keeps edges, icons
-and focus rings visible there, with one current limit (below):
+the operating system replaces the page's colours. Cirth keeps edges, icons,
+focus rings and the state of checkboxes, radios, switches and segmented
+choices visible there:
 
 - Focus rings are an `outline`, so the system keeps them and paints them in
   a system colour.
@@ -118,19 +122,25 @@ and focus rings visible there, with one current limit (below):
   chevrons, the modal's close control) are painted in `CanvasText`, and the
   loading spinner falls back to it too.
 - `<mark>` uses the system's `Mark` and `MarkText` colours.
-- The segmented control keeps its radio dots and borders, so the selection
-  does not depend on a fill that the system removes.
+- The segmented choice keeps its track's edge, and its chosen option a wider
+  edge in the system's selection colour, so the choice does not depend on a
+  fill that the system removes.
+- The switch is drawn in system colours: off is an outlined track with a
+  filled thumb at the start, on a filled track with its thumb at the end,
+  disabled the same in the system's grey
+  ([Checkbox, radio and switch](/forms/checkbox-radio-switch#states)).
+- A card that is one link takes the system's link colour on its edge, so it
+  stays apart from a passive card
+  ([Card](/components/card#a-card-that-is-one-link)).
 
-A current limit: the switch's thumb can take the colour of its track, so a
-switch may not show its state in forced colours (see
-[Checkbox, radio and switch](/forms/checkbox-radio-switch#states)). Show the
-result of a switch near it, in visible text or with another cue that does
-not depend on colour.
+Cirth's checks of forced colours run in browser emulation. Test your own
+interface with a Windows contrast theme as well: an emulation does not
+prove what the operating system paints.
 
 | Preference | Who sets the colours | What Cirth does |
 | --- | --- | --- |
 | `prefers-contrast: more` | Cirth | Strengthens its own colours |
-| `forced-colors: active` | The operating system | Keeps edges, icons and focus rings visible, except the switch's thumb (a current limit) |
+| `forced-colors: active` | The operating system | Keeps edges, icons, focus rings and choice states visible |
 
 ## Reduced motion
 
@@ -145,6 +155,11 @@ Under `prefers-reduced-motion: reduce`, every element except one with
 
 The [loading](/components/loading) spinner keeps moving on purpose: it shows
 that something is busy, and stopping it would hide that.
+
+Cirth declares movement that only accompanies a change of state under
+`prefers-reduced-motion: no-preference`: the press of a button or of a card
+link, and the slide of a switch's thumb. Under `reduce`, the new state
+appears at once: the thumb is at its end and the chosen option is shown.
 
 Changing the token is what reaches inside native controls. A selector list
 covers elements and their `::before` and `::after`, but not the engine

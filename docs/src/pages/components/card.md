@@ -1,6 +1,6 @@
 ---
 layout: docs.njk
-description: Show self-contained content as a card with article, or give another element the card frame with .card, with optional header and footer bands.
+description: Show self-contained content as a card with article, or give another element the card frame with .card, with optional header and footer bands, or make a whole card one link.
 ---
 
 # Card
@@ -77,9 +77,44 @@ spacing between other elements and the card's shadow do not change.
 In a [grid](#cards-in-a-grid), the cards of a row have the same height, and
 a card with a footer keeps the footer on its bottom edge.
 
-Neither HTML nor Cirth makes a whole card clickable. To make a card lead
-somewhere, put a clear link in its content. Do not put other controls
-inside a link that wraps the whole card.
+To make a whole card lead to one place, make the card the link: see
+[A card that is one link](#a-card-that-is-one-link). A card with several
+actions keeps them as separate links and buttons in its content.
+
+## A card that is one link
+
+When the whole card leads to one destination, put `.card` on an `<a>` with
+an `href`. The `.card` class is available in class-enabled builds.
+
+{% demo "card-link", "narrow" %}
+
+The card is still a native
+[link](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a):
+Enter follows it, and the browser shows its address and can open it in a
+new tab. Cirth draws it as a card on its own line, in the card's text
+colour and without the link underline. When the pointer is over it, its
+edge takes the stronger colour of a control's edge; while it is pressed,
+its surface takes one step of the text colour, darker in the light scheme
+and lighter in the dark one. Keyboard focus draws the ring that every
+control draws. When the reader has not asked for reduced motion, the press
+also moves the card down by one pixel. In forced colours mode the edge
+takes the system's link colour, under the pointer as well; the browser
+removes the press shade there, and the one-pixel movement remains when
+motion is allowed.
+
+At rest a card link looks like any other card, so say in its content that
+it leads somewhere: a destination as its heading, and a phrase such as
+"Learn more" at its end. Everything in the link becomes its accessible
+name, so make each heading specific: cards that share a description and
+"Learn more" are told apart by their headings. Hide a decorative arrow from
+assistive technology with `aria-hidden="true"`.
+
+Do not put a button, a field or another link inside a card link: HTML does
+not allow interactive content inside `<a>`. A card with more than one action
+stays an `article`, or another element with `.card`, with each action as
+its own link or button. A [grid](#cards-in-a-grid) gives the cards of a row
+the same height; Cirth does not align a "Learn more" line on their bottom
+edge, your page's CSS does.
 
 ## Common compositions
 
@@ -105,10 +140,8 @@ bare image in the header, such as a logo, keeps the band around it. A
 figure in the body keeps the card's padding, like the text.
 
 Put metadata, such as a category or a duration, in a `small` inside a
-paragraph of its own, after the description or before the heading. The heading link uses Cirth's
-public `contrast` class. The [Recipes catalog](/recipes/) uses the same
-structure, with a live, scaled thumbnail in place of the image. The
-thumbnails and the filter are site features; they do not change the card.
+paragraph of its own, after the description or before the heading. The
+heading link uses Cirth's public `contrast` class.
 
 {% demo "card-catalog", "narrow" %}
 
@@ -306,7 +339,8 @@ of its edges.
   between them.
 - Make action labels specific to their card. Several "Open" buttons are
   hard to tell apart out of context.
-- Do not put buttons or links inside a link that wraps the whole card.
+- Do not put buttons, fields or other links inside a card link, or inside a
+  link that wraps a card.
 
 ## Tokens
 

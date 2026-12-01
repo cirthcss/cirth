@@ -8,13 +8,14 @@ description: Use Cirth in a Waku app. Replace Tailwind in src/styles.css and set
 
 A new Waku app imports `src/styles.css` from its root layout, and that file
 imports Tailwind. Cirth takes Tailwind's place, and Waku's Vite settings
-take one line.
+need one more, `build.cssTarget`.
 
 ## 1. Install
 
 {{ packageManagers("waku") }}
 
-Remove Tailwind, which styles the same elements from the other direction:
+Remove Tailwind: its base styles reset the same elements that Cirth styles.
+With npm (use your package manager's remove command otherwise):
 
 ```sh
 npm uninstall tailwindcss @tailwindcss/vite

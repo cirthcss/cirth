@@ -120,13 +120,15 @@ test("homepage keeps the source and authentic output comparison focused on mobil
 	await expect(source).toContainText('<input type="email" required>');
 	await expect(source).toContainText("<button>Sign in</button>");
 	await expect(source).not.toContainText("…");
+	// The hero's actions navigate: links drawn as buttons (.button), so
+	// they keep the link role (specs/button-like-links.md).
 	const hero = page.locator(".docs-hero");
 	await expect(
-		hero.getByRole("button", { name: "Get started" }),
+		hero.getByRole("link", { name: "Get started" }),
 	).toHaveAttribute("href", "/installation");
 	await expect(
-		hero.getByRole("button", { name: "Recipes", exact: true }),
-	).toHaveAttribute("href", "/recipes");
+		hero.getByRole("link", { name: "Documentation", exact: true }),
+	).toHaveAttribute("href", "/docs/");
 
 	// The result is the page's own Cirth rendering the card, not an image
 	// or a frame, and it is a picture of the output rather than a form on
@@ -846,7 +848,7 @@ test("the three facts are a section of their own: a heading, its argument and th
 	await expect(facts.locator("dt")).toHaveText(["JavaScript runtime", "Default CSS, gzipped", "Accessibility baseline"]);
 	// The size is read off the build, not written down.
 	await expect(facts.locator(".docs-fact-value")).toHaveText(["0 B", /^\d+\.\d KB$/, "WCAG 2.2 AA"]);
-	await expect(facts.locator("dd > a")).toHaveText(["Nothing to run", "See the size budget", "See the accessibility audit"]);
+	await expect(facts.locator("dd > a")).toHaveText(["Nothing to run", "See how size is reported", "See the accessibility audit"]);
 	for (const href of await facts.locator("dd > a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
 		expect(href).toMatch(/^\/[a-z-]+(\/[a-z-]+)?#[a-z-]+$/);
 	}
@@ -1032,7 +1034,7 @@ test("the framework band shows the ecosystems and leads each mark to its project
 	expect(categories.size).toBeGreaterThanOrEqual(5);
 
 	// One way on, with the list's own count.
-	const action = band.getByRole("button");
+	const action = band.getByRole("link", { name: /^Browse all/ });
 	await expect(action).toHaveText(`Browse all ${frameworks.count} guides`);
 	await expect(action).toHaveAttribute("href", "/framework-guides");
 
@@ -1308,7 +1310,7 @@ test.describe("without JavaScript", () => {
 		expect(halves).toEqual([2, 2]);
 		await expect(page.locator(".docs-compare")).toBeVisible();
 
-		await page.locator(".docs-pure").getByRole("button", { name: "Get started" }).click();
+		await page.locator(".docs-pure").getByRole("link", { name: "Get started" }).click();
 		await expect(page).toHaveURL(/\/installation\/?$/);
 	});
 });
@@ -1744,7 +1746,7 @@ test("the home page states its argument in one heading outline", async ({
 	const last = page.locator("main > section").last();
 	await expect(last.locator("h2")).toHaveText("Your HTML is already enough.");
 	await expect(page.locator("main h2", { hasText: "Your HTML is already enough." })).toHaveCount(1);
-	await expect(last.getByRole("button", { name: "Get started" })).toHaveAttribute("href", "/installation");
+	await expect(last.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/installation");
 	for (const gone of [
 		"One stylesheet. Whole interfaces.",
 		"Three declarations. A different interface.",
@@ -1983,7 +1985,6 @@ test("no shell chapter rule or margin lands on a heading inside a live example",
 }) => {
 	for (const url of [
 		"/installation/",
-		"/recipes/data-table/",
 		"/layout/landmarks/",
 		"/colors/",
 	]) {

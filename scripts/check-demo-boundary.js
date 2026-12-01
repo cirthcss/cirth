@@ -31,7 +31,6 @@ const containers = new Set([
 	"docs-demo-preview",
 	"docs-demo-body",
 	"docs-explorer",
-	"docs-recipe-card",
 	"docs-hero-render",
 	"docs-story-result",
 	"docs-theme-sample",
@@ -82,9 +81,6 @@ const audit = (css, source, lineOffset = 0) => {
 			const onContainer = at === compounds.length - 1;
 			for (const property of properties) {
 				if (inside && appearance.test(property)) findings.push(`${source}:${line}  ${selector}  { ${property} }  restyles a component inside a demo`);
-				else if (onContainer && classes(compounds[at]).includes("docs-recipe-card") && appearance.test(property)) {
-					findings.push(`${source}:${line}  ${selector}  { ${property} }  restyles a native catalog card`);
-				}
 				else if (onContainer && property.startsWith("--cirth-")) {
 					if (allowed.some((entry) => entry.selector.test(selector.trim()) && entry.property.test(property))) continue;
 					findings.push(`${source}:${line}  ${selector}  { ${property} }  sets a Cirth token every component in the demo inherits`);

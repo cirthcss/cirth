@@ -8,8 +8,9 @@ description: "Use Cirth in an Electron app. Link it from the renderer's page, an
 
 An Electron app's renderer is the Chromium page shown inside a window. Link
 Cirth in that page's `<head>`, where it applies to the whole rendered
-document. The Content Security Policy also needs to allow `data:` images,
-because Cirth uses them for its icons.
+document. The page's Content Security Policy, the list of sources it may
+load from, also needs to allow `data:` images, because Cirth uses them for
+its icons.
 
 ## 1. Install
 
@@ -28,8 +29,9 @@ In the page the window loads, with a policy that allows `data:` images:
 </head>
 ```
 
-Without `data:` in `img-src`, the policy blocks the check of a checkbox, the
-chevron of a select and every other icon, and logs each one. If the renderer
+Without `data:` in `img-src`, the policy blocks the checkmark of a checkbox,
+the chevron of a select and every other icon, and logs each one in the
+DevTools console. If the renderer
 is bundled with Vite (Electron Forge's Vite template), import Cirth as in
 the [Vite guide](/installation/vite) instead, and set the CSS target there.
 

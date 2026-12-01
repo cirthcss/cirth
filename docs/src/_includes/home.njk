@@ -153,7 +153,7 @@ bodyClass: docs-home-page
 				<p class="docs-hero-lede">{{ hero.tagline }}</p>
 				<p class="docs-hero-actions">
 					{% for action in hero.actions %}
-						<a href="{{ action.link }}" role="button"{% if action.theme != "brand" %} class="secondary outline"{% endif %}>{{ action.text }}</a>
+						<a href="{{ action.link }}" class="button{% if action.theme != "brand" %} secondary outline{% endif %}">{{ action.text }}</a>
 					{% endfor %}
 				</p>
 				<div class="docs-hero-install docs-command">
@@ -216,7 +216,7 @@ bodyClass: docs-home-page
 									</div>
 									{%- endif %}
 									<p>Generated and measured on every build.</p>
-									<a href="/about#size-and-what-it-is-a-budget-for">See the size budget</a>
+									<a href="/about#size-and-how-it-is-reported">See how size is reported</a>
 								</dd>
 							</dl>
 						</article>
@@ -393,7 +393,7 @@ bodyClass: docs-home-page
 				<h2 id="agnostic-title">Framework agnostic. Works everywhere.</h2>
 				<p>Cirth styles HTML, so it does not mind what wrote it: a JavaScript framework, a server template, a CMS, a static site generator or a desktop app.</p>
 				<p>Each guide shows where the one import goes in that stack, and the one setting that keeps a build from rewriting Cirth's colours.</p>
-				<p class="docs-agnostic-actions"><a href="/framework-guides" role="button">Browse all {{ frameworks.count }} guides</a></p>
+				<p class="docs-agnostic-actions"><a href="/framework-guides" class="button">Browse all {{ frameworks.count }} guides</a></p>
 			</div>
 		</div>
 	</section>
@@ -410,8 +410,8 @@ bodyClass: docs-home-page
 				<pre tabindex="0" aria-labelledby="close-install-label"><code class="hljs language-sh">npm install @cirthcss/cirth</code></pre>
 			</div>
 			<p class="docs-hero-actions docs-close-actions" data-reveal data-reveal-delay="0.3">
-				<a href="/installation" role="button">Get started</a>
-				<a href="/recipes" role="button" class="secondary outline">Browse recipes</a>
+				<a href="/installation" class="button">Get started</a>
+				<a href="/docs/" class="button secondary outline">Read the documentation</a>
 			</p>
 		</div>
 	</section>

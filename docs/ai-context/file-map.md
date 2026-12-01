@@ -40,8 +40,8 @@ Use this to choose first files. Verify identifiers against current source.
 ## Documentation overview
 
 - Primary: `docs/src/pages/docs/index.md` (`/docs/`, the target of the header's Docs); `docs/src/pages/reference/index.md` (`/reference/`, generated from the `nav.js` groups marked `reference: true`)
-- Related: `docs/src/_includes/docs.njk` (no outline below two headings; the rail's track stays empty), `docs/eleventy.config.js` (`docsKind` returns `overview` for both), `docs/src/styles/style.css` (`.docs-destinations`, `li:target`, `.docs-reference-index`)
-- Locate and preserve: a title, one sentence and six destinations, one link each; `#reference` on the Reference card as the alias of the old list; the same grid and reading width as every page; no outline, no pager.
+- Related: `docs/src/_includes/docs.njk` (no outline below two headings; the rail's track stays empty, except under `wide`), `docs/eleventy.config.js` (`docsKind` returns `overview` for both), `docs/src/styles/style.css` (`.docs-layout-wide`, `.docs-destinations`, `li:target`, `.docs-reference-index`)
+- Locate and preserve: a title, one sentence and six destinations, each one card link (`a.card` in `ul.grid`), same height, "Learn more" at the bottom; `#reference` on the Reference card as the alias of the old list; `/docs/` alone is `wide` (front matter): from 80rem it also takes the outline's track, its title and sentence keep the reference's start and measure, only the cards widen; `/reference/` keeps the reading column; no outline, no pager.
 - Verify: `tests/docs-navigation.spec.js`
 
 ## Sidebar and documentation navigation
@@ -97,7 +97,7 @@ Use this to choose first files. Verify identifiers against current source.
 
 - Primary: `docs/src/content/demos/<name>.html`
 - Related: `docs/eleventy.config.js`, `docs/public/explorer.js`, `scripts/lib/preview-scope.js` and `scripts/build-docs.js` (`generated/preview/`), `docs/src/_includes/base.njk` (`data-docs-js`, the preview's default sheet), `docs/src/styles/style.css`, the calling page
-- Locate and preserve: `demo`, `buildDemo`, `refuseListings`, `refuseDuplicateIds`, `.docs-demo*`, `.docs-demo-body`, `.docs-explorer*`, `data-explorer*`, `data-preview-preset`; one snippet produces preview and code, a listing right after a demo fails the build, a duplicate snippet id fails the build, docs CSS cannot restyle the preview, and a preview's preset and scheme are moved library declarations, never written ones.
+- Locate and preserve: `demo`, `buildDemo`, `refuseListings`, `refuseDuplicateIds`, `.docs-demo*`, `.docs-demo-body`, `.docs-explorer*` (the view switch is Cirth's `fieldset.segmented`, the site sets only its size), `data-explorer*`, `data-preview-preset`; one snippet produces preview and code, a listing right after a demo fails the build, a duplicate snippet id fails the build, docs CSS cannot restyle the preview, and a preview's preset and scheme are moved library declarations, never written ones.
 - Verify: `scripts/check-demo-boundary.js`, `tests/docs-boundary.spec.js` (copy parity and the local preset matrix), `tests/docs-explorer.spec.js`, `tests/docs-stack.spec.js`
 
 ## Foundations, Token reference and Patterns
@@ -107,14 +107,12 @@ Use this to choose first files. Verify identifiers against current source.
 - Locate and preserve: `## Complete property inventory` and the literal token names in its rows, `tokenTools` front matter, `data-docs-token-filter`, `data-token-live`, `data-token-copy`; values come from `dist/tokens`, never typed into Markdown.
 - Verify: `tests/surface-derivation.spec.js`, `npm run docs:build`, `npm run check:doc-links`
 
-## Examples and isolated build comparison
+## Examples, Recipes and isolated build comparison
 
-- Primary: `docs/src/pages/examples.njk` (CRUD coming-soon page), `docs/src/pages/package.md` (build comparison)
+- Primary: `docs/src/pages/examples.njk` and `docs/src/pages/recipes/index.njk` (coming-soon pages with Cirth's notice; the catalog was removed on 2026-12-01 and is being rebuilt for application interfaces), `docs/src/pages/package.md` (build comparison)
 - Related: `docs/src/_data/crud.js`, `docs/src/pages/examples/crud.njk`, `docs/src/content/demos/crud-*.html`, `docs/src/_includes/lab-ui.njk`, `docs/src/pages/lab/*.njk`, `scripts/build-docs.js`
-- Locate and preserve: the `source` shortcode, `.docs-build-comparison`, `labStylesheet`, `labScoped`, `labClassless`. Atlas snippets remain drafts: its renderer and `scripts/check-a11y.js` read the empty `crud.publishedScreens` list. `crud.screens` retains the source registry. Lab frames load authentic builds only.
-- Verify: `tests/docs-recipes.spec.js` (CRUD placeholder and unpublished drafts, Recipes previews current), `tests/docs-boundary.spec.js`, `tests/visual.spec.js`, `npm run check:a11y`
-- Recipes previews: `scripts/capture-recipes.js` (`npm run docs:recipe-previews`) writes `docs/public/images/recipes/previews/`; framing in `docs/src/_data/recipes.js` (`preview`).
-- Recipe requirements: `requires` in `docs/src/_data/recipes.js` (`cirth` or `application`, held to the snippet's own `<style>` or `<script>`), labelled from `requirements` on the catalogue and each recipe page; `scripts/check-doc-links.js` resolves `/recipes/<slug>/` from the ready list.
+- Locate and preserve: the `source` and `snippet` shortcodes, `.docs-build-comparison`, `labStylesheet`, `labScoped`, `labClassless`. Atlas snippets remain drafts: its renderer and `scripts/check-a11y.js` read the empty `crud.publishedScreens` list. `crud.screens` retains the source registry. Lab frames load authentic builds only. `docs/public/images/recipes/hills.svg` is a demo image, not a recipe.
+- Verify: `tests/docs-recipes.spec.js` (both coming-soon pages, nothing of the old catalog published or linked, unpublished CRUD drafts, header and footer links), `tests/docs-boundary.spec.js`, `tests/visual.spec.js`, `npm run check:a11y`
 
 ## Home page interactions
 

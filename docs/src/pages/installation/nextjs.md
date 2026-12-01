@@ -53,7 +53,8 @@ Next.js reads this `browserslist` from `package.json`:
 ## 4. Write HTML
 
 Server and client components render ordinary elements, and Cirth styles
-them:
+them. The link still navigates; `className="button"` only gives it a
+button's appearance:
 
 ```jsx
 export default function Page() {
@@ -62,7 +63,7 @@ export default function Page() {
       <article>
         <header><h1>Hello, Next.js</h1></header>
         <p>Rendered on the server, styled by one stylesheet.</p>
-        <footer><a href="/docs" role="button">Read the docs</a></footer>
+        <footer><a href="/docs" className="button">Read the docs</a></footer>
       </article>
     </main>
   );

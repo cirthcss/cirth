@@ -29,7 +29,12 @@ In the theme's `functions.php`, on the `wp_enqueue_scripts` hook:
 
 ```php
 <?php
+add_action( 'after_setup_theme', 'my_theme_setup' );
 add_action( 'wp_enqueue_scripts', 'my_theme_enqueue_styles' );
+
+function my_theme_setup() {
+	add_theme_support( 'title-tag' );
+}
 
 function my_theme_enqueue_styles() {
 	wp_enqueue_style(
@@ -49,7 +54,8 @@ override `--cirth-*` properties ([Customization](/customization)).
 ## 3. Write templates
 
 The theme's templates call `wp_head()` in the `<head>`, which is where the
-enqueued stylesheet is printed, and render ordinary elements:
+enqueued stylesheet is printed, along with the page's `<title>` once the
+theme supports `title-tag` (above). They render ordinary elements:
 
 ```php
 <!doctype html>
@@ -74,8 +80,9 @@ enqueued stylesheet is printed, and render ordinary elements:
 </html>
 ```
 
-Post content is headings, paragraphs, lists, images and tables, which Cirth
-styles without classes.
+Post content is mostly headings, paragraphs, lists, images and tables.
+Cirth styles these elements without classes; the block editor can add
+classes and styles of its own to them.
 
 ## 4. Check it
 

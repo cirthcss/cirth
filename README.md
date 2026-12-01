@@ -65,8 +65,9 @@ Then write ordinary HTML. Only the layout wrapper needs a class:
   properties, and no Sass step for consumers.
 - **No shipped JavaScript:** interactive patterns build on native elements
   such as `<details>` and `<dialog>`.
-- **A tested baseline:** accessibility checks and compressed-size budgets
-  run in CI. Your application still needs its own accessibility testing.
+- **A tested baseline:** accessibility checks run in CI, beside a report of
+  each bundle's compressed size. Your application still needs its own
+  accessibility testing.
 
 See [About Cirth](docs/src/pages/about.md) for the scope and trade-offs.
 
