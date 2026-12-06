@@ -1,0 +1,20 @@
+[
+ {
+  "property": "color",
+  "target": "SUMMARY",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "opacity",
+  "target": "UL",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "transform",
+  "target": "UL",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ }
+]

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choice states · visual target</title>
+<!-- Visual target, 2026-12-04: the states the reference screen does not
+     show, for the accessibility review. Same sheets and parameters as
+     screen.html. -->
+<link rel="stylesheet" href="../../../dist/cirth.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="target/common.css" id="target-common">
+<link rel="stylesheet" href="target/bevel.css" id="target-variant">
+<script>
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const variant = q.get("variant") || "bevel";
+    document.documentElement.dataset.theme = q.get("theme") || "light";
+    if (variant === "current") {
+      document.getElementById("target-common").remove();
+      document.getElementById("target-variant").remove();
+    } else document.getElementById("target-variant").href = `target/${variant}.css`;
+  })();
+</script>
+<style>
+  /* Page layout only. */
+  body { display: block; padding: 1.5rem; }
+  /* The first label sits 8px above the others: the library's sibling
+     rhythm (defect D7 of the framework spec), left visible on purpose. */
+  .states { display: grid; grid-template-columns: repeat(4, max-content); gap: 0.75rem 2rem; align-items: start; }
+</style>
+</head>
+<body>
+<section class="card">
+  <form class="states">
+    <label><input type="checkbox" checked> Checked</label>
+    <label><input type="checkbox" checked disabled> Checked, disabled</label>
+    <label><input type="checkbox" checked aria-invalid="true"> Checked, invalid</label>
+    <label><input type="checkbox" checked aria-invalid="false"> Checked, valid</label>
+    <label><input type="radio" name="r1" checked> Radio</label>
+    <label><input type="radio" name="r2" checked disabled> Radio, disabled</label>
+    <label><input type="radio" name="r3" checked aria-invalid="true"> Radio, invalid</label>
+    <label><input type="radio" name="r4" checked aria-invalid="false"> Radio, valid</label>
+    <label><input type="checkbox" role="switch" checked> Switch</label>
+    <label><input type="checkbox" role="switch" checked disabled> Switch, disabled</label>
+    <label><input type="checkbox" role="switch" checked aria-invalid="true"> Switch, invalid</label>
+    <label><input type="checkbox" role="switch"> Switch, off</label>
+  </form>
+  <fieldset class="segmented">
+    <legend class="sr-only">View, left to right</legend>
+    <label><input type="radio" name="v1"> List</label>
+    <label><input type="radio" name="v1" checked> Grid</label>
+    <label><input type="radio" name="v1"> Map</label>
+  </fieldset>
+  <fieldset class="segmented" dir="rtl">
+    <legend class="sr-only">View, right to left</legend>
+    <label><input type="radio" name="v2"> قائمة</label>
+    <label><input type="radio" name="v2" checked> شبكة</label>
+    <label><input type="radio" name="v2"> خريطة</label>
+  </fieldset>
+</section>
+</body>
+</html>

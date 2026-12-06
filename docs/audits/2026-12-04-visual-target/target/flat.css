@@ -1,0 +1,92 @@
+/*
+ * Visual target, variant B: flat. NOT part of Cirth.
+ * The same composition rules as the other variants (common.css), with flat
+ * materials: tone and edges separate the levels, buttons are solid fills,
+ * only overlays cast a shadow. Motion stays perceptible without a spring:
+ * overlays decelerate in, accelerate out; a pressed control shrinks.
+ * Specs 3 and 4.
+ */
+
+:root {
+  --target-overlay-ease: var(--target-ease-enter);
+  --target-overlay-in: 260ms;
+  --target-overlay-scale: 0.96;
+  --target-overlay-shift: 0.5rem;
+
+  --target-elevation-2:
+    0 0 0 1px oklch(0.2 0.02 132 / 0.06),
+    0 8px 24px -8px oklch(0.2 0.02 132 / 0.2);
+  --target-elevation-3:
+    0 0 0 1px oklch(0.2 0.02 132 / 0.06),
+    0 24px 48px -16px oklch(0.2 0.02 132 / 0.32);
+
+  --cirth-control-press-offset: 0px;
+  --cirth-switch-thumb-box-shadow: 0 0 0 0.5px oklch(0 0 0 / 0.12);
+}
+
+:root[data-theme="dark"] {
+  --target-elevation-2:
+    0 0 0 1px oklch(1 0 0 / 0.06),
+    0 8px 24px -8px oklch(0 0 0 / 0.6);
+  --target-elevation-3:
+    0 0 0 1px oklch(1 0 0 / 0.06),
+    0 24px 48px -16px oklch(0 0 0 / 0.75);
+}
+
+/* Cards: an edge and a tone, no shadow. */
+.card {
+  --cirth-card-box-shadow: 0 0 #0000;
+}
+
+/* Overlays: the only shadows. */
+details.dropdown > summary + ul,
+[popover]:not(.toast),
+.toast > .notice {
+  box-shadow: var(--target-elevation-2);
+}
+
+dialog > .card {
+  --cirth-card-box-shadow: var(--target-elevation-3);
+}
+
+/* Buttons: solid fills; press shrinks the control by 3%. */
+:is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button) {
+  background-image: none;
+  box-shadow: var(--target-halo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, [disabled], details.dropdown li > button):active {
+    scale: 0.97;
+  }
+}
+
+:is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button):active {
+  background-image: linear-gradient(oklch(0 0 0 / 0.1) 0 0);
+}
+
+:is(button, [type="submit"], [type="button"]).danger {
+  --cirth-background-color: oklch(from var(--cirth-primary-surface) l c 25);
+  --cirth-border-color: oklch(from var(--cirth-primary-surface) l c 25);
+}
+
+:is(button, [type="submit"], [type="button"]).danger:is(:hover, :active, :focus-visible) {
+  --cirth-background-color: oklch(from var(--cirth-primary-surface) calc(l - 0.05) c 25);
+  --cirth-border-color: oklch(from var(--cirth-primary-surface) calc(l - 0.05) c 25);
+}
+
+/* Fields: the surface they sit on, with the control edge. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+select,
+textarea,
+details.dropdown > summary {
+  box-shadow: var(--target-halo);
+}
+
+input:is([type="checkbox"], [type="radio"]):not([role="switch"]) {
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-border-color), var(--target-halo);
+}
+
+input[role="switch"] {
+  box-shadow: var(--target-halo);
+}

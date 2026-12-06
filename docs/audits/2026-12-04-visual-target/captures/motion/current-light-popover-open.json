@@ -1,0 +1,14 @@
+[
+ {
+  "property": "opacity",
+  "target": "concurrency-help",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "transform",
+  "target": "concurrency-help",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ }
+]

@@ -1,0 +1,224 @@
+/*
+ * Visual target, variant A: bevel. NOT part of Cirth.
+ * A material model: one light from above; raised
+ * surfaces lighter with a highlight on the top edge and layered shadows
+ * below; fields recessed with an inner shadow at the top; buttons with a
+ * sheen, a rim and a darker lower edge; overlays that open on a spring
+ * (scale from 95%, about 500ms) and close in 200ms. Specs 3 and 4.
+ */
+
+:root {
+  --target-overlay-ease: var(--target-ease-spring);
+  --target-overlay-in: 500ms;
+  --target-overlay-scale: 0.95;
+  --target-overlay-shift: 0.375rem;
+  --target-small-overlay-in: 500ms;
+
+  /* Elevation: contact, key and ambient layers, light from above. */
+  --target-elevation-1:
+    0 0.5px 1px oklch(0.2 0.02 132 / 0.08),
+    0 1px 3px -1px oklch(0.2 0.02 132 / 0.1),
+    0 3px 8px -3px oklch(0.2 0.02 132 / 0.08);
+  --target-elevation-2:
+    0 0 0 0.5px oklch(0.2 0.02 132 / 0.06),
+    0 2px 4px -1px oklch(0.2 0.02 132 / 0.1),
+    0 10px 24px -6px oklch(0.2 0.02 132 / 0.18);
+  --target-elevation-3:
+    0 0 0 0.5px oklch(0.2 0.02 132 / 0.06),
+    0 4px 8px -2px oklch(0.2 0.02 132 / 0.12),
+    0 28px 56px -14px oklch(0.2 0.02 132 / 0.34);
+
+  /* Light on a raised edge, shade in a recessed one. */
+  --target-rim: inset 0 1px 0 oklch(1 0 0 / 0.8);
+  --target-inset: inset 0 1px 2px oklch(0.2 0.02 132 / 0.14);
+
+  /* A checked mark's volume: the fill at the top, shaded towards the
+     bottom, with a lit top edge. (Buttons use the bevel recipe below; an
+     earlier white sheen over the whole top half cost the primary label
+     4.5:1, 3.95:1 at 16% white.) */
+  --target-sheen-top: oklch(1 0 0 / 0);
+  --target-shade-bottom: oklch(0 0 0 / 0.1);
+  --target-sheen: linear-gradient(var(--target-sheen-top), var(--target-shade-bottom));
+  --target-button-rim: inset 0 1px 0 oklch(1 0 0 / 0.3);
+
+  --cirth-switch-thumb-box-shadow:
+    0 1px 1px oklch(0 0 0 / 0.2), 0 1px 3px oklch(0 0 0 / 0.15);
+}
+
+:root[data-theme="dark"] {
+  /* In the dark the shadows fade into the canvas: depth comes from lighter
+     surfaces and highlights. */
+  --target-elevation-1:
+    0 0 0 0.5px oklch(0 0 0 / 0.4),
+    0 1px 2px oklch(0 0 0 / 0.4);
+  --target-elevation-2:
+    0 0 0 0.5px oklch(0 0 0 / 0.5),
+    0 8px 24px -6px oklch(0 0 0 / 0.6);
+  --target-elevation-3:
+    0 0 0 0.5px oklch(0 0 0 / 0.5),
+    0 24px 56px -12px oklch(0 0 0 / 0.75);
+  --target-rim: inset 0 1px 0 oklch(1 0 0 / 0.12);
+  --target-inset: inset 0 1px 2px oklch(0 0 0 / 0.5);
+  --target-shade-bottom: oklch(0 0 0 / 0.18);
+  --target-button-rim: inset 0 1px 0 oklch(1 0 0 / 0.16);
+}
+
+/* Raised surfaces: cards and their bands. */
+.card {
+  --cirth-card-box-shadow: var(--target-rim), var(--target-elevation-1);
+
+  background-image: linear-gradient(oklch(1 0 0 / 0), oklch(0.2 0.02 132 / 0.012));
+}
+
+:root[data-theme="dark"] .card {
+  background-image: linear-gradient(oklch(1 0 0 / 0.018), oklch(1 0 0 / 0));
+}
+
+/* Overlays: higher levels. */
+:root {
+  --cirth-dropdown-box-shadow: var(--target-rim), var(--target-elevation-2);
+  --cirth-popover-box-shadow: var(--target-rim), var(--target-elevation-2);
+}
+
+details.dropdown > summary + ul {
+  box-shadow: var(--target-rim), var(--target-elevation-2);
+}
+
+[popover]:not(.toast) {
+  box-shadow: var(--target-rim), var(--target-elevation-2);
+}
+
+dialog > .card {
+  --cirth-card-box-shadow: var(--target-rim), var(--target-elevation-3);
+}
+
+.toast > .notice {
+  box-shadow: var(--target-rim), var(--target-elevation-2);
+}
+
+/* Buttons, the bevel recipe: a vertical gradient from
+   l - 0.02 - 0.1c over the top half to l + 0.01; a 2px inner highlight at
+   l + 0.2 with half the chroma, inside the top padding and not under the
+   glyphs; a contour at l - 0.15 that replaces the edge. Every color derives
+   from the fill the library gives the state, so hover and the variants
+   follow. Pressed: the light goes in, the contour drops 1px. */
+:is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button) {
+  border-color: transparent;
+  background-image: linear-gradient(
+    oklch(from var(--cirth-background-color) calc(l - 0.02 - c * 0.1) c h) 50%,
+    oklch(from var(--cirth-background-color) calc(l + 0.01) c h)
+  );
+  box-shadow:
+    inset 0 2px 0.5px -0.5px oklch(from var(--cirth-background-color) min(1, l + 0.2) calc(c * 0.5) h),
+    0 -0.5px 0.5px 1px oklch(from var(--cirth-background-color) calc(l - 0.15) c h),
+    0 1px 2px -1px oklch(0 0 0 / 0.3),
+    var(--target-halo);
+}
+
+:is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button):active {
+  background-image: linear-gradient(
+    oklch(from var(--cirth-background-color) calc(l - 0.02) c h) 60%,
+    oklch(from var(--cirth-background-color) calc(l + 0.02) c h)
+  );
+  box-shadow:
+    0 1px 0.5px 1px oklch(from var(--cirth-background-color) calc(l - 0.15) c h),
+    var(--target-halo);
+}
+
+:root[data-theme="dark"] :is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button) {
+  background-image: linear-gradient(
+    oklch(from var(--cirth-background-color) clamp(0.15, l, 0.85) c h),
+    oklch(from var(--cirth-background-color) clamp(0.15, l + 0.01, 0.85) c h)
+  );
+  box-shadow:
+    inset 0 1px 0.5px oklch(from var(--cirth-background-color) min(1, l + 0.1) c h),
+    0 -0.5px 0.5px oklch(from var(--cirth-background-color) calc(l - 0.15) c h),
+    0 0 0 1px oklch(0 0 0 / 0.5),
+    0 1px 2px oklch(0 0 0 / 0.4),
+    var(--target-halo);
+}
+
+:root[data-theme="dark"] :is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button):active {
+  box-shadow:
+    0 0.5px 0.5px oklch(from var(--cirth-background-color) calc(l - 0.15) c h),
+    0 0 0 1px oklch(0 0 0 / 0.5),
+    var(--target-halo);
+}
+
+/* A neutral button is a raised surface with a control-strength edge, not a
+   grey fill. */
+:is(button, [type="submit"], [type="button"], a.button).secondary,
+[type="reset"] {
+  --cirth-background-color: var(--cirth-surface-raised);
+  --cirth-border-color: color-mix(in oklab, var(--cirth-form-element-border-color) 55%, var(--cirth-surface-raised));
+  --cirth-color: var(--cirth-ink-strong);
+}
+
+:is(button, [type="submit"], [type="button"], a.button).secondary:is(:hover, :focus-visible),
+[type="reset"]:is(:hover, :focus-visible) {
+  --cirth-background-color: color-mix(in oklab, var(--cirth-ink) 4%, var(--cirth-surface-raised));
+  --cirth-border-color: color-mix(in oklab, var(--cirth-form-element-border-color) 70%, var(--cirth-surface-raised));
+}
+
+:root[data-theme="dark"] :is(:is(button, [type="submit"], [type="button"], a.button).secondary, [type="reset"]) {
+  --cirth-background-color: oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h);
+}
+
+:root[data-theme="dark"] :is(:is(button, [type="submit"], [type="button"], a.button).secondary, [type="reset"]):is(:hover, :focus-visible) {
+  --cirth-background-color: oklch(from var(--cirth-surface-raised) calc(l + 0.1) c h);
+}
+
+/* Danger weighs what the brand's fill weighs: its lightness and chroma at
+   the error hue (the fill, not the accent: in dark the accent is lighter
+   than the fill, and white text on it fell to 4.23:1). */
+:is(button, [type="submit"], [type="button"]).danger {
+  --cirth-background-color: oklch(from var(--cirth-primary-surface) l c 25);
+  --cirth-border-color: oklch(from var(--cirth-primary-surface) calc(l - 0.06) c 25);
+}
+
+:is(button, [type="submit"], [type="button"]).danger:is(:hover, :active, :focus-visible) {
+  --cirth-background-color: oklch(from var(--cirth-primary-surface) calc(l - 0.05) c 25);
+}
+
+/* Fields: recessed into the surface they sit on. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+select,
+textarea,
+details.dropdown > summary {
+  background-color: color-mix(in oklab, var(--cirth-surface) 94%, oklch(0.2 0.02 132));
+  box-shadow: var(--target-inset), var(--target-halo);
+}
+
+:root[data-theme="dark"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]), select, textarea, details.dropdown > summary) {
+  background-color: color-mix(in oklab, var(--cirth-surface) 72%, black);
+}
+
+/* Choice marks: recessed when empty, raised and lit when checked. The edge
+   is an inset ring in the library, so it is restated here. */
+input:is([type="checkbox"], [type="radio"]):not([role="switch"]) {
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-border-color), var(--target-inset), var(--target-halo);
+}
+
+input:is([type="checkbox"], [type="radio"]):not([role="switch"]):checked {
+  background-image: var(--target-sheen);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-border-color), var(--target-button-rim), var(--target-halo);
+}
+
+input[role="switch"] {
+  box-shadow: var(--target-inset), var(--target-halo);
+}
+
+/* Segmented: a recessed track, a raised and lit chosen surface. */
+fieldset.segmented {
+  box-shadow: var(--target-inset);
+}
+
+/* The chosen surface keeps the control edge: a selected control holds 3:1
+   against the surface it sits on; its fill alone does not. */
+fieldset.segmented::after {
+  box-shadow: var(--target-rim), var(--target-elevation-1);
+}
+
+:root[data-theme="dark"] fieldset.segmented::after {
+  background-color: oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h);
+}

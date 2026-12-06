@@ -1,0 +1,32 @@
+[
+ {
+  "property": "background-color",
+  "target": "new-deployment",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "border-bottom-color",
+  "target": "new-deployment",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "border-left-color",
+  "target": "new-deployment",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "border-right-color",
+  "target": "new-deployment",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "border-top-color",
+  "target": "new-deployment",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ }
+]

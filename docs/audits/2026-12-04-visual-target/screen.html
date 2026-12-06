@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployments · Atlas console</title>
+<!-- The library, as built from src/ (npm run build). -->
+<link rel="stylesheet" href="../../../dist/cirth.css">
+<!-- Provisional target CSS, not part of Cirth: formulas shared by every
+     variant, then the variant's depth, light and motion. variant.js swaps
+     or removes them (?variant=bevel|flat|layered|current). -->
+<!-- Application CSS: the shell and the toast placement an application
+     would write today (candidates for the layout and motion specs).
+     Before the target sheets, so a variant can restyle the shell. -->
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="target/common.css" id="target-common">
+<link rel="stylesheet" href="target/bevel.css" id="target-variant">
+<script src="variant.js"></script>
+</head>
+<body>
+<aside>
+  <p class="brand"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 8.5V14.5M8 8.5 14 5M8 8.5 2 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Atlas console</p>
+  <nav aria-label="Console">
+    <ul>
+      <li><a href="#"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Overview</a></li>
+      <li><a href="#" aria-current="page"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5v-9M4.5 8 8 4.5 11.5 8"/><path d="M2.5 2.5h11"/></svg>Deployments</a></li>
+      <li><a href="#"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="4.5" rx="1"/><rect x="2" y="9" width="12" height="4.5" rx="1"/><path d="M5 4.75h.01M5 11.25h.01" stroke-linecap="round" stroke-width="2"/></svg>Services</a></li>
+      <li><a href="#"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>Logs</a></li>
+      <li><a href="#"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5.5" r="2.75"/><path d="M2.75 14c.6-2.9 2.75-4.5 5.25-4.5s4.65 1.6 5.25 4.5" stroke-linecap="round"/></svg>Team</a></li>
+      <li><a href="#"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.75" fill="var(--cirth-surface, Canvas)"/><circle cx="10" cy="11.5" r="1.75" fill="var(--cirth-surface, Canvas)"/></svg>Settings</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<header>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="#">Production</a></li>
+      <li><a href="#" aria-current="page">Deployments</a></li>
+    </ol>
+  </nav>
+  <search>
+    <form method="get">
+      <label for="global-search" class="sr-only">Search the console</label>
+      <input type="search" id="global-search" name="q" placeholder="Search">
+    </form>
+  </search>
+</header>
+
+<main>
+  <header class="toolbar">
+    <hgroup>
+      <h1>Deployments</h1>
+      <p>Production and staging, last seven days.</p>
+    </hgroup>
+    <div class="actions">
+      <button type="button" class="secondary">Export</button>
+      <button type="button" id="new-deployment">New deployment</button>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="deployments-title">
+    <header class="toolbar">
+      <h2 id="deployments-title" class="sr-only">Recent deployments</h2>
+      <search>
+        <form method="get" id="filters">
+          <label for="deployments-query" class="sr-only">Find a service</label>
+          <input type="search" id="deployments-query" name="q" placeholder="Find a service">
+          <label for="deployments-env" class="sr-only">Environment</label>
+          <select id="deployments-env" name="env">
+            <option>All environments</option>
+            <option selected>Production</option>
+            <option>Staging</option>
+          </select>
+          <fieldset class="segmented">
+            <legend class="sr-only">Status</legend>
+            <label><input type="radio" name="status" value="all" checked> All</label>
+            <label><input type="radio" name="status" value="live"> Live</label>
+            <label><input type="radio" name="status" value="failed"> Failed</label>
+          </fieldset>
+          <button type="submit" class="secondary">Filter</button>
+        </form>
+      </search>
+      <details class="dropdown" id="bulk-menu">
+        <summary>Actions</summary>
+        <ul>
+          <li><button type="submit" form="bulk" name="action" value="retry">Retry selected</button></li>
+          <li><button type="submit" form="bulk" name="action" value="promote">Promote to production</button></li>
+          <li><button type="button" id="rollback-link">Roll back…</button></li>
+          <li><button type="submit" form="bulk" name="action" value="archive">Archive</button></li>
+        </ul>
+      </details>
+    </header>
+    <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="deployments-title">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Select</span></th>
+            <th scope="col">Service</th>
+            <th scope="col">Environment</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="numeric">Duration</th>
+            <th scope="col">Deployed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="selection"><label><input type="checkbox" form="bulk" name="d" value="1" checked><span class="sr-only">Select checkout-api 4.19.0</span></label></td>
+            <th scope="row"><a href="#">checkout-api</a> <small>4.19.0</small></th>
+            <td>Production</td>
+            <td><span class="badge success">Live</span></td>
+            <td class="numeric">3 min 12 s</td>
+            <td>Today, 10:42</td>
+          </tr>
+          <tr>
+            <td class="selection"><label><input type="checkbox" form="bulk" name="d" value="2" checked><span class="sr-only">Select billing-worker 1.34.0</span></label></td>
+            <th scope="row"><a href="#">billing-worker</a> <small>1.34.0</small></th>
+            <td>Production</td>
+            <td><span class="badge error">Failed</span></td>
+            <td class="numeric">1 min 05 s</td>
+            <td>Today, 09:18</td>
+          </tr>
+          <tr>
+            <td class="selection"><label><input type="checkbox" form="bulk" name="d" value="3"><span class="sr-only">Select search-indexer 2.8.1</span></label></td>
+            <th scope="row"><a href="#">search-indexer</a> <small>2.8.1</small></th>
+            <td>Staging</td>
+            <td><span class="badge warning">Queued</span></td>
+            <td class="numeric">–</td>
+            <td>Today, 09:02</td>
+          </tr>
+          <tr>
+            <td class="selection"><label><input type="checkbox" form="bulk" name="d" value="4"><span class="sr-only">Select media-resizer 0.9.4</span></label></td>
+            <th scope="row"><a href="#">media-resizer</a> <small>0.9.4</small></th>
+            <td>Production</td>
+            <td><span class="badge success">Live</span></td>
+            <td class="numeric">6 min 30 s</td>
+            <td>Yesterday, 17:55</td>
+          </tr>
+          <tr>
+            <td class="selection"><label><input type="checkbox" form="bulk" name="d" value="5"><span class="sr-only">Select auth-gateway 4.9.1</span></label></td>
+            <th scope="row"><a href="#">auth-gateway</a> <small>4.9.1</small></th>
+            <td>Staging</td>
+            <td><span class="badge secondary">Canary</span></td>
+            <td class="numeric">4 min 44 s</td>
+            <td>Yesterday, 16:20</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="toolbar">
+      <form method="post" id="bulk" hidden></form>
+      <p>2 selected · 1–5 of 42</p>
+      <nav aria-label="Deployment pages">
+        <ul>
+          <li><a href="#" aria-current="page">1</a></li>
+          <li><a href="#">2</a></li>
+          <li><a href="#">3</a></li>
+          <li><a href="#">Next</a></li>
+        </ul>
+      </nav>
+    </footer>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="settings-title">
+      <header>
+        <h2 id="settings-title">Deployment settings</h2>
+        <p>Applied to the next deployment of checkout-api.</p>
+      </header>
+      <form method="post" id="settings-form">
+        <label>
+          Release name
+          <input type="text" name="name" value="checkout-api 4.19.0">
+        </label>
+        <label>
+          Region
+          <select name="region">
+            <option>eu-west-1 (Ireland)</option>
+            <option>us-east-1 (Virginia)</option>
+          </select>
+        </label>
+        <label for="branch">Branch</label>
+        <input type="text" id="branch" name="branch" value="release/4.19" aria-invalid="true" aria-describedby="branch-error">
+        <small id="branch-error">This branch has no build. Push a commit or choose another branch.</small>
+        <label for="concurrency">Concurrency</label>
+        <div class="group">
+          <input type="number" id="concurrency" name="concurrency" value="4" min="1" max="16">
+          <button type="button" class="secondary" popovertarget="concurrency-help" id="concurrency-help-button">How it works</button>
+        </div>
+        <fieldset>
+          <legend>After the deployment</legend>
+          <label><input type="checkbox" name="migrate" checked> Run database migrations</label>
+          <label><input type="checkbox" name="notify"> Notify the on-call channel</label>
+          <label><input type="checkbox" name="auto" role="switch" checked> Deploy new commits automatically</label>
+        </fieldset>
+        <div class="actions">
+          <button type="submit">Save settings</button>
+          <button type="reset" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card empty" aria-labelledby="webhooks-title">
+      <header>
+        <h2 id="webhooks-title">Webhooks</h2>
+        <p>Calls your endpoints when a deployment changes state.</p>
+      </header>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg>
+      <p><strong>No webhooks yet.</strong> Add one to post deployment events to Slack, a pager or your own service.</p>
+      <p><button type="button" class="secondary">Add webhook</button></p>
+    </section>
+  </div>
+</main>
+
+<div popover id="concurrency-help">
+  <p><strong>Concurrency</strong> is how many instances are replaced at once. Higher is faster; lower keeps more capacity serving traffic during the rollout.</p>
+</div>
+
+<!-- The toast's message is written into the live region after the panel
+     opens (variant.js), so the change is announced. -->
+<div popover="manual" class="toast" id="toast">
+  <div class="notice success">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"/><path d="m5 8.25 2 2 4-4.5"/></svg>
+    <p role="status" id="toast-message"></p>
+  </div>
+</div>
+
+<dialog id="confirm-rollback" aria-labelledby="confirm-rollback-title">
+  <section class="card">
+    <header>
+      <button type="button" class="close" aria-label="Close" commandfor="confirm-rollback" command="request-close"></button>
+      <h2 id="confirm-rollback-title">Roll back billing-worker?</h2>
+    </header>
+    <p>Production returns to 1.33.7. Jobs started by 1.34.0 finish first; nothing is deleted.</p>
+    <footer>
+      <button type="button" class="secondary" autofocus commandfor="confirm-rollback" command="request-close">Cancel</button>
+      <form method="dialog">
+        <button type="submit" class="danger" value="confirm">Roll back</button>
+      </form>
+    </footer>
+  </section>
+</dialog>
+</body>
+</html>

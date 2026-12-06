@@ -1,0 +1,20 @@
+[
+ {
+  "property": "opacity",
+  "target": "confirm-rollback",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "opacity",
+  "target": "SECTION",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ },
+ {
+  "property": "transform",
+  "target": "SECTION",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0, 0.2, 1)"
+ }
+]

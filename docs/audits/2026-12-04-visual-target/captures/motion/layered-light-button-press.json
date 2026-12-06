@@ -1,0 +1,14 @@
+[
+ {
+  "property": "box-shadow",
+  "target": "new-deployment",
+  "duration": 90,
+  "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+ },
+ {
+  "property": "translate",
+  "target": "new-deployment",
+  "duration": 90,
+  "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+ }
+]

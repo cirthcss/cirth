@@ -1,0 +1,38 @@
+[
+ {
+  "property": "display",
+  "target": "confirm-rollback",
+  "duration": 200,
+  "easing": "ease"
+ },
+ {
+  "property": "opacity",
+  "target": "confirm-rollback",
+  "duration": 200,
+  "easing": "cubic-bezier(0.5, 0, 0.75, 0)"
+ },
+ {
+  "property": "overlay",
+  "target": "confirm-rollback",
+  "duration": 200,
+  "easing": "ease"
+ },
+ {
+  "property": "opacity",
+  "target": "SECTION",
+  "duration": 200,
+  "easing": "cubic-bezier(0.5, 0, 0.75, 0)"
+ },
+ {
+  "property": "scale",
+  "target": "SECTION",
+  "duration": 200,
+  "easing": "cubic-bezier(0.5, 0, 0.75, 0)"
+ },
+ {
+  "property": "translate",
+  "target": "SECTION",
+  "duration": 200,
+  "easing": "cubic-bezier(0.5, 0, 0.75, 0)"
+ }
+]

@@ -1,0 +1,223 @@
+/*
+ * Visual target, variant C: layered. NOT part of Cirth.
+ * Between A and B: controls keep a flat fill with a faint volume gradient
+ * and no bevel; depth comes from elevation. Cards lose their edge and float
+ * on soft layered shadows; the top bar and the overlays are translucent
+ * over what scrolls beneath; a hovered button rises one level, a pressed one
+ * settles. Overlays open on a softer spring with a longer travel.
+ * Specs 3 and 4.
+ */
+
+:root {
+  --target-overlay-ease: var(--target-ease-spring);
+  --target-overlay-in: 420ms;
+  --target-overlay-scale: 0.94;
+  --target-overlay-shift: 1.5rem;
+  --target-small-overlay-in: 400ms;
+
+  --target-elevation-1:
+    0 0 0 1px oklch(0.2 0.02 132 / 0.05),
+    0 1px 2px oklch(0.2 0.02 132 / 0.06),
+    0 6px 16px -6px oklch(0.2 0.02 132 / 0.16);
+  --target-elevation-1-hover:
+    0 0 0 1px oklch(0.2 0.02 132 / 0.06),
+    0 2px 4px oklch(0.2 0.02 132 / 0.08),
+    0 8px 20px -6px oklch(0.2 0.02 132 / 0.16);
+  --target-elevation-2:
+    0 0 0 1px oklch(0.2 0.02 132 / 0.06),
+    0 4px 8px -2px oklch(0.2 0.02 132 / 0.08),
+    0 16px 32px -8px oklch(0.2 0.02 132 / 0.18);
+  --target-elevation-3:
+    0 0 0 1px oklch(0.2 0.02 132 / 0.06),
+    0 8px 16px -4px oklch(0.2 0.02 132 / 0.1),
+    0 32px 64px -16px oklch(0.2 0.02 132 / 0.32);
+  --target-rim: inset 0 1px 0 oklch(1 0 0 / 0.6);
+  /* Volume by shading the bottom, so a white label keeps the fill's contrast. */
+  --target-volume: linear-gradient(oklch(1 0 0 / 0), oklch(0 0 0 / 0.08));
+  --target-sheen-top: oklch(1 0 0 / 0);
+  --target-glass: color-mix(in oklab, var(--cirth-surface-raised) 82%, transparent);
+
+  --cirth-switch-thumb-box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
+}
+
+:root[data-theme="dark"] {
+  --target-elevation-1:
+    0 0 0 1px oklch(1 0 0 / 0.05),
+    0 2px 6px oklch(0 0 0 / 0.4);
+  --target-elevation-1-hover:
+    0 0 0 1px oklch(1 0 0 / 0.07),
+    0 4px 12px oklch(0 0 0 / 0.5);
+  --target-elevation-2:
+    0 0 0 1px oklch(1 0 0 / 0.07),
+    0 16px 32px -8px oklch(0 0 0 / 0.6);
+  --target-elevation-3:
+    0 0 0 1px oklch(1 0 0 / 0.08),
+    0 32px 64px -16px oklch(0 0 0 / 0.8);
+  --target-rim: inset 0 1px 0 oklch(1 0 0 / 0.06);
+  --target-volume: linear-gradient(oklch(1 0 0 / 0), oklch(0 0 0 / 0.14));
+  --target-sheen-top: oklch(1 0 0 / 0);
+}
+
+/* The shell: the whole canvas sits one step down, so cards float on it;
+   the sidebar shares it; the top bar is translucent over what scrolls. */
+/* A literal, not derived from the raised level: that level derives from
+   the canvas, so the reference would be circular. */
+:root {
+  --cirth-canvas: oklch(0.948 0.006 132);
+}
+
+:root[data-theme="dark"] {
+  --cirth-canvas: oklch(0.165 0.006 132);
+}
+
+body {
+  background-color: var(--cirth-canvas);
+}
+
+body > aside {
+  border-inline-end-color: transparent;
+}
+
+/* The current item is a raised surface on the sidebar, with the bar. */
+aside nav a[aria-current="page"] {
+  background-color: var(--cirth-surface-raised);
+  box-shadow: var(--target-rim), var(--target-elevation-1);
+}
+
+body > header {
+  background-color: color-mix(in oklab, var(--cirth-canvas) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-block-end-color: color-mix(in oklab, var(--cirth-muted-border-color) 60%, transparent);
+}
+
+/* Cards float: no edge, soft layers, a lit top. */
+.card {
+  --cirth-card-box-shadow: var(--target-rim), var(--target-elevation-1);
+  --cirth-card-border-color: transparent;
+}
+
+/* Overlays: translucent, blurred, high. */
+details.dropdown > summary + ul,
+[popover]:not(.toast) {
+  background-color: var(--target-glass);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--target-rim), var(--target-elevation-2);
+}
+
+dialog > .card {
+  --cirth-card-box-shadow: var(--target-rim), var(--target-elevation-3);
+  --cirth-card-border-color: transparent;
+}
+
+.toast > .notice {
+  box-shadow: var(--target-rim), var(--target-elevation-2);
+}
+
+/* Buttons: a fill with volume; hover rises a level, press settles. */
+:is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button, .group > *) {
+  background-image: var(--target-volume);
+  box-shadow: var(--target-elevation-1), var(--target-halo);
+}
+
+:is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, [disabled], details.dropdown li > button, .group > *):hover {
+  box-shadow: var(--target-elevation-1-hover), var(--target-halo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, [disabled], details.dropdown li > button, .group > *):hover {
+    translate: 0 -1px;
+  }
+
+  :is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, [disabled], details.dropdown li > button, .group > *):active {
+    translate: 0 0.5px;
+  }
+}
+
+:root {
+  --cirth-control-press-offset: 0px;
+}
+
+:is(button, [type="submit"], [type="reset"], [type="button"], a.button):not(.close, details.dropdown li > button, .group > *):active {
+  background-image: linear-gradient(oklch(0 0 0 / 0.1) 0 0);
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), var(--target-halo);
+}
+
+:is(button, [type="submit"], [type="button"], a.button).secondary,
+[type="reset"] {
+  --cirth-background-color: var(--cirth-surface-raised);
+  --cirth-border-color: transparent;
+  --cirth-color: var(--cirth-ink-strong);
+}
+
+:is(button, [type="submit"], [type="button"], a.button).secondary:is(:hover, :focus-visible),
+[type="reset"]:is(:hover, :focus-visible) {
+  --cirth-background-color: var(--cirth-surface-raised);
+  --cirth-border-color: transparent;
+}
+
+:root[data-theme="dark"] :is(:is(button, [type="submit"], [type="button"], a.button).secondary, [type="reset"]) {
+  --cirth-background-color: oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h);
+}
+
+:is(button, [type="submit"], [type="button"]).danger {
+  --cirth-background-color: oklch(from var(--cirth-primary-surface) l c 25);
+  --cirth-border-color: oklch(from var(--cirth-primary-surface) l c 25);
+}
+
+:is(button, [type="submit"], [type="button"]).danger:is(:hover, :active, :focus-visible) {
+  --cirth-background-color: oklch(from var(--cirth-primary-surface) calc(l - 0.05) c 25);
+  --cirth-border-color: oklch(from var(--cirth-primary-surface) calc(l - 0.05) c 25);
+}
+
+/* In a group the button joins the field: the field's edge, no elevation,
+   no movement, so the outline stays continuous. */
+.group > :is(button, [type="submit"], [type="button"]).secondary,
+.group > :is(button, [type="submit"], [type="button"]).secondary:is(:hover, :active, :focus-visible) {
+  --cirth-border-color: var(--cirth-form-element-border-color);
+}
+
+/* One line at the joint: the button overlaps the field's edge by one. */
+.group > :is(button, [type="submit"], [type="button"]):not(:first-child) {
+  margin-inline-start: calc(var(--cirth-border-width) * -1);
+}
+
+/* Translucent surfaces turn opaque where the reader asks for less
+   transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  body > header {
+    background-color: var(--cirth-canvas);
+    backdrop-filter: none;
+  }
+
+  details.dropdown > summary + ul,
+  [popover]:not(.toast) {
+    background-color: var(--cirth-surface-raised);
+    backdrop-filter: none;
+  }
+}
+
+/* Fields: the surface, an edge, a faint inner shade. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+select,
+textarea,
+details.dropdown > summary {
+  box-shadow: inset 0 1px 1px oklch(0.2 0.02 132 / 0.05), var(--target-halo);
+}
+
+input:is([type="checkbox"], [type="radio"]):not([role="switch"]) {
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-border-color), var(--target-halo);
+}
+
+input[role="switch"] {
+  box-shadow: var(--target-halo);
+}
+
+/* Segmented: the chosen surface floats one level up and keeps the control
+   edge, which holds 3:1 against the track. */
+fieldset.segmented::after {
+  box-shadow: var(--target-elevation-1);
+}
+
+:root[data-theme="dark"] fieldset.segmented::after {
+  background-color: oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h);
+}

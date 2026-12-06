@@ -1,0 +1,44 @@
+[
+ {
+  "property": "left",
+  "target": "FIELDSET::after",
+  "duration": 280,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+ },
+ {
+  "property": "right",
+  "target": "FIELDSET::after",
+  "duration": 280,
+  "easing": "cubic-bezier(0.16, 1, 0.3, 1)"
+ },
+ {
+  "property": "color",
+  "target": "LABEL",
+  "duration": 200,
+  "easing": "cubic-bezier(0, 0.9, 0.3, 1)"
+ },
+ {
+  "property": "background-color",
+  "target": "INPUT",
+  "duration": 150,
+  "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+ },
+ {
+  "property": "box-shadow",
+  "target": "INPUT",
+  "duration": 150,
+  "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+ },
+ {
+  "property": "background-color",
+  "target": "INPUT",
+  "duration": 150,
+  "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+ },
+ {
+  "property": "box-shadow",
+  "target": "INPUT",
+  "duration": 150,
+  "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+ }
+]

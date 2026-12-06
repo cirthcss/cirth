@@ -1,0 +1,883 @@
+/*
+ * Visual target, 2026-12-04: provisional CSS shared by every variant.
+ * NOT part of Cirth, and not a contract until a spec adopts it
+ * (specs/application-first-direction.md). It holds the composition rules
+ * that every variant shares: density, optical padding, round ends, icon
+ * spacing, concentric radii, badge blending, the current navigation item
+ * and the motion system's patterns. The variant sheet that follows sets
+ * depth, light and the motion character.
+ *
+ * Unlayered, so it wins over Cirth's `cirth` layer at any weight; where it
+ * replaces a property that Cirth changes by state, it restates the states.
+ * Tokens first, rules after. Each block names the spec that would own it.
+ *
+ * The formulas are written for Cirth; no code is copied.
+ */
+
+/* -- Spec 1, density and metrics ----------------------------------------- */
+
+:root {
+  /* Interface text 14px on a 20px line. rem stays 16px. */
+  --cirth-font-size-md: 0.875rem;
+  --cirth-line-height: calc(20 / 14);
+  --cirth-meta-font-size: 0.75rem;
+  --cirth-label-font-size: 0.8125rem;
+
+  /* Control padding: vertical fixed at two 0.25em steps, side optical:
+     py + (1lh - 1cap) x 0.5, rounded to the pixel. Both stay unresolved
+     here, so em, lh and cap resolve on the control that uses them.
+     14px text: 7px and 12px, so 20 + 14 + 2 = 36px. */
+  --cirth-form-element-spacing-vertical: 0.5em;
+  --cirth-form-element-spacing-horizontal: round(
+    calc(var(--cirth-form-element-spacing-vertical) + (1lh - 1cap) * 0.5),
+    1px
+  );
+
+  /* Steps inside components. */
+  --target-step: 0.25em;
+
+  /* Rows that are targets but not controls (navigation, menu items,
+     pagination): 32px with a fine pointer, 44px with a coarse one. */
+  --target-row: 2rem;
+}
+
+/* Coarse pointers keep 44px targets: the vertical padding grows, the side
+   padding follows through the formula. */
+@media (pointer: coarse) {
+  :root {
+    --cirth-form-element-spacing-vertical: calc((2.75rem - 1lh) / 2 - 1px);
+    --target-row: 2.75rem;
+  }
+
+  /* A segmented option is the target, inside the track's edge. */
+  fieldset.segmented > label {
+    padding-block: calc((2.75rem - 1lh) / 2);
+  }
+
+  /* Links that open a record or a parent page get a 44px tall target
+     around them without moving the layout. */
+  tbody th a,
+  nav.breadcrumb a {
+    position: relative;
+  }
+
+  tbody th a::before,
+  nav.breadcrumb a::before {
+    content: "";
+    position: absolute;
+    /* Percentages of the link's own box: 44px whatever its line. */
+    inset: calc((2.75rem - 100%) / -2) -0.25rem;
+  }
+
+  /* A choice's label is its target: a 44px row. */
+  fieldset:not(.segmented) > label:has(> [type="checkbox"], > [type="radio"]) {
+    margin-block: 0;
+    padding-block: calc((2.75rem - 1lh) / 2);
+  }
+}
+
+body {
+  font-size: var(--cirth-font-size-md);
+  line-height: 1.25rem;
+}
+
+h1 {
+  --cirth-font-size: 1.375rem;
+
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  --cirth-font-size: 0.9375rem;
+
+  line-height: 1.375rem;
+}
+
+hgroup > p,
+.card > header > p {
+  color: var(--cirth-muted-color);
+}
+
+/* Controls: the height is the line plus the padding plus the edges, with no
+   44px floor at a fine pointer. The library fixes `height` on fields and on
+   the menu trigger, and rebinds the side padding on buttons, so both are
+   restated here. */
+:where(button, [type="submit"], [type="reset"], [type="button"], a.button,
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+  select, details.dropdown > summary, fieldset.segmented > label) {
+  min-block-size: 0;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+  select, details.dropdown > summary) {
+  height: auto;
+  line-height: 1.25rem;
+}
+
+/* The library keeps field text at 16px or more, because iOS zooms into a
+   field with smaller text. The target keeps that floor wherever a coarse
+   pointer exists and uses 14px with a fine pointer only. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+  select, textarea) {
+  font-size: var(--cirth-font-size-md);
+}
+
+@media (any-pointer: coarse) {
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"]),
+    select, textarea) {
+    font-size: max(var(--cirth-font-size-md), 16px);
+  }
+}
+
+:where(button, [type="submit"], [type="reset"], [type="button"], a.button) {
+  --cirth-form-element-spacing-horizontal: round(
+    calc(var(--cirth-form-element-spacing-vertical) + (1lh - 1cap) * 0.5),
+    1px
+  );
+
+  font-weight: var(--cirth-font-weight-medium);
+}
+
+/* Labels sit 6px above their field; fields 16px apart. */
+form :where(label:has(> input:not([type="checkbox"], [type="radio"]), > select, > textarea)) {
+  font-size: var(--cirth-label-font-size);
+  font-weight: var(--cirth-font-weight-medium);
+}
+
+form :where(label > :is(input:not([type="checkbox"], [type="radio"]), select, textarea)) {
+  margin-block-start: 0.375rem;
+  font-weight: var(--cirth-font-weight-regular);
+}
+
+form :where(label + label:not(:has(> [type="checkbox"], > [type="radio"])), label + div, div + label, label + fieldset, div + fieldset) {
+  margin-block-start: 1rem;
+}
+
+/* Not between the options of a segmented group in a form. */
+fieldset.segmented > label {
+  margin-block: 0;
+}
+
+form :where(label:not(:has(input, select, textarea)) + :is(input, select, textarea, .group)) {
+  margin-block-start: 0.375rem;
+}
+
+form small {
+  margin-block-start: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* Choice marks: a 16px mark. The library draws it 1.5em wide inside a
+   0.125em clear border, so the mark scales by its own font size (12.8px),
+   and the label's hanging indent stays. The switch scales the same way:
+   its em geometry (1.5em by 2.7em) and its thumb travel follow, 18px tall. */
+input:is([type="checkbox"], [type="radio"]):not([role="switch"]) {
+  font-size: calc(1rem / 1.25);
+}
+
+input[type="checkbox"][role="switch"] {
+  font-size: 0.75rem;
+}
+
+fieldset:not(.segmented) > label:has(> [type="checkbox"], > [type="radio"]) {
+  margin-block: 0.5rem 0;
+}
+
+/* Spec 3: a selected control holds 3:1 against the surface it sits
+   on, with its fill or with its edge. The accent fill reaches 5:1 on a
+   light card but 2.17:1 on a dark one (the library today too), so the edge
+   of a checked mark takes the accent's text role, which holds 3:1 on
+   every level of both schemes. */
+input:is([type="checkbox"], [type="radio"]):checked:not(:disabled, [aria-invalid="true"], [aria-invalid="false"]) {
+  --cirth-border-color: var(--cirth-primary-text);
+}
+
+fieldset > legend {
+  margin-block-end: 0.25rem;
+  font-size: var(--cirth-label-font-size);
+  font-weight: var(--cirth-font-weight-semibold);
+}
+
+/* Tables: rows of 40px, cells 12px from each other; the first and last
+   cells keep the card's inner edge. In a region that scrolls, a cell keeps
+   one line, so the row keeps its height and the table scrolls instead. */
+:is(td, th) {
+  padding-block: calc((2.5rem - 1lh - 1px) / 2);
+  padding-inline: 0.75rem;
+}
+
+.card :is(td, th):first-child {
+  padding-inline-start: var(--cirth-block-spacing-horizontal);
+}
+
+.card :is(td, th):last-child {
+  padding-inline-end: var(--cirth-block-spacing-horizontal);
+}
+
+.overflow-auto > table :is(td, th) {
+  white-space: nowrap;
+}
+
+thead th {
+  padding-block: calc((2.25rem - 1lh - 1px) / 2);
+  font-size: var(--cirth-meta-font-size);
+  font-weight: var(--cirth-font-weight-medium);
+  letter-spacing: 0.01em;
+}
+
+td > .badge {
+  vertical-align: top;
+}
+
+tbody th small {
+  line-height: 1rem;
+  margin-inline-start: 0.25rem;
+  color: var(--cirth-muted-color);
+  font-size: 0.75rem;
+}
+
+/* The selection cell: the label fills the row as its target and reaches
+   the card's edge; the mark sits on the card's inner axis. */
+.card td.selection,
+td.selection {
+  inline-size: 1rem;
+  padding-block: 0;
+  padding-inline: 0;
+}
+
+td.selection > label {
+  padding-inline: var(--cirth-block-spacing-horizontal) 0;
+}
+
+td.selection > label {
+  min-block-size: max(calc(2.5rem - 1px), var(--target-row));
+}
+
+/* Cards: 16px inside at application density, bands 12px tall each side. */
+.card,
+dialog > .card {
+  --cirth-block-spacing-vertical: 1rem;
+  --cirth-block-spacing-horizontal: 1rem;
+}
+
+.card > :is(header, footer) {
+  padding-block: 0.75rem;
+}
+
+.card > header > :is(h1, h2, h3) + p {
+  margin-block-start: 0.125rem;
+}
+
+/* -- Spec 1, round ends and icons ----------------------------------------- */
+
+/* Badges: 12px text on a 16px line, a 20px pill. The side padding gains the
+   area the round end cuts away: r x (1 - pi/4) x r/R, with R the half
+   height; for a pill r = R. */
+.badge {
+  --target-py: 0.0625rem;
+  --target-R: calc(0.5lh + var(--target-py) + 1px);
+  --target-r: var(--target-R);
+
+  padding: var(--target-py)
+    calc(var(--target-py) + (1lh - 1cap) * 0.5 +
+      var(--target-r) * (1 - pi / 4) * tan(atan2(var(--target-r), var(--target-R))));
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: var(--cirth-font-weight-medium);
+}
+
+/* An icon before text: centred on the first line, and as far from the text
+   as the text's side padding. */
+aside nav a,
+.notice {
+  --target-icon: 1rem;
+}
+
+aside nav a > svg,
+.notice > svg {
+  flex: none;
+  inline-size: var(--target-icon);
+  block-size: var(--target-icon);
+  margin-block: calc((1lh - var(--target-icon)) / 2);
+}
+
+/* -- Spec 2, concentric radii -------------------------------------------- */
+
+/* The nested radius rule (maintainer, 2026-12-05). R is the parent's
+   radius, d the distance from the parent's outer edge to the child's
+   (border included), r the child's own radius:
+   - up to d = R/2 the child is concentric, R - d;
+   - from d = R the child's corner lies past the centre of the parent's
+     arc: it takes its own radius r;
+   - in between the radius moves in a straight line from R/2 to r.
+   As one expression:
+     max(R - d, R/2 + (r - R/2) * clamp(0, (d - R/2) / (R/2), 1))
+   It applies only where the structure puts the child against the
+   parent's corner (bands, tracks, menu items, joined groups), never to
+   every child of a container. The ratio of two lengths is written
+   tan(atan2(a, b)). The expression is written where its inputs are set:
+   a custom property holding it would resolve on the element that
+   declares it, without those inputs. */
+
+/* The card's bands sit inside its 1px edge: d = 1 <= R/2, so R - d. */
+.card > header {
+  border-start-start-radius: calc(var(--cirth-card-border-radius) - var(--cirth-border-width));
+  border-start-end-radius: calc(var(--cirth-card-border-radius) - var(--cirth-border-width));
+}
+
+.card > footer {
+  border-end-start-radius: calc(var(--cirth-card-border-radius) - var(--cirth-border-width));
+  border-end-end-radius: calc(var(--cirth-card-border-radius) - var(--cirth-border-width));
+}
+
+/* Menu items 4px inside a 9px panel with a 1px edge: R = 9, d = 5,
+   r = 6, so R/2 < d < R: 4.5 + 1.5 x 0.5 / 4.5 = 4.67px. The inputs are
+   set on the item, where the rule resolves. */
+details.dropdown > summary + ul {
+  padding: 0.25rem;
+  border-radius: var(--cirth-card-border-radius);
+}
+
+details.dropdown > summary + ul > li > :is(a, button) {
+  --target-nest-R: var(--cirth-card-border-radius);
+  --target-nest-d: calc(0.25rem + var(--cirth-border-width));
+  --target-nest-r: var(--cirth-border-radius);
+
+  border-radius: max(
+    calc(var(--target-nest-R) - var(--target-nest-d)),
+    calc(var(--target-nest-R) / 2 + (var(--target-nest-r) - var(--target-nest-R) / 2) *
+      clamp(0, tan(atan2(var(--target-nest-d) - var(--target-nest-R) / 2, var(--target-nest-R) / 2)), 1))
+  );
+}
+
+details.dropdown > summary + ul > li {
+  padding: 0;
+}
+
+details.dropdown > summary + ul > li > a {
+  display: block;
+  margin: 0;
+  padding: calc((var(--target-row) - 1lh) / 2) 0.625rem;
+  font-size: var(--cirth-font-size-md);
+}
+
+/* Commands in the menu are buttons that submit the bulk form; they read as
+   menu items, not as filled buttons. (Cirth styles links in a dropdown, not
+   buttons: a data point for the navigation spec.) */
+details.dropdown > summary + ul > li > button {
+  display: block;
+  inline-size: 100%;
+  margin: 0;
+  padding: calc((var(--target-row) - 1lh) / 2) 0.625rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--cirth-dropdown-color, var(--cirth-ink));
+  font-weight: var(--cirth-font-weight-regular);
+  text-align: start;
+}
+
+details.dropdown > summary + ul > li > button:is(:hover, :focus-visible) {
+  background-color: color-mix(in oklab, var(--cirth-ink) 6%, var(--cirth-surface));
+}
+
+/* -- Spec 3, badges blend with their surface (decision 8) ---------------- */
+
+/* The fill is the status color mixed into the surface the badge sits on;
+   the edge keeps more of the hue; the text is the status text role. */
+.badge {
+  --target-hue: var(--cirth-primary);
+
+  border-color: color-mix(in oklab, var(--target-hue) 38%, var(--target-badge-ground, var(--cirth-surface)));
+  background-color: color-mix(in oklab, var(--target-hue) 13%, var(--target-badge-ground, var(--cirth-surface)));
+}
+
+/* A selected row tints its surface with the accent, and green mixed into
+   magenta turns grey: there a status badge mixes into the card instead, so
+   its hue stays. Spec 3 decides the rule for every tinted surface. */
+tbody > tr:has(> td.selection > label > :checked) .badge {
+  --target-badge-ground: var(--cirth-card-background-color);
+}
+
+.badge.success { --target-hue: var(--cirth-success); color: var(--cirth-success-text); }
+.badge.error { --target-hue: var(--cirth-error); color: var(--cirth-error-text); }
+.badge.warning { --target-hue: var(--cirth-warning); color: var(--cirth-warning-text); }
+.badge.secondary { --target-hue: var(--cirth-muted-color); color: var(--cirth-secondary-text); }
+
+/* -- Spec 5, toolbars at application density ------------------------------ */
+
+.toolbar {
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.card > header.toolbar > :is(search, details) {
+  margin: 0;
+}
+
+/* The filters are one GET form: a search field that grows, then the
+   environment, the status and the submit button at their own width. */
+.card > header.toolbar > search {
+  flex: 1 1 24rem;
+}
+
+.card > header.toolbar > search > form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.card > header.toolbar > search > form > * {
+  margin: 0;
+}
+
+.card > header.toolbar > search input[type="search"] {
+  flex: 1 1 12rem;
+  inline-size: auto;
+}
+
+.card > header.toolbar select,
+.card > header.toolbar > details.dropdown {
+  inline-size: auto;
+  flex: none;
+}
+
+/* The segmented group in a toolbar takes its options' width: the library's
+   own override (`container-type: normal`) keeps it a row. */
+.toolbar fieldset.segmented {
+  container-type: normal;
+}
+
+/* Narrow, four aligned rows: the search; the environment, which grows;
+   the status beside Filter; the actions menu. */
+@media (width < 48rem) {
+  .card > header.toolbar > search input[type="search"] {
+    flex-basis: 100%;
+  }
+
+  .card > header.toolbar > search button[type="submit"] {
+    flex: 1 1 auto;
+  }
+
+  .card > header.toolbar > search select {
+    flex: 1 1 8rem;
+  }
+
+  .card > header.toolbar > details.dropdown {
+    flex: 1 1 100%;
+  }
+}
+
+.card > footer.toolbar > :is(p, nav) {
+  margin: 0;
+}
+
+.card > footer.toolbar {
+  padding-block: 0.5rem;
+}
+
+/* Pagination: 32px targets in a row; the current page is filled and
+   heavier, and keeps the library's edge marker for forced colors. */
+.card > footer nav :is(ul, li) {
+  margin: 0;
+  padding: 0;
+}
+
+.card > footer nav ul {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.card > footer nav a {
+  min-inline-size: var(--target-row);
+  margin: 0;
+  padding: calc((var(--target-row) - 1lh - 1px) / 2) 0.5rem;
+  border-block-end-width: 1px;
+  border-radius: var(--cirth-border-radius);
+  text-align: center;
+}
+
+.card > footer nav a:hover {
+  background-color: color-mix(in oklab, var(--cirth-ink) 6%, var(--cirth-surface));
+}
+
+.card > footer nav a[aria-current="page"] {
+  border-radius: var(--cirth-border-radius);
+  border-block-end-color: transparent;
+  background-color: color-mix(in oklab, var(--cirth-primary) 11%, var(--cirth-surface));
+  color: var(--cirth-ink-strong);
+  font-weight: var(--cirth-font-weight-semibold);
+}
+
+@media (forced-colors: active) {
+  .card > footer nav a[aria-current="page"] {
+    border-block-end-color: CanvasText;
+  }
+}
+
+/* -- Spec 9, navigation: cumulative signals for the current item --------- */
+
+aside nav ul {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+}
+
+aside nav li {
+  padding: 0;
+}
+
+aside nav a {
+  position: relative;
+  display: flex;
+  align-items: start;
+  gap: calc(0.5rem + (1lh - 1cap) * 0.25);
+  margin: 0;
+  padding: calc((var(--target-row) - 1lh) / 2) 0.625rem;
+  /* The library's stacked-nav edges (transparent, then coloured on the
+     current item) would be a second bar, and forced colors paint the
+     transparent ones on every item. The bar below is the only one. */
+  border-inline-start-width: 0;
+  border-block-end-width: 0;
+  border-radius: var(--cirth-border-radius);
+  color: var(--cirth-secondary-text);
+  font-size: var(--cirth-font-size-md);
+  font-weight: var(--cirth-font-weight-medium);
+  text-decoration: none;
+}
+
+aside nav a:hover {
+  background-color: color-mix(in oklab, var(--cirth-ink) 6%, var(--cirth-surface));
+  color: var(--cirth-ink);
+}
+
+/* Current: a visible fill, a filled icon color, a stronger weight and an
+   edge bar; the bar is a border, so forced colors keep it. */
+aside nav a[aria-current="page"] {
+  background-color: color-mix(in oklab, var(--cirth-primary) 11%, var(--cirth-surface));
+  color: var(--cirth-ink-strong);
+  font-weight: var(--cirth-font-weight-semibold);
+}
+
+aside nav a[aria-current="page"] > svg {
+  color: var(--cirth-primary-text);
+}
+
+aside nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.375rem;
+  inset-inline-start: -0.75rem;
+  border-inline-start: 0.1875rem solid var(--cirth-primary-text);
+  border-start-end-radius: 0.1875rem;
+  border-end-end-radius: 0.1875rem;
+}
+
+aside nav a[aria-current="page"]::after {
+  display: none;
+}
+
+/* -- Spec 4, motion: tokens ---------------------------------------------- */
+
+:root {
+  /* Durations by size and direction: small things move fast, large ones
+     take longer, exits are shorter than entrances. */
+  --target-duration-press: 90ms;
+  --target-duration-state: 150ms;
+  --target-duration-small-in: 220ms;
+  --target-duration-small-out: 140ms;
+  --target-duration-large-in: 320ms;
+  --target-duration-large-out: 200ms;
+
+  /* Entrances decelerate, exits accelerate. */
+  --target-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --target-ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
+  --target-ease-state: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* A spring for the variants that want one: a damped oscillation
+     (tools/spring.py: damping 0.6, 10 rad per duration) sampled into
+     linear(). About 9% past the end, under 1% back, then still. Our own
+     curve, not a copied one. */
+  --target-ease-spring: linear(0, 0.073, 0.242, 0.4467, 0.6453, 0.8135, 0.9407, 1.0258, 1.0739, 1.0932, 1.0923, 1.0794, 1.0608, 1.0414, 1.024, 1.0102, 1.0005, 0.9945, 0.9917, 0.991, 0.9919, 0.9935, 0.9953, 0.9971, 1);
+
+  /* What a variant chooses for its overlays. */
+  --target-overlay-ease: var(--target-ease-enter);
+  --target-overlay-in: var(--target-duration-large-in);
+  --target-overlay-scale: 0.96;
+  --target-overlay-shift: 0.5rem;
+  --target-small-overlay-in: var(--target-duration-small-in);
+}
+
+/* -- Spec 4, motion: patterns -------------------------------------------- */
+
+/* The library paints the dim on the dialog element and fades it; the user
+   agent's ::backdrop (10% black) would appear at once beneath it, so the
+   first frame of every opening was already grey. */
+dialog::backdrop {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Dialog: the backdrop fades; the panel grows from 96% and rises. */
+  dialog {
+    transition:
+      opacity var(--target-duration-large-out) var(--target-ease-exit),
+      display var(--target-duration-large-out) allow-discrete,
+      overlay var(--target-duration-large-out) allow-discrete;
+  }
+
+  dialog[open] {
+    transition-duration: var(--target-duration-large-in);
+    transition-timing-function: var(--target-ease-enter);
+  }
+
+  dialog > .card {
+    transform-origin: 50% 60%;
+    transition:
+      opacity var(--target-duration-large-out) var(--target-ease-exit),
+      scale var(--target-duration-large-out) var(--target-ease-exit),
+      translate var(--target-duration-large-out) var(--target-ease-exit);
+  }
+
+  dialog:not([open]) > .card {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 0.25rem;
+  }
+
+  dialog[open] > .card {
+    transition:
+      opacity var(--target-duration-small-in) var(--target-ease-enter),
+      scale var(--target-overlay-in) var(--target-overlay-ease),
+      translate var(--target-overlay-in) var(--target-overlay-ease);
+  }
+
+  @starting-style {
+    dialog[open] > .card {
+      opacity: 0;
+      scale: var(--target-overlay-scale);
+      translate: 0 var(--target-overlay-shift);
+      transform: none;
+    }
+  }
+
+  /* Menu: unfolds from its trigger. A closed details hides at once: an
+     exit needs ::details-content, which the menu does not use. */
+  details.dropdown > summary + ul {
+    transform-origin: 0 0;
+    transition:
+      opacity var(--target-duration-small-in) var(--target-ease-enter),
+      scale var(--target-small-overlay-in) var(--target-overlay-ease),
+      translate var(--target-small-overlay-in) var(--target-overlay-ease);
+  }
+
+  details.dropdown[open] > summary + ul {
+    transform: none;
+  }
+
+  @starting-style {
+    details.dropdown[open] > summary + ul {
+      opacity: 0;
+      scale: 0.95;
+      translate: 0 -0.25rem;
+      transform: none;
+    }
+  }
+
+  /* Popover: grows from the edge that faces its anchor; leaves faster. */
+  [popover]:not(.toast) {
+    transform-origin: 100% 0;
+    transition:
+      opacity var(--target-duration-small-out) var(--target-ease-exit),
+      scale var(--target-duration-small-out) var(--target-ease-exit),
+      translate var(--target-duration-small-out) var(--target-ease-exit),
+      display var(--target-duration-small-out) allow-discrete,
+      overlay var(--target-duration-small-out) allow-discrete;
+    transform: none;
+  }
+
+  [popover]:not(.toast):not(:popover-open) {
+    opacity: 0;
+    scale: 0.97;
+    transform: none;
+  }
+
+  [popover]:not(.toast):popover-open {
+    transition:
+      opacity var(--target-duration-small-in) var(--target-ease-enter),
+      scale var(--target-small-overlay-in) var(--target-overlay-ease),
+      translate var(--target-small-overlay-in) var(--target-overlay-ease),
+      display var(--target-small-overlay-in) allow-discrete,
+      overlay var(--target-small-overlay-in) allow-discrete;
+  }
+
+  @starting-style {
+    [popover]:not(.toast):popover-open {
+      opacity: 0;
+      scale: 0.95;
+      translate: 0 -0.25rem;
+    }
+  }
+
+  /* Toast: rises from the corner, leaves downwards and faster. */
+  .toast {
+    transition:
+      opacity var(--target-duration-small-out) var(--target-ease-exit),
+      translate var(--target-duration-small-out) var(--target-ease-exit),
+      display var(--target-duration-small-out) allow-discrete,
+      overlay var(--target-duration-small-out) allow-discrete;
+  }
+
+  .toast:not(:popover-open) {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+
+  .toast:popover-open {
+    transition:
+      opacity var(--target-duration-small-in) var(--target-ease-enter),
+      translate var(--target-overlay-in) var(--target-overlay-ease),
+      display var(--target-overlay-in) allow-discrete,
+      overlay var(--target-overlay-in) allow-discrete;
+  }
+
+  @starting-style {
+    .toast:popover-open {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+
+  /* Controls: the fill follows the pointer in 150ms, the press lands in
+     90ms and releases in 150ms. */
+  :where(button, [type="submit"], [type="reset"], [type="button"], a.button) {
+    transition:
+      background-color var(--target-duration-state) var(--target-ease-state),
+      border-color var(--target-duration-state) var(--target-ease-state),
+      color var(--target-duration-state) var(--target-ease-state),
+      box-shadow var(--target-duration-state) var(--target-ease-state),
+      scale var(--target-duration-state) var(--target-ease-state),
+      translate var(--target-duration-state) var(--target-ease-state);
+  }
+
+  :where(button, [type="submit"], [type="reset"], [type="button"], a.button):active {
+    transition-duration: var(--target-duration-press);
+  }
+
+  /* Fields and choice marks change in the same 150ms, halo included. */
+  :where(input:not([type="range"], [type="color"], [type="hidden"]),
+    select, textarea, details.dropdown > summary) {
+    transition:
+      background-color var(--target-duration-state) var(--target-ease-state),
+      border-color var(--target-duration-state) var(--target-ease-state),
+      box-shadow var(--target-duration-state) var(--target-ease-state);
+  }
+
+  /* Rows answer the pointer. */
+  tbody tr > :is(td, th) {
+    transition: background-color var(--target-duration-state) var(--target-ease-state);
+  }
+
+  /* Segmented: the chosen surface glides to the new option (below). */
+  @supports (anchor-name: --a) {
+    fieldset.segmented::after {
+      /* Decelerating, not the overlays' spring: past its end the surface
+         would leave the track. */
+      transition:
+        left 280ms var(--target-ease-enter),
+        right 280ms var(--target-ease-enter);
+    }
+  }
+}
+
+tbody tr:hover > :is(td, th) {
+  background-color: color-mix(in oklab, var(--cirth-ink) 3%, var(--cirth-surface));
+}
+
+/* Segmented, spec 4 with spec 2: one chosen surface, anchored to the
+   checked option where anchor positioning exists (Chromium, WebKit), so it
+   can glide; elsewhere today's per-option surface stays. The track is the
+   fieldset; the surface sits one edge inside it, concentric with it. */
+@supports (anchor-name: --a) {
+  fieldset.segmented {
+    position: relative;
+    anchor-scope: --target-chosen;
+    border: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+    border-radius: var(--cirth-border-radius);
+    background-color: var(--cirth-surface-recessed);
+  }
+
+  fieldset.segmented > label {
+    z-index: 1;
+    border: 0;
+    background-color: transparent;
+  }
+
+  fieldset.segmented > label:has(:checked) {
+    anchor-name: --target-chosen;
+  }
+
+  /* Outside a toolbar the track wraps its options: as wide as the
+     library's threshold, options sharing it equally. */
+  fieldset.segmented:not(.toolbar *) {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    grid-auto-columns: 1fr;
+  }
+
+  fieldset.segmented > label::before {
+    display: none;
+  }
+
+  fieldset.segmented::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    position-anchor: --target-chosen;
+    /* Physical sides with physical anchors, so RTL keeps the surface. */
+    top: calc(anchor(top) + var(--cirth-border-width));
+    bottom: calc(anchor(bottom) + var(--cirth-border-width));
+    left: calc(anchor(left) + var(--cirth-border-width));
+    right: calc(anchor(right) + var(--cirth-border-width));
+    border: var(--cirth-border-width) solid var(--cirth-form-element-border-color);
+    /* Nested radius rule: R = 6, d = 2 (track edge and inset) <= R/2. */
+    border-radius: max(0px, calc(var(--cirth-border-radius) - var(--cirth-border-width) * 2));
+    background-color: var(--cirth-surface-raised);
+    pointer-events: none;
+  }
+}
+
+@supports (anchor-name: --a) {
+  /* The library marks the choice in forced colors with a 2px Highlight
+     edge on the option's ::before, which the target hides. */
+  @media (forced-colors: active) {
+    fieldset.segmented::after {
+      border: 2px solid Highlight;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    fieldset.segmented::after {
+      border-color: var(--cirth-ink);
+    }
+  }
+}
+
+/* Focus: the ring arrives at once (it is the state); a soft halo follows
+   in 150ms (it is the light). */
+:root {
+  --target-halo: 0 0 0 0 transparent;
+}
+
+:where(button, [type="submit"], [type="reset"], [type="button"], a.button, input, select, textarea, summary):not(.group *):focus-visible {
+  /* Beyond the ring: the ring covers 2 to 4px off the edge, the halo
+     reaches 6px, so 2px of it shows outside the ring and 2px stay free
+     before a neighbour 8px away. */
+  --target-halo: 0 0 0 calc(var(--cirth-outline-offset) + var(--cirth-outline-width) + 0.125rem)
+    color-mix(in oklab, var(--cirth-primary) 20%, transparent);
+}
