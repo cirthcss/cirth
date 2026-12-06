@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | Maintainer direction, 2026-11-14; revises the approach to gh#146–150 |
-| Status | Draft 2026-11-14, then branch implementation the same day in the working tree of `docs/recipes-page` over `b75dec5cc`, uncommitted and unreleased; package version unchanged |
+| Status | Draft 2026-11-14, then branch implementation the same day in the working tree of `docs/recipes-page` over `b75dec5cc`, committed in `7dff80b0d`, unreleased; package version unchanged |
 | Baseline | `b75dec5cc80052c0e62ccc06380032ea6e25f505` plus the current table working tree on `docs/recipes-page`, package 0.17.0; audited `dist/cirth.min.css` SHA-256 `173a37b8661b90513451a7e46a4178365dbddb3da27dacccc796a11ffeb6270c` |
 | Breaking | Yes: `table.controls` (present at `v0.17.0`) removed for a native default in every build; card footers of commands and table-card band insets change existing markup's rendering; four unreleased classes and one unreleased token removed |
 | Supersedes on implementation | The precise clauses listed below; historical contracts and ledgers remain until implementation/migration |

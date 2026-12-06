@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-05, item A5 (audit) |
-| Status | Branch implementation in `392b87aca`; unreleased; 2026-11-14 native card footers of commands (uncommitted). Dated sections retain their historical implementation and verification state |
+| Status | Branch implementation in `392b87aca`; unreleased; 2026-11-14 native card footers of commands (committed in `7dff80b0d`). Dated sections retain their historical implementation and verification state |
 | Baseline | `171ac1052420ce7dce08a63606f3aea65d644f13` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0, with the local changes of [card collections and the page introduction](card-collections-and-page-intro.md) |
 | Breaking | Yes, in layout only: a dialog footer that holds nothing but actions becomes a wrapping flex row |
 

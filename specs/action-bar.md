@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | gh#146 |
-| Status | Decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, uncommitted and unreleased; reduced to layout only 2026-11-14 (uncommitted) |
+| Status | Decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, committed in `7dff80b0d`, unreleased; reduced to layout only 2026-11-14 (also in `7dff80b0d`) |
 | Baseline | `b75dec5cc` on `docs/recipes-page`, package 0.17.0; source inspection only |
 | Breaking | Additive; existing consumer `.toolbar` classes may collide |
 | Related | [Natural-width actions](natural-width-actions.md), [table presentation](table-presentation.md) |

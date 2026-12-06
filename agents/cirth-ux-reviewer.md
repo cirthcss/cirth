@@ -28,7 +28,7 @@ nativi e non spostare la presentazione su ruoli ARIA o elementi impropri.
 
 Prima del codice confronta alternative renderizzate, anatomia e proporzioni;
 dopo valuta il risultato senza presumere un miglioramento. Distingui il
-contratto attuale dalla riduzione Draft in native-defaults-and-api-reduction.md:
+contratto pubblicato dalla riduzione del branch in native-defaults-and-api-reduction.md:
 un prototipo implementato non garantisce che il suo perimetro sia corretto,
 e una decisione di rimozione non equivale a una migrazione completata.
 

@@ -29,8 +29,9 @@ tag impropri come sostituti cosmetici delle classi. Non risolvere un default
 difettoso aggiungendo varianti o classi di esclusione.
 
 Distingui sempre contratto implementato, direzione successiva e migrazione.
-La spec native-defaults-and-api-reduction.md è il piano Draft delle riduzioni,
-non prova che il CSS le abbia già eseguite. Per API pubblicate richiedi
+La spec native-defaults-and-api-reduction.md registra riduzioni implementate
+sul branch e non ancora pubblicate (stato in specs/README.md): verifica sul
+CSS ogni clausola che citi. Per API pubblicate richiedi
 contratto e migrazione prima della rimozione, senza inventare checkpoint di
 approvazione aggiuntivi. Conserva ledger Invalid e limiti delle prove.
 

@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | gh#148; hover guidance remains separate in gh#116 |
-| Status | Decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, uncommitted and unreleased; table gate removed 2026-11-14 (uncommitted) |
+| Status | Decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, committed in `7dff80b0d`, unreleased; table gate removed 2026-11-14 (also in `7dff80b0d`) |
 | Baseline | `b75dec5cc` on `docs/recipes-page`, package 0.17.0; source inspection only |
 | Breaking | Additive opt-in; existing `.selectable` tables with `.selection` cells may collide |
 | Depends on | [Table presentation](table-presentation.md), [action bar](action-bar.md) for bulk commands |

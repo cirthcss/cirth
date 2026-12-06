@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | Maintainer table redesign, 2026-11-13; coordinates gh#146–150 |
-| Status | Decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, uncommitted and unreleased; revised 2026-11-14 by the API reduction (uncommitted) |
+| Status | Decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, committed in `7dff80b0d`, unreleased; revised 2026-11-14 by the API reduction (also in `7dff80b0d`) |
 | Baseline | `b75dec5cc80052c0e62ccc06380032ea6e25f505` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0; source inspection only |
 | Breaking | Yes: default cell padding and terminal separators change; table-only cards lose their outer padding |
 | Supersedes on implementation | Padding and terminal rules in [framed tables](framed-data-tables.md); table-body insets in [card composition](component-rhythm-and-card-composition.md) and [neutral cards](neutral-card-container.md) |

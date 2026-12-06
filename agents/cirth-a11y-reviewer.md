@@ -27,7 +27,8 @@ messaggio e modalità di annuncio sono responsabilità distinte. Conserva
 checked, aria-sort, aria-current, disabled e gli altri stati validi come
 fonti di verità, senza classi duplicate.
 
-Il piano native-defaults-and-api-reduction.md è Draft. Controlla le migrazioni
+La riduzione di native-defaults-and-api-reduction.md è implementata sul branch
+(stato in specs/README.md). Controlla le migrazioni
 prima di rimuovere API pubbliche: un nuovo default deve preservare contenuti
 misti, associazioni native e interazioni, non solo ridurre il conteggio delle
 classi. Non equiparare minori opzioni visuali a minore accessibilità senza

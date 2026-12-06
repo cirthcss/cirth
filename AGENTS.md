@@ -12,11 +12,35 @@ an in-flight branch. It is not policy and cannot change any rule below.
 
 ## Product direction and API scope
 
+Cirth is moving to application interfaces: internal tools, administration
+panels, MVPs, and screens written by backend developers and AI agents who
+will not design them. Its value is greatest where the markup is made of
+`form`, `table`, `dialog`, `details` and `nav`, so the target is that those
+elements look like a current application library, at application density,
+without classes, and keep their native behavior. Editorial presentation
+(section and chapter rhythm, a reading measure, the display and serif
+tokens) moves to an opt-in layer. The maintainer chose this direction on
+2026-12-01; the draft [`specs/application-first-direction.md`](specs/application-first-direction.md)
+lists the specs that will carry it out. Until each of them is implemented,
+the current defaults and their specs remain the contract: do not retune a
+default in an unrelated fix.
+
 Build good defaults for native HTML, a few composition primitives, small
 utilities for frequent needs that HTML cannot express, and recipes for
 application patterns. Apply this direction to every review,
 fix, feature and documentation change, including work already implemented
 on an unreleased branch.
+
+Cirth ships CSS and no JavaScript runtime. Behavior that needs a script
+belongs to the browser or to the application. An enhancement that needs a
+CSS feature newer than the browser floor degrades to a working presentation
+at the floor.
+
+Where a spec defines a relation (to the text size, the parent surface or a
+contrast threshold), derive padding, spacing, radii and colors from it
+instead of adding fixed values. Judge a visible default on a rendered
+application screen, against the approved visual target where one exists,
+and not only against Cirth's own rules.
 
 A new public class or token must solve a demonstrated general need. The
 absence of an equivalent HTML element alone is insufficient. First compare

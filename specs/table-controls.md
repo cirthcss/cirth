@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | gh#108 |
-| Status | Implemented in the `v0.17.0` source tag; **`table.controls` removed 2026-11-14** on `docs/recipes-page` (uncommitted, breaking), its behavior now a native default of every table; historical draft decision text below is closed |
+| Status | Implemented in the `v0.17.0` source tag; **`table.controls` removed 2026-11-14** on `docs/recipes-page` (committed in `7dff80b0d`, breaking), its behavior now a native default of every table; historical draft decision text below is closed |
 | Baseline | `c4dcd4c5` on `master`, branch `feat/issue-108-table-controls` |
 | Breaking | No: a new opt-in class; existing tables render as before |
 

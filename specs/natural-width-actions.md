@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: UX/UI audit of 2026-11-08, item R1 (audit); open question 2 of [card collections](card-collections-and-page-intro.md) |
-| Status | Branch implementation in `392b87aca`; unreleased; 2026-11-14 native card footers of commands (uncommitted). Dated sections retain their historical implementation and verification state |
+| Status | Branch implementation in `392b87aca`; unreleased; 2026-11-14 native card footers of commands (committed in `7dff80b0d`). Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page`, package `@cirthcss/cirth` 0.17.0, with the uncommitted suspension of the CRUD example (no `src/` change) |
 | Breaking | Yes, narrowly: a new class; an element that already carries `class="actions"` in a class build becomes a wrapping flex row (table cells excepted). A dialog footer that holds an `.actions` element becomes a flex row at the end of the band |
 

@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | Follow-up to docs review, 2026-11-15 |
-| Status | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16 to 2026-11-17; Draft of 2026-11-15 below its history |
+| Status | Branch implementation over `eb8ce232c`, 2026-11-16 to 2026-11-17, committed in `075b7f0dc`, unreleased; Draft of 2026-11-15 below its history |
 | Baseline | Working tree over `b75dec5cc80052c0e62ccc06380032ea6e25f505`, package 0.17.0; `dist/cirth.min.css` `6bf30e50…6689` |
 | Breaking | Yes for the legacy `[aria-hidden="false"][hidden]` reveal exception; ordinary hidden leakage is a bug fix |
 | Related / supersedes | Refines visibility enforcement within [cascade layer](cascade-layer.md); preserves author overrides outside the layer and [print visibility](print-visibility.md) |

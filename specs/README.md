@@ -30,12 +30,25 @@ consumer be surprised after upgrading?" Only the second one asks for a spec.
 
 ## Scope and API review
 
-Cirth's direction is **good defaults for native HTML, few composition
-primitives, small utilities for frequent needs, and recipes for application
-patterns**. Apply it to every new
-assessment, bug fix, feature, refactor and documentation/example change.
-This includes unreleased implementations: existing branch code is evidence
-of a candidate, not proof that its API belongs in the core.
+Cirth is moving to **application interfaces**: internal tools,
+administration panels, MVPs, and screens written by backend developers and
+AI agents who will not design them. Its direction is **good defaults for
+native HTML, few composition primitives, small utilities for frequent
+needs, and recipes for application patterns**. The draft
+[application-first direction](application-first-direction.md) lists the
+specs that will bring the defaults to application density and move
+editorial presentation to an opt-in layer; until each is implemented, the
+current defaults and their specs remain the contract. Apply the direction
+to every new assessment, bug fix, feature, refactor and
+documentation/example change. This includes unreleased implementations:
+existing branch code is evidence of a candidate, not proof that its API
+belongs in the core.
+
+Draw the use cases of a new proposal from application screens: forms,
+dense tables, dialogs, menus, navigation and their states. A new pattern
+that only a document or a marketing page needs is a recipe or belongs to
+the editorial layer, not a core default. Existing defaults change only through their
+specs.
 
 A new public class or token must solve a **demonstrated general need**.
 Neither a missing equivalent HTML element, a different visual effect, one
@@ -123,8 +136,13 @@ version as proof that a branch change has shipped.
 Specs define Cirth through its own semantics, tokens, classes, source and
 native HTML examples. External design systems, comparison screenshots,
 competitor palettes and copied component implementations are not a contract
-or an implementation prerequisite. Preset names such as `material` and
-`metro` remain Cirth public API names; their specs define local token choices.
+or an implementation prerequisite. A spec states every formula as Cirth's
+own and names no external design system, library or product as its
+inspiration; it copies no third-party code. A visual target that the maintainer has approved,
+built on Cirth's artifact with separately identified provisional CSS, may
+serve as acceptance; its provisional CSS is not a contract until a spec
+adopts it. Preset names such as `material` and `metro` remain Cirth public
+API names; their specs define local token choices.
 Platform standards, build/test tools and measurements of Cirth's own hosted
 artifacts may still identify the format or environment being checked.
 Optional font names in existing preset stacks require no download: the
@@ -134,7 +152,7 @@ system fallback is part of their loading contract.
 
 [Native defaults and API reduction](native-defaults-and-api-reduction.md)
 owns the reduced table and action surface since its implementation on
-2026-11-14 (uncommitted over `b75dec5cc`). Where it revises a clause of a
+2026-11-14 (committed in `7dff80b0d`, unreleased). Where it revises a clause of a
 contract below, its clause is current; the earlier text and evidence stay
 as history.
 
@@ -162,6 +180,7 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | --- | --- |
 | [Accent token roles](accent-token-roles.md) | Implemented |
 | [Accent text contrast](accent-text-contrast.md) | Released base; branch revision `392b87aca` |
+| [Application-first direction](application-first-direction.md) | Draft, 2026-12-04; framework for nine planned specs, implements nothing by itself |
 | [Brotli sidecars](brotli-sidecars.md) | Withdrawn before shipping |
 | [Card collections and page intro](card-collections-and-page-intro.md) | Branch implementation `392b87aca` |
 | [Cascade layer](cascade-layer.md) | Released v0.16.0 |
@@ -200,17 +219,17 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Table controls](table-controls.md) | Present in v0.17.0 source; opt-in removed 2026-11-14 for a native default (breaking) |
 | [Token export](token-export.md) | Released v0.16.0 |
 | [Typographic roles](typographic-roles.md) | Implemented base; later heading and table revisions apply |
-| [Editorial tables and card composition](table-presentation.md) | Branch implementation, uncommitted over `b75dec5cc`; base redesign and shared matrix |
-| [Native defaults and API reduction](native-defaults-and-api-reduction.md) | Branch implementation, uncommitted over `b75dec5cc`; five classes and one token removed, native control cells and command footers |
-| [Action bar](action-bar.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#146; reduced to layout only |
-| [Sortable table headers](sortable-table-headers.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#147; table gate removed |
-| [Checkbox-selected rows](selected-table-rows.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#148; table gate removed |
+| [Editorial tables and card composition](table-presentation.md) | Branch implementation `7dff80b0d`, unreleased; base redesign and shared matrix |
+| [Native defaults and API reduction](native-defaults-and-api-reduction.md) | Branch implementation `7dff80b0d`, unreleased; five classes and one token removed, native control cells and command footers |
+| [Action bar](action-bar.md) | Branch implementation `7dff80b0d`, unreleased; gh#146; reduced to layout only |
+| [Sortable table headers](sortable-table-headers.md) | Branch implementation `7dff80b0d`, unreleased; gh#147; table gate removed |
+| [Checkbox-selected rows](selected-table-rows.md) | Branch implementation `7dff80b0d`, unreleased; gh#148; table gate removed |
 | [Sticky table headers](sticky-table-headers.md) | Withdrawn from the core 2026-11-14; application recipe instead; gh#149 |
-| [Compact table density](compact-tables.md) | Branch implementation, uncommitted over `b75dec5cc`; gh#150; nested boundary fixed |
-| [Interactive card links](interactive-card-links.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; native link case of the existing card primitive |
-| [Native links with button presentation](button-like-links.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; one presentation utility, native link semantics |
-| [Choice presentation and interaction motion](choice-presentation-and-motion.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; segmented track, thresholds, switch state and reduced motion |
-| [Native hidden state](native-hidden-state.md) | Branch implementation, uncommitted over `eb8ce232c`, 2026-11-16; internal cascade defects and legacy ARIA exception |
+| [Compact table density](compact-tables.md) | Branch implementation `7dff80b0d`, unreleased; gh#150; nested boundary fixed |
+| [Interactive card links](interactive-card-links.md) | Branch implementation `075b7f0dc`, unreleased; native link case of the existing card primitive |
+| [Native links with button presentation](button-like-links.md) | Branch implementation `075b7f0dc`, unreleased; one presentation utility, native link semantics |
+| [Choice presentation and interaction motion](choice-presentation-and-motion.md) | Branch implementation `075b7f0dc`, unreleased; segmented track, thresholds, switch state and reduced motion |
+| [Native hidden state](native-hidden-state.md) | Branch implementation `075b7f0dc`, unreleased; internal cascade defects and legacy ARIA exception |
 
 ## The evidence ledger
 

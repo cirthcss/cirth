@@ -32,11 +32,17 @@ refactors, or anything that changes the project direction.
 
 ## Product scope
 
-Cirth prioritizes good native HTML defaults, a few composition primitives,
-and recipes for application patterns. Apply this direction to fixes and
-reviews as well as features. A new class or token needs a demonstrated
-general use case; a missing HTML element or a distinct visual treatment is
-not enough by itself.
+Cirth is moving to application interfaces: internal tools, administration
+panels, MVPs, and screens written by backend developers and AI agents who
+will not design them. It prioritizes good native HTML defaults, a few
+composition primitives, small utilities for frequent needs, and recipes for
+application patterns, and it ships no JavaScript runtime. A draft,
+[`specs/application-first-direction.md`](../specs/application-first-direction.md),
+plans application density and an opt-in layer for editorial presentation;
+until its specs are implemented, today's defaults remain the contract.
+Apply this direction to fixes and reviews as well as features. A new class
+or token needs a demonstrated general use case; a missing HTML element or
+a distinct visual treatment is not enough by itself.
 
 Compare native defaults, existing primitives and application CSS before
 expanding the core API. Keep one opt-in per responsibility and use native

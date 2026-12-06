@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | No issue yet; audit of 2026-11-09, N3/N7 and table presentation proposal |
-| Status | Branch implementation in `392b87aca`; **removed before release 2026-11-14** (uncommitted), superseded by the table card and a container-independent `.numeric`. Dated sections retain their historical implementation and verification state |
+| Status | Branch implementation in `392b87aca`; **removed before release 2026-11-14** (committed in `7dff80b0d`), superseded by the table card and a container-independent `.numeric`. Dated sections retain their historical implementation and verification state |
 | Baseline | `aa3c8e988869be04d39fc0b4116fe295cc2b07db` on `docs/recipes-page` plus local actions/notice/responsive changes; package 0.17.0; `dist/cirth.min.css` SHA-256 `a2bcbbd18b1ddb42112022f7e2033dac4ddc80074a9d2b39a0791096b355d20b` |
 | Breaking | Yes, narrowly: new `.table-frame` wrapper class and a scoped numeric-cell modifier; ordinary tables keep their existing presentation |
 
