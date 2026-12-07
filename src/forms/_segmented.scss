@@ -217,6 +217,35 @@ $chosen-radius: max(0px, calc(var(--cirth-border-radius) - #{$inset}));
           border-color: var(--cirth-muted-border-color);
         }
       }
+
+      // Validity: the radio carries the state, as a standalone radio does
+      // (forms/_basics.scss), but it is unseen here, so the segment shows it
+      // with the same tokens: the track edge and the chosen edge take the
+      // state's edge colour, the ring its focus colour. An explicit
+      // aria-invalid wins over :user-invalid, and a disabled option keeps
+      // the disabled state (F1, docs/application-first-fixes.md).
+      &:has(
+        > [type="radio"]:is(
+            [aria-invalid="true"],
+            :user-invalid:not([aria-invalid])
+          ):not(:disabled)
+      ) {
+        border-color: var(--cirth-form-element-invalid-border-color);
+        outline-color: var(--cirth-form-element-invalid-focus-color);
+
+        &:has(:checked)::before {
+          border-color: var(--cirth-form-element-invalid-border-color);
+        }
+      }
+
+      &:has(> [type="radio"][aria-invalid="false"]:not(:disabled)) {
+        border-color: var(--cirth-form-element-valid-border-color);
+        outline-color: var(--cirth-form-element-valid-focus-color);
+
+        &:has(:checked)::before {
+          border-color: var(--cirth-form-element-valid-border-color);
+        }
+      }
     }
   }
 

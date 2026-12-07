@@ -731,3 +731,55 @@ test("a group set to container-type: normal keeps its words whole in a table cel
 	);
 	expect(words).toBe(true);
 });
+
+// F1 (docs/application-first-fixes.md): the radio is unseen in its segment,
+// so a validity state it carries showed nowhere. The segment shows it with
+// the tokens a standalone radio takes: the track edge and the chosen edge
+// take the state's edge colour, the ring the state's focus colour.
+test("a segmented group shows aria-invalid and native invalidity on its visible parts", async ({ page }) => {
+	const group = (/** @type {string} */ id, /** @type {string} */ attributes, checked = true) =>
+		`<fieldset class="segmented" id="${id}"><legend>${id}</legend><label><input type="radio" name="${id}" ${checked ? "checked" : ""} ${attributes}> One</label><label><input type="radio" name="${id}" ${attributes}> Two</label></fieldset>`;
+	await setContent(
+		page,
+		`<html><head><style>${css}</style></head><body><main class="container"><form onsubmit="return false">
+		${group("none", "")}
+		${group("invalid", 'aria-invalid="true"')}
+		${group("valid", 'aria-invalid="false"')}
+		${group("native", "required", false)}
+		<span id="invalid-ref" style="color: var(--cirth-form-element-invalid-border-color)">x</span>
+		<span id="valid-ref" style="color: var(--cirth-form-element-valid-border-color)">x</span>
+		<span id="focus-ref" style="color: var(--cirth-form-element-invalid-focus-color)">x</span>
+		<button id="submit">Submit</button></form></main></body></html>`,
+	);
+	await page.locator("#submit").click();
+	await page.locator("#invalid input").first().focus();
+	const read = await page.evaluate(() => {
+		/** @param {string} selector @param {string} [pseudo] */
+		const style = (selector, pseudo) => getComputedStyle(/** @type {Element} */ (document.querySelector(selector)), pseudo);
+		/** @param {string} id */
+		const group = (id) => ({
+			edges: [...document.querySelectorAll(`#${id} > label`)].map((label) => getComputedStyle(label).borderBlockStartColor),
+			chosen: style(`#${id} > label`, "::before").borderBlockStartColor,
+		});
+		return {
+			none: group("none"),
+			invalid: group("invalid"),
+			valid: group("valid"),
+			native: group("native"),
+			nativeMatches: /** @type {Element} */ (document.querySelector("#native input")).matches(":user-invalid"),
+			ring: style("#invalid > label").outlineColor,
+			invalidColor: style("#invalid-ref").color,
+			validColor: style("#valid-ref").color,
+			focusColor: style("#focus-ref").color,
+		};
+	});
+	expect(read.nativeMatches).toBe(true);
+	expect(read.none.edges).not.toContain(read.invalidColor);
+	expect(read.none.chosen).not.toBe(read.invalidColor);
+	expect(read.invalid.edges).toEqual([read.invalidColor, read.invalidColor]);
+	expect(read.invalid.chosen).toBe(read.invalidColor);
+	expect(read.valid.edges).toEqual([read.validColor, read.validColor]);
+	expect(read.valid.chosen).toBe(read.validColor);
+	expect(read.native.edges).toEqual([read.invalidColor, read.invalidColor]);
+	expect(read.ring).toBe(read.focusColor);
+});

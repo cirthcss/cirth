@@ -101,7 +101,13 @@ The inputs work with the keyboard, with form submission and with assistive
 technology as any radio group does. The arrow keys move through the group
 and choose; the focus ring goes around the option, outside its surface, so
 focus and choice are two different shapes. A disabled option takes the
-disabled text colour. In forced colours mode the chosen surface takes a
+disabled text colour. A validity state on the radios shows on the option:
+`aria-invalid="true"`, or a required group left empty after a submit
+attempt (`:user-invalid`), gives the track and the chosen surface the error
+edge and the focus ring the error colour; `aria-invalid="false"` gives them
+the valid colours. Put `aria-invalid` on the radios, not on the fieldset,
+and associate a message with the group: the colour is not the message. In
+forced colours mode the chosen surface takes a
 wider edge in the system's selection colour, and on paper it keeps its
 edge. The classless builds do not include `.segmented`; there the fieldset
 is an ordinary radio group.
