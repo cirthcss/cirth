@@ -180,7 +180,18 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | --- | --- |
 | [Accent token roles](accent-token-roles.md) | Implemented |
 | [Accent text contrast](accent-text-contrast.md) | Released base; branch revision `392b87aca` |
-| [Application-first direction](application-first-direction.md) | Draft, 2026-12-04; framework for nine planned specs, implements nothing by itself |
+| [Application-first direction](application-first-direction.md) | Draft, 2026-12-04; framework of the eleven specs below, implements nothing by itself |
+| [Density and metrics](density-and-metrics.md) | Draft, 2026-12-06; application-first spec 1 |
+| [Nested radii](nested-radii.md) | Draft, 2026-12-06; application-first spec 2 |
+| [Depth and light](depth-and-light.md) | Draft, 2026-12-06; application-first spec 3 |
+| [Motion system](motion-system.md) | Draft, 2026-12-06; application-first spec 4 |
+| [Application layout](application-layout.md) | Draft, 2026-12-06; application-first spec 5 |
+| [Editorial layer](editorial-layer.md) | Draft, 2026-12-06; application-first spec 6, decided last |
+| [Application presets](application-presets.md) | Draft, 2026-12-06; application-first spec 7 |
+| [Classless for applications](classless-applications.md) | Draft, 2026-12-06; application-first spec 8 |
+| [Navigation and links](navigation-and-links.md) | Draft, 2026-12-06; application-first spec 9 |
+| [Application patterns](application-patterns.md) | Draft, 2026-12-06; application-first spec 10 |
+| [Dropdown command rows](dropdown-command-rows.md) | Draft, 2026-12-06; application-first spec 11, independent fix X1 |
 | [Brotli sidecars](brotli-sidecars.md) | Withdrawn before shipping |
 | [Card collections and page intro](card-collections-and-page-intro.md) | Branch implementation `392b87aca` |
 | [Cascade layer](cascade-layer.md) | Released v0.16.0 |
