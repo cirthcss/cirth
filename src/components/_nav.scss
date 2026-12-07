@@ -329,6 +329,27 @@ $stacked-nav: ":is(aside, details) nav";
         border-block-end-color: transparent;
         border-inline-start-color: var(--cirth-primary-text);
       }
+
+      // Forced colours paint a transparent border in a system colour, so
+      // every row would carry the current entry's bar and the current entry
+      // a second one underneath: the canvas hides them, as the bar does for
+      // its bottom edge, and the current entry keeps its inline-start bar
+      // (D3, specs/application-first-direction.md).
+      @media (forced-colors: active) {
+        &:not(
+          [aria-current]:not([aria-current="false"]),
+          [aria-selected="true"]
+        ) {
+          border-inline-start-color: Canvas;
+        }
+
+        &:is(
+          [aria-current]:not([aria-current="false"]),
+          [aria-selected="true"]
+        ) {
+          border-block-end-color: Canvas;
+        }
+      }
     }
 
     :is(#{$button-like-selector}) {

@@ -127,3 +127,34 @@ test("a summary inside a stacked nav draws its ring inside too", async ({ page, 
 	expect(ring.focusVisible).toBe(true);
 	expect(ring.offset).toBe(-ring.width);
 });
+
+// D3 (specs/application-first-direction.md): forced colours paint every
+// transparent border in a system colour, so every row of a stacked nav drew
+// the current entry's bar and the current entry a second one underneath.
+// The canvas hides the others, as the bar already does for its bottom edge;
+// the current entry keeps its inline-start bar.
+test("under forced colours only the current entry of a stacked nav draws a bar", async ({ page, browserName }) => {
+	test.skip(browserName !== "chromium", "forced-colors emulation is Chromium's");
+	await page.emulateMedia({ forcedColors: "active" });
+	const edges = await page.evaluate(() => {
+		const reference = document.createElement("div");
+		reference.style.backgroundColor = "Canvas";
+		document.body.append(reference);
+		const canvas = getComputedStyle(reference).backgroundColor;
+		return ["#aside", "#details"].map((id) => {
+			const [current, other] = /** @type {HTMLElement[]} */ ([...document.querySelectorAll(`${id} a`)]);
+			const c = getComputedStyle(current);
+			const o = getComputedStyle(other);
+			return {
+				id,
+				currentStart: c.borderInlineStartColor !== canvas,
+				currentEnd: c.borderBlockEndColor !== canvas,
+				otherStart: o.borderInlineStartColor !== canvas,
+				otherEnd: o.borderBlockEndColor !== canvas,
+			};
+		});
+	});
+	for (const edge of edges) {
+		expect(edge, edge.id).toEqual({ id: edge.id, currentStart: true, currentEnd: false, otherStart: false, otherEnd: false });
+	}
+});

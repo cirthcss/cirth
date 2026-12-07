@@ -85,7 +85,9 @@ navigation list.
 The list and its items stack, and the side spacing that a bar uses becomes
 zero, so hover backgrounds and the current-page line stay inside a panel
 that clips or scrolls. The current-page line moves from the bottom edge to
-the start edge, in left-to-right and right-to-left layouts. Links and
+the start edge, in left-to-right and right-to-left layouts; in forced
+colours mode (such as a Windows contrast theme) it is the only line, on the
+current page alone, as in a bar. Links and
 summaries draw their focus ring inside their own box, so a scrolling panel
 cannot cut it off. A plain list in the `aside` or disclosure stays a plain
 list; only the nav gets this layout.
