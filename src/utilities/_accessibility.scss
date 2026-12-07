@@ -34,7 +34,8 @@
 // (0,2,0), as much as any of them sets on an
 // element (scripts/check-dist.js holds every build to that). An embed is
 // left out, as the HTML rendering rules leave it: the browser draws a
-// hidden embed at zero size. It names no
+// hidden embed at zero size instead of removing it, and the rule after
+// these keeps Cirth from adding to that box. It names no
 // !important and sits in Cirth's layer, so an unlayered rule of yours that
 // sets display still wins. hidden="until-found", in any letter case, keeps
 // the browser's own path: find-in-page and a fragment can reveal it. The
@@ -50,6 +51,19 @@
 
 #{$parent-selector} [hidden="until-found" i]:not(embed) {
   content-visibility: hidden;
+}
+
+// The embed the rules above leave to the browser keeps the box the engine
+// gives it (zero in Chromium and WebKit, its content's size in Firefox), so
+// nothing Cirth draws may enlarge it: a card's padding, border and shadow,
+// or a flow margin, would show where nothing should (F2,
+// docs/application-first-fixes.md). It weighs more than a component's rule
+// on an element and less than an unlayered rule of yours.
+#{$parent-selector} embed[hidden] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
 }
 
 // Cirth

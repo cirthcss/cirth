@@ -111,6 +111,32 @@ for (const build of builds) {
 			expect(rendered).toEqual([]);
 		});
 
+		// F2 (docs/application-first-fixes.md): the HTML rendering rules draw
+		// a hidden embed at zero size instead of removing it, so Cirth's
+		// presentation (a card's padding, border, shadow and flow margin)
+		// must add nothing to the box the engine gives it. Firefox draws a
+		// hidden embed with valid content at its own size; Cirth adds nothing
+		// to that either.
+		test("a hidden embed keeps the engine's own box, whatever class it carries", async ({ page }) => {
+			const svg = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="red"/></svg>');
+			const embed = `<p>Before</p><embed id="embed" hidden class="card" type="image/svg+xml" src="data:image/svg+xml,${svg}">`;
+			const box = () =>
+				page.locator("#embed").evaluate((node) => {
+					const rect = node.getBoundingClientRect();
+					const style = getComputedStyle(node);
+					return {
+						width: Math.round(rect.width),
+						height: Math.round(rect.height),
+						marginBlockStart: style.marginBlockStart,
+						boxShadow: style.boxShadow,
+					};
+				});
+			await setContent(page, `<html lang="en"><head><title>Native</title></head><body>${embed}</body></html>`);
+			const native = await box();
+			await render(page, build, embed);
+			expect(await box()).toEqual({ ...native, marginBlockStart: "0px", boxShadow: "none" });
+		});
+
 		test("Tab passes over hidden controls and lands on the next rendered one", async ({ page, browserName }) => {
 			const groups = build.classes ? '<div class="actions" hidden><button>Hidden action</button></div><div class="group" hidden><button>A</button></div>' : "";
 			await render(

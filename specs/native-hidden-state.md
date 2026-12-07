@@ -41,7 +41,9 @@ require authors to repair the framework on each use.
   `[hidden="until-found" i]:not(embed) { content-visibility: hidden; }`, so
   a component's display does not show the content in an engine that only
   knows the ordinary hidden state. An `embed` is left out as the HTML rules
-  leave it.
+  leave it: they draw a hidden embed instead of removing it, so Cirth sets
+  no margin, padding, border or shadow on `embed[hidden]` and the engine's
+  own box stays as it is (F2 of the follow-up audit, 2026-12-07).
 - `[aria-hidden="false"][hidden]` no longer reveals or clips anything.
   ARIA does not become a replacement for the element's rendering state.
 - Not enforced through `!important`, a force-hidden utility or a sub-layer:
@@ -75,6 +77,7 @@ scoped `c6ac2a3ad9b2f40a2daace991f2f44d17b899f860552e47d2372347ae59eb04f`).
 | The invariants catch what they guard | Injected into a copy of this `dist/`, each of these fails `node scripts/check-dist.js` (Node 24.18.0): `.badge.badge.badge { display: inline-block }` in `cirth.css` and the same in `cirth.min.css`; a second `display` in one block; `content-visibility: visible` at (0,2,0); a named duration in `transition`, in `transition-delay`, in a custom property alias, and under `@media not (prefers-reduced-motion: no-preference)` or a list with `print`. The baseline `dist/` (`6bf30e50…6689`) fails both invariants | Mutation runs, 2026-11-16 | Verified |
 | The classless recipe keeps text for assistive technology | A `.visually-hidden` rule of the page's own on a button's text: Chromium's accessibility tree names the button "Close the dialog"; a `hidden` paragraph with `aria-hidden="false"` is absent | CDP `Accessibility.getFullAXTree`, Chromium 149.0.7827.55, `cirth.classless.css` | Verified |
 | Engines of the floor without until-found show a component's empty box, its content not rendered and not revealable | Firefox before 139 and Safari before 18.4 lack the value, per MDN compatibility data read 2026-11-16 (Firefox 139 to 147 marked partial, without detail of what is missing); there the browser treats it as hidden, Cirth's `content-visibility` skips the content, and neither find-in-page nor a fragment reveals it; not run here | MDN; no engine of the floor available | Reported |
+| A hidden `embed` with valid content and the card class took the card's padding, border, shadow and flow margin; after the fix it keeps the engine's own box (0 × 0 in Chromium and WebKit, the content's size in Firefox) | `tests/hidden-state.spec.js`, "a hidden embed keeps the engine's own box": failed in the classes builds before the fix, passes after, four builds, on `dist/` built from the working tree of 2026-12-07 | Chromium 149, Firefox 151, WebKit 26.5 | Verified |
 
 ## Decisions
 
