@@ -337,6 +337,17 @@
   --cirth-border-color: var(--cirth-disabled-color);
 }
 
+// The disabled ink of a mark is an author colour, which forced colours
+// replace: a checked and disabled mark drew in the page's Canvas and
+// vanished. It takes the system's disabled colour, after the disabled
+// rules above and at their weight (D2, specs/application-first-direction.md).
+@media (forced-colors: active) {
+  #{$parent-selector} [type="checkbox"]:not([role="switch"]):disabled::before,
+  #{$parent-selector} [type="radio"]:disabled::before {
+    background-color: GrayText;
+  }
+}
+
 // Aria-invalid
 
 #{$parent-selector} [type="checkbox"],

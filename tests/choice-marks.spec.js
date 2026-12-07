@@ -282,6 +282,36 @@ test("under forced colours every mark keeps an edge, and the checked radio its d
 	expect(unchecked.dot?.scale).toBe("0");
 });
 
+// D2 (specs/application-first-direction.md): the disabled ink is an author
+// colour, which forced colours replace, so a checked and disabled mark drew
+// in the page's own Canvas at half alpha and vanished. It takes GrayText,
+// the system's disabled colour.
+test("under forced colours a checked and disabled mark is drawn in GrayText", async ({ page, browserName }) => {
+	test.skip(browserName !== "chromium", "forced-colors emulation is Chromium's");
+	await page.emulateMedia({ forcedColors: "active" });
+	await render(page);
+	const paint = await page.evaluate(() => {
+		const label = document.createElement("label");
+		label.innerHTML = '<input id="box-disabled-checked" type="checkbox" checked disabled> Gift wrap';
+		/** @type {Element} */ (document.querySelector("#box")).after(label);
+		const reference = document.createElement("div");
+		reference.style.backgroundColor = "GrayText";
+		document.body.append(reference);
+		/**
+		 * @param {Element | null} element
+		 * @param {string} [pseudo]
+		 */
+		const read = (element, pseudo) => getComputedStyle(/** @type {Element} */ (element), pseudo).backgroundColor;
+		return {
+			box: read(document.querySelector("#box-disabled-checked"), "::before"),
+			radio: read(document.querySelector("#disabled-checked"), "::before"),
+			grayText: read(reference),
+		};
+	});
+	expect(paint.box).toBe(paint.grayText);
+	expect(paint.radio).toBe(paint.grayText);
+});
+
 // --- Focus, by the way it arrived ------------------------------------------
 
 // WebKit does not match :focus-visible on a radio its arrow keys moved to

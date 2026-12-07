@@ -50,7 +50,8 @@ indent.
 - In forced colours mode (such as a Windows contrast theme), the switch
   keeps system colours: off is an outlined track with a filled thumb at the
   start, on is a filled track with its thumb at the end, and a disabled
-  switch uses the system's grey (`GrayText`) in either state.
+  switch uses the system's grey (`GrayText`) in either state. A checked
+  and disabled checkbox or radio keeps its mark there, in the same grey.
 - `aria-invalid="true"` and `aria-invalid="false"` use the shared validation
   colours. See [Validation and states](/forms/validation).
 
