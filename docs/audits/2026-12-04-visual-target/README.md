@@ -7,7 +7,7 @@ developer, in tre varianti costruite sulle stesse regole di composizione,
 più la libreria di oggi come confronto.
 
 **Scelta del maintainer, 4 dicembre: variante C, layered.** È il criterio
-di accettazione delle nove spec
+di accettazione delle spec
 ([spec quadro](../../../specs/application-first-direction.md), sezione
 Target). Di A e B restano i fogli e la descrizione: le catture sono state
 tolte il 5 dicembre e si rigenerano con `node tools/capture.cjs <copia> all bevel flat`.
@@ -89,7 +89,7 @@ fine.
 | Badge (1, 3) | 12px su 16px, `py` 1px, lato `py + (1lh − 1cap)/2 + r(1 − π/4)·r/R` | 20px, lato 6,9px | 22px |
 | Card (1, 2) | 16px dentro; bande a raggio − bordo | 16px, raggio 9px, bande 8px | 24px, bande 9px |
 | Scelta del segmented (2) | concentrica: raggio della traccia − 2 bordi | 4px | 5px |
-| Voci del menu (2) | regola dei raggi annidati: `max(R − d, R/2 + (r − R/2) · clamp(0, (d − R/2) / (R/2), 1))` con R 9px, d 5px, r 6px | 4,67px | 6px |
+| Voci del menu (2) | regola dei raggi annidati: `max(R − d, R/2 + (r − R/2) · clamp(0, (d − R/2) / (R/2), 1))` con R 9px, d 5px, r 6px | 4,67px | 0 (righe quadrate in un pannello di 6px) |
 
 Contrasto, chiaro / scuro. Le etichette dei bottoni e del menu sono misurate
 sui pixel del loro riquadro di testo (testo reso trasparente, ogni pixel
@@ -190,6 +190,22 @@ al target, verificate in Chromium 149 con `captures/measures.json` e
   una sola linea alla giunzione. Barra superiore e overlay diventano opachi
   con `prefers-reduced-transparency: reduce`.
 - Anche i segni di scelta cambiano in 150ms, alone compreso.
+- Il 7 dicembre (D18): lo spazio tra due voci della barra laterale (2px; 4px
+  nella riga stretta) e tra due link della paginazione (4px) apparteneva
+  alla lista, non a un link: passando da una voce all'altra l'hover si
+  spegneva e un clic lì non faceva nulla (10px morti su 202 nella barra
+  laterale, da 9 a 12 su 153 nella paginazione, in tre motori). Ora ogni
+  spazio appartiene alla voce che lo segue, con un `::before` trasparente
+  su ogni voce tranne la prima; la barra della voce corrente passa al suo
+  `::after`. `tools/check-corrections.cjs` misura 0px morti a 390 e 1440px.
+  Le catture non cambiano: a 390px l'immagine è identica, a 1440px
+  differiscono 77 pixel della paginazione (147 in scuro) di un solo livello
+  su 255, per il posizionamento relativo dei link.
+- Lo stesso giorno `tools/check-corrections.cjs` chiude i menu aperti prima
+  delle prove di puntamento, perché il livello che chiude un menu con un
+  clic fuori copriva la pagina, e calcola il bersaglio dei link dei record
+  prima di scorrere la pagina, non dopo: con puntatore grossolano il link è
+  di nuovo colpito 18px sopra e sotto il centro.
 
 Restano come scelte o come temi delle spec, non come correzioni: il
 sollevamento di 1px all'hover e lo spostamento di 0,5px alla pressione
@@ -198,7 +214,9 @@ dei bersagli e il maintainer li ha tenuti il 5 dicembre), il trigger "Actions" c
 (perimetro della spec 9), la chiusura del dialog (difetto D8 della
 libreria) e il riempimento
 della barra superiore, che resta al 72%. In `states.html` la prima label
-resta 8px più in alto delle altre: è il difetto D7, lasciato visibile.
+resta 8px più in alto delle altre: è il difetto D7, lasciato visibile;
+il maintainer l'ha deciso il 7 dicembre (un margine inferiore su ogni
+opzione) e lo implementa la spec 5.
 
 ## Limiti
 
@@ -249,12 +267,17 @@ resta 8px più in alto delle altre: è il difetto D7, lasciato visibile.
   campo disabilitato accanto ai campi incassati di A, 320px e le soglie
   intorno a 768px.
 - **Peso**: le catture occupano circa 22MB.
+- In WebKit 26.5 di Playwright, dopo che la riga stretta della barra
+  laterale è scorsa, il puntatore non raggiunge più i link, nemmeno al loro
+  centro; in Chromium e Firefox sì. Non riprodotto in Safari: resta un
+  limite delle prove, non del target.
+
 
 ## Cosa hanno rivelato, per le spec
 
 I difetti della libreria sono registrati da correggere in questa revisione
 nella [spec quadro](../../../specs/application-first-direction.md#defects-to-fix)
-(D1-D11), ciascuno con la spec o la fase che lo corregge; qui portano il
+(D1-D11 da questo lavoro; D12-D17 dalla revisione visiva del 2026-12-06; D18 dalla verifica degli spazi tra le voci del 2026-12-07), ciascuno con la spec o la fase che lo corregge; qui portano il
 loro ID. Le righe senza ID sono vincoli per chi scrive le spec.
 
 - In scuro la checkbox selezionata e lo switch acceso stanno a 2,17:1 sulla
@@ -323,7 +346,6 @@ loro ID. Le righe senza ID sono vincoli per chi scrive le spec.
 - `aria-label="Breadcrumb"` con la maiuscola non attiva il breadcrumb: è il
   contratto attuale (localizable breadcrumbs), e la via localizzabile è
   `.breadcrumb`, che il target usa; la spec 9 può rivalutarlo.
-- Il menu a tendina presenta i link, non i bottoni: se un menu di comandi
-  che inviano un form debba avere un aspetto proprio, e se il suo trigger
-  debba essere un bottone e non un campo, lo decide la revisione di
-  perimetro della spec 9.
+- Il menu a tendina presenta i link, non i bottoni: l'aspetto dei menu di
+  comandi e il loro trigger sono diventati la correzione indipendente X1
+  (spec 11, dropdown command rows).

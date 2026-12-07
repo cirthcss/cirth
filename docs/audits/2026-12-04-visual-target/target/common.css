@@ -488,17 +488,29 @@ tbody > tr:has(> td.selection > label > :checked) .badge {
 }
 
 .card > footer nav ul {
+  --target-page-gap: 0.25rem;
+
   display: flex;
-  gap: 0.25rem;
+  gap: var(--target-page-gap);
 }
 
 .card > footer nav a {
+  position: relative;
   min-inline-size: var(--target-row);
   margin: 0;
   padding: calc((var(--target-row) - 1lh - 1px) / 2) 0.5rem;
   border-block-end-width: 1px;
   border-radius: var(--cirth-border-radius);
   text-align: center;
+}
+
+/* D18: each gap belongs to the page link after it. */
+.card > footer nav li + li > a::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  inline-size: var(--target-page-gap);
 }
 
 .card > footer nav a:hover {
@@ -522,10 +534,23 @@ tbody > tr:has(> td.selection > label > :checked) .badge {
 /* -- Spec 9, navigation: cumulative signals for the current item --------- */
 
 aside nav ul {
+  --target-nav-gap: 0.125rem;
+
   display: grid;
-  gap: 0.125rem;
+  gap: var(--target-nav-gap);
   margin: 0;
   padding: 0;
+}
+
+/* D18: the gap between two items belongs to the item after it, so the
+   pointer never falls between them: no flicker, no dead press (spec 1, no
+   dead space inside one control). */
+aside nav li + li > a::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  block-size: var(--target-nav-gap);
 }
 
 aside nav li {
@@ -568,7 +593,8 @@ aside nav a[aria-current="page"] > svg {
   color: var(--cirth-primary-text);
 }
 
-aside nav a[aria-current="page"]::before {
+/* The bar is the item's ::after: its ::before holds the gap above it. */
+aside nav a[aria-current="page"]::after {
   content: "";
   position: absolute;
   inset-block: 0.375rem;
@@ -576,10 +602,6 @@ aside nav a[aria-current="page"]::before {
   border-inline-start: 0.1875rem solid var(--cirth-primary-text);
   border-start-end-radius: 0.1875rem;
   border-end-end-radius: 0.1875rem;
-}
-
-aside nav a[aria-current="page"]::after {
-  display: none;
 }
 
 /* -- Spec 4, motion: tokens ---------------------------------------------- */

@@ -194,9 +194,20 @@ html {
   }
 
   body > aside nav ul {
+    --target-nav-gap: 0.25rem;
+
     display: flex;
-    gap: 0.25rem;
+    gap: var(--target-nav-gap);
     overflow-x: auto;
+  }
+
+  /* In a row the gap is on the inline axis: it still belongs to the item
+     after it (D18). */
+  body > aside nav li + li > a::before {
+    inset-block: 0;
+    inset-inline: auto 100%;
+    block-size: auto;
+    inline-size: var(--target-nav-gap);
   }
 
   /* The row scrolls; its end fades to say there is more (without
@@ -208,7 +219,7 @@ html {
 
   /* In a row, the current item's bar moves to its bottom edge, inside the
      item, where the scrolling row does not clip it. */
-  body > aside nav a[aria-current="page"]::before {
+  body > aside nav a[aria-current="page"]::after {
     inset-block: auto 0;
     inset-inline: 0.5rem;
     border-inline-start: 0;
