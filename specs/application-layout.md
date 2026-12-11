@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | [Application-first direction](application-first-direction.md), spec 5; visual target variant C |
-| Status | Draft, 2026-12-06 |
+| Status | Draft, 2026-12-06; maintainer decision of 2026-12-11 on where the flow applies (Contract, open question 1) |
 | Baseline | `dd2799b1f` on `docs/recipes-page`, package 0.17.0; `dist/cirth.min.css` `f32d8009…4b1c38` |
 | Breaking | 💥 Yes: the flow tokens and the container cap change value; choice options take a bottom margin instead of a top one; running text and form fields take a measure on wide screens; in a block container a `div` next to a flow block gets space and a card is a group away from the block beside it; a form inside `search` lays out as a row; the cap loses its DTCG type |
 | Related / supersedes | Revises the values of [container-owned flow](container-owned-flow.md) and the cap of [grid and row](grid-and-row.md)'s containers; branch †: the flow clauses of [card collections](card-collections-and-page-intro.md), [component rhythm](component-rhythm-and-card-composition.md), [natural-width actions](natural-width-actions.md), [page notices](page-notices.md) |
@@ -80,6 +80,18 @@ Children of any other parent (an author's row or grid, usually a `div`)
 take none of these, so rows and grids built from `div` stay as they are.
 In variant C's work area these relations give 24px between the page
 header, a card and the grid after it, as the recipe's stack does.
+
+### The flow only in block containers (maintainer, 2026-12-11)
+
+Every flow relation, not only the `div` and card ones above, applies
+among the children of a block container and nowhere else. Today a field
+after a field and the first button after a field take a top margin in any
+parent, so in an author's row built from a `div` with `display: flex` a
+`select` and the button after it stand 16px lower than the field before
+them (measured 2026-12-11: `tmp/captures/2026-12-11/flex-margin.png`,
+untracked); in `.toolbar` they do not, because it resets its children. In a
+block container the flow is unchanged. What a `div` used as a plain
+wrapper inside a block container gets is open question 1.
 
 ### Choice options and grids that own their gap (D7)
 
@@ -231,6 +243,7 @@ the core. No maximum width for very wide screens.
 | Shell and side labels as recipes | Scope review | Variations exceed one contract |
 | The `div` and card relations with `+`, in block containers only. Rejected: `div` in the block list, which would space the items of every author row built from `div` | CSS review, 2026-12-06; the comment in `src/content/_flow.scss` | A wrapper must not glue blocks together, and rows of `div` stay intact |
 | D7 fixed with a bottom margin on every choice option, and 8px at the end of a padded container accepted. Rejected: an accepted limit; restricting the option relation to known containers, which would take the 8px from options in a plain `div`; removing the last option's margin, which would offset it in a centred flex row | Maintainer, 2026-12-07; three-engine measurement above | Options align in any row, and the remedy for the extra space is application CSS, `.row` or `.grid` |
+| The flow applies only among the children of a block container. Rejected: documenting `.toolbar` and `.actions` as the only way to lay controls in a row | Maintainer, 2026-12-11, from the capture of a `select` and a button in an author's flex row | An author's row of controls built from a `div` stays aligned without a class; the stacked form keeps its rhythm |
 
 ## Acceptance
 
@@ -254,4 +267,13 @@ the core. No maximum width for very wide screens.
 
 ## Open questions
 
-None open: D7 was decided by the maintainer on 2026-12-07.
+D7 was decided by the maintainer on 2026-12-07.
+
+1. **A `div` used as a wrapper.** With the flow only in block containers,
+   the children of a `div` take no flow space: in
+   `<article><div><p>…</p><p>…</p></div></article>` the paragraphs would
+   touch. Proposed: inside a `div`, keep the relations of text blocks
+   (paragraphs, lists, headings, tables, quotes, figures) and drop those
+   of controls (fields, buttons and choice options), which are the ones
+   that stand side by side in an author's row. To be measured on rows,
+   wrappers and the docs pages before it is decided.
