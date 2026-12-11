@@ -17,11 +17,14 @@
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
     monospace, var(--cirth-font-family-emoji);
 
-  // Font sizes. Headings take their steps from this ladder
-  // (theme/_styles.scss), so overriding a step moves the heading set in it.
+  // Font sizes. h3 to h6 take their steps from the md, label and meta
+  // roles, h1 and h2 from their own tokens (theme/_styles.scss).
   --cirth-font-size-xs: 0.75rem;
   --cirth-font-size-sm: 0.875rem;
-  --cirth-font-size-md: 1rem;
+
+  // md is the interface and running text: 14px at application density
+  // (specs/density-and-metrics.md).
+  --cirth-font-size-md: 0.875rem;
   --cirth-font-size-lg: 1.125rem;
   --cirth-font-size-xl: 1.25rem;
   --cirth-font-size-2xl: 1.5rem;
@@ -40,8 +43,8 @@
 
   // Tracking: one optical correction for every size, applied as
   //   letter-spacing: calc(var(--cirth-tracking-optical) * (1rem - 1em))
-  // zero at the body size, positive below it and negative above (+0.006em
-  // at 13px, -0.019em at 64px). Gentle, because system faces already
+  // zero at 16px, positive below it and negative above (+0.0036em at the
+  // 14px body, +0.006em at 13px, -0.019em at 64px). Gentle, because system faces already
   // tighten their display sizes; 0 turns it off, a face with no optical
   // sizes takes about 0.04 (specs/typographic-roles.md).
   --cirth-tracking-optical: 0.025;

@@ -11,15 +11,12 @@
 // Opening and closing without a script: @starting-style supplies the frame
 // before an element enters the top layer, and `display`/`overlay` with
 // allow-discrete keep it rendered for the length of the exit. `overlay` is
-// Chromium-only, so elsewhere the close is instant.
+// Chromium-only, so elsewhere the close is instant. The timings are in the
+// motion blocks at the end of this file (specs/motion-system.md).
 
 #{$parent-selector} dialog {
   display: flex;
   opacity: 0;
-  transition:
-    opacity var(--cirth-transition),
-    display var(--cirth-transition) allow-discrete,
-    overlay var(--cirth-transition) allow-discrete;
   z-index: var(--cirth-z-index-modal);
   position: fixed;
   inset: 0;
@@ -41,15 +38,12 @@
     @starting-style {
       opacity: 0;
     }
+  }
 
-    > #{$card-selector} {
-      // A settle, not an arrival from off-screen: the fade carries the
-      // entrance.
-      @starting-style {
-        transform: translateY(calc(var(--cirth-space-1) * -1));
-        opacity: 0;
-      }
-    }
+  // The user agent's backdrop would paint its own grey at once beneath the
+  // dim the dialog fades in (D5): the dialog is its own backdrop.
+  &::backdrop {
+    background-color: transparent;
   }
 
   // The overlay level, painted by the card rule and rebound as the surface
@@ -59,9 +53,19 @@
     --cirth-card-background-color: var(--cirth-modal-background-color);
     --cirth-card-box-shadow: var(--cirth-modal-box-shadow);
 
-    transition:
-      opacity var(--cirth-transition),
-      transform var(--cirth-transition);
+    // On screen only: in print the bands flatten with every surface
+    // (utilities/_print.scss).
+    @media screen {
+      // Its bands read against this panel as a card's against the card (D14,
+      // specs/depth-and-light.md): in the light scheme the panel is the
+      // card's level and the band the same; in the dark one a step below the
+      // panel, 0.028 against a card's 0.03, because the same lightness step
+      // weighs more on the lighter dark panel.
+      --cirth-card-sectioning-background-color: light-dark(
+        oklch(from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h),
+        oklch(from var(--cirth-modal-background-color) calc(l - 0.028) c h)
+      );
+    }
 
     $close-selector: ":is(a, button)[rel=prev]";
 
@@ -69,8 +73,8 @@
       $close-selector: ".close, :is(a, button)[rel=prev]";
     }
 
-    // The close control grows invisibly to the full control height (44px
-    // floor included, content/_button.scss) around a 1rem icon.
+    // The close control grows invisibly to the full control height
+    // (helpers/_metrics.scss) around an icon at the md size.
     $button-block-size: metrics.$control-block-size;
     $close-offset: calc(
       (#{$button-block-size} - var(--cirth-font-size-md)) / 2
@@ -95,7 +99,13 @@
       #{$close-selector} {
         // The offset taken back out, so the enlarged target grows around
         // the icon instead of pushing it down and inward.
+        // Centred on the title's line box (an h2, 15 on 22px,
+        // theme/_styles.scss), not on a line of control text (D8,
+        // specs/density-and-metrics.md).
         margin: calc(#{$close-offset} * -1);
+        margin-block: calc(
+          (var(--cirth-h2-font-size) * 22 / 15 - #{$button-block-size}) / 2
+        );
         margin-inline-start: var(--cirth-spacing);
         padding: 0;
         float: right;
@@ -168,9 +178,10 @@
       }
     }
 
-    // Close icon: a 1rem glyph in a target as tall as a control, the extra
-    // taken back out by negative margins so the header lays out around the
-    // icon. The width keeps the 44px floor from making it 16px wide.
+    // Close icon: a glyph at the md size in a target as tall as a control,
+    // the extra taken back out by negative margins so the header lays out
+    // around the icon. The width keeps the control height from making it
+    // 16px wide.
     #{$close-selector} {
       display: block;
       width: calc(var(--cirth-font-size-md) + #{$close-offset} * 2);
@@ -181,6 +192,11 @@
       margin-inline-start: auto;
       border: none;
       background-color: transparent;
+
+      // An icon, not a raised button: no shadow and no movement; pressed,
+      // no wash either (below; specs/depth-and-light.md).
+      --cirth-box-shadow: 0 0 0 transparent;
+
       opacity: 0.5;
       transition: opacity var(--cirth-transition);
 
@@ -208,20 +224,85 @@
         :active,
         :focus
       ) {
+        --cirth-box-shadow: 0 0 0 transparent;
+
+        background-image: none;
         opacity: 1;
       }
     }
   }
 
-  // Closed state
+  // Closed state. While it leaves, it takes no click: the page beneath is
+  // already live.
   &:not([open]),
   &[open="false"] {
     display: none;
+    pointer-events: none;
+  }
+}
+
+// Motion (specs/motion-system.md). The dim fades in over the large
+// entrance; the panel arrives from 94% and 1.5rem lower, its opacity over
+// the small entrance and its travel over the travel duration on the
+// spring. Leaving, both take the large exit on the exit curve, the panel to
+// 97% and 0.25rem lower. A transition runs with the timing of the state it
+// ends in, so the open state carries the entrance and the closed one the
+// exit. The panel's own fade is part of that motion: under reduced motion
+// the dialog's fade carries the panel, which never leaves before the dim.
+// The travel is on translate and scale, set on the closed state only, so
+// an author's transform or translate on an open panel holds.
+@media (prefers-reduced-motion: no-preference) {
+  #{$parent-selector} dialog {
+    transition:
+      opacity var(--cirth-motion-large-out) var(--cirth-ease-exit),
+      display var(--cirth-motion-large-out) allow-discrete,
+      overlay var(--cirth-motion-large-out) allow-discrete;
 
     > #{$card-selector} {
       opacity: 0;
-      transform: translateY(calc(var(--cirth-space-1) * -1));
+      transition:
+        opacity var(--cirth-motion-large-out) var(--cirth-ease-exit),
+        translate var(--cirth-motion-large-out) var(--cirth-ease-exit),
+        scale var(--cirth-motion-large-out) var(--cirth-ease-exit);
     }
+
+    &:not([open]) > #{$card-selector} {
+      translate: 0 0.25rem;
+      scale: 0.97;
+    }
+
+    &[open] {
+      transition:
+        opacity var(--cirth-motion-large-in) var(--cirth-ease-enter),
+        display var(--cirth-motion-large-in) allow-discrete,
+        overlay var(--cirth-motion-large-in) allow-discrete;
+
+      > #{$card-selector} {
+        opacity: 1;
+        transition:
+          opacity var(--cirth-motion-small-in) var(--cirth-ease-enter),
+          translate var(--cirth-motion-travel) var(--cirth-ease-spring),
+          scale var(--cirth-motion-travel) var(--cirth-ease-spring);
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 1.5rem;
+          scale: 0.94;
+        }
+      }
+    }
+  }
+}
+
+// Under reduced motion the dialog appears and leaves in one short fade,
+// without moving: above the universal rule of utilities/_reduce-motion.scss,
+// which would make it flash.
+@media (prefers-reduced-motion: reduce) {
+  #{$parent-selector} dialog:not([aria-busy="true"]) {
+    transition:
+      opacity var(--cirth-motion-state),
+      display var(--cirth-motion-state) allow-discrete,
+      overlay var(--cirth-motion-state) allow-discrete;
   }
 }
 

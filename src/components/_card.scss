@@ -7,6 +7,14 @@
    * Card (<article>, or .card on any element in the classes build)
    */
 
+// A band, a flush figure or a corner cell lies one edge inside the card's
+// corner: the nested radius, 8px in a 9px card, square in a square one
+// (specs/nested-radii.md). A band has no radius of its own.
+$band-radius: metrics.nested-radius(
+  var(--cirth-card-border-radius),
+  var(--cirth-border-width)
+);
+
 #{$parent-selector} #{$card-selector} {
   // The raised level, rebound as the surface its contents sit on.
   --cirth-surface: var(--cirth-card-background-color);
@@ -29,15 +37,22 @@
     margin-top: var(--cirth-flow-line);
   }
 
+  // A paragraph right after the band's heading is its subtitle: the muted
+  // ink, 2px under the title (specs/density-and-metrics.md).
+  > header > :is(h1, h2, h3, h4, h5, h6) + p {
+    margin-top: 0.125rem;
+    color: var(--cirth-muted-color);
+  }
+
   > header,
   > footer {
     --cirth-surface: var(--cirth-card-sectioning-background-color);
 
     margin-inline: calc(var(--cirth-block-spacing-horizontal) * -1);
-    padding: max(
-        0px,
-        calc(var(--cirth-block-spacing-vertical) - var(--cirth-space-2))
-      )
+
+    // 12px bands with the 16px inset: three quarters of it
+    // (specs/density-and-metrics.md).
+    padding: calc(var(--cirth-block-spacing-vertical) * 0.75)
       var(--cirth-block-spacing-horizontal);
     background-color: var(--cirth-card-sectioning-background-color);
   }
@@ -51,8 +66,8 @@
   > header {
     margin-top: calc(var(--cirth-block-spacing-vertical) * -1);
     margin-bottom: var(--cirth-block-spacing-vertical);
-    border-top-right-radius: var(--cirth-card-border-radius);
-    border-top-left-radius: var(--cirth-card-border-radius);
+    border-top-right-radius: $band-radius;
+    border-top-left-radius: $band-radius;
   }
 
   // A header that holds only a figure of an image (media, unlike a bare
@@ -62,12 +77,6 @@
   > header:has(> figure:only-child > :is(img, picture)) {
     padding: 0;
     overflow: clip;
-    border-top-right-radius: calc(
-      var(--cirth-card-border-radius) - var(--cirth-border-width)
-    );
-    border-top-left-radius: calc(
-      var(--cirth-card-border-radius) - var(--cirth-border-width)
-    );
 
     > figure > :is(img, picture),
     > figure > picture > img {
@@ -84,8 +93,8 @@
     margin-top: var(--cirth-block-spacing-vertical);
     margin-bottom: calc(var(--cirth-block-spacing-vertical) * -1);
     border-top: var(--cirth-border-width) solid var(--cirth-card-border-color);
-    border-bottom-right-radius: var(--cirth-card-border-radius);
-    border-bottom-left-radius: var(--cirth-card-border-radius);
+    border-bottom-right-radius: $band-radius;
+    border-bottom-left-radius: $band-radius;
   }
 }
 
@@ -133,8 +142,10 @@
     }
   }
 
-  // The press settles one edge, as a button's does, only when motion is
-  // not reduced; the tonal step above stays either way.
+  // The press lands the press offset below the rest in the press duration
+  // and returns in the state duration, as a button's does, only when
+  // motion is not reduced (specs/motion-system.md); the tonal step above
+  // stays either way.
   @media (prefers-reduced-motion: no-preference) {
     #{$parent-selector} a:where(.card[href]) {
       transition:
@@ -143,6 +154,9 @@
 
       &:active {
         translate: 0 var(--cirth-control-press-offset);
+        transition:
+          border-color var(--cirth-transition),
+          translate var(--cirth-motion-press) var(--cirth-ease-state);
       }
     }
   }
@@ -204,11 +218,17 @@ $table-card-other: "";
 }
 
 $table-card-rendered: ":is(#{$table-card-body}):not(#{$unrendered-selector})";
+
+// A selection cell starts on the inner edge with its label, not its padding;
+// the class exists only in the classes build.
+$table-card-not-selection: "";
+
+@if $enable-classes {
+  $table-card-not-selection: ":not(.selection)";
+}
+
 $table-card: ":where(:has(#{$table-card-holds}):not(:has(> :not(header, footer, #{$table-card-body}, #{$unrendered-selector})#{$table-card-other}, > #{$table-card-rendered} ~ #{$table-card-rendered})))";
-$table-card-inner-radius: max(
-  0px,
-  calc(var(--cirth-card-border-radius) - var(--cirth-border-width))
-);
+$table-card-inner-radius: $band-radius;
 $table-card-row: "tr:not([hidden])";
 $table-card-last-row: "#{$table-card-row}:not(:has(~ #{$table-card-row}))";
 
@@ -229,29 +249,60 @@ $table-card-table: "&:is(table)";
     margin: 0;
   }
 
-  // The bands and the caption inset their text like the cells, so a title,
-  // a filter, a count and the first column start on one line.
+  // The bands and the caption inset their text like the first and last
+  // cells, on the card's own inset, so a title, a filter, a count, a
+  // selection mark and the first column start on one line; between them
+  // cells keep 12px (specs/density-and-metrics.md).
   > header,
   > footer {
-    padding-inline: var(--cirth-spacing);
+    padding-inline: var(--cirth-block-spacing-horizontal);
+  }
+
+  > :is(#{$table-card-body}) {
+    #{$table-card-table} {
+      :is(th, td):first-child#{$table-card-not-selection} {
+        padding-inline-start: var(--cirth-block-spacing-horizontal);
+      }
+
+      :is(th, td):last-child {
+        padding-inline-end: var(--cirth-block-spacing-horizontal);
+      }
+    }
   }
 
   > table > caption {
-    padding: var(--cirth-space-3) var(--cirth-spacing) 0;
+    padding: var(--cirth-space-3) var(--cirth-block-spacing-horizontal) 0;
   }
 
   @if $enable-classes {
     > :where(.overflow-auto) > table > caption {
-      padding: var(--cirth-space-3) var(--cirth-spacing) 0;
+      padding: var(--cirth-space-3) var(--cirth-block-spacing-horizontal) 0;
     }
 
-    // A compact table moves them with its cells.
+    // A compact table moves them with its cells, its first and last cells
+    // included.
     &:has(> table.compact, > .overflow-auto > table.compact) {
       > header,
       > footer,
       > table > caption,
       > :where(.overflow-auto) > table > caption {
-        padding-inline: calc(var(--cirth-spacing) * 0.75);
+        padding-inline: calc(var(--cirth-block-spacing-horizontal) * 0.75);
+      }
+
+      > :is(#{$table-card-body}) {
+        #{$table-card-table} {
+          :is(th, td):first-child#{$table-card-not-selection} {
+            padding-inline-start: calc(
+              var(--cirth-block-spacing-horizontal) * 0.75
+            );
+          }
+
+          :is(th, td):last-child {
+            padding-inline-end: calc(
+              var(--cirth-block-spacing-horizontal) * 0.75
+            );
+          }
+        }
       }
     }
   }

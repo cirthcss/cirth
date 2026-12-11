@@ -504,14 +504,27 @@ for (const [width, spacing] of /** @type {const} */ ([[320, false], [390, false]
 		expect(metrics.smallest).toBeGreaterThanOrEqual(16);
 		expect(metrics.ordered).toBe(true);
 		expect(metrics.page).toBeLessThanOrEqual(width);
-		// The controls a reader operates: 24px or more (WCAG 2.5.8).
-		const operated = await page.evaluate(() =>
-			[...document.querySelectorAll(".docs-explorer-toolbar :is(.docs-explorer-view > label, select, input[role=switch], button)")].map((element) => {
-				const box = element.getBoundingClientRect();
-				return Math.min(box.width, box.height);
-			}),
-		);
-		expect(Math.min(...operated)).toBeGreaterThanOrEqual(24);
+		// The controls a reader operates meet WCAG 2.5.8: 24px or more, or,
+		// for a smaller one (the 18px switch at application density), a
+		// 24px circle on its centre that meets no other control and no
+		// other such circle.
+		const undersized = await page.evaluate(() => {
+			const boxes = [...document.querySelectorAll(".docs-explorer-toolbar :is(.docs-explorer-view > label, select, input[role=switch], button)")].map((element) => element.getBoundingClientRect());
+			const small = boxes.filter((box) => Math.min(box.width, box.height) < 24);
+			return small.filter((box) => {
+				const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+				return boxes.some((other) => {
+					if (other === box) return false;
+					const dx = Math.max(other.left - cx, 0, cx - other.right);
+					const dy = Math.max(other.top - cy, 0, cy - other.bottom);
+					const touchesBox = Math.hypot(dx, dy) < 12;
+					const otherSmall = small.includes(other);
+					const touchesCircle = otherSmall && Math.hypot(cx - (other.left + other.width / 2), cy - (other.top + other.height / 2)) < 24;
+					return touchesBox || touchesCircle;
+				});
+			}).length;
+		});
+		expect(undersized, "undersized controls without their 24px spacing").toBe(0);
 		// The scheme's name, shown on hover, stays in the column.
 		await page.locator("figure.docs-demo").first().locator(".docs-explorer-scheme").hover();
 		expect(await hintFits(page)).toEqual({ shown: true, inColumn: true, covers: [] });

@@ -585,28 +585,96 @@ for (const file of rootFiles) {
 
 // --- Motion that a preference can stop --------------------------------
 
-// specs/choice-presentation-and-motion.md. A transition built on
-// --cirth-transition stops under reduced motion wherever it is declared,
-// because utilities/_reduce-motion.scss sets that token to 0ms. One that
-// names a duration token directly does not, whatever its weight (the
-// switch's thumb did, and moved under reduced motion), so it has to sit in
-// @media (prefers-reduced-motion: no-preference).
-// The same holds for a custom property that carries a named duration into a
-// transition: --cirth-transition is the one that may, because the utility
-// redefines it; any other would escape the preference.
+// specs/choice-presentation-and-motion.md and specs/motion-system.md. A
+// transition built on --cirth-transition stops under reduced motion
+// wherever it is declared, because utilities/_reduce-motion.scss sets that
+// token to 0ms. One that names a duration directly does not, whatever its
+// weight (the switch's thumb did, and moved under reduced motion), so it
+// has to sit in @media (prefers-reduced-motion: no-preference). A duration
+// is a --cirth-duration-* token other than the instant, a --cirth-motion-*
+// token, or a literal time other than zero; what a url() carries (an SVG's
+// own animation) is not Cirth's. The same holds for a custom property that
+// carries one into a transition: --cirth-transition is the one that may,
+// because the utility redefines it, and the definitions of the duration and
+// motion tokens themselves are exempt, on a theme root only (where a
+// preset may set them too); the same names set on any other selector are
+// held to the rule. Inside @media (prefers-reduced-motion: reduce) two
+// things may name a duration: an overlay's fade, a transition of opacity,
+// display and overlay no longer than --cirth-motion-state; and the
+// utility's stop, an animation's duration or delay of at most 1ms. A unit
+// matches in any case, as CSS reads it. A negative time is not a duration:
+// as a delay it only starts a transition part-way (the segmented option's
+// fade does), never lengthens it.
+/** @param {string} value */
+const namedDurations = (value) => {
+	const bare = value.replace(/url\((["'])(?:(?!\1)[\s\S])*\1\)|url\([^)"']*\)/g, "");
+	return [
+		...[...bare.matchAll(/--cirth-duration-([a-z]+)/g)].map((match) => match[1]).filter((name) => name !== "instant"),
+		...[...bare.matchAll(/--cirth-motion-[a-z-]+/g)].map((match) => match[0]),
+		...[...bare.matchAll(/(?<![\w-])(\d*\.?\d+)m?s\b/gi)].filter((match) => Number(match[1]) !== 0).map((match) => match[0]),
+	];
+};
+/** @param {import("postcss").Declaration} decl */
+const isTokenDefinition = (decl) => {
+	if (!/^--cirth-(transition$|duration-|motion-)/.test(decl.prop)) return false;
+	const rule = /** @type {import("postcss").Rule} */ (decl.parent);
+	if (rule.type !== "rule") return false;
+	let root = false;
+	selectorParser((nodes) => {
+		root = nodes.nodes.every(isPresetSelectorNode);
+	}).processSync(rule.selector);
+	return root;
+};
+/** @param {import("postcss").Node | undefined} node @param {RegExp} params */
+const insideMedia = (node, params) => {
+	for (let current = node; current; current = current.parent) {
+		if (current.type === "atrule" && /** @type {import("postcss").AtRule} */ (current).name === "media" && params.test(/** @type {import("postcss").AtRule} */ (current).params.trim())) return true;
+	}
+	return false;
+};
+/** @param {import("postcss").Declaration} decl */
+const isReducedStop = (decl) =>
+	/^animation-(duration|delay)$/.test(decl.prop) && namedDurations(decl.value).every((time) => /^-?(0?\.\d+|1)ms$/.test(time));
+/** @param {import("postcss").Declaration} decl */
+const isReducedFade = (decl) => {
+	if (decl.prop !== "transition") return false;
+	const layers = decl.value.split(/,(?![^(]*\))/).map((layer) => layer.trim());
+	return layers.every((layer) => /^(opacity|display|overlay)\b/.test(layer) && namedDurations(layer).every((name) => name === "--cirth-motion-state"));
+};
+/** @param {import("postcss").Root} root @returns {string[]} */
+const motionViolations = (root) => {
+	/** @type {string[]} */
+	const found = [];
+	root.walkDecls(/^(transition|transition-duration|transition-delay|animation|animation-duration|animation-delay|--.*)$/, (decl) => {
+		if (namedDurations(decl.value).length === 0 || isTokenDefinition(decl)) return;
+		if (insideMedia(decl.parent, /^\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)$/)) return;
+		if (insideMedia(decl.parent, /^\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)$/) && (isReducedFade(decl) || isReducedStop(decl))) return;
+		const rule = /** @type {import("postcss").Rule} */ (decl.parent);
+		found.push(`\`${decl.prop}: ${decl.value.slice(0, 120)}\` on \`${String(rule.selector).slice(0, 120)}\` names a duration outside @media (prefers-reduced-motion: no-preference).`);
+	});
+	return found;
+};
+
+// The check must refuse its negative cases (movement on a motion token
+// outside the block, a reduced fade that moves, a motion token redefined
+// on a component, a duration in capitals) and accept its positive ones (a
+// token defined on a theme root, a negative delay).
+const negative = postcss.parse([
+	".a { transition: transform var(--cirth-motion-travel) var(--cirth-ease-spring); }",
+	"@media (prefers-reduced-motion: reduce) { .b { transition: transform var(--cirth-motion-state); } }",
+	".c { --cirth-transition: var(--cirth-motion-travel) ease; }",
+	".d { --cirth-motion-state: 400ms; }",
+	".e { transition: opacity 0.2S; }",
+	":root, :host { --cirth-motion-state: 167ms; }",
+	".f { transition-delay: -32ms; }",
+].join("\n"));
+if (motionViolations(negative).length !== 5) {
+	fail("check-dist.js", `the motion check does not hold its own cases: ${motionViolations(negative).length} of 5 refused.`);
+}
+
 for (const file of rootFiles) {
 	if (!fs.existsSync(path.join(distDir, file))) continue;
-	parseDist(file).walkDecls(/^(transition|transition-duration|transition-delay|animation|animation-duration|animation-delay|--(?!cirth-transition$|cirth-duration-).*)$/, (decl) => {
-		const durations = [...decl.value.matchAll(/--cirth-duration-([a-z]+)/g)].map((match) => match[1]);
-		if (durations.every((duration) => duration === "instant")) return;
-		/** @type {import("postcss").Node | undefined} */
-		let node = decl.parent;
-		for (; node; node = node.parent) {
-			if (node.type === "atrule" && /** @type {import("postcss").AtRule} */ (node).name === "media" && /^\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)$/.test(/** @type {import("postcss").AtRule} */ (node).params.trim())) return;
-		}
-		const rule = /** @type {import("postcss").Rule} */ (decl.parent);
-		fail(file, `\`${decl.prop}: ${decl.value}\` on \`${String(rule.selector).slice(0, 120)}\` names a duration outside @media (prefers-reduced-motion: no-preference).`);
-	});
+	for (const violation of motionViolations(parseDist(file))) fail(file, violation);
 }
 
 // --- Report ----------------------------------------------------------
@@ -628,5 +696,5 @@ console.log(
 		`inside .${scopeClass}, presets only touch custom properties; no ` +
 		`:is(), :where(), :not() or :has() is empty; every custom property ` +
 		`is under ${DEFAULT_PREFIX}; the hidden state outweighs every display; ` +
-		`a named duration only moves under prefers-reduced-motion: no-preference.`,
+		`a named duration only moves under prefers-reduced-motion: no-preference, and the motion check holds its own cases.`,
 );

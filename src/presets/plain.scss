@@ -33,8 +33,9 @@
     // it, so Plain stays square without enumerating containers.
     --cirth-border-radius: var(--cirth-radius-xs);
 
-    // Brisk interaction, with the same state model.
-    --cirth-transition: var(--cirth-duration-fast) var(--cirth-ease-out);
+    // Brisk interaction, with the same state model and the theme's state
+    // curve (specs/motion-system.md).
+    --cirth-motion-state: var(--cirth-duration-fast);
   }
 
   // Increased contrast (prefers-contrast: more)

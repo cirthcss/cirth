@@ -444,20 +444,21 @@ test("your theme's card is live: every control answers the pointer and the keybo
 		const after = await look(control);
 		if (button) expect(active.paint, `${name}: pressed shows`).not.toBe(hover.paint);
 		else expect(after.checked, `${name}: a click changes its state`).toBe(!rest.checked);
-		// No state resizes the control. Buttons may settle by the public 1px
-		// press offset, while choices and every resting state stay in place.
+		// No state resizes the control, and nothing moves under a resting
+		// pointer. A button lands by the 0.5px press offset
+		// (specs/motion-system.md), read here on its way there; choices stay
+		// in place.
 		for (const current of [hover.box, active.box, after.box]) {
 			expect(current.width, `${name}: width`).toBe(rest.box.width);
 			expect(current.height, `${name}: height`).toBe(rest.box.height);
 			expect(current.x, `${name}: inline position`).toBe(rest.box.x);
 		}
-		expect(hover.box.y, `${name}: hover position`).toBe(rest.box.y);
-		expect(after.box.y, `${name}: resting position`).toBe(rest.box.y);
+		for (const current of [hover, after]) expect(current.box.y, `${name}: position`).toBe(rest.box.y);
 		if (button) {
 			expect(active.box.y - rest.box.y, `${name}: press offset`).toBeGreaterThanOrEqual(0);
-			expect(active.box.y - rest.box.y, `${name}: press offset`).toBeLessThanOrEqual(1);
+			expect(active.box.y - rest.box.y, `${name}: press offset`).toBeLessThanOrEqual(0.5);
 		} else {
-			expect(active.box.y, `${name}: active position`).toBe(rest.box.y);
+			expect(active.box.y, `${name}: position`).toBe(rest.box.y);
 		}
 		await page.mouse.move(0, 0);
 	}

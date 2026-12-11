@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 const {
 	layoutViewport,
 	withAndWithoutScrollbar,
@@ -263,15 +264,17 @@ test.describe("motion", () => {
 		});
 
 		expect(running, "the backdrop fades").toContain("opacity");
-		expect(running, "the sheet slides").toContain("transform");
+		expect(running, "the sheet slides").toContain("translate");
+		expect(running, "the sheet grows").toContain("scale");
 
 		await expect.poll(() => dialogStyle(page, "opacity")).toBe("1");
 	});
 });
 
-test("under reduced motion it simply appears", async ({ page }) => {
+test("under reduced motion it fades in a state length, without moving", async ({ page }) => {
 	await render(page);
 
+	// specs/motion-system.md: a short fade is kept, movement is not.
 	const running = await page.evaluate(async () => {
 		/** @type {HTMLDialogElement | null} */
 		const sheet = document.querySelector("#sheet");
@@ -282,11 +285,18 @@ test("under reduced motion it simply appears", async ({ page }) => {
 		await new Promise((resolve) =>
 			requestAnimationFrame(() => requestAnimationFrame(resolve)),
 		);
-		return sheet.getAnimations({ subtree: true }).length;
+		return sheet.getAnimations({ subtree: true }).map((animation) => ({
+			property: /** @type {CSSTransition} */ (animation).transitionProperty,
+			duration: Number(animation.effect?.getTiming().duration),
+		}));
 	});
 
-	expect(running, "no transition to sit through").toBe(0);
-	expect(await dialogStyle(page, "opacity")).toBe("1");
+	expect(
+		running.filter((entry) => !["opacity", "display", "overlay"].includes(entry.property)),
+		"nothing moves",
+	).toEqual([]);
+	for (const entry of running) expect(entry.duration, entry.property).toBeLessThanOrEqual(150);
+	await expect.poll(() => dialogStyle(page, "opacity")).toBe("1");
 });
 
 test("a closed dialog renders nothing", async ({ page }) => {
@@ -329,8 +339,8 @@ test("the close button is a full-size target around a small icon", async ({
 		return { close: box("close"), header: box("title") };
 	});
 
-	expect(close.width).toBeGreaterThanOrEqual(44);
-	expect(close.height).toBeGreaterThanOrEqual(44);
+	expect(close.width).toBeGreaterThanOrEqual(controlHeight);
+	expect(close.height).toBeGreaterThanOrEqual(controlHeight);
 
 	// And the header it sits in is unchanged: the extra is taken back out
 	// with negative margins, so the target grew without moving anything.

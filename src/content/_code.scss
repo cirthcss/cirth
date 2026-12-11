@@ -72,8 +72,12 @@
 // The block listing: the recessed surface level, framed by the container
 // edge.
 #{$parent-selector} pre {
+  // The recessed level, republished as the surface its contents sit on
+  // (specs/depth-and-light.md).
+  --cirth-surface: var(--cirth-code-background-color);
+
   display: block;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
   background: var(--cirth-code-background-color);
   line-height: initial;

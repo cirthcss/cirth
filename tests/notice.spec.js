@@ -24,8 +24,8 @@ const presets = { default: "", plain: read("presets/plain.css"), material: read(
 const families = /** @type {const} */ (["success", "warning", "error"]);
 
 // The formulas of the contract: fill per scheme, edge per family and scheme.
-const fillPercent = { light: 75, dark: 40 };
-const edgePercent = { light: { success: 60, warning: 60, error: 60 }, dark: { success: 45, warning: 45, error: 45 } };
+const fillPercent = { dark: 40 };
+const edgePercent = { light: { success: 55, warning: 55, error: 55 }, dark: { success: 45, warning: 45, error: 45 } };
 
 const markup = `
 	<p id="before">The import ran overnight.</p>
@@ -81,7 +81,12 @@ const measure = ({ fillPercent, edgePercent, scheme }) => {
 		const style = getComputedStyle(notice);
 		const family = id.replace("nested-", "");
 		const tinted = family !== "neutral";
-		const fillFormula = `color-mix(in oklab, var(--cirth-${family}-surface) ${fillPercent[scheme]}%, var(--cirth-card-background-color))`;
+		// In light the family's surface half into the canvas, 0.012 darker, so
+		// it follows the canvas one step below the cards
+		// (specs/depth-and-light.md).
+		const fillFormula = scheme === "light"
+			? `oklch(from color-mix(in oklab, var(--cirth-${family}-surface) 50%, var(--cirth-canvas)) calc(l - 0.012) c h)`
+			: `color-mix(in oklab, var(--cirth-${family}-surface) ${fillPercent[scheme]}%, var(--cirth-card-background-color))`;
 		const expected = tinted
 			? { fill: resolve(fillFormula), edge: resolve(`color-mix(in oklab, var(--cirth-${family}-border) ${edgePercent[scheme][family]}%, ${fillFormula})`), text: resolve(`var(--cirth-${family}-text)`) }
 			: { fill: resolve("var(--cirth-card-background-color)"), edge: resolve("var(--cirth-muted-border-color)"), text: null };

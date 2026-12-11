@@ -1,4 +1,5 @@
 const { expect, test } = require("@playwright/test");
+const { controlHeight } = require("./helpers/density");
 const {
 	assertDocsBuilt,
 	createServer,
@@ -148,7 +149,7 @@ for (const specimen of specimens) {
 				};
 			});
 		expect(buttonGeometry.bottom).toBe(buttonGeometry.top);
-		expect(Number.parseFloat(buttonGeometry.height)).toBeGreaterThanOrEqual(44);
+		expect(Number.parseFloat(buttonGeometry.height)).toBeGreaterThanOrEqual(controlHeight);
 	});
 }
 
@@ -216,7 +217,7 @@ for (const specimen of specimens) {
 				contrastRatio(evidence.mark.color, evidence.mark.background),
 				`${specimen} ${scheme}: mark text`,
 			).toBeGreaterThanOrEqual(4.5);
-			expect(evidence.range.height).toBeGreaterThanOrEqual(44);
+			expect(evidence.range.height).toBeGreaterThanOrEqual(controlHeight);
 			expect(
 				contrastRatio(evidence.range.thumb, evidence.range.track),
 				`${specimen} ${scheme}: range thumb against track`,
@@ -371,12 +372,12 @@ test("presets change the dialect, not the grammar", async ({ page }) => {
 		const name = specimens[index];
 		// One stroke, all four sides, in every preset.
 		expect(value.borderBottomWidth, name).toBe(value.borderTopWidth);
-		// The 44px target floor is not a preset's to give away.
-		expect(value.buttonHeight, name).toBeGreaterThanOrEqual(44);
-		// A nav opts down to a compact band, but never below WCAG 2.5.8's
-		// 24px AA minimum, and never as far as pretending to be a form.
-		expect(value.navButtonHeight, name).toBeGreaterThanOrEqual(40);
-		expect(value.navButtonHeight, name).toBeLessThan(44);
+		// The control height is not a preset's to give away.
+		expect(value.buttonHeight, name).toBeGreaterThanOrEqual(controlHeight);
+		// A control in a nav is a control (specs/density-and-metrics.md),
+		// never below WCAG 2.5.8's 24px AA minimum.
+		expect(value.navButtonHeight, name).toBeGreaterThanOrEqual(24);
+		expect(value.navButtonHeight, name).toBeLessThanOrEqual(controlHeight + 0.5);
 		// The pair holds wherever the scale is moved to, zero included.
 		if (value.controlRadius === 0) {
 			expect(value.cardRadius, name).toBe(0);
@@ -421,6 +422,7 @@ const controlStyle = (locator) =>
 			height: element.getBoundingClientRect().height,
 			radius: style.borderRadius,
 			transform: style.transform,
+			translate: style.translate,
 		};
 	});
 
@@ -544,18 +546,23 @@ for (const specimen of specimens) {
 
 				const active = await controlStyle(activeButton);
 
-				// Pressed is a colour change, not a nudge. The control used to
-				// translate 1px, which read as relief on a button whose edges
-				// are otherwise flat, and moved the target under the pointer.
+				// Under reduced motion, the suite's default, pressed is a
+				// colour change, not a nudge (specs/motion-system.md).
 				expect(active.transform).toBe("none");
+				expect(active.translate).toBe("none");
 				expect(active.background).not.toBe(activeRest.background);
 			} finally {
 				await page.mouse.up();
 			}
 
+			// A filled button sits on level 1 since specs/depth-and-light.md;
+			// code, outline and ghost stay flat.
+			const raised = await controlStyle(page.locator("[data-state-button]"));
+			if (!["material", "metro"].includes(specimen)) {
+				expect(raised.boxShadow, "a filled button's level").toMatch(/0px 0px 0px 1px/);
+			}
 			const flatSelectors = [
 				"[data-state-code]",
-				"[data-state-button]",
 				"[data-state-outline]",
 				"[data-state-ghost]",
 			];
@@ -593,8 +600,11 @@ for (const specimen of specimens) {
 				return { cast: getComputedStyle(element).boxShadow, token };
 			});
 			expect(cardShadow.cast).toBe(cardShadow.token);
-			expect(cardShadow.cast).not.toMatch(/inset/);
-			expect(cardShadow.cast.split(/,(?![^(]*\))/)).toHaveLength(1);
+			// The rim over level 1 where the theme has materials, none in a
+			// flat one (specs/depth-and-light.md).
+			if (!/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/.test(cardShadow.cast)) {
+				expect(cardShadow.cast.split(/,(?![^(]*\))/)[0], "the rim").toMatch(/inset/);
+			}
 
 			const details = page.locator("[data-state-accordion]");
 			const summary = details.locator("summary");
@@ -605,7 +615,7 @@ for (const specimen of specimens) {
 			if (!detailsBox || !summaryBox) {
 				throw new Error("accordion geometry is unavailable");
 			}
-			expect(summaryBox.height).toBeGreaterThanOrEqual(44);
+			expect(summaryBox.height).toBeGreaterThanOrEqual(controlHeight);
 			expect(Math.abs(detailsBox.width - summaryBox.width)).toBeLessThanOrEqual(
 				2,
 			);

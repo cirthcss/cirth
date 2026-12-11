@@ -82,7 +82,9 @@ for (const [name, build] of Object.entries(builds)) {
 		expect(legacy.current).toEqual({ color: legacy.roles.ink, weight: "500" });
 		expect(legacy.currentPointer).toBe("none");
 		expect(legacy.separator.content).toContain(">");
-		expect(legacy.itemPadding).toBe("8px");
+		// An item takes its link's padding, (32px - the 20px line) / 2, so a
+		// wrapped trail's rows tile (specs/density-and-metrics.md).
+		expect(legacy.itemPadding).toBe("6px");
 		for (const id of ["italian", "labelledby"]) {
 			const other = await page.evaluate(look, id);
 			if (build.classes) {

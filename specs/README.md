@@ -181,8 +181,8 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Accent token roles](accent-token-roles.md) | Implemented |
 | [Accent text contrast](accent-text-contrast.md) | Released base; branch revision `392b87aca` |
 | [Application-first direction](application-first-direction.md) | Draft, 2026-12-04; framework of the eleven specs below, implements nothing by itself |
-| [Density and metrics](density-and-metrics.md) | Draft, 2026-12-06; application-first spec 1 |
-| [Nested radii](nested-radii.md) | Draft, 2026-12-06; application-first spec 2 |
+| [Density and metrics](density-and-metrics.md) | Implemented in the working tree, 2026-12-09, uncommitted; D15 and D16 open; application-first spec 1 |
+| [Nested radii](nested-radii.md) | Implemented in the working tree, 2026-12-09, uncommitted; application-first spec 2 |
 | [Depth and light](depth-and-light.md) | Draft, 2026-12-06; application-first spec 3 |
 | [Motion system](motion-system.md) | Draft, 2026-12-06; application-first spec 4 |
 | [Application layout](application-layout.md) | Draft, 2026-12-06; application-first spec 5 |
@@ -219,7 +219,7 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Passive badges](passive-badges.md) | Branch implementation `392b87aca` |
 | [Print in main builds](print-in-main-build.md) | Released v0.17.0 |
 | [Print visibility](print-visibility.md) | Released v0.17.0 |
-| [Radius relations](radius-relations.md) | Implemented |
+| [Radius relations](radius-relations.md) | Implemented; dropdown list and concentric corners revised by nested radii |
 | [Segmented radio](segmented-radio.md) | Present in v0.17.0 source; row/column revision below supersedes wrapping |
 | [Segmented row or column](segmented-row-or-column.md) | Branch implementation `392b87aca` |
 | [Shadow-host theme](shadow-host-theme.md) | Released v0.17.0 |

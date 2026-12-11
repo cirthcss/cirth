@@ -90,7 +90,13 @@ html {
   align-items: center;
   gap: var(--cirth-space-2);
   width: 100%;
-  min-block-size: 2.5rem;
+
+  /* As tall as the field it stands for: one line, its padding and its
+     edges, as the library computes a control. */
+  min-block-size: calc(
+    1lh + var(--cirth-form-element-spacing-vertical) * 2 +
+      var(--cirth-border-width) * 2
+  );
   padding: 0.375rem 0.625rem;
 
   /* Quiet chrome: the secondary wash and no edge. */
@@ -98,10 +104,12 @@ html {
   background: var(--cirth-secondary-surface);
   box-shadow: none;
 
-  /* Text set as a placeholder: the colour and weight a button binds are
-     rebound to the field placeholder's. */
+  /* Text set as a placeholder: the colour, weight and tracking a button
+     binds are rebound to the field placeholder's. */
   --cirth-color: var(--cirth-form-element-placeholder-color);
   --cirth-font-weight: var(--cirth-font-weight-regular);
+
+  letter-spacing: calc(var(--cirth-tracking-optical) * (1rem - 1em));
 
   text-align: start;
 }
@@ -187,7 +195,7 @@ html {
 
 .docs-search-dialog > section > header {
   box-shadow: inset 0 calc(var(--cirth-border-width) * -1) 0
-    var(--cirth-card-border-color);
+    var(--cirth-container-border-color);
 }
 
 .docs-search-dialog > section > header:has(input:focus-visible) {
@@ -217,7 +225,7 @@ html {
 .docs-search-status {
   padding: 0.5rem 1rem;
   border-block-end: var(--cirth-border-width) solid
-    var(--cirth-card-border-color);
+    var(--cirth-container-border-color);
 
   /* The canvas keeps muted text at AA (the sectioning tint is 4.46:1 in dark). */
   background: var(--cirth-canvas);
@@ -566,7 +574,7 @@ html {
   margin: 0;
   border: 0;
   border-inline-start: var(--cirth-border-width) solid
-    var(--cirth-card-border-color);
+    var(--cirth-container-border-color);
   border-radius: 0;
   overflow: hidden;
 }
@@ -625,7 +633,7 @@ html {
     var(--cirth-space-2) + env(safe-area-inset-bottom, 0px)
   );
   border-block-start: var(--cirth-border-width) solid
-    var(--cirth-card-border-color);
+    var(--cirth-container-border-color);
 }
 
 /* Shown only once the script has moved the controls in. */
@@ -1020,7 +1028,7 @@ details.docs-toc-top {
   margin: 0;
   min-block-size: 4.5rem;
   padding: var(--cirth-space-3) var(--cirth-space-4);
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
   background: var(--cirth-card-background-color);
   text-decoration: none;
@@ -1369,7 +1377,7 @@ pre > button.copy.copied::before {
   block-size: 1em;
   margin-inline-end: var(--cirth-space-2);
   border-radius: var(--cirth-radius-sm);
-  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-card-border-color);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-container-border-color);
   vertical-align: -0.125em;
 }
 
@@ -1444,7 +1452,7 @@ pre > button.copy.copied::before {
   flex: 1;
   block-size: 100%;
   border-radius: var(--cirth-radius-sm);
-  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-card-border-color);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-container-border-color);
 }
 
 .docs-foundation-preview-color > :nth-child(1) { background: var(--cirth-canvas); }
@@ -1555,7 +1563,7 @@ pre > button.copy.copied::before {
 .docs-sample-fill {
   border-radius: var(--cirth-radius-sm);
   background: var(--docs-sample);
-  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-card-border-color);
+  box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-container-border-color);
 }
 
 .docs-sample-ink {
@@ -1903,7 +1911,7 @@ button.copy.docs-token-copy.copied::before {
    radius are the site's, resolved here; a light-dark() edge still follows
    the scheme of the panel it is drawn on. */
 .docs-demo {
-  --docs-demo-edge: var(--cirth-card-border-color);
+  --docs-demo-edge: var(--cirth-container-border-color);
   --docs-demo-radius: var(--cirth-card-border-radius);
   /* The room the scheme's name takes above the switch: the space between
      the lines of tools (.docs-explorer-hint). The demo's own space above
@@ -2580,7 +2588,7 @@ button.copy.docs-token-copy.copied::before {
    container edge colour painted behind the cells. */
 .docs-brand-grid,
 .docs-build-comparison {
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
   overflow: clip;
 }
@@ -2588,7 +2596,7 @@ button.copy.docs-token-copy.copied::before {
 .docs-brand-grid,
 .docs-build-comparison > div {
   gap: var(--cirth-border-width);
-  background: var(--cirth-card-border-color);
+  background: var(--cirth-container-border-color);
 }
 
 .docs-build-comparison {
@@ -2612,7 +2620,7 @@ button.copy.docs-token-copy.copied::before {
   gap: 0.75rem;
   padding: 0.65rem 0.75rem;
   border-block-end: var(--cirth-border-width) solid
-    var(--cirth-card-border-color);
+    var(--cirth-container-border-color);
   font-family: var(--cirth-font-family-mono);
   font-size: var(--cirth-font-size-sm);
 }
@@ -2995,7 +3003,7 @@ button.copy.docs-token-copy.copied::before {
   align-items: center;
   margin-block: 0 var(--cirth-space-6);
   padding: var(--cirth-space-4) var(--cirth-space-5);
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
   background: var(--cirth-card-background-color);
 }
@@ -3080,7 +3088,7 @@ button.copy.docs-token-copy.copied::before {
   place-items: center;
   inline-size: 2rem;
   block-size: 2rem;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-radius-pill);
   background: var(--cirth-card-background-color);
   box-shadow: var(--cirth-card-box-shadow);

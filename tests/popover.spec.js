@@ -129,7 +129,9 @@ test("an invoker opens it, and the platform closes it", async ({ page }) => {
 		.toBe(false);
 });
 
-test("it enters with a short fade and transform settle", async ({ page }) => {
+test("it enters with a short fade and a travel that settles on the spring", async ({ page }) => {
+	// specs/motion-system.md: opacity over the small entrance, travel over
+	// the travel duration.
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await render(page);
 
@@ -142,26 +144,21 @@ test("it enters with a short fade and transform settle", async ({ page }) => {
 			const transitions = hint
 				.getAnimations()
 				.filter((animation) => animation instanceof CSSTransition)
-				.map((animation) => /** @type {CSSTransition} */ (animation).transitionProperty);
-			if (transitions.length > 0) {
-				return {
-					duration: getComputedStyle(hint).transitionDuration,
-					transitions,
-				};
-			}
+				.map((animation) => [
+					/** @type {CSSTransition} */ (animation).transitionProperty,
+					Number(animation.effect?.getTiming().duration),
+				]);
+			if (transitions.length > 0) return Object.fromEntries(transitions);
 		}
-		return { duration: getComputedStyle(hint).transitionDuration, transitions: [] };
+		return {};
 	});
 
-	expect(running.transitions).toContain("opacity");
-	expect(running.transitions).toContain("transform");
-	const longest = Math.max(
-		...running.duration.split(",").map((value) => Number.parseFloat(value) * (value.includes("ms") ? 1 : 1000)),
-	);
-	expect(longest).toBeLessThanOrEqual(300);
+	expect(running.opacity).toBe(220);
+	expect(running.translate).toBe(420);
+	expect(running.scale).toBe(420);
 });
 
-test("under reduced motion the popover appears in its final state", async ({
+test("under reduced motion the popover fades in a state length, without moving", async ({
 	page,
 }) => {
 	await render(page);
@@ -171,16 +168,18 @@ test("under reduced motion the popover appears in its final state", async ({
 		hint.showPopover();
 		await new Promise((resolve) => requestAnimationFrame(resolve));
 		await new Promise((resolve) => requestAnimationFrame(resolve));
-		const transform = new DOMMatrixReadOnly(getComputedStyle(hint).transform);
+		const style = getComputedStyle(hint);
 		return {
-			animations: hint.getAnimations().length,
-			opacity: getComputedStyle(hint).opacity,
-			scaleX: transform.a,
-			y: transform.m42,
+			transitions: hint
+				.getAnimations()
+				.map((animation) => /** @type {CSSTransition} */ (animation).transitionProperty)
+				.filter((property) => !["display", "overlay"].includes(property)),
+			moved: [style.transform, style.translate, style.scale],
 		};
 	});
 
-	expect(state).toEqual({ animations: 0, opacity: "1", scaleX: 1, y: 0 });
+	expect(state).toEqual({ transitions: ["opacity"], moved: ["none", "none", "none"] });
+	await expect.poll(() => styleOf(page, "hint", "opacity")).toBe("1");
 });
 
 test("it is painted as a sheet, not as bare text", async ({ page }) => {

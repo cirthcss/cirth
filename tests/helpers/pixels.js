@@ -51,7 +51,7 @@ const rowsMatching = (page, png, colour, tolerance = 24) =>
 const roleColour = (page, name) =>
 	page.evaluate((name) => {
 		const probe = document.createElement("i");
-		probe.style.color = `color-mix(in srgb, var(${name}) 100%, transparent)`;
+		probe.style.color = `color-mix(in srgb, ${name.startsWith("--") ? `var(${name})` : name} 100%, transparent)`;
 		document.body.append(probe);
 		const value = getComputedStyle(probe).color;
 		probe.remove();

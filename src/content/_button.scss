@@ -56,10 +56,9 @@
   // unbroken label wraps instead of overflowing (gh#75).
   max-width: 100%;
 
-  // The 44px target size (WCAG 2.5.5) as a floor, measured from the root
-  // type scale so it holds when the button's own font-size changes. Select
-  // and textarea share it (forms/_basics.scss); navs opt down to 40px
-  // (components/_nav.scss).
+  // The control height as a floor: 36px with a fine pointer, 44px wherever
+  // any coarse pointer exists (helpers/_metrics.scss). Select and textarea
+  // share it (forms/_basics.scss).
   min-block-size: metrics.$control-block-size;
   padding: var(--cirth-form-element-spacing-vertical)
     var(--cirth-form-element-spacing-horizontal);
@@ -67,6 +66,10 @@
   border-radius: var(--cirth-border-radius);
   outline: none;
   background-color: var(--cirth-background-color);
+
+  // A flat fill on a ring and a shadow of 2px, 3px under the pointer: a
+  // control sits in its form and does not float above it
+  // (specs/depth-and-light.md, maintainer, 2026-12-10).
   box-shadow: var(--cirth-box-shadow);
   color: var(--cirth-color);
   font-weight: var(--cirth-font-weight);
@@ -80,32 +83,85 @@
     background-color var(--cirth-transition),
     border-color var(--cirth-transition),
     color var(--cirth-transition),
-    box-shadow var(--cirth-transition),
-    transform var(--cirth-transition);
+    box-shadow var(--cirth-transition);
 
   &:is(:hover, :active, :focus) {
     @extend %button-active;
   }
 
-  // Pressed is one tonal step past hover, painted as a wash over the
+  // Pressed is one tonal step past hover, painted as a flat wash over the
   // variant's own background, so outline and ghost darken by the same
   // amount without growing a fill.
   &:active {
-    background-image: linear-gradient(rgb(0 0 0 / 12%) 0 0);
+    background-image: linear-gradient(oklch(0% 0 0deg / 10%) 0 0);
   }
 }
 
-// Movement is supporting feedback, never the state itself: the one-edge
-// settle only applies when the reader has not asked for reduced motion.
+// Pressed, a raised button settles back onto its resting shadow, from the
+// deeper one of hover, which :active also matches. Not the quiet variants or a member of
+// a group, which stay flat (below); the exemptions name them here too,
+// because this weighs more than they do (specs/depth-and-light.md).
+$pressed-exempt: "[disabled], :is(#{$group-selector}, [role='search']) > *";
+
+@if $enable-classes {
+  $pressed-exempt: "#{$pressed-exempt}, .outline, .ghost";
+}
+
+#{$parent-selector}
+  :is(
+    button,
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    #{$button-like-selector}
+  ):active:not(#{$pressed-exempt}) {
+  --cirth-box-shadow: var(--cirth-button-box-shadow, 0 0 0 transparent);
+}
+
+// Movement is supporting feedback, never the state itself, and only when
+// the reader has not asked for reduced motion: pressed, a raised button
+// lands the press offset below its rest, over the press duration, its
+// shadow settling with it; it returns over the state duration. Under the
+// pointer it does not move: a target that rises can leave a resting
+// pointer behind (specs/motion-system.md). What does not move: a
+// member of a group, whose outline stays one line; the dialog's close
+// control; a dropdown's trigger, which anchors its menu, and its rows
+// (specs/dropdown-command-rows.md); the quiet variants, which sit on their
+// surface.
+$no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], summary";
+
+@if $enable-classes {
+  $no-move: "#{$no-move}, dialog .close, details.dropdown li *, .outline, .ghost";
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  #{$parent-selector} button:not([disabled]),
-  #{$parent-selector} [type="submit"]:not([disabled]),
-  #{$parent-selector} [type="reset"]:not([disabled]),
-  #{$parent-selector} [type="button"]:not([disabled]),
+  #{$parent-selector} button:not([disabled], #{$no-move}),
+  #{$parent-selector} [type="submit"]:not([disabled], #{$no-move}),
+  #{$parent-selector} [type="reset"]:not([disabled], #{$no-move}),
+  #{$parent-selector} [type="button"]:not([disabled], #{$no-move}),
   #{$parent-selector}
-    :is(#{$button-like-selector}):not([disabled], [aria-disabled="true"]) {
+    :is(#{$button-like-selector}):not(
+      [disabled],
+      [aria-disabled="true"],
+      #{$no-move}
+    ) {
+    transition:
+      background-color var(--cirth-transition),
+      border-color var(--cirth-transition),
+      color var(--cirth-transition),
+      box-shadow var(--cirth-transition),
+      translate var(--cirth-motion-state) var(--cirth-ease-state);
+
+    // The shadow settles with the press, so the button never lands before
+    // it.
     &:active {
-      transform: translateY(var(--cirth-control-press-offset));
+      translate: 0 var(--cirth-control-press-offset);
+      transition:
+        background-color var(--cirth-transition),
+        border-color var(--cirth-transition),
+        color var(--cirth-transition),
+        box-shadow var(--cirth-motion-press) var(--cirth-ease-state),
+        translate var(--cirth-motion-press) var(--cirth-ease-state);
     }
   }
 }
@@ -147,6 +203,15 @@
     outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
     outline-offset: var(--cirth-outline-offset);
   }
+
+  // Around the ring, a halo of the accent at 20% reaches 6px from the edge;
+  // a member of a group leaves both to the group (specs/depth-and-light.md).
+  &:focus-visible:not(:is(#{$group-selector}, [role="search"]) > *) {
+    box-shadow:
+      var(--cirth-box-shadow),
+      0 0 0 0.375rem
+        color-mix(in oklab, var(--cirth-primary-focus) 20%, transparent);
+  }
 }
 
 // .secondary, .contrast & .outline
@@ -162,16 +227,31 @@
     ).secondary,
   #{$parent-selector} [type="reset"],
   #{$parent-selector} [type="file"]::file-selector-button {
-    --cirth-background-color: var(--cirth-secondary-surface);
-    --cirth-border-color: var(--cirth-secondary-border);
-    --cirth-color: var(--cirth-secondary-on-surface);
+    // The neutral button: the raised level without an edge, one step
+    // lighter than a card in the dark scheme so it separates from one; its
+    // level carries the hover (specs/depth-and-light.md).
+    --cirth-background-color: light-dark(
+      var(--cirth-surface-raised),
+      oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
+    );
+    --cirth-border-color: transparent;
+    --cirth-color: var(--cirth-ink-strong);
 
     cursor: pointer;
 
+    // Under the pointer, a tonal step toward the ink as well as the level,
+    // so a flat preset, which turns the levels off, still shows it.
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: var(--cirth-secondary-surface-active);
-      --cirth-border-color: var(--cirth-secondary-border-active);
-      --cirth-color: var(--cirth-secondary-on-surface);
+      --cirth-background-color: color-mix(
+        in oklab,
+        light-dark(
+          var(--cirth-surface-raised),
+          oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
+        ),
+        var(--cirth-ink) 6%
+      );
+      --cirth-border-color: transparent;
+      --cirth-color: var(--cirth-ink-strong);
     }
   }
 
@@ -209,11 +289,12 @@
     }
   }
 
-  // Danger: a destructive action beside a primary one, on the error input.
-  // The dark fill is deeper than the error input so a white label keeps AA
-  // and the two fills differ in lightness for readers who cannot separate
-  // red and green. The label is its own role, --cirth-danger-on-surface
-  // (specs/fill-labels.md).
+  // Danger: a destructive action beside a primary one, weighted like the
+  // brand: the accent fill's chroma at the error hue, 0.04 darker, because a
+  // red at the accent's lightness reads lighter to a deuteranope and its
+  // label fell to 4.1:1; 0.05 darker again under the pointer
+  // (specs/depth-and-light.md). The label is its own role,
+  // --cirth-danger-on-surface, the accent's (specs/fill-labels.md).
   #{$parent-selector}
     :is(
       button,
@@ -221,17 +302,15 @@
       [type="button"],
       #{$button-like-selector}
     ).danger {
-    --cirth-background-color: light-dark(
-      var(--cirth-error),
-      color-mix(in oklch, var(--cirth-error) 55%, black)
+    --cirth-background-color: oklch(
+      from var(--cirth-primary-surface) calc(l - 0.04) c 25deg
     );
     --cirth-border-color: var(--cirth-background-color);
     --cirth-color: var(--cirth-danger-on-surface);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: light-dark(
-        color-mix(in oklch, var(--cirth-error) 85%, black),
-        color-mix(in oklch, var(--cirth-error) 50%, black)
+      --cirth-background-color: oklch(
+        from var(--cirth-primary-surface) calc(l - 0.09) c 25deg
       );
       --cirth-border-color: var(--cirth-background-color);
       --cirth-color: var(--cirth-danger-on-surface);
@@ -460,21 +539,79 @@
   // Secondary button without .class
   #{$parent-selector} [type="reset"],
   #{$parent-selector} [type="file"]::file-selector-button {
-    --cirth-background-color: var(--cirth-secondary-surface);
-    --cirth-border-color: var(--cirth-secondary-border);
-    --cirth-color: var(--cirth-secondary-on-surface);
+    // The neutral button: the raised level without an edge, one step
+    // lighter than a card in the dark scheme so it separates from one; its
+    // level carries the hover (specs/depth-and-light.md).
+    --cirth-background-color: light-dark(
+      var(--cirth-surface-raised),
+      oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
+    );
+    --cirth-border-color: transparent;
+    --cirth-color: var(--cirth-ink-strong);
 
     cursor: pointer;
 
+    // Under the pointer, a tonal step toward the ink as well as the level,
+    // so a flat preset, which turns the levels off, still shows it.
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: var(--cirth-secondary-surface-active);
-      --cirth-border-color: var(--cirth-secondary-border-active);
-      --cirth-color: var(--cirth-secondary-on-surface);
+      --cirth-background-color: color-mix(
+        in oklab,
+        light-dark(
+          var(--cirth-surface-raised),
+          oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
+        ),
+        var(--cirth-ink) 6%
+      );
+      --cirth-border-color: transparent;
+      --cirth-color: var(--cirth-ink-strong);
     }
   }
 
   #{$parent-selector} [type="reset"]:focus-visible {
     outline-color: var(--cirth-secondary-focus);
+  }
+}
+
+// The quiet variants sit on the surface they paint: no shadow, at rest or
+// under the pointer; pressed keeps the wash (specs/depth-and-light.md).
+@if $enable-classes {
+  #{$parent-selector}
+    :is(
+      button,
+      [type="submit"],
+      [type="reset"],
+      [type="button"],
+      #{$button-like-selector}
+    ):is(.outline, .ghost):not(:active) {
+    --cirth-box-shadow: 0 0 0 transparent;
+  }
+}
+
+// A button joined to a field in a group is part of one control: no shadow
+// and no movement, so the group's outline stays one line
+// (specs/depth-and-light.md). Pressed keeps the wash.
+#{$parent-selector}
+  :is(#{$group-selector}, [role="search"])
+  > :is(
+    button,
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    #{$button-like-selector}
+  ) {
+  --cirth-box-shadow: 0 0 0 transparent;
+}
+
+// The neutral button in a group takes the field's edge, so the joint is one
+// line between two controls of the same kind.
+#{$parent-selector}
+  #{$group-selector}
+  > :is(
+    #{if(sass($enable-classes): ".secondary, [type='reset']"; else: "[type='reset']")}
+  ) {
+  &,
+  &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+    --cirth-border-color: var(--cirth-form-element-border-color);
   }
 }
 
@@ -506,9 +643,11 @@
   border-color: transparent;
   background-color: var(--cirth-disabled-surface);
   background-image: none;
+
+  // Flat: a disabled control is not raised (specs/depth-and-light.md).
+  box-shadow: 0 0 0 transparent;
   color: var(--cirth-disabled-color);
   pointer-events: none;
-  transform: none;
 }
 
 // The submit control of a form the reader has left invalid is drained of

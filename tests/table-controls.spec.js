@@ -3,6 +3,7 @@ const path = require("node:path");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // Form controls placed directly in table cells (gh#108), a native default
 // of every table and every build since table.controls was removed
@@ -99,7 +100,7 @@ test("cells holding a control give up most of their padding; text cells keep the
 	expect(control.inline).toBeGreaterThan(0);
 });
 
-test("controls drop their stacking margin and keep the 44px floor", async ({
+test("controls drop their stacking margin and keep the control height", async ({
 	page,
 }) => {
 	await render(page);
@@ -112,7 +113,7 @@ test("controls drop their stacking margin and keep the 44px floor", async ({
 	]) {
 		const control = await look(page, selector);
 		expect(control.marginBottom, selector).toBe(0);
-		expect(control.height, selector).toBeGreaterThanOrEqual(44);
+		expect(control.height, selector).toBeGreaterThanOrEqual(controlHeight);
 	}
 });
 
@@ -231,7 +232,7 @@ test("at 320px the table scrolls inside its container, not the page", async ({
 		return { squeezed, needed };
 	});
 	expect(select.squeezed).toBeGreaterThanOrEqual(select.needed - 1);
-	expect((await look(page, `${row} input[type="text"]`)).height).toBeGreaterThanOrEqual(44);
+	expect((await look(page, `${row} input[type="text"]`)).height).toBeGreaterThanOrEqual(controlHeight);
 });
 
 test("controls stay inside their cells in RTL", async ({ page }) => {
@@ -291,7 +292,7 @@ test("the classless builds have the same default", async ({ page }) => {
 		const control = await cellPadding(page, `${row} td:has(> input)`);
 		const header = await cellPadding(page, `${row} th`);
 		expect(control.inline, file).toBe(4);
-		expect(header.inline, file).toBe(16);
+		expect(header.inline, file).toBe(12);
 		expect(await look(page, `${row} input[type="number"]`).then((c) => c.marginBottom), file).toBe(0);
 	}
 });
@@ -316,12 +317,12 @@ test("only a cell of rendered controls takes the inset; compact keeps it; text c
 	expect(padding).toEqual({
 		"compact-control": "4px 4px",
 		"compact-text": "6px 12px",
-		"hidden-control": "12px 16px",
-		"nested-control": "12px 16px",
-		"hidden-input": "12px 16px",
-		checkbox: "12px 16px",
+		"hidden-control": "9.5px 12px",
+		"nested-control": "9.5px 12px",
+		"hidden-input": "9.5px 12px",
+		checkbox: "9.5px 12px",
 		// Code and a note beside a copy button: a mixed cell keeps its padding.
-		mixed: "12px 16px",
+		mixed: "9.5px 12px",
 		"with-metadata": "4px 4px",
 		"sr-label": "4px 4px",
 		"two-controls": "4px 4px",

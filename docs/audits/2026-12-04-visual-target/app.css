@@ -3,7 +3,9 @@
  * and not part of the provisional target CSS: this is what an application
  * writes today to get a shell, because Cirth has no shell, no stack and no
  * toast. The layout spec decides which of it becomes a primitive or a
- * recipe; the motion spec owns the toast's entrance (target/*.css).
+ * recipe. The toast left the core on 2026-12-07, its entrance with it: in
+ * variant C it comes from the target CSS (target/*.css), and in Cirth it
+ * is the application's (specs/motion-system.md, specs/application-patterns.md).
  * The same file loads in every variant, including "current".
  */
 
@@ -169,8 +171,12 @@ html {
   background: none;
 }
 
+/* The toast floats as a menu does, on the library's level 3: an
+   application's own raised surface, the use the levels are public for
+   (specs/depth-and-light.md). */
 .toast > .notice {
   margin: 0;
+  box-shadow: var(--cirth-elevation-3);
 }
 
 /* Narrow screens: the sidebar becomes a row under the top bar. */

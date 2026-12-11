@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // Three structural defaults, asserted as relationships rather than as
 // numbers: what a disclosure puts between its trigger and its panel, what
@@ -217,8 +218,9 @@ for (const [build, css] of builds) {
 			1,
 		);
 
-		// And the step was taken out of the margin, not out of the target.
-		expect(measured.height).toBeGreaterThanOrEqual(44);
+		// And the step was taken out of the margin, not out of the target:
+		// the trigger stays as tall as a control.
+		expect(measured.height).toBeGreaterThanOrEqual(controlHeight);
 	});
 
 	test(`${build}: a card's header band does not take document-flow heading spacing`, async ({

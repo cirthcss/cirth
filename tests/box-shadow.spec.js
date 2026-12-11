@@ -8,7 +8,8 @@ const { setContent } = require("./helpers/render");
 // accept any tokens, but every box-shadow that read it was invalid at
 // computed-value time and resolved to none, in every engine, so dropdowns
 // and popovers shipped without their elevation and nothing noticed. The
-// scheme choice now sits on each layer's colour.
+// levels now live in each scheme's own block (specs/depth-and-light.md),
+// and these specs hold that every surface resolves to real layers.
 
 const css = fs.readFileSync(
 	path.join(__dirname, "..", "dist", "cirth.css"),
@@ -40,37 +41,38 @@ const render = (page, theme) =>
 const layers = (value) =>
 	value === "none" ? [] : value.split(/,(?![^(]*\))/).map((layer) => layer.trim());
 
+/** @param {string} layer */
+const blur = (layer) => {
+	const lengths = layer
+		.replace(/oklch\([^)]*\)|rgba?\([^)]*\)|inset/g, "")
+		.trim()
+		.split(/\s+/)
+		.map((part) => Number.parseFloat(part));
+	return lengths[2] ?? 0;
+};
+
 for (const theme of /** @type {const} */ (["light", "dark"])) {
-	// Three layers since specs/surface-depth.md: a one-pixel highlight on
-	// the top edge, transparent in light, then the contact shadow and the
-	// ambient one of specs/surface-and-edge-model.md. The seven-layer ramp
-	// before them came from Pico.
-	test(`the shared shadow resolves to three layers in ${theme}`, async ({ page }) => {
+	// Since specs/depth-and-light.md a floating panel is the rim, a lit top
+	// edge, over level 3: a 1px ring drawn as a spread, then the soft layers.
+	test(`the shared shadow is the rim over level 3 in ${theme}`, async ({ page }) => {
 		await render(page, theme);
 
 		for (const selector of ["details.dropdown > ul", "#probe"]) {
 			const shadow = await page
 				.locator(selector)
 				.evaluate((element) => getComputedStyle(element).boxShadow);
-			const [highlight, ...cast] = layers(shadow);
-			expect(layers(shadow), selector).toHaveLength(3);
-			expect(highlight, selector).toMatch(/inset/);
-			for (const layer of cast) expect(layer, selector).not.toMatch(/inset/);
-			if (theme === "light") {
-				expect(highlight, `${selector}: no highlight on a light panel`).toMatch(
-					/rgba\(0, 0, 0, 0\)|transparent|oklch\([^)]*\/ 0\)/,
-				);
-			} else {
-				expect(highlight, `${selector}: a highlight on a dark panel`).not.toMatch(
-					/rgba\(0, 0, 0, 0\)|transparent/,
-				);
-			}
+			const [rim, ring, ...cast] = layers(shadow);
+			expect(rim, `${selector}: the rim`).toMatch(/inset/);
+			expect(rim, `${selector}: the rim is lit`).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+			expect(ring, `${selector}: the level's ring`).toMatch(/0px 0px 0px 1px/);
+			expect(cast.length, `${selector}: soft layers below`).toBeGreaterThanOrEqual(1);
+			for (const layer of [ring, ...cast]) expect(layer, selector).not.toMatch(/inset/);
 		}
 	});
 
-	// A card is a sheet, not a panel: one contact layer that reaches a
-	// fraction of the overlay's ambient one, and no highlight.
-	test(`a card casts a contact shadow, not the overlay one, in ${theme}`, async ({
+	// A card is the rim over level 1: lower than a floating panel, so its
+	// widest layer reaches less far than the panel's.
+	test(`a card floats on level 1, lower than an overlay, in ${theme}`, async ({
 		page,
 	}) => {
 		await render(page, theme);
@@ -81,19 +83,11 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
 					.evaluate((element) => getComputedStyle(element).boxShadow),
 			),
 		);
-		/** @param {string} layer */
-		const blur = (layer) => {
-			const lengths = layer
-				.replace(/oklch\([^)]*\)|rgba?\([^)]*\)|inset/g, "")
-				.trim()
-				.split(/\s+/)
-				.map((part) => Number.parseFloat(part));
-			return lengths[2] ?? 0;
-		};
-		expect(layers(card)).toHaveLength(1);
-		expect(card).not.toMatch(/inset/);
-		expect(blur(layers(card)[0])).toBeLessThan(
-			Math.max(...layers(overlay).map(blur)) / 4,
+		const [rim, ring] = layers(card);
+		expect(rim).toMatch(/inset/);
+		expect(ring).toMatch(/0px 0px 0px 1px/);
+		expect(Math.max(...layers(card).map(blur))).toBeLessThan(
+			Math.max(...layers(overlay).map(blur)),
 		);
 	});
 }
@@ -103,19 +97,19 @@ test("a forced dark subtree draws the dark shadow on a light page", async ({
 }) => {
 	await render(page, "light");
 
-	const [light, dark] = await Promise.all(
+	const [light, forced] = await Promise.all(
 		["#probe", "#forced"].map((selector) =>
 			page
 				.locator(selector)
 				.evaluate((element) => getComputedStyle(element).boxShadow),
 		),
 	);
-	expect(layers(dark)).toHaveLength(3);
-	// Same geometry, different colour.
-	expect(dark).not.toBe(light);
-	expect(dark.replace(/oklch\([^)]*\)|rgba?\([^)]*\)/g, "")).toBe(
-		light.replace(/oklch\([^)]*\)|rgba?\([^)]*\)/g, ""),
-	);
+	// The dark levels have their own layers (specs/depth-and-light.md): the
+	// forced subtree draws exactly what a dark page draws.
+	await render(page, "dark");
+	const dark = await page.locator("#probe").evaluate((element) => getComputedStyle(element).boxShadow);
+	expect(forced).not.toBe(light);
+	expect(forced).toBe(dark);
 });
 
 // The elevation has to be *visible* in both schemes, not only present. One
@@ -191,7 +185,7 @@ const edgeStep = async (page, theme, offset) => {
 	);
 };
 
-test("a floating panel lifts off the dark canvas as far as off the light one", async ({
+test("a floating panel casts a visible shadow on the dark canvas as on the light one", async ({
 	page,
 }) => {
 	const light = await edgeStep(page, "light", 2);
@@ -204,7 +198,11 @@ test("a floating panel lifts off the dark canvas as far as off the light one", a
 	// Both are shadows: the canvas under the edge is darker than the canvas.
 	expect(light).toBeLessThan(0);
 	expect(dark).toBeLessThan(0);
-	// And the dark step is a real one. Measured before the fix: -0.0095
-	// against -0.033 to -0.037 in light, in all three engines.
-	expect(Math.abs(dark)).toBeGreaterThan(Math.abs(light) * 0.75);
+	// And the dark step is a real one: -0.0095 before the fix of
+	// specs/dark-elevation-shadow.md. Since specs/depth-and-light.md a
+	// panel's edge on the dark canvas is its ring, lighter than the panel
+	// (tests/depth.spec.js), and its shadow no longer has to match the
+	// light step: a near-black canvas has little room to darken. It still
+	// darkens it by twice the old floor.
+	expect(Math.abs(dark)).toBeGreaterThan(0.019);
 });

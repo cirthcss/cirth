@@ -16,14 +16,46 @@
   color: $text;
 }
 
+// A family: its colour at 13% mixed into the surface beneath, its edge at
+// 38%, its text the family's text role. The surface beneath is the one a
+// state tint recorded (a selected row) or else the one the badge sits on,
+// so a chip blends into a card, the canvas or a dialog and keeps its hue
+// on a selected row (specs/depth-and-light.md).
+$-base: "var(--cirth-surface-base, var(--cirth-surface))";
+
+@mixin family($color, $text) {
+  @include variant(
+    color-mix(in oklab, #{$color} 13%, #{$-base}),
+    color-mix(in oklab, #{$color} 38%, #{$-base}),
+    $text
+  );
+}
+
 /* cirth-component:start */
 
 @if $enable-classes {
   #{$parent-selector} .badge {
     display: inline-block;
     max-inline-size: 100%;
-    padding: 0.0625rem 0.5rem;
+
+    // 12px text on a 16px line and 1px of padding: a 20px pill. The side
+    // padding adds half the space the line leaves above the capitals and
+    // the area the round end cuts away, r × (1 − π/4) with r half the
+    // height (specs/density-and-metrics.md): 6.9px at 12px.
+    padding: 0.0625rem
+      calc(
+        0.0625rem +
+          (1lh - 1cap) *
+          0.5 +
+          (0.5lh + 0.0625rem + var(--cirth-border-width)) *
+          (1 - pi / 4)
+      );
     border: var(--cirth-border-width) solid;
+
+    // As tall as the line it sits in: the edges are taken back out of the
+    // line box, so a badge in a sentence sits on the text's baseline and
+    // does not open its line (specs/passive-badges.md).
+    margin-block: calc(var(--cirth-border-width) * -1);
 
     // The pill: no Cirth control is one, so a badge never reads as a
     // button in any preset.
@@ -31,8 +63,9 @@
     font-weight: var(--cirth-font-weight-medium);
     font-size: var(--cirth-meta-font-size);
 
-    // 22px at the default, inside the 24px line of body text.
-    line-height: 1.125rem;
+    // 12px on a 16px line, a unitless ratio so it follows a reader's
+    // minimum font size: a 20px pill inside the 20px line of body text.
+    line-height: calc(16 / 12);
     letter-spacing: calc(var(--cirth-tracking-optical) * (1rem - 1em));
 
     // A long label wraps between words. `break-word`, not `anywhere`: it
@@ -41,82 +74,30 @@
     overflow-wrap: break-word;
     vertical-align: baseline;
 
-    // Primary, the default. The fill is mixed into the raised level, not
-    // into --cirth-surface: a notice rebinds that to a status tint, where
-    // the accent's text falls under 4.5:1, so the chip is the same on
-    // every surface. Dark takes more of the accent to read as primary.
-    @include variant(
-      light-dark(
-        color-mix(
-          in oklab,
-          var(--cirth-primary) 10%,
-          var(--cirth-surface-raised)
-        ),
-        color-mix(
-          in oklab,
-          var(--cirth-primary) 24%,
-          var(--cirth-surface-raised)
-        )
-      ),
-      light-dark(
-        color-mix(
-          in oklab,
-          var(--cirth-primary) 35%,
-          var(--cirth-surface-raised)
-        ),
-        color-mix(
-          in oklab,
-          var(--cirth-primary) 55%,
-          var(--cirth-surface-raised)
-        )
-      ),
-      var(--cirth-primary-text)
-    );
+    // Primary, the default; secondary below; then the status families, on
+    // the text roles the theme checks.
+    @include family(var(--cirth-primary), var(--cirth-primary-text));
 
-    // Secondary: the quietest, for metadata that repeats.
+    // The quietest chip: the ink at 6% and the separator edge, for metadata
+    // that repeats, not a status.
     &.secondary {
       @include variant(
-        color-mix(in oklab, var(--cirth-ink) 6%, var(--cirth-surface-raised)),
+        color-mix(in oklab, var(--cirth-ink) 6%, #{$-base}),
         var(--cirth-muted-border-color),
         var(--cirth-secondary-text)
       );
     }
 
-    // The status families, on the roles the theme defines and checks.
     &.success {
-      @include variant(
-        var(--cirth-success-surface),
-        color-mix(
-          in oklab,
-          var(--cirth-success-border) 45%,
-          var(--cirth-success-surface)
-        ),
-        var(--cirth-success-text)
-      );
+      @include family(var(--cirth-success), var(--cirth-success-text));
     }
 
     &.warning {
-      @include variant(
-        var(--cirth-warning-surface),
-        color-mix(
-          in oklab,
-          var(--cirth-warning-border) 45%,
-          var(--cirth-warning-surface)
-        ),
-        var(--cirth-warning-text)
-      );
+      @include family(var(--cirth-warning), var(--cirth-warning-text));
     }
 
     &.error {
-      @include variant(
-        var(--cirth-error-surface),
-        color-mix(
-          in oklab,
-          var(--cirth-error-border) 45%,
-          var(--cirth-error-surface)
-        ),
-        var(--cirth-error-text)
-      );
+      @include family(var(--cirth-error), var(--cirth-error-text));
     }
   }
 }
@@ -126,6 +107,14 @@
 @if $enable-classes {
   #{$parent-selector} .overflow-auto > table .badge {
     white-space: nowrap;
+  }
+}
+
+@if $enable-classes {
+  // A badge in a table cell aligns to the top of the line, so its 20px pill
+  // adds nothing to a 40px row (D9, specs/density-and-metrics.md).
+  #{$parent-selector} :is(td, th) > .badge {
+    vertical-align: top;
   }
 }
 

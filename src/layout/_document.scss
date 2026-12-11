@@ -1,3 +1,4 @@
+@use "../config" as *;
 @use "../helpers/selectors";
 
 /**
@@ -61,4 +62,19 @@
   text-rendering: optimizeLegibility;
   overflow-wrap: break-word; // 2
   tab-size: 4; // 3
+}
+
+// The interface and running text: 14px on its 20px line. The document root
+// keeps --cirth-font-size (100%), so rem keeps the reader's preference; the
+// text takes the scale's md step from the body, or from the scope root in
+// a scoped build (specs/density-and-metrics.md).
+@if $parent-selector == "" {
+  :where(body),
+  :where(:host) {
+    font-size: var(--cirth-font-size-md);
+  }
+} @else {
+  #{$parent-selector} {
+    font-size: var(--cirth-font-size-md);
+  }
 }

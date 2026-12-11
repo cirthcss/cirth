@@ -48,6 +48,14 @@
 }
 
 @mixin light {
+  // Floating panels turn opaque, and cards, dialogs, menus and popovers
+  // draw the container edge again, which follows the stronger edges below:
+  // readability does not depend on a shadow or on what is beneath
+  // (specs/depth-and-light.md).
+  --cirth-floating-background-mix: 100%;
+  --cirth-floating-backdrop-filter: none;
+  --cirth-card-border-color: var(--cirth-container-border-color);
+
   // The baked form-control icons (theme/_light.scss) are re-baked, so the
   // <select>, date, time and search icons strengthen with the masked
   // chevrons.
@@ -89,6 +97,14 @@
 }
 
 @mixin dark {
+  // Floating panels turn opaque, and cards, dialogs, menus and popovers
+  // draw the container edge again, which follows the stronger edges below:
+  // readability does not depend on a shadow or on what is beneath
+  // (specs/depth-and-light.md).
+  --cirth-floating-background-mix: 100%;
+  --cirth-floating-backdrop-filter: none;
+  --cirth-card-border-color: var(--cirth-container-border-color);
+
   // Re-baked icons, as in the light mixin.
   --cirth-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#{functions.display-rgb($neutral-250)}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   --cirth-icon-date: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#{functions.display-rgb($neutral-250)}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E");

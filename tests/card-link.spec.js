@@ -91,11 +91,18 @@ for (const build of builds) {
 				await page.locator("#reference h3").evaluate((node) => getComputedStyle(node).color),
 			);
 			await page.mouse.down();
+			// It lands in the press duration, as a button does.
+			expect(await page.locator("#standalone").evaluate((node) => {
+				const style = getComputedStyle(node);
+				const properties = style.transitionProperty.split(", ");
+				return style.transitionDuration.split(", ")[properties.indexOf("translate")];
+			})).toBe("0.09s");
 			await page.waitForTimeout(400);
 			const pressed = await page.evaluate(look, "standalone");
 			await page.mouse.up();
 			expect(pressed.decoration).toBe("none");
-			expect(`${pressed.transform} ${pressed.translate}`).toMatch(/matrix\(1, 0, 0, 1, 0, [1-9]|0px [1-9]/);
+			// The press offset, on translate (specs/motion-system.md).
+			expect(pressed.translate).toBe("0px 0.5px");
 			expect(await page.locator("#deleted").evaluate((node) => getComputedStyle(node).textDecorationLine)).toBe("line-through");
 		});
 

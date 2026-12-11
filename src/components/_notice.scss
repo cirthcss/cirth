@@ -12,18 +12,22 @@
 // same 1px box (specs/page-notices.md).
 
 // One status family's surface, edge and text roles on a notice. The fill is
-// the family's surface mixed into the card's level, 75% in light and 40% in
-// dark, so it reads against the page without competing with the text; the
+// in light the family's surface mixed half into the canvas, 0.012 darker:
+// it follows the canvas as the control edge does, so it reads against the
+// page and a card at 1.04:1 or more and a field inside keeps its 3:1 edge
+// on every canvas, the canvas one step below the cards since
+// specs/depth-and-light.md (mixed 75% into a card's level before, it met
+// that canvas); in dark the family's surface at 40% in the card's level,
+// so it reads against the page without competing with the text; the
 // edge is the family's border mixed into that fill, one step per scheme for
 // every family: a tint of the family, not a control boundary, well under
 // the invalid field's full status edge. Dark stops at 40% so an outline or
 // ghost label inside keeps 4.5:1 on hover (specs/page-notices.md, revision
 // 2026-11-12).
 @mixin tinted($surface, $border, $text, $edge-light, $edge-dark) {
-  $fill-light: color-mix(
-    in oklab,
-    #{$surface} 75%,
-    var(--cirth-card-background-color)
+  $fill-light: oklch(
+    from color-mix(in oklab, #{$surface} 50%, var(--cirth-canvas))
+      calc(l - 0.012) c h
   );
   $fill-dark: color-mix(
     in oklab,
@@ -33,6 +37,11 @@
   $fill: light-dark(#{$fill-light}, #{$fill-dark});
 
   --cirth-surface: #{$fill};
+
+  // A state tint: it records the level its tint is mixed from, so a badge
+  // in the notice blends into that level, keeps its hue and its 4.5:1
+  // (specs/depth-and-light.md).
+  --cirth-surface-base: var(--cirth-card-background-color);
 
   border-color: light-dark(
     color-mix(in oklab, #{$border} #{$edge-light}, #{$fill-light}),
@@ -87,7 +96,7 @@
         var(--cirth-success-surface),
         var(--cirth-success-border),
         var(--cirth-success-text),
-        60%,
+        55%,
         45%
       );
     }
@@ -97,7 +106,7 @@
         var(--cirth-warning-surface),
         var(--cirth-warning-border),
         var(--cirth-warning-text),
-        60%,
+        55%,
         45%
       );
     }
@@ -107,7 +116,7 @@
         var(--cirth-error-surface),
         var(--cirth-error-border),
         var(--cirth-error-text),
-        60%,
+        55%,
         45%
       );
     }

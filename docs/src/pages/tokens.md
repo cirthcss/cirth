@@ -170,6 +170,7 @@ Change the page background, the raised and overlay levels, the edges between the
 | {{ "--cirth-blockquote-footer-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-blockquote-footer-color" | tokenValue | safe }} |
 | {{ "--cirth-card-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-card-background-color" | tokenValue | safe }} |
 | {{ "--cirth-card-border-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-card-border-color" | tokenValue | safe }} |
+| {{ "--cirth-container-border-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-container-border-color" | tokenValue | safe }} |
 | {{ "--cirth-card-sectioning-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-card-sectioning-background-color" | tokenValue | safe }} |
 | {{ "--cirth-code-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-code-background-color" | tokenValue | safe }} |
 | {{ "--cirth-code-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-code-color" | tokenValue | safe }} |
@@ -196,6 +197,8 @@ Change the font stacks, the size scale, weights, line heights and tracking.
 | {{ "--cirth-display-font-weight" | tokenName("role") | safe }} | role | {{ "--cirth-display-font-weight" | tokenValue | safe }} |
 | {{ "--cirth-font-family" | tokenName("role") | safe }} | role | {{ "--cirth-font-family" | tokenValue | safe }} |
 | {{ "--cirth-font-family-display" | tokenName("role") | safe }} | role | {{ "--cirth-font-family-display" | tokenValue | safe }} |
+| {{ "--cirth-h1-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h1-font-size" | tokenValue | safe }} |
+| {{ "--cirth-h2-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h2-font-size" | tokenValue | safe }} |
 | {{ "--cirth-heading-font-weight" | tokenName("role") | safe }} | role | {{ "--cirth-heading-font-weight" | tokenValue | safe }} |
 | {{ "--cirth-label-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-label-font-size" | tokenValue | safe }} |
 | {{ "--cirth-meta-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-meta-font-size" | tokenValue | safe }} |
@@ -305,6 +308,18 @@ Change shadows, transition timing and stacking order.
 | Token | Kind | Default, light · dark |
 | --- | --- | --- |
 | {{ "--cirth-control-press-offset" | tokenName("role") | safe }} | role | {{ "--cirth-control-press-offset" | tokenValue | safe }} |
+| {{ "--cirth-motion-press" | tokenName("role") | safe }} | role | {{ "--cirth-motion-press" | tokenValue | safe }} |
+| {{ "--cirth-motion-state" | tokenName("role") | safe }} | role | {{ "--cirth-motion-state" | tokenValue | safe }} |
+| {{ "--cirth-motion-small-in" | tokenName("role") | safe }} | role | {{ "--cirth-motion-small-in" | tokenValue | safe }} |
+| {{ "--cirth-motion-small-out" | tokenName("role") | safe }} | role | {{ "--cirth-motion-small-out" | tokenValue | safe }} |
+| {{ "--cirth-motion-large-in" | tokenName("role") | safe }} | role | {{ "--cirth-motion-large-in" | tokenValue | safe }} |
+| {{ "--cirth-motion-large-out" | tokenName("role") | safe }} | role | {{ "--cirth-motion-large-out" | tokenValue | safe }} |
+| {{ "--cirth-motion-travel" | tokenName("role") | safe }} | role | {{ "--cirth-motion-travel" | tokenValue | safe }} |
+| {{ "--cirth-motion-glide" | tokenName("role") | safe }} | role | {{ "--cirth-motion-glide" | tokenValue | safe }} |
+| {{ "--cirth-ease-enter" | tokenName("role") | safe }} | role | {{ "--cirth-ease-enter" | tokenValue | safe }} |
+| {{ "--cirth-ease-exit" | tokenName("role") | safe }} | role | {{ "--cirth-ease-exit" | tokenValue | safe }} |
+| {{ "--cirth-ease-state" | tokenName("role") | safe }} | role | {{ "--cirth-ease-state" | tokenValue | safe }} |
+| {{ "--cirth-ease-spring" | tokenName("role") | safe }} | role | {{ "--cirth-ease-spring" | tokenValue | safe }} |
 | {{ "--cirth-transition" | tokenName("role") | safe }} | role | {{ "--cirth-transition" | tokenValue | safe }} |
 | {{ "--cirth-duration-fast" | tokenName("scale") | safe }} | scale | {{ "--cirth-duration-fast" | tokenValue | safe }} |
 | {{ "--cirth-duration-instant" | tokenName("scale") | safe }} | scale | {{ "--cirth-duration-instant" | tokenValue | safe }} |
@@ -322,6 +337,14 @@ Change shadows, transition timing and stacking order.
 | {{ "--cirth-z-index-modal-backdrop" | tokenName("scale") | safe }} | scale | {{ "--cirth-z-index-modal-backdrop" | tokenValue | safe }} |
 | {{ "--cirth-z-index-sticky" | tokenName("scale") | safe }} | scale | {{ "--cirth-z-index-sticky" | tokenValue | safe }} |
 | {{ "--cirth-box-shadow" | tokenName("slot") | safe }} | slot | {{ "--cirth-box-shadow" | tokenValue | safe }} |
+| {{ "--cirth-elevation-1" | tokenName("scale") | safe }} | scale | {{ "--cirth-elevation-1" | tokenValue | safe }} |
+| {{ "--cirth-elevation-2" | tokenName("scale") | safe }} | scale | {{ "--cirth-elevation-2" | tokenValue | safe }} |
+| {{ "--cirth-elevation-3" | tokenName("scale") | safe }} | scale | {{ "--cirth-elevation-3" | tokenValue | safe }} |
+| {{ "--cirth-elevation-4" | tokenName("scale") | safe }} | scale | {{ "--cirth-elevation-4" | tokenValue | safe }} |
+| {{ "--cirth-rim" | tokenName("role") | safe }} | role | {{ "--cirth-rim" | tokenValue | safe }} |
+| {{ "--cirth-floating-backdrop-filter" | tokenName("role") | safe }} | role | {{ "--cirth-floating-backdrop-filter" | tokenValue | safe }} |
+| {{ "--cirth-floating-background-mix" | tokenName("role") | safe }} | role | {{ "--cirth-floating-background-mix" | tokenValue | safe }} |
+| {{ "--cirth-surface-base" | tokenName("slot") | safe }} | slot | {{ "--cirth-surface-base" | tokenValue | safe }} |
 
 ### Form controls
 

@@ -4,9 +4,10 @@ const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
 
 // .badge (specs/passive-badges.md): passive metadata. What it promises is
-// legible text on the chip it paints, the same chip on every surface, a
-// secondary quieter than the rest, no control behaviour, and a label that
-// wraps between words but never inside one.
+// legible text on the chip it paints, a chip blended into the surface
+// beneath it (specs/depth-and-light.md), a secondary quieter than the rest,
+// no control behaviour, and a label that wraps between words but never
+// inside one.
 
 /** @param {string} file */
 const read = (file) => {
@@ -79,7 +80,7 @@ const measure = () => {
 
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
 	for (const [preset, sheet] of Object.entries(presets)) {
-		test(`badge (${preset}, ${scheme}): every variant is legible on its own chip, the same on every surface`, async ({ browser }) => {
+		test(`badge (${preset}, ${scheme}): every variant is legible on its own chip, blended into every surface`, async ({ browser }) => {
 			const context = await browser.newContext({ colorScheme: scheme });
 			const page = await context.newPage();
 			await render(page, sheet);
@@ -89,9 +90,13 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 				expect(badge.opaque, `${badge.variant} in ${badge.context} is opaque`).toBe(true);
 				expect(badge.text, `${badge.variant} in ${badge.context}`).toBeGreaterThanOrEqual(4.5);
 			}
+			// A chip blends into the surface beneath it (specs/depth-and-light.md):
+			// on a card and in a notice, which records the card's level as its
+			// base, it is the same chip.
 			for (const variant of ["primary", ...variants.slice(1)]) {
-				const fills = new Set(badges.filter((badge) => badge.variant === variant).map((badge) => badge.fill));
-				expect([...fills], `${variant}: one chip on the page, a card, notices and a table`).toHaveLength(1);
+				const fill = (/** @type {string} */ where) => badges.find((badge) => badge.variant === variant && badge.context === where)?.fill;
+				expect(fill("success-notice"), `${variant}: a notice's chip is the card's`).toBe(fill("card"));
+				expect(fill("error-notice"), `${variant}: a notice's chip is the card's`).toBe(fill("card"));
 			}
 			// Secondary is the quietest chip against the page.
 			const onPage = Object.fromEntries(badges.filter((badge) => badge.context === "page").map((badge) => [badge.variant, badge.weight]));
@@ -127,7 +132,7 @@ test("badge: passive, compact, and it does not open the line it sits in", async 
 	expect(result.tabIndex).toBe(-1);
 	expect(result.role).toBeNull();
 	expect(result.radius).toBe("9999px");
-	expect(result.size).toBe("13px");
+	expect(result.size).toBe("12px");
 	await page.keyboard.press("Tab");
 	expect(await page.evaluate(() => document.activeElement?.classList.contains("badge"))).toBe(false);
 });

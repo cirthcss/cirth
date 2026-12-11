@@ -1306,7 +1306,7 @@ const themeBuilds = [
 
 for (const build of themeBuilds) {
 	for (const width of [390, 1440]) {
-		test(`${build.name}: content headings stay 28/24/20 and system-ui at ${width}px`, async ({
+		test(`${build.name}: headings take the application sizes 22/15/14 and system-ui at ${width}px`, async ({
 			page,
 		}) => {
 			await page.setViewportSize({ width, height: 900 });
@@ -1340,12 +1340,14 @@ for (const build of themeBuilds) {
 
 			expect(measured.bodyFamily).toContain("system-ui");
 			expect(measured.displayFamily).toBe(measured.bodyFamily);
-			expect(measured.bodySize).toBe("16px");
-			expect(measured.bodyLineHeight).toBe("24px");
+			// 14px text on a 20px line; the root stays 100%
+			// (specs/density-and-metrics.md).
+			expect(measured.bodySize).toBe("14px");
+			expect(measured.bodyLineHeight).toBe("20px");
 			expect(measured.headings).toEqual([
-				{ size: "28px", weight: "600" },
-				{ size: "24px", weight: "600" },
-				{ size: "20px", weight: "600" },
+				{ size: "22px", weight: "600" },
+				{ size: "15px", weight: "600" },
+				{ size: "14px", weight: "600" },
 			]);
 		});
 	}
@@ -1358,31 +1360,34 @@ for (const build of themeBuilds) {
 // field rendered at 14px, a bare small's size, because the small rule came
 // later in the layer at the same weight as the help text's meta role.
 
+// At application density (specs/density-and-metrics.md): 14px text on a
+// 20px line, h1 22 on 28, h2 15 on 22, titles at 14, 13 and 12px, labels
+// and legends at 13px, the meta role at 12px. Column heads and foots take
+// the medium weight, as labels do.
+const lineRatio = 20 / 14;
 /** @type {Record<string, [string, string, number | null, string]>} */
 const roleTable = {
-	h1: ["28px", "600", 1.125, "strong"],
-	h2: ["24px", "600", 1.125, "strong"],
-	h3: ["20px", "600", 1.25, "strong"],
-	h4: ["18px", "600", 1.25, "strong"],
-	h5: ["16px", "600", 1.25, "ink"],
-	h6: ["14px", "600", 1.25, "ink"],
-	paragraph: ["16px", "400", 1.5, "ink"],
-	cell: ["16px", "400", 1.5, "ink"],
-	definition: ["16px", "400", 1.5, "ink"],
-	option: ["16px", "400", 1.5, "ink"],
-	label: ["14px", "500", 1.5, "ink"],
-	summary: ["16px", "500", 1.5, "ink"],
-	term: ["16px", "500", 1.5, "ink"],
-	legend: ["16px", "600", 1.5, "strong"],
-	// Table heads and foots at the semibold weight since 2026-11-12
-	// (specs/typographic-roles.md, revision).
-	head: ["13px", "600", 1.5, "muted"],
-	foot: ["13px", "600", 1.5, "muted"],
-	caption: ["13px", "500", 1.5, "muted"],
-	attribution: ["13px", "500", 1.5, "muted"],
-	help: ["13px", "500", 1.5, "muted"],
-	code: ["14px", "400", null, "ink"],
-	block: ["14px", "400", 1.5, "ink"],
+	h1: ["22px", "600", 28 / 22, "strong"],
+	h2: ["15px", "600", 22 / 15, "strong"],
+	h3: ["14px", "600", 1.25, "strong"],
+	h4: ["13px", "600", 1.25, "strong"],
+	h5: ["12px", "600", 1.25, "ink"],
+	h6: ["12px", "600", 1.25, "ink"],
+	paragraph: ["14px", "400", lineRatio, "ink"],
+	cell: ["14px", "400", lineRatio, "ink"],
+	definition: ["14px", "400", lineRatio, "ink"],
+	option: ["14px", "400", lineRatio, "ink"],
+	label: ["13px", "500", lineRatio, "ink"],
+	summary: ["14px", "500", lineRatio, "ink"],
+	term: ["14px", "500", lineRatio, "ink"],
+	legend: ["13px", "600", lineRatio, "strong"],
+	head: ["12px", "500", lineRatio, "muted"],
+	foot: ["12px", "500", lineRatio, "muted"],
+	caption: ["12px", "500", 1.5, "muted"],
+	attribution: ["12px", "500", lineRatio, "muted"],
+	help: ["12px", "500", 16 / 12, "muted"],
+	code: ["12.25px", "400", null, "ink"],
+	block: ["12.25px", "400", lineRatio, "ink"],
 };
 
 for (const build of themeBuilds) {

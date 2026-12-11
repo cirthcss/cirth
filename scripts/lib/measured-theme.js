@@ -145,7 +145,7 @@ const levels = [
 
 const edges = [
 	{ name: "Separator", token: "muted-border-color", job: "Divides content inside a surface: table rows, a card's bands, a rule" },
-	{ name: "Container", token: "card-border-color", job: "Bounds a surface: a card, a popover, a dropdown list" },
+	{ name: "Container", token: "container-border-color", job: "Bounds a container that keeps an edge: a code block, a table's head, an application's panel" },
 	{ name: "Control", token: "form-element-border-color", job: "Bounds something you operate: a field, a checkbox, a select" },
 ];
 

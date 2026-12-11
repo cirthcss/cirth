@@ -3,6 +3,7 @@ const path = require("node:path");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // fieldset.segmented (gh#107): a segmented control that has to remain a
 // real radio group. Every test here pins part of that contract: the
@@ -129,15 +130,15 @@ test("a disabled option cannot be selected by pointer", async ({ page }) => {
 	await expect(page.getByRole("radio", { name: "List" })).toBeChecked();
 });
 
-test("the segments are one track: no divider, the 44px floor, radios covering them unseen", async ({
+test("the segments are one track: no divider, the control height, radios covering them unseen", async ({
 	page,
 }) => {
 	await render(page);
 	const boxes = await segments(page);
 
 	for (const box of boxes) {
-		expect(box.height, box.value).toBeGreaterThanOrEqual(44);
-		expect(box.width, box.value).toBeGreaterThanOrEqual(44);
+		expect(box.height, box.value).toBeGreaterThanOrEqual(controlHeight);
+		expect(box.width, box.value).toBeGreaterThanOrEqual(controlHeight);
 		// Rendered, not display: none: that is the upstream failure. Unseen,
 		// and as large as the segment inside its edge, so the radio's box is
 		// the target's for a magnifier as for a pointer.
@@ -283,11 +284,20 @@ const expectSegmentFocusOutline = async (page, browserName) => {
 	expect(before.outlineStyle === "none" || before.outlineWidth === 0).toBe(true);
 
 	await page.keyboard.press(tabKey(browserName));
-	const [focused] = await segments(page);
+	const [focused, next] = await segments(page);
 	expect(focused.outlineStyle).toBe("solid");
 	expect(focused.outlineWidth).toBeGreaterThan(0);
-	// Above the next segment, so its chosen surface never covers the ring.
-	expect(Number(focused.zIndex)).toBeGreaterThan(0);
+	// The next segment never covers the ring: the focused one is lifted
+	// above it, or, with the glider, which draws the chosen surface under
+	// every option (specs/motion-system.md), the options paint no fill and
+	// none is lifted.
+	if (await page.evaluate(() => CSS.supports("anchor-scope", "all"))) {
+		// Transparent: forced colours keep the alpha, not the channels.
+		expect(next.background).toMatch(/^rgba\(\d+, \d+, \d+, 0\)$/);
+		expect(next.zIndex).toBe("auto");
+	} else {
+		expect(Number(focused.zIndex)).toBeGreaterThan(0);
+	}
 };
 
 test("keyboard focus outlines the whole segment", async ({ page, browserName }) => {
@@ -343,7 +353,7 @@ test("the classless build has no opt-in", async ({ page }) => {
 });
 
 // One row or one column (specs/choice-presentation-and-motion.md): narrower
-// than n × 6rem for n rendered options up to three, n × 6.5rem from four,
+// than n × 5rem for n rendered options up to three, n × 5.5rem from four,
 // the group is a column whose first and last segments carry the rounded
 // corners; never a wrapped joined line.
 
@@ -448,7 +458,7 @@ for (const [name, options, whole] of /** @type {[string, string[], boolean][]} *
 	["contexts", contexts, false],
 ])) {
 	test(`${name}: a row at its threshold and above it overflows nothing; a pixel below it, a column`, async ({ page }) => {
-		const threshold = (options.length <= 3 ? 6 : 6.5) * options.length;
+		const threshold = (options.length <= 3 ? 5 : 5.5) * options.length;
 		for (const extra of [0, 1]) {
 			await renderAt(
 				page,

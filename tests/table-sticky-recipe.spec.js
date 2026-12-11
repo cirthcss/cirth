@@ -61,7 +61,8 @@ test("sticky recipe: the head sticks in its region on the surface it sits on, it
 	expect(m.fill).toBe(m.surface);
 	const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await page.locator(".app-sticky-table thead th").first().boundingBox());
 	const shot = await page.screenshot({ clip: { x: box.x + 8, y: m.bottom - 2, width: 16, height: 3 } });
-	const lines = await rowsMatching(page, shot, await roleColour(page, "--cirth-card-border-color"), 12);
+	// The rule under the head is the container edge (specs/depth-and-light.md).
+	const lines = await rowsMatching(page, shot, await roleColour(page, "--cirth-container-border-color"), 12);
 	expect(lines.some((count) => count === 16), JSON.stringify(lines)).toBe(true);
 });
 

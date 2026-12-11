@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // .button on a native link (specs/button-like-links.md): the button's
 // presentation on an element that stays a link. It navigates with Enter,
@@ -98,7 +99,7 @@ for (const build of builds) {
 			}
 			const plain = rows.find((row) => row.pair === "plain" && row.kind === "class");
 			expect(plain?.style["text-decoration-line"]).toBe("none");
-			expect(Number.parseFloat(plain?.style["min-block-size"] ?? "0")).toBeGreaterThanOrEqual(44);
+			expect(Number.parseFloat(plain?.style["min-block-size"] ?? "0")).toBeGreaterThanOrEqual(controlHeight);
 		});
 
 		test("the busy spinner and the focus ring follow the button", async ({ page, browserName }) => {
@@ -168,7 +169,9 @@ test.describe("a link stays a link", () => {
 		expect(paddings).toEqual(["0px", "0px", "0px"]);
 	});
 
-	test("the press settles one edge only when motion is allowed, and never on aria-disabled", async ({ page }) => {
+	// specs/motion-system.md: the press lands --cirth-control-press-offset
+	// below the rest, on translate.
+	test("the press lands below its rest only when motion is allowed, and never on aria-disabled", async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "no-preference" });
 		await render(page, build, '<p><a class="button" href="#dest" id="press">Press</a> <a class="button" href="#dest" aria-disabled="true" id="inert">Unavailable</a></p>');
 		for (const [id, moves] of [["press", true], ["inert", false]]) {
@@ -176,10 +179,9 @@ test.describe("a link stays a link", () => {
 			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 			await page.mouse.down();
 			await page.waitForTimeout(300);
-			const transform = await page.locator(`#${id}`).evaluate((node) => getComputedStyle(node).transform);
+			const translate = await page.locator(`#${id}`).evaluate((node) => getComputedStyle(node).translate);
 			await page.mouse.up();
-			if (moves) expect(transform).toMatch(/^matrix\(1, 0, 0, 1, 0, [1-9]/);
-			else expect(transform).toBe("none");
+			expect(translate).toBe(moves ? "0px 0.5px" : "none");
 		}
 	});
 

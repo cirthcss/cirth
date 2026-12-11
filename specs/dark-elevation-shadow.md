@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | Documentation redesign, `docs/documentation-redesign` |
-| Status | Landed on `develop`: every acceptance check passes (2026-10-23) |
+| Status | Landed on `develop`: every acceptance check passes (2026-10-23); its floor (the dark step at least three quarters of the light one) revised by [depth and light](depth-and-light.md), working tree of 2026-12-10 |
 | Baseline | `204e0319` on `develop` |
 | Breaking | No |
 

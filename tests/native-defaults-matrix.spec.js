@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // The native defaults of specs/native-defaults-and-api-reduction.md across
 // the shared matrix: the four selector builds, every preset in both
@@ -95,10 +96,10 @@ for (const preset of ["", "plain", "material", "metro"]) {
 			expect(Math.abs(m.starts[0] - m.starts[1])).toBeLessThanOrEqual(1);
 			expect(Math.abs(m.starts[1] - m.starts[2])).toBeLessThanOrEqual(1);
 			expect(m.control).toBe(m.quarter);
-			expect(m.field).toBeGreaterThanOrEqual(44);
+			expect(m.field).toBeGreaterThanOrEqual(controlHeight);
 			expect(m.gap).toBeCloseTo(parseFloat(m.quarter) * 2, 0);
-			expect(m.save).toBeGreaterThanOrEqual(44);
-			expect(m.link).toBeGreaterThanOrEqual(44);
+			expect(m.save).toBeGreaterThanOrEqual(controlHeight);
+			expect(m.link).toBeGreaterThanOrEqual(controlHeight);
 			expect(m.single).toEqual(["0px", "0px", "end"]);
 			await context.close();
 		});

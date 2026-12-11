@@ -85,10 +85,22 @@ $print-root-selector: "body";
     --cirth-muted-border-color: var(--cirth-print-border-color);
     --cirth-form-element-border-color: var(--cirth-print-border-color);
 
-    // Surfaces flatten.
+    // Surfaces flatten: no levels, rim, volume or glass, and a card keeps
+    // an edge on paper.
     --cirth-box-shadow: none;
     --cirth-card-box-shadow: none;
     --cirth-modal-box-shadow: none;
+    --cirth-elevation-1: none;
+    --cirth-elevation-2: none;
+    --cirth-elevation-3: none;
+    --cirth-elevation-4: none;
+    --cirth-rim: none;
+    --cirth-button-box-shadow: none;
+    --cirth-button-hover-box-shadow: none;
+    --cirth-switch-thumb-box-shadow: none;
+    --cirth-floating-backdrop-filter: none;
+    --cirth-floating-background-mix: 100%;
+    --cirth-card-border-color: var(--cirth-print-border-color);
     --cirth-surface-recessed: transparent;
     --cirth-surface-raised: transparent;
     --cirth-surface-overlay: transparent;

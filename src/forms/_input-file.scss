@@ -20,8 +20,8 @@
   background: none;
 
   &::file-selector-button {
-    // Part of the input, not a target of its own: the 44px input satisfies
-    // WCAG 2.5.5, and a floor here would spill out of its content box.
+    // Part of the input, not a target of its own: the input is the
+    // control, and a floor here would spill out of its content box.
     min-block-size: 0;
     margin-inline-end: calc(var(--cirth-spacing) / 2);
     padding: calc(var(--cirth-form-element-spacing-vertical) * 0.5)

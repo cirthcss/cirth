@@ -48,7 +48,7 @@ test("an open nav dropdown menu matches its trigger width", async ({ page }) => 
 	).toBeLessThan(0.5);
 });
 
-test("the dropdown menu settles with opacity and transform", async ({ page }) => {
+test("the dropdown menu settles with opacity, translate and scale", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(`${origin}/components/dropdown/`, { waitUntil: "networkidle" });
 	const dropdown = page.locator(".docs-demo-preview details.dropdown").first();
@@ -69,10 +69,12 @@ test("the dropdown menu settles with opacity and transform", async ({ page }) =>
 	});
 
 	expect(transitions).toContain("opacity");
-	expect(transitions).toContain("transform");
+	expect(transitions).toContain("translate");
+	expect(transitions).toContain("scale");
 });
 
-test("the dropdown menu is immediate under reduced motion", async ({ page }) => {
+test("under reduced motion the dropdown menu fades in a state length, without moving", async ({ page }) => {
+	// specs/motion-system.md: a short fade is kept, movement is not.
 	await page.goto(`${origin}/components/dropdown/`, { waitUntil: "networkidle" });
 	const dropdown = page.locator(".docs-demo-preview details.dropdown").first();
 	const state = await dropdown.evaluate(async (element) => {
@@ -81,14 +83,18 @@ test("the dropdown menu is immediate under reduced motion", async ({ page }) => 
 		/** @type {HTMLDetailsElement} */ (element).open = true;
 		await new Promise((resolve) => requestAnimationFrame(resolve));
 		await new Promise((resolve) => requestAnimationFrame(resolve));
-		const transform = new DOMMatrixReadOnly(getComputedStyle(menu).transform);
+		const style = getComputedStyle(menu);
 		return {
-			animations: menu.getAnimations().length,
-			opacity: getComputedStyle(menu).opacity,
-			scaleX: transform.a,
-			y: transform.m42,
+			transitions: menu.getAnimations().map((animation) => [
+				/** @type {CSSTransition} */ (animation).transitionProperty,
+				Number(animation.effect?.getTiming().duration),
+			]),
+			moved: [style.transform, style.translate, style.scale],
 		};
 	});
 
-	expect(state).toEqual({ animations: 0, opacity: "1", scaleX: 1, y: 0 });
+	expect(state).toEqual({ transitions: [["opacity", 150]], moved: ["none", "none", "none"] });
+	await expect
+		.poll(() => dropdown.evaluate((element) => getComputedStyle(/** @type {Element} */ (element.querySelector(":scope > ul"))).opacity))
+		.toBe("1");
 });

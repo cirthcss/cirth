@@ -45,29 +45,98 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
 
     // A container on the overlay level, so the container radius.
     border-radius: var(--cirth-card-border-radius);
-    background-color: var(--cirth-popover-background-color);
+
+    // Translucent: the opaque colour its contents read as their surface,
+    // at the floating share over what is beneath, blurred; opaque Canvas in
+    // forced colours (specs/depth-and-light.md).
+    background-color: color-mix(
+      in oklab,
+      var(--cirth-popover-background-color) var(--cirth-floating-background-mix),
+      transparent
+    );
+    backdrop-filter: var(--cirth-floating-backdrop-filter);
+
+    @media (forced-colors: active) {
+      background-color: Canvas;
+      backdrop-filter: none;
+    }
+
+    // Opaque where the reader asks for less transparency, a preference
+    // Chromium alone reports; more contrast does the same through its
+    // tokens (theme/_contrast.scss).
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: var(--cirth-popover-background-color);
+      backdrop-filter: none;
+    }
+
     box-shadow: var(--cirth-popover-box-shadow);
     color: var(--cirth-popover-color);
-    transform: translateY(0) scale(1);
 
     // Discrete transitions and @starting-style fade it in and out of
-    // display: none without a script.
-    transition:
-      opacity var(--cirth-transition),
-      transform var(--cirth-transition),
-      display var(--cirth-transition) allow-discrete,
-      overlay var(--cirth-transition) allow-discrete;
-
+    // display: none without a script; the timings are in the motion blocks
+    // below (specs/motion-system.md).
     @starting-style {
       opacity: 0;
-      transform: translateY(calc(var(--cirth-space-1) * -1)) scale(0.99);
     }
   }
 
   &:not(:popover-open) {
     opacity: 0;
-    transform: translateY(calc(var(--cirth-space-1) * -1)) scale(0.99);
   }
+}
+
+// Motion (specs/motion-system.md): opening, from 95% and 0.25rem above, its
+// opacity over the small entrance and its travel over the travel duration
+// on the spring; closing, back over the small exit on the exit curve, seen
+// where the engine keeps it in the top layer for the exit (Chromium). The
+// travel is on translate and scale, set on the closed state only, so an
+// author's transform or translate on an open popover holds.
+@media (prefers-reduced-motion: no-preference) {
+  #{$parent-selector} :is(#{$popover-selector}):not(dialog) {
+    transition:
+      opacity var(--cirth-motion-small-out) var(--cirth-ease-exit),
+      translate var(--cirth-motion-small-out) var(--cirth-ease-exit),
+      scale var(--cirth-motion-small-out) var(--cirth-ease-exit),
+      display var(--cirth-motion-small-out) allow-discrete,
+      overlay var(--cirth-motion-small-out) allow-discrete;
+
+    &:not(:popover-open) {
+      translate: 0 -0.25rem;
+      scale: 0.95;
+    }
+
+    &:popover-open {
+      transition:
+        opacity var(--cirth-motion-small-in) var(--cirth-ease-enter),
+        translate var(--cirth-motion-travel) var(--cirth-ease-spring),
+        scale var(--cirth-motion-travel) var(--cirth-ease-spring),
+        display var(--cirth-motion-small-in) allow-discrete,
+        overlay var(--cirth-motion-small-in) allow-discrete;
+
+      @starting-style {
+        translate: 0 -0.25rem;
+        scale: 0.95;
+      }
+    }
+  }
+}
+
+// Under reduced motion it appears and leaves in one short fade, without
+// moving, above the universal rule of utilities/_reduce-motion.scss.
+@media (prefers-reduced-motion: reduce) {
+  #{$parent-selector}
+    :is(#{$popover-selector}):not(dialog):not([aria-busy="true"]) {
+    transition:
+      opacity var(--cirth-motion-state),
+      display var(--cirth-motion-state) allow-discrete,
+      overlay var(--cirth-motion-state) allow-discrete;
+  }
+}
+
+// A hidden popover renders no box at once, open or not: the hidden
+// attribute does not play the exit (specs/native-hidden-state.md).
+#{$parent-selector} :is(#{$popover-selector}):not(dialog)[hidden] {
+  transition: none;
 }
 
 // Open, it is displayed at (0,2,0), no more than the hidden state weighs, so

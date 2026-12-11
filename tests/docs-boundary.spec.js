@@ -10,6 +10,12 @@ const { assertDocsBuilt, createServer, docsDist, startServer } = require("../scr
 // paints the page canvas of its scheme, as the pasted page does, so nothing
 // is carried over.
 // scripts/check-demo-boundary.js checks the same boundary statically.
+//
+// Lengths are compared to a tenth of a pixel, colours exactly: two pages
+// can carry the same length through a calc() with a different last digit
+// (an optical tracking at a 13.33px mark gave 0.0666667px against
+// 0.0666668px in Chromium, a -0.1875em margin -2.5px against -2.4844px in
+// WebKit), which no reader sees.
 
 assertDocsBuilt("docs-boundary.spec");
 
@@ -124,7 +130,7 @@ const lookOf = (root, exclude, extraProperties) =>
 		(element, { names, exclude }) =>
 			[...element.querySelectorAll("*")].filter(node => !exclude || !node.matches(exclude)).map((node) => {
 				const style = getComputedStyle(node);
-				return `${node.tagName.toLowerCase()} ${names.map((name) => `${name}=${style.getPropertyValue(name)}`).join("; ")}`;
+				return `${node.tagName.toLowerCase()} ${names.map((name) => `${name}=${style.getPropertyValue(name).replace(/-?\d+\.\d+px/g, (n) => `${Math.round(Number.parseFloat(n) * 10) / 10}px`)}`).join("; ")}`;
 			}),
 		{ names: [...properties, ...(extraProperties ?? [])], exclude },
 	);
@@ -151,7 +157,7 @@ const lookIn = async (page, target, state) => {
 	}
 	if (state === "click") await target.click();
 	const look = await target.evaluate(
-		(element, names) => names.map((name) => `${name}=${getComputedStyle(element).getPropertyValue(name)}`).join("; "),
+		(element, names) => names.map((name) => `${name}=${getComputedStyle(element).getPropertyValue(name).replace(/-?\d+\.\d+px/g, (n) => `${Math.round(Number.parseFloat(n) * 10) / 10}px`)}`).join("; "),
 		properties,
 	);
 	if (state === "active") await page.mouse.up();
@@ -204,7 +210,7 @@ const rendered = (root) =>
 			const look = getComputedStyle(node);
 			return {
 				markup: `${node.tagName.toLowerCase()} ${[...node.attributes].map((a) => `${a.name}="${a.value}"`).sort().join(" ")}`,
-				look: names.map((name) => `${name}=${look.getPropertyValue(name)}`).join("; "),
+				look: names.map((name) => `${name}=${look.getPropertyValue(name).replace(/-?\d+\.\d+px/g, (n) => `${Math.round(Number.parseFloat(n) * 10) / 10}px`)}`).join("; "),
 				// A closed option, a hidden popover or a <style> has no box: its
 				// rectangle is the viewport's origin on both pages, not a place.
 				box: node.getClientRects().length === 0 ? "none" : [box.left - left, box.top - top, box.width, box.height].map(Math.round).join(","),
@@ -483,7 +489,7 @@ const eightBit = (nodes) => nodes.map((node) => ({ ...node, look: eightBitText(n
 const backdropOf = (dialog) =>
 	dialog.evaluate((element, names) => {
 		const style = getComputedStyle(element, "::backdrop");
-		return names.map((name) => `${name}=${style.getPropertyValue(name)}`).join("; ");
+		return names.map((name) => `${name}=${style.getPropertyValue(name).replace(/-?\d+\.\d+px/g, (n) => `${Math.round(Number.parseFloat(n) * 10) / 10}px`)}`).join("; ");
 	}, ["background-color", "backdrop-filter", "color-scheme"]);
 
 /** @type {{ name: string, url: string, has: string }[]} */
@@ -572,7 +578,7 @@ for (const local of ["default", ...presetNames]) {
 							const style = getComputedStyle(element);
 							const box = element.getBoundingClientRect();
 							return {
-								look: names.map((name) => `${name}=${style.getPropertyValue(name)}`).join("; "),
+								look: names.map((name) => `${name}=${style.getPropertyValue(name).replace(/-?\d+\.\d+px/g, (n) => `${Math.round(Number.parseFloat(n) * 10) / 10}px`)}`).join("; "),
 								box: [box.left, box.top, box.width, box.height].map(Math.round).join(","),
 							};
 						}, properties);

@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // .actions (specs/natural-width-actions.md): a line of buttons and links at
 // their own widths that wraps with the same gap between lines as between
@@ -56,7 +57,7 @@ for (const build of /** @type {const} */ (["default", "scoped"])) {
 				// Natural width: the same as the button written in a paragraph.
 				expect(Math.abs(box.width - bare[index].width), `${count}: button ${index}`).toBeLessThanOrEqual(1);
 				expect(Math.abs(box.top - line[0].top)).toBeLessThanOrEqual(1);
-				expect(box.height).toBeGreaterThanOrEqual(44);
+				expect(box.height).toBeGreaterThanOrEqual(controlHeight);
 			}
 			for (let index = 1; index < line.length; index++) {
 				expect(Math.abs(line[index].left - line[index - 1].right - 8), `${count}: gap ${index}`).toBeLessThanOrEqual(0.5);
@@ -84,10 +85,10 @@ test("actions: right to left starts at the inline start, in document order", asy
 	expect(Math.abs(first.left - second.right - 8)).toBeLessThanOrEqual(0.5);
 });
 
-test("actions: a link in the line is a 44px target, centred with the buttons", async ({ page }) => {
+test("actions: a link in the line is a target as tall as a control, centred with the buttons", async ({ page }) => {
 	await render(page, `<p class="actions" id="line"><a href="#" role="button">Start free trial</a> <a href="#" id="link">Read the terms</a></p>`);
 	const [button, link] = await items(page, "#line > *");
-	expect(link.height).toBeGreaterThanOrEqual(44);
+	expect(link.height).toBeGreaterThanOrEqual(controlHeight);
 	expect(Math.abs((link.top + link.bottom) / 2 - (button.top + button.bottom) / 2)).toBeLessThanOrEqual(1);
 	// It keeps its underline: a link, not a button.
 	expect(await page.locator("#link").evaluate((element) => getComputedStyle(element).textDecorationLine)).toContain("underline");

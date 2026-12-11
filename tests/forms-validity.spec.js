@@ -119,6 +119,9 @@ test("range inputs stay neutral after interaction inside and outside forms", asy
 
 	for (const selector of ["#form-range", "#outside-range"]) {
 		const range = page.locator(selector);
+		// A text field takes an inner shade a range does not draw
+		// (specs/depth-and-light.md): the range keeps its own resting shadow.
+		const resting = await stateOf(range);
 		await range.focus();
 		await range.press("ArrowRight");
 		await range.press("Tab");
@@ -126,7 +129,7 @@ test("range inputs stay neutral after interaction inside and outside forms", asy
 		const state = await stateOf(range);
 		expect(state.borderColor).toBe(neutral.borderColor);
 		expect(state.borderColor).not.toBe(valid.borderColor);
-		expect(state.boxShadow).toBe(neutral.boxShadow);
+		expect(state.boxShadow).toBe(resting.boxShadow);
 	}
 });
 

@@ -8,7 +8,7 @@
 
 #{$parent-selector} details {
   summary {
-    line-height: var(--cirth-line-height-normal);
+    line-height: var(--cirth-line-height);
     list-style-type: none;
     cursor: pointer;
     transition: color var(--cirth-transition);
@@ -126,11 +126,20 @@ $surface-details: "details";
     var(--cirth-muted-border-color);
 
   > summary {
-    min-block-size: 2.75rem;
-    padding-block: var(--cirth-space-2);
-
     // The label role: a summary names what opens under it.
     font-weight: var(--cirth-font-weight-medium);
+  }
+
+  // Its line and 8px above and below, as tall as a control at the default
+  // text; wherever any coarse pointer exists, a 44px row with its text in
+  // the middle. A summary with a role keeps its role's padding
+  // (specs/density-and-metrics.md).
+  > summary:not([role]) {
+    padding-block: var(--cirth-space-2);
+
+    @media (any-pointer: coarse) {
+      padding-block: max(var(--cirth-space-2), calc((2.75rem - 1lh) / 2));
+    }
   }
 
   &[open] {

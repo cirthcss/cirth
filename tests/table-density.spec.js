@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // table.compact (specs/compact-tables.md): less space in its own cells,
 // the same text, wrapping and control floors; a nested table keeps its own
@@ -48,23 +49,26 @@ test("compact: text cells take 6px and 12px, controls, sort and selection target
 		};
 		return { base: measure("base"), dense: measure("dense"), plainRow: /** @type {HTMLElement} */ (document.getElementById("plain-row")).getBoundingClientRect().height };
 	});
-	expect(m.base.cellPadding).toEqual(["12px", "16px"]);
+	expect(m.base.cellPadding).toEqual(["9.5px", "12px"]);
 	expect(m.dense.cellPadding).toEqual(["6px", "12px"]);
-	// A one-line text row: 6 + 24 + 6 and its share of the collapsed rule.
-	expect(m.plainRow).toBeGreaterThanOrEqual(36);
-	expect(m.plainRow).toBeLessThanOrEqual(37.5);
-	// Controls keep the quarter-spacing cell and the 44px field, 16px text.
+	// A one-line text row: 6 + 20 + 6 and its share of the collapsed rule.
+	expect(m.plainRow).toBeGreaterThanOrEqual(32);
+	expect(m.plainRow).toBeLessThanOrEqual(33.5);
+	// Controls keep the quarter-spacing cell and the control height, at the
+	// interface text (specs/density-and-metrics.md).
 	expect(m.dense.controlPadding).toBe("4px");
-	expect(m.dense.field.height).toBeGreaterThanOrEqual(44);
-	expect(m.dense.field.size).toBe("16px");
-	// Sort and selection keep 44px in both axes.
-	for (const target of [m.dense.sort, m.dense.label]) {
-		expect(target.width).toBeGreaterThanOrEqual(44);
-		expect(target.height).toBeGreaterThanOrEqual(44);
-	}
-	// Type and wrapping are the base's.
+	expect(m.dense.field.height).toBeGreaterThanOrEqual(controlHeight);
+	expect(m.dense.field.size).toBe("14px");
+	// The selection label keeps the control height; the sort control follows
+	// its 12px head text, above the WCAG 2.5.8 minimum.
+	expect(m.dense.label.width).toBeGreaterThanOrEqual(controlHeight);
+	expect(m.dense.label.height).toBeGreaterThanOrEqual(controlHeight);
+	expect(m.dense.sort.width).toBeGreaterThanOrEqual(24);
+	expect(m.dense.sort.height).toBeGreaterThanOrEqual(24);
+	// Type and wrapping are the base's: in a region that scrolls a cell
+	// keeps one line (specs/density-and-metrics.md).
 	expect(m.dense.font).toEqual(m.base.font);
-	expect(m.dense.font[4]).toBe("normal");
+	expect(m.dense.font[4]).toBe("nowrap");
 });
 
 test("compact: Metro's spacing input gives 7.5px and 15px; a neighbouring table and the flow are unchanged", async ({ page }) => {
@@ -75,7 +79,7 @@ test("compact: Metro's spacing input gives 7.5px and 15px; a neighbouring table 
 		return { dense: [style("dense-cell").paddingTop, style("dense-cell").paddingLeft], normal: [style("normal-cell").paddingTop, style("normal-cell").paddingLeft], gap: box("normal").top - box("dense").bottom, spacing: getComputedStyle(document.documentElement).getPropertyValue("--cirth-spacing").trim() };
 	});
 	expect(m.dense).toEqual(["7.5px", "15px"]);
-	expect(m.normal).toEqual(["15px", "20px"]);
+	expect(m.normal).toEqual(["9.5px", "12px"]);
 	expect(m.gap).toBeCloseTo(20, 0);
 });
 
@@ -85,7 +89,7 @@ test("compact in a table card: the body stays at the edges, the caption and the 
 		const style = (/** @type {string} */ id) => getComputedStyle(/** @type {HTMLElement} */ (document.getElementById(id)));
 		return { card: style("card").paddingTop, caption: style("card-caption").paddingLeft, cell: style("card-cell").paddingLeft, band: [style("band").paddingTop, style("band").paddingLeft], foot: style("foot").paddingRight };
 	});
-	expect(m).toEqual({ card: "0px", caption: "12px", cell: "12px", band: ["16px", "12px"], foot: "12px" });
+	expect(m).toEqual({ card: "0px", caption: "12px", cell: "12px", band: ["12px", "12px"], foot: "12px" });
 });
 
 test("compact reaches only its own table: a nested table keeps its density, and a compact table nested in a plain one is compact", async ({ page }) => {
@@ -99,7 +103,7 @@ test("compact reaches only its own table: a nested table keeps its density, and 
 			}),
 		),
 	);
-	expect(m).toEqual({ "outer-head": "6px 12px", "outer-cell": "6px 12px", "outer-foot": "6px 12px", "inner-head": "12px 16px", "inner-cell": "12px 16px", "plain-cell": "12px 16px", "compact-inner": "6px 12px" });
+	expect(m).toEqual({ "outer-head": "6px 12px", "outer-cell": "6px 12px", "outer-foot": "6px 12px", "inner-head": "9.5px 12px", "inner-cell": "9.5px 12px", "plain-cell": "9.5px 12px", "compact-inner": "6px 12px" });
 });
 
 test("compact composes with sort, selection, control cells and stripes", async ({ page }) => {
@@ -111,8 +115,8 @@ test("compact composes with sort, selection, control cells and stripes", async (
 		const box = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id)).getBoundingClientRect();
 		return { sort: box("all-sort").height, label: box("l0").height, selected: style("#all tbody tr:first-child th").backgroundColor, stripe: style("#all tbody tr:nth-child(3) th").backgroundColor, collapse: style("#all").borderCollapse };
 	});
-	expect(m.sort).toBeGreaterThanOrEqual(44);
-	expect(m.label).toBeGreaterThanOrEqual(44);
+	expect(m.sort).toBeGreaterThanOrEqual(24);
+	expect(m.label).toBeGreaterThanOrEqual(controlHeight);
 	expect(m.selected).not.toBe(m.stripe);
 	expect(m.collapse, "no core rule separates the borders").toBe("collapse");
 });

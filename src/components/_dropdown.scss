@@ -1,6 +1,17 @@
 @use "../config" as *;
 @use "../helpers/metrics";
 
+// The panel is a container with 4px inside its edge; a row stands that
+// and the panel's edge inside the panel's corner: the nested radius,
+// 4.67px in a 9px panel with 6px controls, on all four corners of every
+// row (specs/nested-radii.md).
+$panel-inset: 0.25rem;
+$row-radius: metrics.nested-radius(
+  var(--cirth-card-border-radius),
+  calc(#{$panel-inset} + var(--cirth-border-width)),
+  var(--cirth-border-radius)
+);
+
 /* cirth-component:start */
 
 @if $enable-classes {
@@ -60,7 +71,8 @@
   // Trigger, drawn as a field
   // ––––––––––––––––––––
   #{$parent-selector} details.dropdown > summary:not([role]) {
-    height: metrics.$control-block-size;
+    // The control height as a floor: a long label wraps and grows it.
+    min-block-size: metrics.$control-block-size;
     padding: var(--cirth-form-element-spacing-vertical)
       var(--cirth-form-element-spacing-horizontal);
     border: var(--cirth-border-width)
@@ -134,17 +146,9 @@
         transform: rotate(0deg) translateX(0);
       }
 
+      // In a nav the trigger is a control like the others there, with the
+      // height and padding of the trigger's own rule.
       &:not([role]) {
-        height: calc(
-          (var(--cirth-font-size-md) * var(--cirth-line-height)) +
-            (var(--cirth-nav-link-spacing-vertical) * 2)
-        );
-        padding: calc(
-            var(--cirth-nav-link-spacing-vertical) -
-              (var(--cirth-border-width) * 2)
-          )
-          var(--cirth-nav-link-spacing-horizontal);
-
         &:focus-visible {
           box-shadow: 0
             0
@@ -171,42 +175,64 @@
     min-width: fit-content;
     margin: 0;
     margin-top: var(--cirth-outline-width);
-    padding: 0;
+
+    // A container: the card's radius, and its rows 4px inside it, rounded
+    // by the nested radius (specs/nested-radii.md). The padding lies
+    // around the rows, never between them: they tile.
+    padding: $panel-inset;
     border: var(--cirth-border-width) solid var(--cirth-dropdown-border-color);
-    border-radius: var(--cirth-border-radius);
-    background-color: var(--cirth-dropdown-background-color);
+    border-radius: var(--cirth-card-border-radius);
+
+    // Translucent: the opaque colour its contents read as their surface,
+    // at the floating share over what is beneath, blurred; opaque Canvas in
+    // forced colours (specs/depth-and-light.md).
+    background-color: color-mix(
+      in oklab,
+      var(--cirth-dropdown-background-color)
+        var(--cirth-floating-background-mix),
+      transparent
+    );
+    backdrop-filter: var(--cirth-floating-backdrop-filter);
+
+    @media (forced-colors: active) {
+      background-color: Canvas;
+      backdrop-filter: none;
+    }
+
+    // Opaque where the reader asks for less transparency, a preference
+    // Chromium alone reports; more contrast does the same through its
+    // tokens (theme/_contrast.scss).
+    @media (prefers-reduced-transparency: reduce) {
+      background-color: var(--cirth-dropdown-background-color);
+      backdrop-filter: none;
+    }
+
     box-shadow: var(--cirth-dropdown-box-shadow);
     color: var(--cirth-dropdown-color);
     white-space: nowrap;
     opacity: 0;
-    transform: translateY(calc(var(--cirth-space-1) * -1)) scale(0.99);
-    transform-origin: top center;
-    transition:
-      opacity var(--cirth-transition),
-      transform var(--cirth-transition);
 
+    // It grows from the corner it hangs from, at the trigger's start edge
+    // (specs/motion-system.md); mirrored below.
+    transform-origin: top left;
+
+    // A row is a target but not a control: 32px, 44px wherever any coarse
+    // pointer exists (--cirth-nav-link-spacing-vertical).
     li {
       width: 100%;
       margin-block: 0;
-      padding: calc(var(--cirth-form-element-spacing-vertical) * 0.5)
+      padding: var(--cirth-nav-link-spacing-vertical)
         var(--cirth-form-element-spacing-horizontal);
+      border-radius: $row-radius;
       list-style: none;
-
-      &:first-of-type {
-        margin-top: calc(var(--cirth-form-element-spacing-vertical) * 0.5);
-      }
-
-      &:last-of-type {
-        margin-bottom: calc(var(--cirth-form-element-spacing-vertical) * 0.5);
-      }
 
       a {
         display: block;
-        margin: calc(var(--cirth-form-element-spacing-vertical) * -0.5)
+        margin: calc(var(--cirth-nav-link-spacing-vertical) * -1)
           calc(var(--cirth-form-element-spacing-horizontal) * -1);
-        padding: calc(var(--cirth-form-element-spacing-vertical) * 0.5)
+        padding: var(--cirth-nav-link-spacing-vertical)
           var(--cirth-form-element-spacing-horizontal);
-        border-radius: 0;
+        border-radius: inherit;
         color: var(--cirth-dropdown-color);
         text-decoration: none;
 
@@ -215,7 +241,15 @@
         &:active,
         &:focus-visible,
         &[aria-current]:not([aria-current="false"]) {
+          --cirth-surface: var(--cirth-dropdown-hover-background-color);
+
           background-color: var(--cirth-dropdown-hover-background-color);
+        }
+
+        // In a nav, the current link's square highlight
+        // (components/_nav.scss) outweighs the row's radius.
+        &[aria-current]:not([aria-current="false"]) {
+          border-radius: inherit;
         }
       }
 
@@ -223,13 +257,21 @@
       // whole row highlights.
       label {
         display: block;
-        margin: calc(var(--cirth-form-element-spacing-vertical) * -0.5)
+        width: auto;
+        margin: calc(var(--cirth-nav-link-spacing-vertical) * -1)
           calc(var(--cirth-form-element-spacing-horizontal) * -1);
-        padding: calc(var(--cirth-form-element-spacing-vertical) * 0.5)
+        padding: var(--cirth-nav-link-spacing-vertical)
           var(--cirth-form-element-spacing-horizontal);
+        border-radius: inherit;
+
+        // The row is the label's own: no hanging indent pushes the mark
+        // past the menu's edge (forms/_checkbox-radio-switch.scss).
+        text-indent: 0;
       }
 
       &:has(label):hover {
+        --cirth-surface: var(--cirth-dropdown-hover-background-color);
+
         background-color: var(--cirth-dropdown-hover-background-color);
       }
     }
@@ -241,15 +283,10 @@
     margin-bottom: 0;
 
     + ul {
-      transform: translateY(0) scale(1);
       opacity: 1;
-      transition:
-        opacity var(--cirth-transition),
-        transform var(--cirth-transition);
 
       @starting-style {
         opacity: 0;
-        transform: translateY(calc(var(--cirth-space-1) * -1)) scale(0.99);
       }
     }
 
@@ -313,6 +350,54 @@
       &::after {
         transform: rotate(0deg) translateX(0);
       }
+    }
+
+    #{$parent-selector} details.dropdown > summary + ul {
+      transform-origin: top right;
+    }
+  }
+}
+
+@if $enable-classes {
+  // Closed, the content has no box. Chromium skips the style of a closed
+  // details' content (its ::details-content is content-visibility: hidden),
+  // so the list kept the style it had open, @starting-style applied on the
+  // first opening only, and every later one appeared at once (D4,
+  // specs/motion-system.md). The slot itself is not displayed instead, text
+  // nodes included; an engine without ::details-content ignores the rule
+  // and reopens correctly already. A closed menu is not found by the page's
+  // search, which would open it under its click-away layer.
+  #{$parent-selector} details.dropdown:not([open])::details-content {
+    display: none;
+  }
+
+  // Opening, the list grows from the trigger: from 95% and 0.25rem towards
+  // it, its opacity over the small entrance and its travel over the travel
+  // duration on the spring. Closing is instant: the user agent hides a
+  // closed details' content at once. The travel is on translate and scale,
+  // which compose with an author's transform instead of replacing it.
+  @media (prefers-reduced-motion: no-preference) {
+    #{$parent-selector} details.dropdown[open] > summary + ul {
+      transition:
+        opacity var(--cirth-motion-small-in) var(--cirth-ease-enter),
+        translate var(--cirth-motion-travel) var(--cirth-ease-spring),
+        scale var(--cirth-motion-travel) var(--cirth-ease-spring);
+
+      @starting-style {
+        translate: 0 -0.25rem;
+        scale: 0.95;
+      }
+    }
+  }
+
+  // Under reduced motion it fades in, without moving, above the universal
+  // rule of utilities/_reduce-motion.scss.
+  @media (prefers-reduced-motion: reduce) {
+    #{$parent-selector}
+      details.dropdown[open]
+      > summary
+      + ul:not([aria-busy="true"]) {
+      transition: opacity var(--cirth-motion-state);
     }
   }
 }

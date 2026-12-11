@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: technical-language refinement, `design/technical-language-system` |
-| Status | Landed on `develop`: every acceptance check passes (2026-10-23) |
+| Status | Landed on `develop`: every acceptance check passes (2026-10-23); the dropdown list's radius and the concentric corners revised by [nested radii](nested-radii.md), working tree of 2026-12-09 |
 | Baseline | `cf4c9ae3` on `design/technical-language-system` |
 | Breaking | Yes: search fields lose the pill shape, and popovers take the container radius |
 

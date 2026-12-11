@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // Selected rows (specs/selected-table-rows.md): a body row's checkbox in its
 // .selection cell is its only selection source and the cell its only opt-in;
@@ -84,7 +85,7 @@ test("selection: clicking the label or pressing Space toggles the row; a disable
 	expect(values).toEqual(["r1"]);
 });
 
-test("selection: the label is a 44px target in both axes, compact too, and the cell sizes to it", async ({ page }) => {
+test("selection: the label is a target at least as tall and wide as a control, compact too, and the cell sizes to it", async ({ page }) => {
 	for (const classes of ["", "compact"]) {
 		await render(page, selectable(classes));
 		const m = await page.evaluate(() => {
@@ -94,10 +95,11 @@ test("selection: the label is a 44px target in both axes, compact too, and the c
 			const style = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById("c1")));
 			return { label: [label.width, label.height], cell: cell.width, box: [box.width, box.height], margin: style.margin };
 		});
-		expect(m.label[0], classes).toBeGreaterThanOrEqual(44);
-		expect(m.label[1], classes).toBeGreaterThanOrEqual(44);
+		expect(m.label[0], classes).toBeGreaterThanOrEqual(controlHeight);
+		expect(m.label[1], classes).toBeGreaterThanOrEqual(controlHeight);
 		expect(m.cell - m.label[0], `${classes}: the column is the label's width`).toBeLessThanOrEqual(1);
-		expect(m.box[0]).toBeGreaterThanOrEqual(24);
+		// The mark's 20px box; the label around it is the target.
+		expect(m.box[0]).toBeCloseTo(20, 0);
 		expect(m.margin).toBe("0px");
 	}
 });

@@ -30,27 +30,28 @@ const body = (id = "") => `<tbody${id ? ` id="${id}"` : ""}><tr><th scope="row">
 const render = (page, markup, { style = css, dir = "ltr", extra = "" } = {}) =>
 	setContent(page, `<html lang="en" dir="${dir}"><head><title>Tables</title><style>${style}</style>${extra}</head><body><main class="container">${markup}</main></body></html>`);
 
-test("table: cells take three quarters of the spacing above and below, a one-line body row is 49px", async ({ page }) => {
+test("table: a one-line body row is 40px, its rule included, and cells sit 12px apart", async ({ page }) => {
 	await render(page, `<table id="t">${head}${body()}</table>`);
 	const m = await page.evaluate(() => {
 		const cell = getComputedStyle(/** @type {Element} */ (document.querySelector("#t tbody td")));
 		const rows = [.../** @type {HTMLTableElement} */ (document.getElementById("t")).rows].map((row) => row.getBoundingClientRect().height);
 		return { padding: [cell.paddingTop, cell.paddingBottom, cell.paddingLeft, cell.paddingRight], rows };
 	});
-	expect(m.padding).toEqual(["12px", "12px", "16px", "16px"]);
-	// 12 + 24 + 12 and the 1px rule; the head row on the meta line.
-	expect(m.rows[1]).toBeCloseTo(49, 0);
-	expect(m.rows[0]).toBeGreaterThanOrEqual(43.5);
-	expect(m.rows[0]).toBeLessThanOrEqual(45);
+	// 9.5 + 20 + 9.5 and the 1px rule (specs/density-and-metrics.md); the
+	// head is a 36px band on the meta line, its collapsed rule counted half.
+	expect(m.padding).toEqual(["9.5px", "9.5px", "12px", "12px"]);
+	expect(m.rows[1]).toBeCloseTo(40, 0);
+	expect(m.rows[0]).toBeGreaterThanOrEqual(34.5);
+	expect(m.rows[0]).toBeLessThanOrEqual(36.5);
 });
 
-test("table: Metro's spacing input sets 15px and 20px", async ({ page }) => {
+test("table: Metro keeps the 40px row: cells do not follow the spacing knob", async ({ page }) => {
 	await render(page, `<table id="t">${head}${body()}</table>`, { style: `${css}${read("presets/metro.css")}` });
 	const padding = await page.evaluate(() => {
 		const cell = getComputedStyle(/** @type {Element} */ (document.querySelector("#t tbody td")));
 		return [cell.paddingTop, cell.paddingLeft];
 	});
-	expect(padding).toEqual(["15px", "20px"]);
+	expect(padding).toEqual(["9.5px", "12px"]);
 });
 
 test("table: rules sit between rows only; the final rendered row has none, two bodies keep theirs", async ({ page }) => {
@@ -153,7 +154,7 @@ for (const [file, scoped, classes] of /** @type {const} */ ([
 				outside: outside ? getComputedStyle(outside).paddingTop : null,
 			};
 		});
-		expect(m.padding).toBe("12px");
+		expect(m.padding).toBe("9.5px");
 		expect(m.last).toBe("0px");
 		expect(m.articleCard, "article with one table qualifies in every build").toBe("0px");
 		expect(m.classCard, classes ? ".card qualifies like article" : ".card is a class: no card at all").toBe("0px");
@@ -213,7 +214,7 @@ for (const dir of ["ltr", "rtl"]) {
 		expect(m.scroller.margin).toBe("0px");
 		// Bands keep their block inset and surfaces; their text starts where
 		// the cells' does (specs/native-defaults-and-api-reduction.md).
-		expect(m.header.padding).toEqual(["16px", "16px"]);
+		expect(m.header.padding).toEqual(["12px", "16px"]);
 		expect(m.header.fill).not.toBe("rgba(0, 0, 0, 0)");
 		expect(m.footer.rule).toBe("1px");
 		// The body is flush with the bands and the edges; rules span it.
@@ -292,7 +293,7 @@ test("table card: only the documented anatomy qualifies; mixed and nested conten
 		<article id="outer"><p>Outer prose.</p><article id="inner"><table>${body()}</table></article></article>
 		<article id="deep"><div><table>${body()}</table></div></article>`);
 	const padding = await page.evaluate(() => Object.fromEntries(["mixed", "two", "scroller-extra", "hidden-sibling", "band-table", "outer", "inner", "deep"].map((id) => [id, getComputedStyle(/** @type {Element} */ (document.getElementById(id))).paddingTop])));
-	expect(padding).toEqual({ mixed: "24px", two: "24px", "scroller-extra": "24px", "hidden-sibling": "0px", "band-table": "24px", outer: "24px", inner: "0px", deep: "24px" });
+	expect(padding).toEqual({ mixed: "16px", two: "16px", "scroller-extra": "16px", "hidden-sibling": "0px", "band-table": "16px", outer: "16px", inner: "0px", deep: "16px" });
 });
 
 test("table card: the scroller's focus ring is drawn whole over the card's edge, the table scrolls at 320px under text spacing", async ({ browser }) => {
@@ -341,6 +342,6 @@ test("table: rules and padding survive forced colours; a .no-cirth table is the 
 		return { rule: [td.borderBottomStyle, td.borderBottomWidth], padding: td.paddingTop, excluded: excluded.paddingTop };
 	});
 	expect(m.rule).toEqual(["solid", "1px"]);
-	expect(m.padding).toBe("12px");
-	expect(m.excluded).not.toBe("12px");
+	expect(m.padding).toBe("9.5px");
+	expect(m.excluded).not.toBe("9.5px");
 });

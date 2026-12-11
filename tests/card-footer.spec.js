@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // A card footer of commands only (specs/native-defaults-and-api-reduction.md):
 // buttons, links and forms of nothing but commands share a line from the
@@ -62,7 +63,7 @@ test("card footer: .card answers like article; classless gains the article form 
 });
 
 for (const [width, dir] of /** @type {const} */ ([[1280, "ltr"], [1280, "rtl"], [320, "ltr"], [320, "rtl"]])) {
-	test(`card footer (${width}px, ${dir}): from the inline start, 8px apart on both axes, in document order, at 44px`, async ({ browser }) => {
+	test(`card footer (${width}px, ${dir}): from the inline start, 8px apart on both axes, in document order, as tall as a control`, async ({ browser }) => {
 		const context = await browser.newContext({ viewport: { width, height: 900 } });
 		const page = await context.newPage();
 		await render(page, `<div class="grid">${cards()}</div>`, { dir, extra: width === 320 ? "<style>* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }</style>" : "" });
@@ -90,7 +91,7 @@ for (const [width, dir] of /** @type {const} */ ([[1280, "ltr"], [1280, "rtl"], 
 		});
 		expect(m.start).toBeCloseTo(0, 0);
 		for (const gap of m.apart) expect(gap).toBeCloseTo(8, 0);
-		for (const height of m.heights) expect(height).toBeGreaterThanOrEqual(44);
+		for (const height of m.heights) expect(height).toBeGreaterThanOrEqual(controlHeight);
 		expect(m.inside).toBe(true);
 		expect(m.order, "document order from the inline start").toBe(true);
 		expect(m.margins).toEqual(["0px", "0px", "0px", "0px"]);

@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 const css = fs.readFileSync(
 	path.join(__dirname, "..", "dist", "cirth.css"),
@@ -74,7 +75,7 @@ test("hiding the readonly stepper preserves the field state and geometry", async
 	// on, read-only or not (specs/surface-and-edge-model.md).
 	expect(beforeFocus.borderStyle).toBe("dashed");
 	expect(beforeFocus.backgroundColor).toBe(editable.backgroundColor);
-	expect(beforeFocus.height).toBeGreaterThanOrEqual(44);
+	expect(beforeFocus.height).toBeGreaterThanOrEqual(controlHeight);
 	expect(beforeFocus.height).toBeCloseTo(editable.height, 1);
 	expect(beforeFocus.width).toBeCloseTo(editable.width, 1);
 
@@ -108,7 +109,7 @@ test.describe("forced colors", () => {
 			await readonly.evaluate(
 				(element) => element.getBoundingClientRect().height,
 			),
-		).toBeGreaterThanOrEqual(44);
+		).toBeGreaterThanOrEqual(controlHeight);
 
 		const editable = page.locator("#editable");
 		await editable.focus();

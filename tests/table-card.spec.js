@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight, rowHeight } = require("./helpers/density");
 
 // The table card (specs/table-presentation.md and
 // specs/native-defaults-and-api-reduction.md): one canonical container for
@@ -33,7 +34,7 @@ test("table: heads and row heads read in order; .numeric needs no container", as
 		document.body.append(probe);
 		/** @param {string} name */
 		const role = (name) => {
-			probe.style.color = `var(${name})`;
+			probe.style.color = name.startsWith("--") ? `var(${name})` : name;
 			return getComputedStyle(probe).color;
 		};
 		const style = (/** @type {string} */ selector) => getComputedStyle(/** @type {HTMLElement} */ (document.querySelector(selector)));
@@ -41,13 +42,13 @@ test("table: heads and row heads read in order; .numeric needs no container", as
 			numeric: [style("#number").textAlign, style("#number").whiteSpace, style("#numeric-head").textAlign, style("#in-prose").textAlign, style("#text").textAlign, style("#not-a-cell").textAlign],
 			head: { weight: style("#plain thead th").fontWeight, colour: style("#plain thead th").color, rule: style("#plain thead th").borderBottomColor, fill: style("#plain thead th").backgroundColor },
 			rowHead: { weight: style("#first-head").fontWeight, colour: style("#first-head").color },
-			roles: { muted: role("--cirth-muted-color"), strong: role("--cirth-ink-strong"), container: role("--cirth-card-border-color") },
+			roles: { muted: role("--cirth-muted-color"), strong: role("--cirth-ink-strong"), container: role("--cirth-container-border-color") },
 		};
 	});
 	// Logical end on one line, on any table cell that asks; a paragraph that
 	// carries the class is not a cell and is untouched.
 	expect(m.numeric).toEqual(["end", "nowrap", "end", "end", "start", "start"]);
-	expect(m.head).toEqual({ weight: "600", colour: m.roles.muted, rule: m.roles.container, fill: "rgba(0, 0, 0, 0)" });
+	expect(m.head).toEqual({ weight: "500", colour: m.roles.muted, rule: m.roles.container, fill: "rgba(0, 0, 0, 0)" });
 	expect(m.rowHead).toEqual({ weight: "500", colour: m.roles.strong });
 });
 
@@ -94,9 +95,10 @@ for (const [width, dir] of /** @type {const} */ ([[1280, "ltr"], [1280, "rtl"], 
 			};
 		});
 		// Title, column head, row head and the footer's position all start
-		// 16px inside the card, the cells' inset.
+		// 16px inside the card, the first cell's inset; the band is 12px
+		// tall on each side (specs/density-and-metrics.md).
 		for (const start of m.starts) expect(start).toBeCloseTo(16, 0);
-		expect(m.pad).toBe("16px");
+		expect(m.pad).toBe("12px 16px");
 		// The joined filter is as wide as its select and button, not the band.
 		expect(Math.round(m.group)).toBe(Math.round(m.select.width + m.apply.width));
 		if (width >= 1000) {
@@ -106,8 +108,8 @@ for (const [width, dir] of /** @type {const} */ ([[1280, "ltr"], [1280, "rtl"], 
 			if (dir === "rtl") expect(m.filter.left - m.header.left).toBeCloseTo(16, 0);
 			else expect(m.header.right - m.filter.right).toBeCloseTo(16, 0);
 		}
-		expect(m.select.height).toBeGreaterThanOrEqual(44);
-		expect(m.next.height).toBeGreaterThanOrEqual(40);
+		expect(m.select.height).toBeGreaterThanOrEqual(controlHeight);
+		expect(m.next.height).toBeGreaterThanOrEqual(rowHeight);
 		expect(m.outside).toBe(false);
 		expect(m.overflow).toBe(0);
 		await context.close();
@@ -121,7 +123,8 @@ test("table card: a compact table moves the bands and the caption with its cells
 		const style = (/** @type {string} */ id) => getComputedStyle(/** @type {HTMLElement} */ (document.getElementById(id)));
 		return { header: style("card-header").paddingInlineStart, footer: style("card-footer").paddingInlineEnd, cell: style("first-col").paddingInlineStart, band: style("captioned-header").paddingInlineStart, caption: style("caption").paddingInlineStart, block: style("card-header").paddingTop };
 	});
-	expect(m).toEqual({ header: "12px", footer: "12px", cell: "12px", band: "12px", caption: "12px", block: "16px" });
+	// The bands keep their 12px block padding (specs/density-and-metrics.md).
+	expect(m).toEqual({ header: "12px", footer: "12px", cell: "12px", band: "12px", caption: "12px", block: "12px" });
 });
 
 test("table card: a dialog inside a band keeps its own layout, and a row head in a scrolling table keeps 10rem", async ({ browser }) => {

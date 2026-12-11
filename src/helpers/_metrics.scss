@@ -1,12 +1,35 @@
-// Shared control geometry. A Sass value rather than a root custom property,
-// so every use keeps its var()/calc() relationship and re-resolves local
-// line-height, spacing and border overrides; a root property would freeze
-// them where it computed.
-$control-block-size: max(
-  2.75rem,
-  calc(
-    (var(--cirth-font-size-md) * var(--cirth-line-height)) +
-      (var(--cirth-form-element-spacing-vertical) * 2) +
-      (var(--cirth-border-width) * 2)
-  )
+// Shared control geometry: one line of the control's own text, its padding
+// and its edges (specs/density-and-metrics.md). 36px at 14px with a fine
+// pointer; 44px wherever any coarse pointer exists, because the padding
+// takes the rest of 2.75rem (theme/_styles.scss). A Sass value rather than
+// a root custom property, so lh and the padding resolve on the element that
+// uses it; a root property would freeze them where it computed.
+$control-block-size: calc(
+  1lh + var(--cirth-form-element-spacing-vertical) * 2 +
+    var(--cirth-border-width) * 2
 );
+
+// The nested radius (specs/nested-radii.md): a child whose outer edge
+// stands $d inside a parent of radius $R, the parent's edge included, and
+// whose own radius is $r. Concentric, R − d, while d is at most R/2; its
+// own radius from d = R, where its corner lies past the centre of the
+// parent's arc; a straight line between, so the radius never jumps.
+// Written where its inputs resolve: only where the structure puts the
+// child against the corner. A child with no radius of its own (a band) is exactly max(0, R − d). Any
+// other needs the ratio of two lengths, tan(atan2(a, b)). Firefox resolves
+// atan2 only when both lengths share a unit: the library's are rem, and
+// the divisor's floor, which keeps it off the asymptote of a square
+// parent, is in rem too.
+@function nested-radius($R, $d, $r: 0) {
+  @if $r == 0 {
+    @return max(0px, calc(#{$R} - #{$d}));
+  }
+
+  @return max(
+    calc(#{$R} - #{$d}),
+    calc(
+      #{$R} / 2 + (#{$r} - #{$R} / 2) *
+        clamp(0, tan(atan2(#{$d} - #{$R} / 2, max(#{$R} / 2, 0.001rem))), 1)
+    )
+  );
+}

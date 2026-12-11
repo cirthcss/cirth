@@ -81,6 +81,12 @@ in every Cirth build. See MDN on
 and [`<fieldset>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset).
 For a group's error, see [Form errors](/patterns/form-errors).
 
+Give switches a group of their own. A switch is a setting that takes
+effect at once, and a checkbox is a choice the form submits, so a reader
+should not have to tell them apart within one question. A switch is also
+wider than a checkbox: in one group, the switch's label starts further
+along the line than the checkbox labels around it.
+
 ## Segmented choice
 
 The class-enabled builds can draw a short radio group as a segmented choice:
@@ -195,6 +201,8 @@ overflows.
 - Omitting radio values, which submits the browser default instead of a useful
   application value.
 - Using a switch for a choice that has no effect until form submission.
+- Mixing switches and checkboxes in one group, which puts their labels on
+  two lines and mixes settings with choices.
 - Styling a non-input element as a checkbox instead of using the native
   control.
 

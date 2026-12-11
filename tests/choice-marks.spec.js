@@ -84,7 +84,13 @@ const mark = (page, selector) =>
 			invalid: resolve("var(--cirth-form-element-invalid-border-color)"),
 			valid: resolve("var(--cirth-form-element-valid-border-color)"),
 			label: resolve("var(--cirth-primary-on-surface)"),
-			dot: dot.content === "none" ? null : { scale: dot.scale, color: dot.backgroundColor, size: Number.parseFloat(dot.width) },
+			// The dot is a circle masked out of a layer as large as the
+			// mark, so its diameter is the mask's radius twice: the mean of
+			// the two stops that soften its edge.
+			dot: dot.content === "none" ? null : { scale: dot.scale, color: dot.backgroundColor, size: (() => {
+				const stops = [...dot.maskImage.matchAll(/([\d.]+)px/g)].slice(0, 2).map((match) => Number(match[1]));
+				return stops.length === 2 ? stops[0] + stops[1] : Number.parseFloat(dot.width);
+			})() },
 			outlineOffset: style.outlineOffset,
 		};
 		probe.remove();
@@ -97,9 +103,10 @@ for (const preset of presets) {
 
 		for (const selector of ["#checked input", "#unchecked input", "#box input"]) {
 			const read = await mark(page, selector);
-			// 1.5em at 16px is the 24px target; the mark is 1.25em.
-			expect(read.box, `${selector} box`).toBeCloseTo(24, 0);
-			expect(read.mark, `${selector} mark`).toBeCloseTo(20, 0);
+			// 1.5em at 5/6rem is a 20px box; the mark inside its 2px band is
+			// 16px (specs/density-and-metrics.md).
+			expect(read.box, `${selector} box`).toBeCloseTo(20, 0);
+			expect(read.mark, `${selector} mark`).toBeCloseTo(16, 0);
 			// The band is part of the target and is not painted.
 			expect(read.bandColor, `${selector} band`).toBe("rgba(0, 0, 0, 0)");
 			// One edge, the width every resting edge has.
@@ -111,9 +118,9 @@ for (const preset of presets) {
 		const checked = await mark(page, "#checked input");
 		const unchecked = await mark(page, "#unchecked input");
 		expect(checked.fill).toBe(checked.accent);
-		expect(checked.dot?.scale).toBe("1");
+		expect(checked.dot?.scale).toBe("none");
 		expect(checked.dot?.color).toBe(checked.label);
-		expect(checked.dot?.size).toBeCloseTo(8, 0);
+		expect(checked.dot?.size).toBeCloseTo(0.5 * 16 * 5 / 6, 0);
 		expect(unchecked.dot?.scale).toBe("0");
 		expect(unchecked.fill).not.toBe(checked.fill);
 
@@ -122,7 +129,7 @@ for (const preset of presets) {
 		expect((await mark(page, "#invalid")).fill).toBe(checked.invalid);
 		expect((await mark(page, "#valid")).fill).toBe(checked.valid);
 		const disabledChecked = await mark(page, "#disabled-checked");
-		expect(disabledChecked.dot?.scale).toBe("1");
+		expect(disabledChecked.dot?.scale).toBe("none");
 		expect(disabledChecked.bandColor).toBe("rgba(0, 0, 0, 0)");
 		expect(disabledChecked.dot?.color).not.toBe(checked.label);
 		const disabled = await mark(page, "#disabled");
@@ -130,6 +137,49 @@ for (const preset of presets) {
 		expect(disabled.ring).toBe(1);
 	});
 }
+
+// The dot shares the disk's centre in every engine, wherever the line puts
+// the radio: a dot that is a box of its own is rounded to the pixel grid on
+// its own, half a device pixel off the disk in Firefox and WebKit.
+test("a checked radio's dot is centred on its disk, wherever the line places it", async ({ browser, browserName }) => {
+	const context = await browser.newContext({ deviceScaleFactor: 2, colorScheme: "dark" });
+	try {
+		const page = await context.newPage();
+		await setContent(page, `<html><head><style>${css}</style></head><body><main class="container">${[0, 0.3, 0.6, 0.9].map((shift, i) => `<p style="padding-top:${shift}px"><label><input type="radio" id="r${i}" name="r${i}" checked> Stable</label></p>`).join("")}</main></body></html>`);
+		for (let i = 0; i < 4; i++) {
+			const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await page.locator(`#r${i}`).boundingBox());
+			const png = await page.screenshot({ clip: { x: Math.floor(box.x) - 1, y: Math.floor(box.y) - 1, width: Math.ceil(box.width) + 2, height: Math.ceil(box.height) + 2 } });
+			const offset = await page.evaluate(async (b64) => {
+				const image = new Image();
+				image.src = `data:image/png;base64,${b64}`;
+				await image.decode();
+				const canvas = document.createElement("canvas");
+				canvas.width = image.width;
+				canvas.height = image.height;
+				const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+				g.drawImage(image, 0, 0);
+				const data = g.getImageData(0, 0, canvas.width, canvas.height).data;
+				// The dot by its green, which the accent lacks; the disk, dot
+				// included, by its red, which the dark ground lacks.
+				let dx = 0, dy = 0, dw = 0, kx = 0, ky = 0, kw = 0;
+				for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+					const index = (y * canvas.width + x) * 4;
+					const dot = Math.max(0, data[index + 1] - 90);
+					const disk = Math.max(0, data[index] - 60);
+					dx += dot * x; dy += dot * y; dw += dot;
+					kx += disk * x; ky += disk * y; kw += disk;
+				}
+				return [dx / dw - kx / kw, dy / dw - ky / kw];
+			}, png.toString("base64"));
+			// Firefox rounds the disk, clipped by its radius, apart from
+			// anything painted inside it, a gradient included: a third of a
+			// device pixel remains there (measured 2026-12-11).
+			for (const axis of offset) expect(Math.abs(axis), `radio ${i}, in device pixels`).toBeLessThan(browserName === "firefox" ? 0.45 : 0.2);
+		}
+	} finally {
+		await context.close();
+	}
+});
 
 test("a switch keeps its track: no band, no ring, the thumb in flow", async ({ page }) => {
 	await render(page);
@@ -145,7 +195,7 @@ test("a switch keeps its track: no band, no ring, the thumb in flow", async ({ p
 	expect(track.display).toBe("inline-block");
 	expect(track.shadow).toBe("none");
 	expect(track.border).toBeCloseTo(3, 0);
-	expect(track.width).toBeCloseTo(16 * 2.7, 0);
+	expect(track.width).toBeCloseTo(12 * 2.7, 0);
 });
 
 test("a mark answers the pointer, and its label counts as the mark", async ({
@@ -278,7 +328,7 @@ test("under forced colours every mark keeps an edge, and the checked radio its d
 		expect(read.bandColor).not.toBe("rgba(0, 0, 0, 0)");
 	}
 	expect(disabled.bandColor).not.toBe(unchecked.bandColor);
-	expect(checked.dot?.scale).toBe("1");
+	expect(checked.dot?.scale).toBe("none");
 	expect(unchecked.dot?.scale).toBe("0");
 });
 

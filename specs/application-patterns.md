@@ -254,3 +254,11 @@ one action; published as a recipe with its CSS.
 1. **Implicit anchors.** Whether every engine that supports
    `position-area` also anchors a popover to the invoker of its
    `popovertarget`; if not, the hint stays centred there.
+2. **Motion of the anchored and tinted popovers** (raised by the UX review
+   of [motion system](motion-system.md), 2026-12-10). A popover enters
+   from 0.25rem above, scaled from its centre: a `hint` placed below its
+   invoker should grow from its top edge, and one flipped above should
+   enter from below. And a family-tinted `manual` popover, the toast-like
+   message, takes no motion today, where variant C's toast faded in and
+   rose on the spring: decide whether the tinted surface takes the
+   popover's entrance.

@@ -13,7 +13,10 @@
 
   // A role token, not a primitive: presets override it (src/presets/).
   --cirth-font-family-display: var(--cirth-font-family-sans);
-  --cirth-line-height: var(--cirth-line-height-normal);
+
+  // 14px text on a 20px line: a unitless ratio, so it follows a reader's
+  // minimum font size (specs/density-and-metrics.md).
+  --cirth-line-height: calc(20 / 14);
   --cirth-font-weight: var(--cirth-font-weight-regular);
   --cirth-font-size: 100%;
   --cirth-text-underline-offset: 0.15em;
@@ -28,8 +31,13 @@
   --cirth-title-font-weight: var(--cirth-font-weight-semibold);
   --cirth-display-font-weight: var(--cirth-heading-font-weight);
   --cirth-display-font-size: clamp(2.5rem, 1.5rem + 3.5vw, 4rem);
-  --cirth-label-font-size: var(--cirth-font-size-sm);
-  --cirth-meta-font-size: 0.8125rem;
+  --cirth-label-font-size: 0.8125rem;
+  --cirth-meta-font-size: 0.75rem;
+
+  // The two heading sizes of an application screen: a page title and a
+  // card or dialog title. h3 to h6 sit at or below h2.
+  --cirth-h1-font-size: 1.375rem;
+  --cirth-h2-font-size: 0.9375rem;
 
   // Borders
   // --cirth-border-radius is the one knob. The component radii derive from
@@ -52,9 +60,10 @@
   --cirth-border-width: var(--cirth-border-width-1);
   --cirth-outline-width: var(--cirth-border-width-2);
 
-  // A pressed control settles by one resting edge. Zero keeps the tonal
-  // active state without the movement.
-  --cirth-control-press-offset: var(--cirth-border-width);
+  // A pressed raised button lands the press offset below its rest; under
+  // the pointer it does not move (specs/motion-system.md). Zero keeps the
+  // tonal change without the movement.
+  --cirth-control-press-offset: 0.5px;
 
   // Focus is one ring held off the control by a gap as wide as the ring
   // (specs/control-emphasis.md).
@@ -72,8 +81,54 @@
   // of your own that paints a background sets this to the same colour.
   --cirth-surface: var(--cirth-canvas);
 
-  // Transitions
-  --cirth-transition: var(--cirth-duration-normal) var(--cirth-ease-out);
+  // Motion (specs/motion-system.md): durations by size and direction, an
+  // entrance that decelerates, an exit that accelerates, a state curve and
+  // a spring for overlays' travel. The spring is a damped oscillator
+  // (damping 0.6, 10 radians over the duration) sampled at 25 points: 9.3%
+  // past its end, 0.9% back, generated, not copied. Every movement built on
+  // these sits in @media (prefers-reduced-motion: no-preference), which
+  // check:dist enforces.
+  --cirth-motion-press: 90ms;
+  --cirth-motion-state: 150ms;
+  --cirth-motion-small-in: 220ms;
+  --cirth-motion-small-out: 140ms;
+  --cirth-motion-large-in: 320ms;
+  --cirth-motion-large-out: 200ms;
+  --cirth-motion-travel: 420ms;
+  --cirth-motion-glide: 280ms;
+  --cirth-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --cirth-ease-exit: cubic-bezier(0.5, 0, 0.75, 0);
+  --cirth-ease-state: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --cirth-ease-spring: linear(
+    0,
+    0.073,
+    0.242,
+    0.447,
+    0.645,
+    0.814,
+    0.941,
+    1.026,
+    1.074,
+    1.093,
+    1.092,
+    1.079,
+    1.061,
+    1.041,
+    1.024,
+    1.01,
+    1.001,
+    0.995,
+    0.992,
+    0.991,
+    0.992,
+    0.993,
+    0.995,
+    0.997,
+    1
+  );
+
+  // Every state change: fills, edges, the focus halo, a hovered row.
+  --cirth-transition: var(--cirth-motion-state) var(--cirth-ease-state);
 
   // Spacings
   // --cirth-spacing is the flow knob: the space between blocks, the gaps in
@@ -129,12 +184,19 @@
     --cirth-row-min-column: 12rem;
   }
 
-  // Spacings for form elements and buttons. The one-line control height,
-  // and its 44px floor (WCAG 2.5.5), are computed from this pair, so it is
-  // pinned to the scale rather than to the flow knob. Override it to change
-  // control density.
-  --cirth-form-element-spacing-vertical: var(--cirth-space-2);
-  --cirth-form-element-spacing-horizontal: var(--cirth-space-4);
+  // Spacings for form elements and buttons, relative to the control's own
+  // text: the vertical padding is two 0.25em steps, the side padding adds
+  // half the space the line leaves above the capitals, so a label looks as
+  // far from the sides as from the top. They stay unresolved here, so em,
+  // lh and cap resolve on the control that reads them: 7px and 12px at
+  // 14px, a 36px control (20 + 14 + 2). Wherever any coarse pointer exists
+  // the vertical padding makes the control 44px (below). The side padding
+  // is rounded to the pixel where round() exists (below); in the engines
+  // of the floor without it, it stays unrounded.
+  --cirth-form-element-spacing-vertical: 0.5em;
+  --cirth-form-element-spacing-horizontal: calc(
+    var(--cirth-form-element-spacing-vertical) + (1lh - 1cap) * 0.5
+  );
 
   // A field's label takes the label weight; a legend reads at the title
   // weight instead.
@@ -142,11 +204,6 @@
 
   // Group (role="group")
   --cirth-group-box-shadow: 0 0 0 rgb(0 0 0 / 0%);
-
-  // Modal (<dialog>): the overlays share --cirth-box-shadow, so one
-  // declaration turns every overlay shadow off. A card's own shadow is
-  // --cirth-card-box-shadow (theme/_dual.scss).
-  --cirth-modal-box-shadow: var(--cirth-box-shadow);
 
   // Meter (<meter>): progress's frame, so the two read as a pair and
   // retheming one rethemes both. The value colours are a meter's own and
@@ -158,7 +215,6 @@
   // the container edge in the scheme mixins, so they re-resolve inside
   // forced-scheme subtrees.
   --cirth-popover-color: var(--cirth-ink);
-  --cirth-popover-box-shadow: var(--cirth-box-shadow);
 
   // Wide enough for a panel or a menu, capped so a single long line cannot
   // run the width of the screen. Override it per popover.
@@ -171,7 +227,11 @@
   // Spacings for nav component
   --cirth-nav-element-spacing-vertical: var(--cirth-space-4);
   --cirth-nav-element-spacing-horizontal: var(--cirth-space-2);
-  --cirth-nav-link-spacing-vertical: var(--cirth-space-2);
+
+  // A row that is a target but not a control (a navigation link, a menu
+  // row): 32px with a fine pointer, 44px wherever any coarse pointer exists
+  // (below). A row with a bottom edge takes the edge from its padding.
+  --cirth-nav-link-spacing-vertical: calc((2rem - 1lh) / 2);
   --cirth-nav-link-spacing-horizontal: var(--cirth-space-2);
   --cirth-nav-breadcrumb-divider: ">";
 
@@ -191,12 +251,37 @@
   --cirth-icon-loading: url("data:image/svg+xml,%3Csvg fill='none' height='24' width='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' %3E%3Cstyle%3E g %7B animation: rotate 2s linear infinite; transform-origin: center center; %7D circle %7B stroke-dasharray: 75,100; stroke-dashoffset: -5; animation: dash 1.5s ease-in-out infinite; stroke-linecap: round; %7D @keyframes rotate %7B 0%25 %7B transform: rotate(0deg); %7D 100%25 %7B transform: rotate(360deg); %7D %7D @keyframes dash %7B 0%25 %7B stroke-dasharray: 1,100; stroke-dashoffset: 0; %7D 50%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -17.5; %7D 100%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -62; %7D %7D %3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='#{functions.display-rgb($neutral-400)}' stroke-width='4' /%3E%3C/g%3E%3C/svg%3E");
 }
 
-@include selectors.scope {
-  // Focus is a state marker, not an animation: it arrives at once and only
-  // relaxes on the way out, when the element no longer matches.
-  :focus-visible {
-    transition-duration: var(--cirth-duration-instant);
+// Touch: wherever any coarse pointer exists (a phone, a tablet, a laptop
+// with a touch screen), a control and a navigation row are 44px. The
+// padding takes the rest of 2.75rem after the line and the edges, so the
+// height holds at any text size.
+@media (any-pointer: coarse) {
+  @include selectors.root {
+    --cirth-form-element-spacing-vertical: calc(
+      (2.75rem - 1lh) / 2 - var(--cirth-border-width)
+    );
+    --cirth-nav-link-spacing-vertical: calc((2.75rem - 1lh) / 2);
   }
+}
+
+// The side padding rounded to the pixel where round() exists; inside
+// @supports, so an engine without it keeps the unrounded value instead of
+// dropping the declaration that reads it.
+@supports (width: round(1px, 1px)) {
+  @include selectors.root {
+    --cirth-form-element-spacing-horizontal: round(
+      calc(var(--cirth-form-element-spacing-vertical) + (1lh - 1cap) * 0.5),
+      1px
+    );
+  }
+}
+
+@include selectors.scope {
+  // Focus is a state marker: its ring arrives at once because no transition
+  // names outline; the halo around it takes the state duration
+  // (specs/motion-system.md). A rule that zeroed every transition on a
+  // :focus-visible element also stopped a focused dialog's exit and the
+  // halo, and is gone.
 
   // Link
   a {
@@ -221,15 +306,13 @@
     font-size: var(--cirth-font-size);
   }
 
-  // Headings: heading (h1, h2) at tight leading and title (h3 to h6) at snug
-  // leading. The content ladder is 28 / 24 / 20 / 18 / 16 / 14px at every
-  // viewport; --cirth-font-size is the slot every heading resolves through,
-  // so a larger scale is one declaration away, and the display role stays
-  // fluid.
+  // Headings: a page title (h1, 22 on 28px) and a card or dialog title
+  // (h2, 15 on 22px), then titles (h3 to h6) at or below h2: 14, 13, 12 and
+  // 12px. Line heights are unitless ratios. --cirth-font-size is the slot
+  // every heading resolves through, and the display role stays fluid.
   h1,
   h2 {
     --cirth-font-weight: var(--cirth-heading-font-weight);
-    --cirth-line-height: var(--cirth-line-height-tight);
   }
 
   h3,
@@ -241,35 +324,34 @@
   }
 
   h1 {
-    --cirth-font-size: var(--cirth-font-size-3xl);
+    --cirth-font-size: var(--cirth-h1-font-size);
+    --cirth-line-height: calc(28 / 22);
   }
 
   h2 {
-    --cirth-font-size: var(--cirth-font-size-2xl);
+    --cirth-font-size: var(--cirth-h2-font-size);
+    --cirth-line-height: calc(22 / 15);
   }
 
   h3 {
-    --cirth-font-size: var(--cirth-font-size-xl);
-  }
-
-  h4 {
-    --cirth-font-size: var(--cirth-font-size-lg);
-  }
-
-  h5 {
     --cirth-font-size: var(--cirth-font-size-md);
   }
 
-  h6 {
-    --cirth-font-size: var(--cirth-font-size-sm);
+  h4 {
+    --cirth-font-size: var(--cirth-label-font-size);
   }
 
-  // Card (<article>, .card): room for content around the controls inside
-  // it (space-6 against space-4), on the space scale rather than derived
-  // from the flow knob, so the two never cross when a preset moves the knob.
+  h5,
+  h6 {
+    --cirth-font-size: var(--cirth-meta-font-size);
+  }
+
+  // Card (<article>, .card): 16px inside at application density, on the
+  // space scale rather than derived from the flow knob, so the two never
+  // cross when a preset moves the knob.
   #{$card-selector} {
-    --cirth-block-spacing-vertical: var(--cirth-space-6);
-    --cirth-block-spacing-horizontal: var(--cirth-space-6);
+    --cirth-block-spacing-vertical: var(--cirth-space-4);
+    --cirth-block-spacing-horizontal: var(--cirth-space-4);
   }
 
   // Table: column heads and footers describe the cells, row heads name a
@@ -314,32 +396,18 @@
   [type="button"],
   #{$button-like-selector} {
     --cirth-font-weight: var(--cirth-font-weight-medium);
-    --cirth-form-element-spacing-horizontal: var(--cirth-space-4);
   }
 
   // Checkboxes, Radios and Switches
-  // The box carries a transparent 0.125em band outside the drawn mark, so
+  // The box carries a transparent 0.125rem band outside the drawn mark, so
   // the mark's radius is added to it; capped so a 1.5em box never reads as
   // a circle (forms/_checkbox-radio-switch.scss).
   [type="checkbox"] {
-    --cirth-border-radius: calc(var(--cirth-checkbox-border-radius) + 0.125em);
+    --cirth-border-radius: calc(var(--cirth-checkbox-border-radius) + 0.125rem);
   }
 
   [type="checkbox"][role="switch"] {
     --cirth-border-width: 0.1875rem;
-  }
-
-  // Group (role="group")
-  // A search field and the search group take the control radius like any
-  // other field (specs/radius-relations.md).
-  [role="search"],
-  #{$group-selector} {
-    button,
-    [type="submit"],
-    [type="button"],
-    #{$button-like-selector} {
-      --cirth-form-element-spacing-horizontal: var(--cirth-space-8);
-    }
   }
 
   // A summary drawn as a filled button paints its chevron in its own label

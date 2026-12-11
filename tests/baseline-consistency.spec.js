@@ -100,16 +100,19 @@ test("a pressed button keeps its tonal state without moving under reduced motion
 	const button = page.locator(".docs-demo-preview button").first();
 	await button.hover();
 	await page.mouse.down();
-	const pressed = await styleOf(button, ["backgroundImage", "transform"]);
+	const pressed = await styleOf(button, ["backgroundImage", "transform", "translate"]);
 	await page.mouse.up();
 
 	expect(pressed.transform).toBe("none");
+	expect(pressed.translate).toBe("none");
 	expect(pressed.backgroundImage).not.toBe("none");
 });
 
-test("an enabled button settles by one edge when motion is allowed", async ({
+test("an enabled button lands half an edge below its rest when motion is allowed", async ({
 	page,
 }) => {
+	// specs/motion-system.md: the press offset is 0.5px, on translate, so a
+	// consumer's transform composes with it.
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto(`${origin}/content/button/`, { waitUntil: "networkidle" });
 
@@ -121,22 +124,17 @@ test("an enabled button settles by one edge when motion is allowed", async ({
 			button.evaluate((element) => {
 				const style = getComputedStyle(element);
 				return {
-					border: style.getPropertyValue("--cirth-border-width").trim(),
 					offset: style.getPropertyValue("--cirth-control-press-offset").trim(),
-					y: new DOMMatrixReadOnly(style.transform).m42,
+					translate: style.translate,
 				};
 			}),
 		)
-		.toEqual({ border: "0.0625rem", offset: "0.0625rem", y: 1 });
+		.toEqual({ offset: "0.5px", translate: "0px 0.5px" });
 
 	await button.evaluate((element) => element.setAttribute("disabled", ""));
 	await expect
-		.poll(() =>
-			button.evaluate((element) =>
-				new DOMMatrixReadOnly(getComputedStyle(element).transform).m42,
-			),
-		)
-		.toBe(0);
+		.poll(() => button.evaluate((element) => getComputedStyle(element).translate))
+		.toBe("none");
 	await page.mouse.up();
 });
 
@@ -229,7 +227,8 @@ test("the home page's specimen cards all share one card contract", async ({
 		return value;
 	});
 	expect(first.boxShadow, "cards carry the card's own shadow").toBe(token);
-	expect(first.boxShadow.split(/,(?![^(]*\))/), "one contact layer").toHaveLength(1);
+	// The rim over level 1 (specs/depth-and-light.md): a lit top edge first.
+	expect(first.boxShadow.split(/,(?![^(]*\))/)[0], "the rim").toMatch(/inset/);
 });
 
 // --- :visited must not repaint a card ----------------------------------
@@ -453,8 +452,11 @@ test("the card and table borders keep a neutral hue in every theme", async ({
 				const parts = used.match(/-?[\d.]+/g) ?? [];
 				return Number.parseFloat(parts[2] ?? "NaN");
 			};
+			// The container edge, which a card drew before
+			// specs/depth-and-light.md and code blocks, table heads and a flat
+			// preset's cards still draw.
 			const out = {
-				card: hueOf("--cirth-card-border-color"),
+				card: hueOf("--cirth-container-border-color"),
 				table: hueOf("--cirth-table-border-color"),
 				field: hueOf("--cirth-form-element-border-color"),
 			};
@@ -468,7 +470,7 @@ test("the card and table borders keep a neutral hue in every theme", async ({
 			const delta = Math.abs(((hues[key] - hues.field + 540) % 360) - 180);
 			expect(
 				delta,
-				`${preset}: --cirth-${key}-border-color is ${hues[key].toFixed(
+				`${preset}: --cirth-${key === "card" ? "container" : key}-border-color is ${hues[key].toFixed(
 					2,
 				)}deg against a ${hues.field.toFixed(2)}deg field border`,
 			).toBeLessThan(15);

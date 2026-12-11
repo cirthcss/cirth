@@ -30,6 +30,10 @@ $flow-heading: "h1, h2, h3, h4, h5, h6";
 $flow-button: "button, [type='submit'], [type='reset'], [type='button'], #{$button-like-selector}";
 $flow-option: "label:has(> [type='checkbox'], > [type='radio'])";
 
+// A list item whose one element is an option. Written with combinators,
+// because a :has() cannot hold another.
+$listed-option: "li:has(> label:only-child > :is([type='checkbox'], [type='radio']))";
+
 // Element: a block after any block among its siblings; `~`, so a script,
 // template or hidden input between two paragraphs keeps their space.
 #{$parent-selector}
@@ -114,6 +118,20 @@ $flow-overlay: "dialog, [popover]";
 #{$parent-selector} :where(#{$flow-option}) + :where(#{$flow-option}),
 #{$parent-selector} :where(blockquote) > :where(footer) {
   margin-block-start: var(--cirth-flow-line);
+}
+
+// Options are one control: their labels carry the padding that makes each
+// a 24px target (forms/_checkbox-radio-switch.scss), so the space between
+// two takes it back and their text keeps the line step; wherever any coarse
+// pointer exists their 44px rows tile, with no space that belongs to none.
+// Options in a list, one per item, are the same control.
+#{$parent-selector} :where(#{$flow-option}) + :where(#{$flow-option}),
+#{$parent-selector} :where(#{$listed-option}) + :where(#{$listed-option}) {
+  margin-block-start: max(0px, calc(var(--cirth-flow-line) - (1.5rem - 1lh)));
+
+  @media (any-pointer: coarse) {
+    margin-block-start: 0;
+  }
 }
 
 /* cirth-component:end */

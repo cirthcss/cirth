@@ -2,30 +2,31 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // How tall form controls come out, which is two separate questions.
 //
-// The first is target size, checked as a floor rather than as a
-// coincidence, and there are two thresholds, deliberately. Outside a nav
-// it is 44px, WCAG 2.5.5 Target Size (Enhanced), which this project treats
-// as a product requirement. Inside a nav it is a 40px compact band, still
-// above the 24px WCAG 2.5.8 Target Size (Minimum) threshold.
+// The first is target size. A one-line control is one line of its own
+// text, its padding and its edges: 36px at the default 14px with a fine
+// pointer, 44px wherever any coarse pointer exists
+// (specs/density-and-metrics.md). It follows its text, so an author's
+// smaller type makes a smaller control, but never one under the 24px of
+// WCAG 2.5.8 Target Size (Minimum). Inside a nav a link is a row of its
+// own height, checked below.
 //
-// An input is pinned to 44px by an explicit height. A select grows with its
-// longest option and a textarea with its rows, so neither can be pinned the
-// same way: their height falls out of the text inside them, which means
-// the target size held only as long as nobody changed the type scale. This
-// asks each control for the threshold under a font-size an author might
-// plausibly set, which is how the documentation's own header selects were
-// found sitting at 37px.
+// An input is sized by an explicit height. A select grows with its longest
+// option and a textarea with its rows, so neither can be pinned the same
+// way: their height falls out of the text inside them. This asks each
+// control for the relation under a font-size an author might plausibly
+// set.
 
 const css = fs.readFileSync(
 	path.join(__dirname, "..", "dist", "cirth.css"),
 	"utf8",
 );
 
-const TARGET = 44;
-const TARGET_NAV = 40;
+const TARGET = controlHeight;
+const MINIMUM = 24;
 
 /** @param {import("@playwright/test").Page} page */
 const heightOf = (page, /** @type {string} */ id) =>
@@ -36,7 +37,7 @@ const heightOf = (page, /** @type {string} */ id) =>
 	);
 
 for (const fontSize of ["1rem", "0.875rem", "0.75rem"]) {
-	test(`controls stay at least ${TARGET}px at font-size ${fontSize}`, async ({
+	test(`controls are a line, its padding and its edges, never under ${MINIMUM}px, at font-size ${fontSize}`, async ({
 		page,
 	}) => {
 		await setContent(page,
@@ -50,10 +51,20 @@ for (const fontSize of ["1rem", "0.875rem", "0.75rem"]) {
 		);
 
 		for (const id of ["text", "select", "textarea", "button"]) {
-			expect(
-				await heightOf(page, id),
-				`${id} meets the target size`,
-			).toBeGreaterThanOrEqual(TARGET);
+			const box = await page.evaluate((name) => {
+				const element = /** @type {Element} */ (document.getElementById(name));
+				const style = getComputedStyle(element);
+				const px = (/** @type {string} */ value) => Number.parseFloat(value);
+				return {
+					height: element.getBoundingClientRect().height,
+					sum: px(style.lineHeight) + px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth),
+				};
+			}, id);
+			expect(box.height, `${id} is its line, padding and edges`).toBeCloseTo(box.sum, 0);
+			expect(box.height, `${id} meets the minimum target size`).toBeGreaterThanOrEqual(MINIMUM);
+		}
+		if (fontSize === "0.875rem") {
+			expect(await heightOf(page, "button"), "the default control height").toBeCloseTo(TARGET, 0);
 		}
 	});
 }
@@ -98,8 +109,8 @@ for (const customMetrics of [false, true]) {
 
 		const reference = geometry[0];
 		for (const control of geometry) {
-			expect(control.height, `${control.id} keeps the 44px floor`).toBeGreaterThanOrEqual(
-				TARGET,
+			expect(control.height, `${control.id} meets the minimum target size`).toBeGreaterThanOrEqual(
+				MINIMUM,
 			);
 			expect(control.height, `${control.id} aligns with the input`).toBeCloseTo(
 				reference.height,
@@ -196,12 +207,12 @@ test("a one-row textarea still meets the target size", async ({ page }) => {
 	expect(await heightOf(page, "one")).toBeGreaterThanOrEqual(TARGET);
 });
 
-test(`a nav may be compact, but never below ${TARGET_NAV}px`, async ({
+test(`a control in a nav is a control at the nav's text size, never under ${MINIMUM}px`, async ({
 	page,
 }) => {
-	// `height: auto` is how the nav escapes the input's fixed height, and it
-	// cannot escape a min-block-size the same way, so the nav restates the
-	// floor at the AA minimum instead of inheriting the AAA one.
+	// A nav's controls take the control height of their own text, as
+	// anywhere else (specs/density-and-metrics.md): a smaller nav text makes
+	// smaller controls, still clear of WCAG 2.5.8's 24px.
 	await setContent(page,
 		`<style>${css}</style>
 		<nav style="font-size: 0.75rem">
@@ -215,13 +226,10 @@ test(`a nav may be compact, but never below ${TARGET_NAV}px`, async ({
 
 	for (const id of ["button", "select", "text"]) {
 		const height = await heightOf(page, id);
-		expect(height, `${id} clears the AA minimum`).toBeGreaterThanOrEqual(
-			TARGET_NAV,
-		);
-		// And is allowed to stay under the enhanced one: if this ever reaches
-		// 44 the nav has quietly stopped being compact, which is a change to
-		// argue for rather than to discover.
-		expect(height, `${id} stays compact`).toBeLessThan(TARGET);
+		expect(height, `${id} clears the AA minimum`).toBeGreaterThanOrEqual(MINIMUM);
+		// A field follows the nav's smaller text; a button keeps its own 14px
+		// text, so it is the default control height.
+		expect(height, `${id} is no taller than the default control`).toBeLessThanOrEqual(TARGET + 0.5);
 	}
 });
 

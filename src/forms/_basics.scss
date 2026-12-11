@@ -3,7 +3,7 @@
 
 // Helper
 
-$helper-previous-tags: "input, select, textarea, fieldset";
+$helper-previous-tags: "input, select, textarea, fieldset, label";
 
 /**
    * Basics form elements
@@ -31,9 +31,14 @@ $helper-previous-tags: "input, select, textarea, fieldset";
 #{$parent-selector} optgroup,
 #{$parent-selector} select,
 #{$parent-selector} textarea {
-  // Never under 16px: iOS zooms the page into a field whose text is
-  // smaller, whatever the author set the type scale to.
-  font-size: max(var(--cirth-font-size-md), 16px); // 1
+  // The interface text, and never under 16px wherever any coarse pointer
+  // exists: iOS zooms the page into a field whose text is smaller.
+  font-size: var(--cirth-font-size-md); // 1
+
+  @media (any-pointer: coarse) {
+    font-size: max(var(--cirth-font-size-md), 16px);
+  }
+
   line-height: var(--cirth-line-height); // 1
   font-family: inherit; // 1
   letter-spacing: inherit; // 2
@@ -105,8 +110,7 @@ $helper-previous-tags: "input, select, textarea, fieldset";
 }
 
 // A select grows with its longest option and a textarea with its rows, so
-// the 44px target (WCAG 2.5.5) is a floor, measured from the root type
-// scale so a smaller font-size cannot take it below the threshold.
+// the control height is a floor (36px, 44px with a coarse pointer).
 
 #{$parent-selector} select,
 #{$parent-selector} textarea {
@@ -127,8 +131,8 @@ $helper-previous-tags: "input, select, textarea, fieldset";
 
 // Label & legend
 // A label names one field: smaller than the value, at the label weight. A
-// legend names a group and outranks every label in it: body size, title
-// weight, strong ink.
+// legend names a group and outranks every label in it: the label size, the
+// title weight, strong ink.
 
 #{$parent-selector} label,
 #{$parent-selector} fieldset legend {
@@ -142,14 +146,20 @@ $helper-previous-tags: "input, select, textarea, fieldset";
   font-size: var(--cirth-label-font-size);
 }
 
+// A label that names a field takes the label weight; a choice's label reads
+// as the text of the choice (specs/density-and-metrics.md).
+#{$parent-selector} label:not(:has(> [type="checkbox"], > [type="radio"])) {
+  --cirth-form-label-font-weight: var(--cirth-font-weight-medium);
+}
+
 // A legend is followed by the line, the same as a heading: it binds the
 // group's name to the first field in it.
 #{$parent-selector} fieldset legend {
   --cirth-form-label-font-weight: var(--cirth-title-font-weight);
 
-  margin-bottom: var(--cirth-flow-line);
+  margin-bottom: var(--cirth-space-1);
   color: var(--cirth-ink-strong);
-  font-size: var(--cirth-font-size-md);
+  font-size: var(--cirth-label-font-size);
 }
 
 // Blocks, 100%
@@ -187,7 +197,9 @@ $helper-previous-tags: "input, select, textarea, fieldset";
   );
   --cirth-border-color: var(--cirth-form-element-border-color);
   --cirth-color: var(--cirth-form-element-color);
-  --cirth-box-shadow: none;
+
+  // A zero shadow, not none: the focus halo composes onto it.
+  --cirth-box-shadow: 0 0 0 transparent;
 
   border: var(--cirth-border-width) solid var(--cirth-border-color);
   border-radius: var(--cirth-border-radius);
@@ -205,6 +217,28 @@ $helper-previous-tags: "input, select, textarea, fieldset";
     border-color var(--cirth-transition),
     color var(--cirth-transition),
     box-shadow var(--cirth-transition);
+}
+
+// A field is a well in the surface it paints: a faint shade under its top
+// edge, in the canvas's hue darkened, as light from above would leave
+// (specs/depth-and-light.md). Text fields, selects and text areas only; a
+// mark, a range, a colour well and the button inputs draw their own.
+#{$parent-selector}
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    [type="image"]
+  ),
+#{$parent-selector} select,
+#{$parent-selector} textarea {
+  --cirth-box-shadow: inset 0 0.0625rem 0.0625rem
+    oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 5%);
 }
 
 // Read-only is a state: a dashed frame stays legible without colour and
@@ -271,6 +305,38 @@ $helper-previous-tags: "input, select, textarea, fieldset";
     outline: var(--cirth-outline-width) solid
       var(--cirth-form-element-focus-color);
     outline-offset: var(--cirth-outline-offset);
+  }
+}
+
+// Around the ring, a halo of the ring's colour at 20% reaches 6px from the
+// edge. A mark keeps its inset edge under it (forms/_checkbox-radio-switch);
+// a member of a group leaves the ring to the group and has no halo
+// (specs/depth-and-light.md).
+#{$parent-selector}
+  input:not(
+    [type="submit"],
+    [type="button"],
+    [type="reset"],
+    [type="range"],
+    [type="file"],
+    [type="checkbox"],
+    [type="radio"],
+    [readonly]
+  ):not(:is(#{$group-selector}, [role="search"]) > *),
+#{$parent-selector}
+  :where(select, textarea):not(
+    [readonly],
+    :is(#{$group-selector}, [role="search"]) > *
+  ) {
+  &:focus-visible {
+    box-shadow:
+      var(--cirth-box-shadow),
+      0 0 0 0.375rem
+        color-mix(
+          in oklab,
+          var(--cirth-form-element-focus-color) 20%,
+          transparent
+        );
   }
 }
 
@@ -456,10 +522,11 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
   + small {
     display: block;
     width: 100%;
-    margin-top: var(--cirth-flow-line);
+    margin-top: 0.375rem;
     color: var(--cirth-muted-color);
     font-weight: var(--cirth-font-weight-medium);
     font-size: var(--cirth-meta-font-size);
+    line-height: calc(16 / 12);
   }
 
   &:is(#{$valid-explicit}) {
@@ -475,12 +542,20 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
   }
 }
 
-// A field inside its label sits a line under the label's text.
+// A field sits 6px under the text of its label, inside the label or after
+// a label of its own. :is(), to outrank the zero-weight flow relations
+// (specs/density-and-metrics.md).
 
 #{$parent-selector} label {
   > :where(input, select, textarea) {
-    margin-top: var(--cirth-flow-line);
+    margin-top: 0.375rem;
   }
+}
+
+#{$parent-selector}
+  label:not(:has(input, select, textarea))
+  + :is(input, select, textarea, #{$group-selector}) {
+  margin-top: 0.375rem;
 }
 
 /* cirth-component:end */

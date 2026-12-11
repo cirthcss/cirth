@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 // The breadcrumb's two entry points; the class only in the classes build.
 $breadcrumb-selector: '[aria-label="breadcrumb"]';
@@ -83,8 +84,16 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
       // block axis included.
       margin-block: calc(var(--cirth-nav-link-spacing-vertical) * -1);
       margin-inline: calc(var(--cirth-nav-element-spacing-horizontal) * -1);
-      padding: var(--cirth-nav-link-spacing-vertical)
-        var(--cirth-nav-link-spacing-horizontal);
+
+      // The bottom edge is part of the row: it comes out of the bottom
+      // padding, so the row stays 32px (44px with a coarse pointer).
+      // Per axis, so an author's unitless `0` invalidates the block axis
+      // only.
+      padding-block: var(--cirth-nav-link-spacing-vertical)
+        calc(
+          var(--cirth-nav-link-spacing-vertical) - var(--cirth-border-width-2)
+        );
+      padding-inline: var(--cirth-nav-link-spacing-horizontal);
 
       // WCAG 2.5.8 on the inline axis: adjacent links tile with no spacing,
       // so a one-character label needs the floor itself
@@ -133,18 +142,12 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
     [type="button"],
     input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
     select {
-      height: auto;
-
-      // A nav is a row of compact controls: they take a 40px band instead
-      // of the 44px control floor, still clear of WCAG 2.5.8's 24px.
-      min-block-size: var(--cirth-space-10);
+      // A control in a nav is the control height, as anywhere else: 36px,
+      // 44px wherever any coarse pointer exists
+      // (specs/density-and-metrics.md).
+      min-block-size: metrics.$control-block-size;
       margin-inline: inherit;
       margin-bottom: 0;
-      padding: calc(
-          var(--cirth-nav-link-spacing-vertical) -
-            (var(--cirth-border-width) * 2)
-        )
-        var(--cirth-nav-link-spacing-horizontal);
     }
   }
 
@@ -152,8 +155,12 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
   // in the classes build, whatever the nav's accessible name says. One
   // rule, both entry points at (0,1,1) (specs/localizable-breadcrumbs.md).
   &:is(#{$breadcrumb-selector}) {
-    // A wrapped trail's rows sit at the navbar's spacing, not a page nav's.
-    --cirth-nav-element-spacing-vertical: var(--cirth-space-2);
+    // An item takes its link's padding, which the link's negative margin
+    // cancels: a wrapped trail's rows tile, and a link's 44px row with a
+    // coarse pointer stays inside its item (specs/density-and-metrics.md).
+    --cirth-nav-element-spacing-vertical: var(
+      --cirth-nav-link-spacing-vertical
+    );
 
     align-items: center;
     justify-content: start;
@@ -246,7 +253,14 @@ $navbar-exclusions: "";
 $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, section, td#{$navbar-exclusions}) *) > nav:not(:where(#{$breadcrumb-selector}))";
 
 #{$parent-selector} #{$navbar-selector} {
-  --cirth-nav-element-spacing-vertical: var(--cirth-space-2);
+  // 8px around a link, or the link's own padding where it is more (12px
+  // wherever any coarse pointer exists), so a link's 44px row stays inside
+  // its item and a wrapped bar's rows never overlap
+  // (specs/density-and-metrics.md).
+  --cirth-nav-element-spacing-vertical: max(
+    var(--cirth-space-2),
+    var(--cirth-nav-link-spacing-vertical)
+  );
 
   flex-wrap: wrap;
   align-items: center;
@@ -261,6 +275,9 @@ $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, secti
 
     border-block-end: 0;
     border-radius: 0;
+
+    // No bottom edge here, so none comes out of the padding.
+    padding-block-end: var(--cirth-nav-link-spacing-vertical);
 
     &:is(:hover, :focus, :active) {
       --cirth-color: color-mix(
@@ -317,8 +334,10 @@ $stacked-nav: ":is(aside, details) nav";
     display: block;
   }
 
+  // The item's padding is the link's, which the link's negative margin
+  // cancels: rows tile edge to edge, with no space that belongs to no link.
   li {
-    padding: calc(var(--cirth-nav-element-spacing-vertical) * 0.5) 0;
+    padding: var(--cirth-nav-link-spacing-vertical) 0;
 
     // A card link keeps the card's box and edge.
     a#{$not-card-link} {
@@ -354,6 +373,18 @@ $stacked-nav: ":is(aside, details) nav";
 
     :is(#{$button-like-selector}) {
       margin: inherit;
+    }
+  }
+
+  // An item that holds a nested list: its link keeps the bottom of its own
+  // row, and the item ends with the list, so the nested rows start where
+  // the link ends and the next item follows the last of them, with no
+  // space between that belongs to no link (specs/density-and-metrics.md).
+  li:has(> :is(ol, ul)) {
+    padding-block-end: 0;
+
+    > :where(a, [role="link"]) {
+      margin-block-end: 0;
     }
   }
 }

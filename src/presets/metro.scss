@@ -90,22 +90,47 @@
     // units: 10, 20, 40, 60 and 100px.
     --cirth-border-radius: var(--cirth-radius-none);
     --cirth-spacing: var(--cirth-space-5);
-
-    // Flat: no shadow anywhere, the overlays and cards included. A floating
-    // surface is told apart by its level and its edge, and a dialog by the
-    // dimmed page behind it.
-    --cirth-box-shadow: none;
-    --cirth-card-box-shadow: none;
     --cirth-modal-overlay-backdrop-filter: none;
 
-    // Motion: the Windows animation library's curve, a sharp ease-out,
-    // at the 167ms it gave a press.
-    --cirth-transition: 167ms cubic-bezier(0.1, 0.9, 0.2, 1);
+    // Motion: the Windows animation library's curve, a sharp ease-out, at
+    // the 167ms it gave a press, for every state and every entrance, the
+    // glide and the travel included; the exits keep the theme's. No spring
+    // (specs/motion-system.md).
+    --cirth-motion-state: 167ms;
+    --cirth-motion-small-in: var(--cirth-motion-state);
+    --cirth-motion-large-in: var(--cirth-motion-state);
+    --cirth-motion-travel: var(--cirth-motion-state);
+    --cirth-motion-glide: var(--cirth-motion-state);
+    --cirth-ease-state: cubic-bezier(0.1, 0.9, 0.2, 1);
+    --cirth-ease-enter: cubic-bezier(0.1, 0.9, 0.2, 1);
+    --cirth-ease-spring: var(--cirth-ease-enter);
   }
 
   // Derived roles, restated wherever a scheme is applied, as material.scss
   // does and for the same reason (helpers/_selectors.scss).
   @include selectors.scheme-roots {
+    // Flat: no shadow, rim, volume or glass anywhere, the overlays and cards
+    // included, and the switch's thumb. A floating surface is told apart by
+    // its level and its edge, the container edge restored on cards and
+    // panels, and a dialog by the dimmed page behind it. A zero transparent
+    // shadow, not none, turns a shadow off: a surface composes these, and a
+    // focused control adds its halo to them (specs/depth-and-light.md).
+    // Restated per scheme, so a forced-scheme subtree keeps them.
+    --cirth-elevation-1: 0 0 0 transparent;
+    --cirth-elevation-2: 0 0 0 transparent;
+    --cirth-elevation-3: 0 0 0 transparent;
+    --cirth-elevation-4: 0 0 0 transparent;
+    --cirth-rim: 0 0 0 transparent;
+    --cirth-box-shadow: 0 0 0 transparent;
+    --cirth-card-box-shadow: 0 0 0 transparent;
+    --cirth-modal-box-shadow: 0 0 0 transparent;
+    --cirth-button-box-shadow: 0 0 0 transparent;
+    --cirth-button-hover-box-shadow: 0 0 0 transparent;
+    --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
+    --cirth-floating-backdrop-filter: none;
+    --cirth-floating-background-mix: 100%;
+    --cirth-card-border-color: var(--cirth-container-border-color);
+
     // The accent fills the same in both schemes, as it did on the phone,
     // and darkens the same on hover: the light scheme's own mix, which the
     // dark one would otherwise take from the light cobalt above.

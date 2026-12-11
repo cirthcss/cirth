@@ -41,7 +41,7 @@ for (const [name, build] of Object.entries(builds)) {
 		expect(properties.length).toBeGreaterThan(0);
 		await render(page, build, [card("article", "article"), card("section", "section", 'class="card"'), card("div", "div", 'class="card"'), card("form", "form", 'class="card"')].join(""));
 		const article = await page.evaluate(styles, "article");
-		expect(article.card["padding-top"]).toBe("24px");
+		expect(article.card["padding-top"]).toBe("16px");
 		for (const id of ["section", "div", "form"]) {
 			expect(await page.evaluate(styles, id), id).toEqual(article);
 		}

@@ -53,7 +53,17 @@
 
 #{$parent-selector} th,
 #{$parent-selector} td {
-  padding: calc(var(--cirth-spacing) * 0.75) var(--cirth-spacing);
+  // A 40px row, its rule included, and 12px between cells; 45px wherever
+  // any coarse pointer exists, so a 44px target fits a row
+  // (specs/density-and-metrics.md). A compact table, a control cell and the
+  // column heads set their own.
+  padding: calc((2.5rem - 1lh - var(--cirth-border-width)) / 2)
+    var(--cirth-space-3);
+
+  @media (any-pointer: coarse) {
+    padding-block: calc((2.75rem - 1lh) / 2);
+  }
+
   border-bottom: var(--cirth-border-width) solid var(--cirth-table-border-color);
   font-weight: var(--cirth-font-weight);
   font-variant-numeric: tabular-nums;
@@ -61,25 +71,44 @@
 }
 
 // Column heads and footers: the meta role, in the muted ink, at the
-// semibold weight, and the heads closed by the container edge, one step
+// medium weight, and the heads closed by the container edge, one step
 // above the row rules, so they read as one band. A row head is the row's
 // identifier: the strong ink at the medium weight, read before its values
 // (specs/framed-data-tables.md, revision 2026-11-12).
 
 #{$parent-selector} :is(thead, tfoot) :is(th, td) {
   color: var(--cirth-muted-color);
-  font-weight: var(--cirth-font-weight-semibold);
+  font-weight: var(--cirth-font-weight-medium);
   font-size: var(--cirth-meta-font-size);
-  letter-spacing: calc(var(--cirth-tracking-optical) * (1rem - 1em));
+  letter-spacing: 0.01em;
+}
+
+// Column heads are a 36px band. Zero weight on the group, so a compact
+// table's padding still wins (specs/compact-tables.md).
+#{$parent-selector} :where(thead) :is(th, td) {
+  padding-block: calc((2.25rem - 1lh - var(--cirth-border-width)) / 2);
 }
 
 #{$parent-selector} thead :is(th, td) {
-  border-bottom-color: var(--cirth-card-border-color);
+  border-bottom-color: var(--cirth-container-border-color);
 }
 
 #{$parent-selector} tbody th {
   color: var(--cirth-ink-strong);
   font-weight: var(--cirth-font-weight-medium);
+}
+
+// A table's spare width goes first to its row head, up to 30% of the
+// table, and the engine spreads the rest, so the values stay together
+// instead of drifting apart (D16, specs/density-and-metrics.md). A
+// percentage column takes its share before the others grow; it is wider
+// only where its content cannot break narrower, so a longer name wraps
+// within it, except in a region that scrolls, where every cell keeps one
+// line (below; measured 2026-12-10). A percentage minimum would keep long
+// names whole everywhere, but Chromium and WebKit ignore one on a cell.
+// The first row head of a row only.
+#{$parent-selector} tbody > tr > th:first-of-type {
+  inline-size: 30%;
 }
 
 // Rules are drawn between rows only. The last body row's rule is the
@@ -211,6 +240,22 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     text-align: end;
     white-space: nowrap;
   }
+
+  // A start-aligned cell after a numeric one keeps twice the cell's start
+  // padding: the numbers' end edge and the next column's start edge would
+  // otherwise stand one cell gap apart and read as one column (D16,
+  // specs/density-and-metrics.md). At the cells' weight, so a control
+  // cell, a sort heading and a selection cell keep their own padding; a
+  // compact table doubles its own.
+  #{$parent-selector} :is(th, td):where(.numeric + :not(.numeric)) {
+    padding-inline-start: calc(var(--cirth-space-3) * 2);
+  }
+
+  #{$parent-selector}
+    :where(table.compact > :is(thead, tbody, tfoot) > tr)
+    > :is(th, td):where(.numeric + :not(.numeric)) {
+    padding-inline-start: calc(var(--cirth-spacing) * 1.5);
+  }
 }
 
 // Sortable headings (gh#147): a .sort link or button directly in a column
@@ -231,7 +276,7 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
   }
 
   #{$parent-selector} #{$sort-control} {
-    // A column of its own content, centred on the 44px floor, so the label
+    // A column of its own content, centred on the control height, so the label
     // keeps the heading's alignment (start, or the end of a .numeric
     // column).
     display: flex;
@@ -244,7 +289,8 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     max-width: none;
     min-block-size: metrics.$control-block-size;
     margin: 0;
-    padding: calc(var(--cirth-spacing) * 0.75) var(--cirth-spacing);
+    padding: calc((2.25rem - 1lh - var(--cirth-border-width)) / 2)
+      var(--cirth-space-3);
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -344,8 +390,8 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
 // Selected rows (gh#148): a row's checkbox, in its .selection cell, is its
 // only selection source; the cell is the only opt-in. Checked, the row's
 // cells paint a tint of the accent and rebind the surface their controls
-// paint; the checkbox itself keeps every state, and the 44px label is the
-// target, not the row (specs/selected-table-rows.md).
+// paint; the checkbox itself keeps every state, and its label, as tall as
+// the row, is the target, not the row (specs/selected-table-rows.md).
 
 @if $enable-classes {
   $selection-cell: ":is(thead, tbody, tfoot) > tr > :is(th, td).selection";
@@ -357,15 +403,22 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     white-space: nowrap;
   }
 
+  // The label fills the row as its target, 39px in a 40px row (44px
+  // wherever any coarse pointer exists), and starts on the container's
+  // inner edge; the next cell's padding spaces the mark from its text
+  // (D10, specs/density-and-metrics.md).
   #{$parent-selector} #{$selection-cell} > label {
     display: flex;
     align-items: center;
     box-sizing: border-box;
     inline-size: auto;
     min-inline-size: metrics.$control-block-size;
-    min-block-size: metrics.$control-block-size;
+    min-block-size: max(
+      calc(2.5rem - var(--cirth-border-width)),
+      #{metrics.$control-block-size}
+    );
     margin: 0;
-    padding-inline: var(--cirth-spacing);
+    padding-inline: var(--cirth-block-spacing-horizontal) 0;
     text-indent: 0;
   }
 
@@ -373,8 +426,11 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     margin: 0;
   }
 
+  // A compact row is shorter than the default one: the label keeps the
+  // control height, not the 40px row's.
   #{$parent-selector} table.compact > #{$selection-cell} > label {
-    padding-inline: calc(var(--cirth-spacing) * 0.75);
+    min-block-size: metrics.$control-block-size;
+    padding-inline: calc(var(--cirth-block-spacing-horizontal) * 0.75) 0;
   }
 
   // The tint: an eighth of the accent over the surface the row sits on.
@@ -390,12 +446,59 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
       var(--cirth-surface)
     );
 
+    // The surface beneath the tint, recorded before the cells rebind it, so
+    // a badge in the row mixes into the untinted level and keeps its hue
+    // (specs/depth-and-light.md).
+    --cirth-surface-base: var(--cirth-surface);
+
     > :is(th, td) {
       --cirth-surface: var(--cirth-background-color);
 
       background-color: var(--cirth-background-color);
     }
   }
+}
+
+// Wherever any coarse pointer exists, a link that opens a record from its
+// row head gets a 44px tall target around it, inside its 45px row (above)
+// (specs/density-and-metrics.md).
+@media (any-pointer: coarse) {
+  #{$parent-selector} tbody th a {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset: calc((2.75rem - 100%) / -2) calc(var(--cirth-space-1) * -1);
+      content: "";
+    }
+  }
+}
+
+@if $enable-classes {
+  // In a region that scrolls, a cell keeps one line: the row keeps its
+  // height and the table scrolls instead. A cell holding code keeps the
+  // wrapping rules above (specs/table-code-cells.md).
+  #{$parent-selector} .overflow-auto > table :is(td, th):not(:has(code, samp)) {
+    white-space: nowrap;
+  }
+
+  // Wherever any coarse pointer exists, a compact row is shorter than a
+  // link's 44px target: the target stops at the row's edges, so it never
+  // covers the next row.
+  @media (any-pointer: coarse) {
+    #{$parent-selector} table.compact tbody th a::before {
+      inset-block: calc(var(--cirth-spacing) * -0.375);
+    }
+  }
+}
+
+// Secondary text in a row head (a version, an email, an ID) is metadata:
+// the meta size in the muted ink, 4px from the name
+// (specs/density-and-metrics.md).
+#{$parent-selector} tbody th small {
+  margin-inline-start: var(--cirth-space-1);
+  color: var(--cirth-muted-color);
+  font-size: var(--cirth-meta-font-size);
 }
 
 /* cirth-component:end */

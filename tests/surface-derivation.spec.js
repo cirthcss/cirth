@@ -49,7 +49,7 @@ const content = (suffix = "") => `
 	<pre id="code${suffix}"><code>const surface = true;</code></pre>
 	<details class="dropdown">
 		<summary>Dropdown</summary>
-		<ul id="dropdown${suffix}"><li>Item</li></ul>
+		<ul id="dropdown${suffix}" style="background-color: var(--cirth-dropdown-background-color)"><li>Item</li></ul>
 	</details>
 	<div popover="auto" id="popover${suffix}" style="background-color: var(--cirth-popover-background-color)">Popover</div>
 `;
@@ -218,10 +218,15 @@ test("the public token reference is exact", () => {
 		"dist/cirth.scoped.css",
 		"dist/cirth.classless.scoped.css",
 	];
+	// An anchor name is a dashed ident but no token: the glider's
+	// (specs/motion-system.md) is left out where it is named or read.
 	const publicTokens = [
 		...new Set(
 			publicBuilds.flatMap(
-				(file) => read(file).match(/--cirth-[a-z0-9-]+/g) ?? [],
+				(file) =>
+					read(file)
+						.replace(/(?:anchor-name|anchor-scope|position-anchor)\s*:[^;}]*/g, "")
+						.match(/--cirth-[a-z0-9-]+/g) ?? [],
 			),
 		),
 	].sort();

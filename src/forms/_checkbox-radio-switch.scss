@@ -1,4 +1,27 @@
 @use "../config" as *;
+@use "../helpers/functions";
+
+// A checked mark's fill. In the light scheme the accent's surface; in the
+// dark one the accent itself, its luminance held between 0.17, which stands
+// 3:1 on the lightest surface a mark sits on (a menu or a dialog, 0.0206),
+// and 0.28, under which a white mark or thumb keeps 3:1 on it. The fill is
+// its own edge: a lighter edge around a dark fill read as a glow (D1,
+// specs/depth-and-light.md, amended 2026-12-11).
+@function mark-fill($light, $dark) {
+  @return light-dark(
+    #{$light},
+    #{functions.luminance-at-least(
+        functions.luminance-at-most($dark, 0.28),
+        0.17
+      )}
+  );
+}
+
+$mark-fill: mark-fill(var(--cirth-primary-surface), var(--cirth-primary));
+$mark-fill-hover: mark-fill(
+  var(--cirth-primary-surface-active),
+  var(--cirth-primary-surface-active)
+);
 
 /* cirth-component:start */
 
@@ -22,7 +45,8 @@
 
 // A label that opens with its checkbox or radio hangs: the mark sits in the
 // indent and a second line starts under the first word. The indent is the
-// box, its margin and the space after it. Zero weight, so a label an author
+// box (1.25rem), its margin (0.125rem) and the space after it, a quarter of
+// the label's em. Zero weight, so a label an author
 // lays out as flex or grid overrides it (reset text-indent there too). A
 // switch keeps its label as it is (specs/choice-marks.md).
 
@@ -32,11 +56,30 @@
       > :is([type="checkbox"]:not([role="switch"]), [type="radio"]):first-child
     )
   ) {
-  padding-inline-start: 1.875em;
-  text-indent: -1.875em;
+  padding-inline-start: calc(1.375rem + 0.25em);
+  text-indent: calc(-1.375rem - 0.25em);
 
   > * {
     text-indent: 0;
+  }
+}
+
+// A choice's label is its target: at least 24px tall with a fine pointer,
+// so the option meets WCAG 2.5.8 by its size whatever wraps it, and a 44px
+// row wherever any coarse pointer exists. A label that wraps its control or
+// comes right after it, at the weight of one element, so a component's own
+// row wins (specs/density-and-metrics.md).
+$choice-label: "label:where(:has(> [type='checkbox'], > [type='radio'])), :where([type='checkbox'], [type='radio']) + label:where(:not(:has(input, select, textarea)))";
+$choice-pad: calc((1.5rem - 1lh) / 2);
+$choice-pad-coarse: calc((2.75rem - 1lh) / 2);
+
+#{$parent-selector} :is(#{$choice-label}) {
+  padding-block: $choice-pad;
+}
+
+@media (any-pointer: coarse) {
+  #{$parent-selector} :is(#{$choice-label}) {
+    padding-block: $choice-pad-coarse;
   }
 }
 
@@ -44,18 +87,22 @@
 #{$parent-selector} [type="radio"] {
   appearance: none;
 
-  // 1.5em is 24px at the default scale, the WCAG 2.5.8 target without the
-  // label. The mark is drawn smaller inside it: the outer 0.125em is a
-  // transparent band, and the edge is an inset ring the state slots reach.
-  // The negative margin centres the mark on the first line's capitals.
+  // The box is the mark's target without its label; the mark is drawn
+  // smaller inside it: the outer band is transparent, and the edge is an
+  // inset ring the state slots reach. The negative margin centres the mark
+  // on the first line's capitals.
+  // A 16px mark: the 1.5em box at 5/6rem, 20px, less its 2px clear band.
+  // The band and the margin are in rem, whole pixels, because engines
+  // round a fractional border down (specs/density-and-metrics.md).
+  font-size: calc(1rem * 5 / 6);
   display: inline-grid;
   grid-template: 100% / 100%;
   place-items: center;
   width: 1.5em;
   height: 1.5em;
   margin-top: -0.1875em;
-  margin-inline-end: 0.125em;
-  border: 0.125em solid #0000;
+  margin-inline-end: 0.125rem;
+  border: 0.125rem solid #0000;
   background-clip: padding-box;
   box-shadow: inset 0 0 0 var(--cirth-border-width) var(--cirth-border-color);
   vertical-align: middle;
@@ -66,11 +113,13 @@
     border-color: CanvasText;
   }
 
+  // Checked, the mark holds 3:1 on its surface by its fill, which is its
+  // edge too (above).
   &:checked,
   &:checked:active,
   &:checked:focus {
-    --cirth-background-color: var(--cirth-primary-surface);
-    --cirth-border-color: var(--cirth-primary-border);
+    --cirth-background-color: #{$mark-fill};
+    --cirth-border-color: var(--cirth-background-color);
   }
 
   & ~ label {
@@ -81,6 +130,23 @@
     &:not(:last-of-type) {
       margin-inline-end: 1em;
     }
+  }
+}
+
+// Alone in a table cell or a navigation item, the label takes its target
+// out of the box around it: the padding reaches into the cell's or the
+// item's own, so a row of switches or checkboxes keeps the row's height.
+// After the label rules and the sibling label's margin, at their weight; a
+// selection cell's label keeps its own (content/_table.scss).
+$choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-child, :where([type='checkbox'], [type='radio']):where(:first-child) + label:last-child";
+
+#{$parent-selector} :where(td, th, nav li) > :is(#{$choice-alone}) {
+  margin-block: calc(#{$choice-pad} * -1);
+}
+
+@media (any-pointer: coarse) {
+  #{$parent-selector} :where(td, th, nav li) > :is(#{$choice-alone}) {
+    margin-block: calc(#{$choice-pad-coarse} * -1);
   }
 }
 
@@ -112,8 +178,8 @@
   }
 
   &:indeterminate {
-    --cirth-background-color: var(--cirth-primary-surface);
-    --cirth-border-color: var(--cirth-primary-border);
+    --cirth-background-color: #{$mark-fill};
+    --cirth-border-color: var(--cirth-background-color);
 
     &::before {
       mask-image: var(--cirth-icon-minus);
@@ -123,15 +189,24 @@
 
 // Radios: checked is the accent with a dot in the label colour, so the
 // selection has a shape as well as a colour, which forced colours keeps.
+// The dot is a circle masked out of a layer as large as the mark, so it
+// shares the disk's box and centre: a box of its own, 0.5em, was rounded to
+// the pixel grid apart from the disk and stood up to a device pixel off
+// centre in every engine (2026-12-11). The mask's edge is half a pixel
+// wide, centred on the 0.5em circle.
 
 #{$parent-selector} [type="radio"] {
   border-radius: 50%;
 
   &::before {
-    inline-size: 0.5em;
-    block-size: 0.5em;
-    border-radius: 50%;
+    inline-size: 100%;
+    block-size: 100%;
     background-color: var(--cirth-primary-on-surface);
+    mask-image: radial-gradient(
+      circle,
+      #000 calc(0.25em - 0.25px),
+      #0000 calc(0.25em + 0.25px)
+    );
     content: "";
     scale: 0;
 
@@ -140,8 +215,10 @@
     }
   }
 
+  // None, not 1: an identity scale is still a transform, which Firefox
+  // places off the pixel grid the disk is drawn on.
   &:checked::before {
-    scale: 1;
+    scale: none;
   }
 
   &:disabled::before {
@@ -169,9 +246,11 @@
       );
     }
 
+    // The fill takes the accent's hover step, held in the same band, so the
+    // selection keeps 3:1 under the pointer too (D1).
     &:is(:checked, :indeterminate) {
-      --cirth-background-color: var(--cirth-primary-surface-active);
-      --cirth-border-color: var(--cirth-primary-border-active);
+      --cirth-background-color: #{$mark-fill-hover};
+      --cirth-border-color: var(--cirth-background-color);
     }
   }
 }
@@ -182,8 +261,10 @@
   --cirth-background-color: var(--cirth-switch-background-color);
   --cirth-color: var(--cirth-switch-color);
 
-  // 1.5em tall, the WCAG 2.5.8 target at the default scale, at the original
-  // 1.8:1 track proportion.
+  // 1.5em tall at 12px, 18px, at the original 1.8:1 track proportion
+  // (specs/density-and-metrics.md).
+  font-size: 0.75rem;
+
   $switch-height: 1.5em;
   $switch-width: 2.7em;
 
@@ -227,9 +308,11 @@
   // element's directionality, which the dir attribute sets. A direction
   // set only by CSS is not seen by :dir(): a recorded limit
   // (specs/choice-presentation-and-motion.md).
+  // Checked, the track holds 3:1 on its surface by its fill, which is its
+  // edge too (D1, specs/depth-and-light.md).
   &:checked {
     --cirth-background-color: var(--cirth-switch-checked-background-color);
-    --cirth-border-color: var(--cirth-switch-checked-background-color);
+    --cirth-border-color: var(--cirth-background-color);
 
     &::before {
       translate: calc(#{$switch-width} - #{$switch-height});
@@ -318,6 +401,17 @@
   outline: var(--cirth-outline-width) solid
     var(--cirth-form-element-focus-color);
   outline-offset: 0;
+
+  // The halo every focused control draws, around the mark's own edge
+  // (specs/depth-and-light.md).
+  box-shadow:
+    inset 0 0 0 var(--cirth-border-width) var(--cirth-border-color),
+    0 0 0 0.375rem
+      color-mix(
+        in oklab,
+        var(--cirth-form-element-focus-color) 20%,
+        transparent
+      );
 }
 
 // A mark's edge is its ring, so the disabled separator edge goes there and
@@ -369,6 +463,32 @@
       --cirth-background-color: var(--cirth-form-element-invalid-border-color);
       --cirth-border-color: var(--cirth-form-element-invalid-border-color);
     }
+  }
+}
+
+// A white mark on a light fill falls under 3:1: in the dark scheme the
+// valid and the invalid fills are light, so a checked mark and a switch's
+// thumb take the canvas there, in every state but disabled. Outside forced
+// colours, which paint the mark themselves (D12,
+// specs/depth-and-light.md).
+@media (forced-colors: none) {
+  #{$parent-selector}
+    :is([type="checkbox"]:not([role="switch"]), [type="radio"]):is(
+      [aria-invalid="true"],
+      [aria-invalid="false"]
+    ):checked:not(:disabled)::before {
+    background-color: light-dark(
+      var(--cirth-primary-on-surface),
+      var(--cirth-canvas)
+    );
+  }
+
+  #{$parent-selector}
+    [type="checkbox"][role="switch"]:is(
+      [aria-invalid="true"],
+      [aria-invalid="false"]
+    ):checked:not(:disabled) {
+    --cirth-color: light-dark(var(--cirth-switch-color), var(--cirth-canvas));
   }
 }
 

@@ -97,19 +97,17 @@ $level3:
     --cirth-outline-width: 0.1875rem;
     --cirth-outline-offset: var(--cirth-border-width-2);
 
-    // Elevation where M3 elevates: menus and popovers at level 2, dialogs
-    // at level 3. Cards stay flat; M3 separates them with tone and an
-    // outline, which the surface levels and the container edge already do.
-    --cirth-box-shadow: #{$level2};
-    --cirth-modal-box-shadow: #{$level3};
-    --cirth-card-box-shadow: none;
-
     // A scrim, not a blur.
     --cirth-modal-overlay-backdrop-filter: none;
 
     // Motion: M3's standard easing at 200ms, the duration M3 gives
-    // selection controls. Expressive's springs have no CSS form.
-    --cirth-transition: var(--cirth-duration-normal) cubic-bezier(0.2, 0, 0, 1);
+    // selection controls, for states and entrances. Expressive's springs
+    // have no CSS form, so overlays travel on the standard curve
+    // (specs/motion-system.md).
+    --cirth-motion-state: var(--cirth-duration-normal);
+    --cirth-ease-state: cubic-bezier(0.2, 0, 0, 1);
+    --cirth-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+    --cirth-ease-spring: var(--cirth-ease-enter);
   }
 
   // Derived roles, restated wherever a scheme is applied
@@ -118,10 +116,29 @@ $level3:
   // [data-theme] element too, or a forced-scheme subtree would fall back
   // to the build's formula (helpers/_selectors.scss).
   @include selectors.scheme-roots {
+    // Elevation where M3 elevates: menus and popovers at level 2, dialogs
+    // at level 3. Cards stay flat; M3 separates them with tone and an
+    // outline, which the surface levels and the container edge already do.
+    // Restated per scheme, so a forced-scheme subtree keeps them.
+    --cirth-box-shadow: #{$level2};
+    --cirth-modal-box-shadow: #{$level3};
+    --cirth-card-box-shadow: 0 0 0 transparent;
+
+    // M3's own materials until the preset is redrawn for applications
+    // (specs/application-presets.md): filled buttons without a resting
+    // shadow, opaque menus and popovers, and cards outlined by the
+    // container edge. A zero transparent shadow, not none, so a focused
+    // button still adds its halo (specs/depth-and-light.md).
+    --cirth-button-box-shadow: 0 0 0 transparent;
+    --cirth-button-hover-box-shadow: 0 0 0 transparent;
+    --cirth-floating-backdrop-filter: none;
+    --cirth-floating-background-mix: 100%;
+    --cirth-card-border-color: var(--cirth-container-border-color);
+
     // The filled button is the primary itself in both schemes, with M3's
     // on-primary as its label: white in light, a deep violet in dark. The
-    // label also marks the checkbox, the radio, the switch thumb and the
-    // selected segment. The danger button keeps its own white label.
+    // label also marks the checkbox, the radio, the switch thumb, the
+    // selected segment and, through its alias, the danger button.
     --cirth-primary-surface: var(--cirth-primary);
     --cirth-primary-on-surface: light-dark(#fff, #381e72);
 

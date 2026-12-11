@@ -17,18 +17,19 @@
 
 // One row or one column, never a wrapped line: CSS cannot tell where a
 // line wraps, so the ends of a wrapped track cannot be right. The group's
-// own width decides, against a width per rendered option: 6rem for two or
-// three options, 6.5rem from four on. A query sees the group's width, never
+// own width decides, against a width per rendered option: 5rem for two or
+// three options, 5.5rem from four on. A query sees the group's width, never
 // its labels, so the widths hold common labels whole in the system fonts,
 // the widest measured being DejaVu Sans, system-ui on many Linux desktops:
-// there Monthly, Yearly and Lifetime take 5.7rem each, four words of seven
-// or eight letters 6.3rem. Below the threshold the group is a column. A
+// at 14px text there Monthly, Yearly and Lifetime take 4.75rem each, four
+// words of seven or eight letters 5.27rem (specs/density-and-metrics.md,
+// measured 2026-12-07). Below the threshold the group is a column. A
 // longer word breaks inside its option rather than overflow the group
 // (below; specs/choice-presentation-and-motion.md).
 $segmented-counted: 8;
 
 @function segmented-threshold($count) {
-  @return if(sass($count <= 3): 6rem; else: 6.5rem) * $count;
+  @return if(sass($count <= 3): 5rem; else: 5.5rem) * $count;
 }
 
 // The labels draw the track between them, so its ends are the first and the
@@ -54,11 +55,16 @@ $track-radius: var(--cirth-border-radius);
 $leaving-curve: cubic-bezier(0, 0.9, 0.3, 1);
 $leaving-start: -32ms;
 
-// The chosen surface sits one edge's width inside the track's edge, its
-// own edge rounded one edge's width less than the track's corner (none
-// where the corner is square): the docs' original Preview/Code control.
+// The chosen surface sits one edge's width inside the track's edge, so
+// its outer edge stands two edges inside the track's corner: the nested
+// radius, 4px in a 6px track, square in a square one
+// (specs/nested-radii.md).
 $inset: var(--cirth-border-width);
-$chosen-radius: max(0px, calc(var(--cirth-border-radius) - #{$inset}));
+$chosen-radius: metrics.nested-radius(
+  var(--cirth-border-radius),
+  calc(var(--cirth-border-width) + #{$inset}),
+  var(--cirth-border-radius)
+);
 
 @if $enable-classes {
   #{$parent-selector} fieldset.segmented {
@@ -107,6 +113,11 @@ $chosen-radius: max(0px, calc(var(--cirth-border-radius) - #{$inset}));
       padding: var(--cirth-form-element-spacing-vertical)
         var(--cirth-form-element-spacing-horizontal);
       border-block: $track-edge;
+
+      // The recessed track, republished as the surface its contents sit on
+      // (specs/depth-and-light.md).
+      --cirth-surface: var(--cirth-surface-recessed);
+
       background-color: var(--cirth-surface-recessed);
       color: var(--cirth-muted-color);
       font-weight: var(--cirth-font-weight-medium);
@@ -164,7 +175,15 @@ $chosen-radius: max(0px, calc(var(--cirth-border-radius) - #{$inset}));
         inset: $inset;
         border: var(--cirth-border-width) solid transparent;
         border-radius: $chosen-radius;
-        background-color: var(--cirth-surface-raised);
+
+        // Raised on the track on level 1; in the dark scheme 0.07 above the
+        // raised level, so it separates from the track it sits in
+        // (specs/depth-and-light.md).
+        background-color: light-dark(
+          var(--cirth-surface-raised),
+          oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+        );
+        box-shadow: var(--cirth-elevation-1);
         content: "";
         opacity: 0;
 
@@ -336,6 +355,130 @@ $chosen-radius: max(0px, calc(var(--cirth-border-radius) - #{$inset}));
         &#{$first}#{$last} {
           border-radius: $track-radius;
         }
+      }
+    }
+  }
+}
+
+@if $enable-classes {
+  // The glider (specs/motion-system.md): where anchor positioning scopes an
+  // anchor to its group, one chosen surface, the group's ::before, is
+  // anchored to the checked option and glides to the next one over the
+  // glide duration on the entrance curve, instead of each option fading its
+  // own. Two edges inside the option on every side, the nested radius of
+  // specs/nested-radii.md at the track's ends; physical sides with physical
+  // anchors, so a right-to-left group keeps it. Elsewhere each option keeps
+  // its own surface (above). The states move with it: disabled, validity,
+  // forced colours.
+  @supports (anchor-scope: all) {
+    #{$parent-selector} fieldset.segmented {
+      position: relative;
+      isolation: isolate;
+      anchor-scope: --cirth-chosen;
+
+      // The options keep the track's edges, and each paints its piece of
+      // the track under the glider, which is under the options' text: an
+      // option's own fill would cover the glider. The option stays
+      // positioned but is no stacking context, focused or not (the ring
+      // needs no lift: its neighbours paint no fill), so its piece joins
+      // the group's. One edge outward on every side covers its border box,
+      // and where it has no edge of its own the overlap lies under a
+      // neighbour of the same fill. The pieces are not anchored: in WebKit
+      // a second anchored box in the group stops the glider's transition
+      // (2026-12-10, WebKit 26.5).
+      > label {
+        isolation: auto;
+        background-color: transparent;
+
+        &::before {
+          display: none;
+        }
+
+        &::after {
+          position: absolute;
+          z-index: -2;
+          inset: calc(var(--cirth-border-width) * -1);
+          border-radius: inherit;
+          background-color: var(--cirth-surface-recessed);
+          content: "";
+          pointer-events: none;
+        }
+
+        &:has(:focus-visible, [type="radio"]:focus) {
+          z-index: auto;
+        }
+
+        &:has(> [type="radio"]:checked) {
+          anchor-name: --cirth-chosen;
+        }
+      }
+
+      &::before {
+        position: absolute;
+
+        // Physical: top, right, bottom, left, each against the same side
+        // of the checked option.
+        inset: calc(anchor(top) + #{$inset} * 2)
+          calc(anchor(right) + #{$inset} * 2)
+          calc(anchor(bottom) + #{$inset} * 2)
+          calc(anchor(left) + #{$inset} * 2);
+        border: var(--cirth-border-width) solid
+          var(--cirth-form-element-border-color);
+        border-radius: $chosen-radius;
+        background-color: light-dark(
+          var(--cirth-surface-raised),
+          oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+        );
+        box-shadow: var(--cirth-elevation-1);
+        content: "";
+        pointer-events: none;
+        position-anchor: --cirth-chosen;
+        z-index: -1;
+      }
+
+      &:not(:has(> label:not([hidden]) > [type="radio"]:checked))::before {
+        display: none;
+      }
+
+      &:has(> label > [type="radio"]:checked:disabled)::before {
+        border-color: var(--cirth-muted-border-color);
+        background-color: var(--cirth-disabled-surface);
+      }
+
+      &:has(
+          > label
+            > [type="radio"]:checked:is(
+              [aria-invalid="true"],
+              :user-invalid:not([aria-invalid])
+            ):not(:disabled)
+        )::before {
+        border-color: var(--cirth-form-element-invalid-border-color);
+      }
+
+      &:has(
+          > label > [type="radio"]:checked[aria-invalid="false"]:not(:disabled)
+        )::before {
+        border-color: var(--cirth-form-element-valid-border-color);
+      }
+
+      @media (forced-colors: active) {
+        &::before {
+          border: var(--cirth-border-width-2) solid Highlight;
+        }
+
+        &:has(> label > [type="radio"]:checked:disabled)::before {
+          border-color: GrayText;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #{$parent-selector} fieldset.segmented::before {
+        transition:
+          top var(--cirth-motion-glide) var(--cirth-ease-enter),
+          right var(--cirth-motion-glide) var(--cirth-ease-enter),
+          bottom var(--cirth-motion-glide) var(--cirth-ease-enter),
+          left var(--cirth-motion-glide) var(--cirth-ease-enter);
       }
     }
   }

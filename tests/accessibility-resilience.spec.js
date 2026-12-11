@@ -438,7 +438,9 @@ for (const theme of themeVariants) {
 					).not.toBe(chosen[0].edge);
 					expect(option.dot).toBe("0");
 				}
-				expect(chosen[0].dot).toBe("1");
+				// Shown at its own size: none, not 1, so Firefox keeps it on
+				// the disk's pixel grid (forms/_checkbox-radio-switch.scss).
+				expect(chosen[0].dot).toBe("none");
 
 				await page.goto(`${origin}/specimen/default/`);
 				const markColors = await page.locator("mark").first().evaluate((element) => {

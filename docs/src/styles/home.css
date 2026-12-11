@@ -149,12 +149,12 @@
 
 .docs-pane-label {
   gap: var(--cirth-space-3);
-  border-block-end: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border-block-end: var(--cirth-border-width) solid var(--cirth-container-border-color);
 }
 
 .docs-hero-source {
   overflow: clip;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
   background: var(--cirth-code-background-color);
 }
@@ -274,7 +274,7 @@
   gap: var(--cirth-space-6);
   max-inline-size: 100%;
   margin: 0;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
 }
 
@@ -589,7 +589,7 @@
 .docs-story-ua {
   display: grid;
   overflow: clip;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
 }
 
@@ -1037,7 +1037,7 @@
 
 .docs-theme-copy {
   overflow: clip;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
 }
 
@@ -1156,7 +1156,7 @@
   display: grid;
   position: relative;
   min-block-size: 25rem;
-  border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+  border: var(--cirth-border-width) solid var(--cirth-container-border-color);
   border-radius: var(--cirth-card-border-radius);
   overflow: clip;
   touch-action: pan-y;

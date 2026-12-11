@@ -43,7 +43,9 @@ const tokens = {
 	raised: "--cirth-surface-raised",
 	overlay: "--cirth-surface-overlay",
 	separator: "--cirth-muted-border-color",
-	container: "--cirth-card-border-color",
+	// The container edge a code block and a table's head draw; a card draws
+	// none since specs/depth-and-light.md.
+	container: "--cirth-container-border-color",
 	control: "--cirth-form-element-border-color",
 };
 
@@ -71,7 +73,7 @@ const paint = (page) =>
 		const result = {};
 		for (const [role, token] of Object.entries(list)) {
 			const probe = document.createElement("div");
-			probe.style.backgroundColor = `var(${token})`;
+			probe.style.backgroundColor = token.startsWith("--") ? `var(${token})` : token;
 			document.body.append(probe);
 			const value = getComputedStyle(probe).backgroundColor;
 			probe.remove();
@@ -319,13 +321,14 @@ for (const name of ["default", "plain"]) {
 		await render(page, { scheme: "dark", variant });
 		const dark = lightness((await paint(page)).canvas);
 
-		expect(light, "light canvas").toBeGreaterThanOrEqual(0.97);
+		// The light canvas sits one step below the cards (specs/depth-and-light.md).
+		expect(light, "light canvas").toBeGreaterThanOrEqual(0.94);
 		expect(dark, "dark canvas").toBeLessThanOrEqual(0.18);
 	});
 }
 
 // Flat presets turn every shadow off, the card's included; the others keep
-// a card's single contact layer under a menu's larger one.
+// a card's level under a menu's higher one.
 for (const variant of variants) {
 	test(`${variant.name}: a card casts less than a menu`, async ({ page }) => {
 		await render(page, { scheme: "light", variant });
@@ -335,13 +338,19 @@ for (const variant of variants) {
 			),
 		);
 		if (["material", "metro"].includes(variant.name)) {
-			expect(card, "a flat preset's card").toBe("none");
+			// Off is `none` or a zero transparent shadow (specs/depth-and-light.md).
+			expect(card, "a flat preset's card").toMatch(/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/);
 			return;
 		}
 		expect(card).not.toBe("none");
 		expect(menu).not.toBe("none");
+		// A card floats on level 1 and a menu on level 3: the card's widest
+		// layer reaches less far (specs/depth-and-light.md).
 		/** @param {string} value */
-		const layers = (value) => value.split(/,(?![^(]*\))/);
-		expect(layers(card).length).toBeLessThan(layers(menu).length);
+		const reach = (value) => Math.max(...value.split(/,(?![^(]*\))/).map((layer) => {
+			const lengths = layer.replace(/oklch\([^)]*\)|rgba?\([^)]*\)|inset/g, "").trim().split(/\s+/).map(Number.parseFloat);
+			return (lengths[1] ?? 0) + (lengths[2] ?? 0) + (lengths[3] ?? 0);
+		}));
+		expect(reach(card)).toBeLessThan(reach(menu));
 	});
 }

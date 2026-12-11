@@ -3,6 +3,7 @@ const path = require("node:path");
 const { expect, test } = require("@playwright/test");
 const postcss = require("postcss");
 const { setContent } = require("./helpers/render");
+const { controlHeight } = require("./helpers/density");
 
 // .toolbar (specs/action-bar.md, reduced by
 // specs/native-defaults-and-api-reduction.md): two groups, the first at the
@@ -64,18 +65,20 @@ for (const [width, dir] of /** @type {const} */ ([[1280, "ltr"], [1280, "rtl"], 
 		const endEdge = (/** @type {DOMRect} */ r) => (rtl ? r.left - m.bar.left : m.bar.right - r.right);
 		expect(startEdge(m.start)).toBeCloseTo(0, 0);
 		expect(endEdge(m.end)).toBeCloseTo(0, 0);
+		const sameLine = Math.abs(m.start.top + m.start.height / 2 - (m.end.top + m.end.height / 2)) <= 1;
 		if (width >= 1000) {
 			// One line: both groups share it, neither fills it.
-			expect(Math.abs(m.start.top + m.start.height / 2 - (m.end.top + m.end.height / 2))).toBeLessThanOrEqual(1);
+			expect(sameLine).toBe(true);
 			expect(m.start.width).toBeLessThan(m.bar.width * 0.5);
-		} else {
+		} else if (!sameLine) {
 			// Wrapped as units: the end group on its own line, still at the end.
+			// At application density both may still share a line at 390px.
 			expect(m.end.top).toBeGreaterThanOrEqual(m.start.bottom - 0.5);
 		}
 		expect(m.inside, "no group or control leaves the bar").toBe(true);
 		expect(m.overflow).toBe(0);
-		expect(m.state.height).toBeGreaterThanOrEqual(44);
-		expect(m.apply.height).toBeGreaterThanOrEqual(44);
+		expect(m.state.height).toBeGreaterThanOrEqual(controlHeight);
+		expect(m.apply.height).toBeGreaterThanOrEqual(controlHeight);
 		expect(m.stateFits, "the select shows its whole value").toBe(true);
 		// Layout only, and the bar is a block of the flow: the groups carry no margin.
 		expect(m.barStyle).toEqual({ padding: "0px", border: "0px", background: "rgba(0, 0, 0, 0)", role: null });
@@ -182,9 +185,11 @@ test("toolbar: as a card band it keeps its own layout and the band's padding; a 
 		const box = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id)).getBoundingClientRect();
 		return { padding: [style("band").paddingTop, style("band").paddingLeft], plain: [style("plain-band").paddingTop, style("plain-band").paddingLeft], justify: style("band").justifyContent, gap: style("band").columnGap, titleMargin: style("band-title").marginTop, end: box("band-end").right, band: box("band").right, dialogForm: style("dialog-form").display };
 	});
-	// A table card's band takes the cells' inset; an ordinary card's keeps its own.
-	expect(m.padding).toEqual(["16px", "16px"]);
-	expect(m.plain).toEqual(["16px", "24px"]);
+	// A table card's band takes the first cell's inset; an ordinary card's
+	// keeps its own, the same 16px at application density, and both bands
+	// are 12px tall on each side (specs/density-and-metrics.md).
+	expect(m.padding).toEqual(["12px", "16px"]);
+	expect(m.plain).toEqual(["12px", "16px"]);
 	expect(m.justify).toBe("space-between");
 	expect(m.gap).toBe("8px");
 	expect(m.titleMargin).toBe("0px");
