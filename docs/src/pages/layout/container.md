@@ -27,9 +27,13 @@ Cirth makes each container a CSS grid with three columns. The middle column,
 gutters.
 
 `.container` limits the middle column to `--cirth-container-max-width`,
-`60rem` by default. The outer columns share the extra space, so the content
-stays centred. `.container-fluid` does not limit the middle column and keeps
-only the gutters.
+which is `100%` by default: an application screen uses the width it has,
+while paragraphs and list items stop at `75ch` and forms at `40rem`. A list
+item that holds a button, a form or a field is a row of an application
+list, not text: it keeps the list's width, so its action ends the line. Set the token
+to a length, such as `60rem`, to cap the column; the outer columns then
+share the extra space, so the content stays centred. `.container-fluid`
+never limits the middle column and keeps only the gutters.
 
 The width follows the available space continuously; there are no
 breakpoints to learn.

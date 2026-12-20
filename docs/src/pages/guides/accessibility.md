@@ -36,12 +36,13 @@ them does not by itself make a complete interface accessible.
 - **Focus.** Every interactive element shows a focus ring when it is reached
   from the keyboard. The ring is an `outline`, which forced-colours mode
   keeps and paints in a system colour.
-- **Target size.** Buttons, fields and selects are at least 44px tall
-  whatever their font size (WCAG 2.5.5). Inside a `nav` the floor becomes a
-  compact 40px band, still well above the 24px of WCAG 2.5.8.
-- **Native behaviour.** Accordions, dropdowns, modals and popovers are
-  `<details>`, `<dialog>` and `[popover]`, so keyboard handling, focus
-  management and dismissal are the browser's.
+- **Target size.** Buttons, fields and selects are 36px tall with a mouse
+  and 44px wherever a touch screen is present (WCAG 2.5.5); navigation
+  rows and table rows are 32px and 44px. Every target is well above the
+  24px of WCAG 2.5.8.
+- **Native behaviour.** Accordions, selects, modals and popovers are
+  `<details>`, `<select>`, `<dialog>` and `[popover]`, so keyboard handling,
+  focus management and dismissal are the browser's.
 - **Validation that waits.** `:user-invalid` shows an error only after the
   reader has interacted with a field, never on load. See
   [Validation and states](/forms/validation).
@@ -63,8 +64,12 @@ A few interaction hints are applied by attribute rather than by class:
   gives it. Cirth leaves `hidden="until-found"` to the browser
   ([Breaks and hidden content](/content/misc#hidden-content)). Adding
   `aria-hidden="false"` does not show a hidden element.
+- `[aria-current]` (any value but `"false"`) marks the current link of a
+  navigation, a breadcrumb or a pagination. `aria-selected` does not: it
+  belongs to tabs, options and grid cells, and a link does not support it
+  ([Navigation](/components/nav#accessibility)).
 - `[dir="rtl"]` sets `direction: rtl`. Components that draw icons or
-  directional spacing (breadcrumbs, dropdowns, form icons) mirror under it;
+  directional spacing (breadcrumbs, form icons) mirror under it;
   each component page notes its own behaviour.
 
 For text that only assistive technology should read, use the
@@ -118,8 +123,8 @@ choices visible there:
 
 - Focus rings are an `outline`, so the system keeps them and paints them in
   a system colour.
-- Icons drawn with a mask (the checkbox tick, the accordion and dropdown
-  chevrons, the modal's close control) are painted in `CanvasText`, and the
+- Icons drawn with a mask (the checkbox tick, the accordion chevron, the
+  modal's close control) are painted in `CanvasText`, and the
   loading spinner falls back to it too.
 - `<mark>` uses the system's `Mark` and `MarkText` colours.
 - The segmented choice keeps its track's edge, and its chosen option a wider

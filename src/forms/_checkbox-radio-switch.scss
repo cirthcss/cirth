@@ -1,5 +1,6 @@
 @use "../config" as *;
 @use "../helpers/functions";
+@use "../helpers/metrics";
 
 // A checked mark's fill. In the light scheme the accent's surface; in the
 // dark one the accent itself, its luminance held between 0.17, which stands
@@ -45,8 +46,8 @@ $mark-fill-hover: mark-fill(
 
 // A label that opens with its checkbox or radio hangs: the mark sits in the
 // indent and a second line starts under the first word. The indent is the
-// box (1.25rem), its margin (0.125rem) and the space after it, a quarter of
-// the label's em. Zero weight, so a label an author
+// box (20px at the default base), its margin (0.125rem) and the space after
+// it, a quarter of the label's em. Zero weight, so a label an author
 // lays out as flex or grid overrides it (reset text-indent there too). A
 // switch keeps its label as it is (specs/choice-marks.md).
 
@@ -56,8 +57,8 @@ $mark-fill-hover: mark-fill(
       > :is([type="checkbox"]:not([role="switch"]), [type="radio"]):first-child
     )
   ) {
-  padding-inline-start: calc(1.375rem + 0.25em);
-  text-indent: calc(-1.375rem - 0.25em);
+  padding-inline-start: calc(#{metrics.base(20px)} + 0.125rem + 0.25em);
+  text-indent: calc((#{metrics.base(20px)} + 0.125rem + 0.25em) * -1);
 
   > * {
     text-indent: 0;
@@ -91,10 +92,16 @@ $choice-pad-coarse: calc((2.75rem - 1lh) / 2);
   // smaller inside it: the outer band is transparent, and the edge is an
   // inset ring the state slots reach. The negative margin centres the mark
   // on the first line's capitals.
-  // A 16px mark: the 1.5em box at 5/6rem, 20px, less its 2px clear band.
-  // The band and the margin are in rem, whole pixels, because engines
-  // round a fractional border down (specs/density-and-metrics.md).
-  font-size: calc(1rem * 5 / 6);
+  // A 16px mark: the 1.5em box, 20px, less its 2px clear band. The box
+  // goes with the text as metrics.base() does (20px between 14 and 16px of
+  // text), written in fractions so it stays a whole 20px. The band and the
+  // margin are in rem, whole pixels, because engines round a fractional
+  // border down (specs/density-and-metrics.md).
+  font-size: clamp(
+    calc(var(--cirth-base-size) * 5 / 6),
+    calc(1rem * 5 / 6),
+    calc(var(--cirth-base-size) * 20 / 21)
+  );
   display: inline-grid;
   grid-template: 100% / 100%;
   place-items: center;
@@ -263,7 +270,7 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
 
   // 1.5em tall at 12px, 18px, at the original 1.8:1 track proportion
   // (specs/density-and-metrics.md).
-  font-size: 0.75rem;
+  font-size: metrics.base(12px);
 
   $switch-height: 1.5em;
   $switch-width: 2.7em;

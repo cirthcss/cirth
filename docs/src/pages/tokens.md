@@ -190,15 +190,24 @@ Change the page background, the raised and overlay levels, the edges between the
 ### Typography
 
 Change the font stacks, the size scale, weights, line heights and tracking.
+`--cirth-base-size` is the size of running text and controls. The font
+sizes and the heading ladder keep their ratio to it; the spacing scale and
+the metrics bound to text keep their pixels from 14 to 16px of text and
+follow it outside ([Base size](/customization#base-size)).
 
 | Token | Kind | Default, light · dark |
 | --- | --- | --- |
+| {{ "--cirth-base-size" | tokenName("input") | safe }} | input | {{ "--cirth-base-size" | tokenValue | safe }} |
 | {{ "--cirth-display-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-display-font-size" | tokenValue | safe }} |
 | {{ "--cirth-display-font-weight" | tokenName("role") | safe }} | role | {{ "--cirth-display-font-weight" | tokenValue | safe }} |
 | {{ "--cirth-font-family" | tokenName("role") | safe }} | role | {{ "--cirth-font-family" | tokenValue | safe }} |
 | {{ "--cirth-font-family-display" | tokenName("role") | safe }} | role | {{ "--cirth-font-family-display" | tokenValue | safe }} |
 | {{ "--cirth-h1-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h1-font-size" | tokenValue | safe }} |
 | {{ "--cirth-h2-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h2-font-size" | tokenValue | safe }} |
+| {{ "--cirth-h3-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h3-font-size" | tokenValue | safe }} |
+| {{ "--cirth-h4-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h4-font-size" | tokenValue | safe }} |
+| {{ "--cirth-h5-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h5-font-size" | tokenValue | safe }} |
+| {{ "--cirth-h6-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-h6-font-size" | tokenValue | safe }} |
 | {{ "--cirth-heading-font-weight" | tokenName("role") | safe }} | role | {{ "--cirth-heading-font-weight" | tokenValue | safe }} |
 | {{ "--cirth-label-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-label-font-size" | tokenValue | safe }} |
 | {{ "--cirth-meta-font-size" | tokenName("role") | safe }} | role | {{ "--cirth-meta-font-size" | tokenValue | safe }} |
@@ -240,9 +249,14 @@ Change the font stacks, the size scale, weights, line heights and tracking.
 ### Spacing and layout
 
 Change the space between blocks, the padding inside containers, the container width and the grid.
+Two inputs set the spacing: `--cirth-spacing`, the rhythm between blocks,
+and `--cirth-component-spacing`, the space inside components, from which
+the spacing scale derives ([Spacing and layout](/customization#spacing-and-layout)).
 
 | Token | Kind | Default, light · dark |
 | --- | --- | --- |
+| {{ "--cirth-component-spacing" | tokenName("input") | safe }} | input | {{ "--cirth-component-spacing" | tokenValue | safe }} |
+| {{ "--cirth-spacing" | tokenName("input") | safe }} | input | {{ "--cirth-spacing" | tokenValue | safe }} |
 | {{ "--cirth-block-spacing-horizontal" | tokenName("role") | safe }} | role | {{ "--cirth-block-spacing-horizontal" | tokenValue | safe }} |
 | {{ "--cirth-block-spacing-vertical" | tokenName("role") | safe }} | role | {{ "--cirth-block-spacing-vertical" | tokenValue | safe }} |
 | {{ "--cirth-container-gutter" | tokenName("role") | safe }} | role | {{ "--cirth-container-gutter" | tokenValue | safe }} |
@@ -257,7 +271,6 @@ Change the space between blocks, the padding inside containers, the container wi
 | {{ "--cirth-nav-link-spacing-horizontal" | tokenName("role") | safe }} | role | {{ "--cirth-nav-link-spacing-horizontal" | tokenValue | safe }} |
 | {{ "--cirth-nav-link-spacing-vertical" | tokenName("role") | safe }} | role | {{ "--cirth-nav-link-spacing-vertical" | tokenValue | safe }} |
 | {{ "--cirth-row-min-column" | tokenName("role") | safe }} | role | {{ "--cirth-row-min-column" | tokenValue | safe }} |
-| {{ "--cirth-spacing" | tokenName("role") | safe }} | role | {{ "--cirth-spacing" | tokenValue | safe }} |
 | {{ "--cirth-flow-chapter" | tokenName("scale") | safe }} | scale | {{ "--cirth-flow-chapter" | tokenValue | safe }} |
 | {{ "--cirth-flow-element" | tokenName("scale") | safe }} | scale | {{ "--cirth-flow-element" | tokenValue | safe }} |
 | {{ "--cirth-flow-group" | tokenName("scale") | safe }} | scale | {{ "--cirth-flow-group" | tokenValue | safe }} |
@@ -331,7 +344,6 @@ Change shadows, transition timing and stacking order.
 | {{ "--cirth-ease-linear" | tokenName("scale") | safe }} | scale | {{ "--cirth-ease-linear" | tokenValue | safe }} |
 | {{ "--cirth-ease-out" | tokenName("scale") | safe }} | scale | {{ "--cirth-ease-out" | tokenValue | safe }} |
 | {{ "--cirth-opacity-overlay" | tokenName("scale") | safe }} | scale | {{ "--cirth-opacity-overlay" | tokenValue | safe }} |
-| {{ "--cirth-z-index-dropdown" | tokenName("scale") | safe }} | scale | {{ "--cirth-z-index-dropdown" | tokenValue | safe }} |
 | {{ "--cirth-z-index-fixed" | tokenName("scale") | safe }} | scale | {{ "--cirth-z-index-fixed" | tokenValue | safe }} |
 | {{ "--cirth-z-index-modal" | tokenName("scale") | safe }} | scale | {{ "--cirth-z-index-modal" | tokenValue | safe }} |
 | {{ "--cirth-z-index-modal-backdrop" | tokenName("scale") | safe }} | scale | {{ "--cirth-z-index-modal-backdrop" | tokenValue | safe }} |
@@ -362,6 +374,7 @@ Change field padding, edges, placeholders, validation colours and choice marks.
 | {{ "--cirth-icon-chevron" | tokenName("role") | safe }} | role | {{ "--cirth-icon-chevron" | tokenValue | safe }} |
 | {{ "--cirth-icon-close" | tokenName("role") | safe }} | role | {{ "--cirth-icon-close" | tokenValue | safe }} |
 | {{ "--cirth-icon-date" | tokenName("role") | safe }} | role | {{ "--cirth-icon-date" | tokenValue | safe }} |
+| {{ "--cirth-icon-external" | tokenName("role") | safe }} | role | {{ "--cirth-icon-external" | tokenValue | safe }} |
 | {{ "--cirth-icon-height" | tokenName("role") | safe }} | role | {{ "--cirth-icon-height" | tokenValue | safe }} |
 | {{ "--cirth-icon-invalid" | tokenName("role") | safe }} | role | {{ "--cirth-icon-invalid" | tokenValue | safe }} |
 | {{ "--cirth-icon-loading" | tokenName("role") | safe }} | role | {{ "--cirth-icon-loading" | tokenValue | safe }} |
@@ -401,7 +414,7 @@ Change field padding, edges, placeholders, validation colours and choice marks.
 
 ### Components
 
-Tune one component without moving the rest: card, modal, nav, popover, dropdown, accordion and others.
+Tune one component without moving the rest: card, modal, nav, popover, accordion and others.
 
 | Token | Kind | Default, light · dark |
 | --- | --- | --- |
@@ -417,15 +430,11 @@ Tune one component without moving the rest: card, modal, nav, popover, dropdown,
 | {{ "--cirth-print-border-color" | tokenName("role") | safe }} | role | {{ "--cirth-print-border-color" | tokenValue | safe }} |
 | {{ "--cirth-print-color" | tokenName("role") | safe }} | role | {{ "--cirth-print-color" | tokenValue | safe }} |
 | {{ "--cirth-print-muted-color" | tokenName("role") | safe }} | role | {{ "--cirth-print-muted-color" | tokenValue | safe }} |
+| {{ "--cirth-table-row-height" | tokenName("role") | safe }} | role | {{ "--cirth-table-row-height" | tokenValue | safe }} |
 | {{ "--cirth-table-row-stripped-background-color" | tokenName("role") | safe }} | role | {{ "--cirth-table-row-stripped-background-color" | tokenValue | safe }} |
 | {{ "--cirth-accordion-active-summary-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-accordion-active-summary-color" | tokenValue | safe }} |
 | {{ "--cirth-accordion-close-summary-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-accordion-close-summary-color" | tokenValue | safe }} |
 | {{ "--cirth-accordion-open-summary-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-accordion-open-summary-color" | tokenValue | safe }} |
-| {{ "--cirth-dropdown-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-dropdown-background-color" | tokenValue | safe }} |
-| {{ "--cirth-dropdown-border-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-dropdown-border-color" | tokenValue | safe }} |
-| {{ "--cirth-dropdown-box-shadow" | tokenName("derived") | safe }} | derived | {{ "--cirth-dropdown-box-shadow" | tokenValue | safe }} |
-| {{ "--cirth-dropdown-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-dropdown-color" | tokenValue | safe }} |
-| {{ "--cirth-dropdown-hover-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-dropdown-hover-background-color" | tokenValue | safe }} |
 | {{ "--cirth-modal-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-modal-background-color" | tokenValue | safe }} |
 | {{ "--cirth-modal-overlay-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-modal-overlay-background-color" | tokenValue | safe }} |
 | {{ "--cirth-popover-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-popover-background-color" | tokenValue | safe }} |

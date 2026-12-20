@@ -116,7 +116,6 @@ const sidebar = [
 			{ text: "Badge", link: "/components/badge" },
 			{ text: "Card", link: "/components/card" },
 			{ text: "Dialog", link: "/components/modal" },
-			{ text: "Dropdown", link: "/components/dropdown" },
 			{ text: "Loading", link: "/components/loading" },
 			{ text: "Meter", link: "/components/meter" },
 			{ text: "Navigation", link: "/components/nav" },
@@ -141,6 +140,7 @@ const sidebar = [
 			{ text: "Group", link: "/components/group" },
 			{ text: "Toolbar", link: "/layout/toolbar" },
 			{ text: "Overflow auto", link: "/layout/overflow-auto" },
+			{ text: "Application shell", link: "/layout/shell" },
 		],
 	},
 	{
@@ -188,6 +188,7 @@ const sidebar = [
 			{ text: "Token reference", link: "/tokens" },
 			{ text: "Colour schemes and themes", link: "/themes" },
 			{ text: "Presets", link: "/presets" },
+			{ text: "Editorial layer", link: "/editorial" },
 		],
 	},
 	{
@@ -218,6 +219,13 @@ const sidebar = [
 // maps a fragment whose content moved to a different page; any other
 // fragment is carried across unchanged.
 const redirects = [
+	// The dropdown left the core (specs/dropdown-removal.md): a choice is a
+	// select, whose picker Cirth styles.
+	{
+		from: "/components/dropdown/",
+		to: "/forms/select/",
+		title: "Select",
+	},
 	{
 		from: "/get-started/",
 		to: "/installation/",

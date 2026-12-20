@@ -152,7 +152,7 @@ What sits on each:
   (`--cirth-card-sectioning-background-color`). In the light scheme the
   step above the canvas is small, and a single close shadow
   (`--cirth-card-box-shadow`) makes it visible.
-- **Overlay**: a dialog, a popover, a dropdown list. In the light scheme it
+- **Overlay**: a dialog, a popover, a select's picker. In the light scheme it
   is the raised level with a larger shadow. In the dark scheme it is also
   clearly lighter than the raised level, so a floating panel is lighter
   than what it covers as well as shadowed, and a one-pixel light line marks
@@ -165,20 +165,20 @@ own hue, and no level is a wash of the accent.
 
 `--cirth-surface` is the level that the current element is on: the canvas at
 the root, and a new value in every container that paints a level (an
-`<article>`, a card's bands, a dialog, a popover, a dropdown list). A field
+`<article>`, a card's bands, a dialog, a popover, a select's picker). A field
 paints `--cirth-surface`, so it takes the level of the element that holds
 it. If you paint a container of your own, set `--cirth-surface` on it to the
 same colour, and the fields inside follow.
 
 Component tokens alias a level: `--cirth-card-background-color` is the
 raised level, `--cirth-code-background-color` the recessed one, and the
-dropdown and popover backgrounds the overlay one. Override the level to
+popover backgrounds the overlay one. Override the level to
 move every component on it, or the component token to move one.
 
 ## Elevation
 
 Two shadows, one for each raised level. A card has a single close shadow; a
-dialog, a popover and a dropdown list have `--cirth-box-shadow`, a close
+dialog, a popover and a select's picker have `--cirth-box-shadow`, a close
 shadow and a wide soft one. In the dark scheme the shadow is black and
 denser, because a shadow is hard to see on a nearly black page, and the
 overlay adds a one-pixel light line on its top edge. `--cirth-modal-box-shadow`
@@ -211,7 +211,7 @@ Contrast columns read light · dark. The rules, from the canvas:
 
 - **Separator** divides content inside a surface: table rows, a card's
   bands, a rule, a blockquote's edge.
-- **Container** bounds a surface: a card, a popover, a dropdown list. It
+- **Container** bounds a surface: a card, a popover, a select's picker. It
   sits a quarter of the way from the separator to the control edge unless
   you set it.
 - **Control** bounds something you operate: a field, a checkbox, a select,
@@ -240,7 +240,7 @@ metadata, and `--cirth-primary-text` for links.
 {% endif %}
 
 `--cirth-ink` is the input of this family: `--cirth-color` and the
-component inks (accordion summary, dropdown, popover, the `<kbd>` fill)
+component inks (accordion summary, popover, the `<kbd>` fill)
 use its value. Headings `h1` to `h4` take the strong ink; `h5` and `h6` take
 the body ink, because at the body size a stronger ink would be the only
 difference from bold text.

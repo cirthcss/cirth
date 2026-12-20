@@ -118,7 +118,8 @@ test("card: a link around a .card keeps the card's ink, a secondary link keeps i
 	});
 	expect(result.plain).toBe(result.ink);
 	expect(result.secondary).toBe(result.secondaryText);
-	expect(result.gap).toBeCloseTo(32, 0);
+	// The group step: 24px at application density (specs/application-layout.md).
+	expect(result.gap).toBeCloseTo(24, 0);
 	expect(result.navColor, "a header inside a card is not the page's navbar").not.toBe(result.muted);
 });
 

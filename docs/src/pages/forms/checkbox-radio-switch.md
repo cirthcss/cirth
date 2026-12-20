@@ -124,9 +124,12 @@ has asked for reduced motion. Each option fades on its own.
 
 A segmented group is one row or one column; it never wraps onto several
 lines. It stays a row, its track rounded at both ends, while it has at
-least 6rem of width per option for two or three options, and 6.5rem per
-option from four: 18rem for three options, 32.5rem for five. More than eight
-options count as eight (52rem). This width is the group's threshold. When
+least 80px of width per option for two or three options, and 88px per
+option from four: 240px for three options, 440px for five. More than eight
+options count as eight (704px). These are the widths at the default 14px
+text; they follow the group's text, so in the
+[editorial layer](/editorial), at 16px, they are a seventh larger. This
+width is the group's threshold. When
 the group is narrower, the options stack in one column, each as wide as the
 widest, the track rounded at the top and at the bottom. To hide an option,
 put `hidden` on its label (not `hidden="until-found"`, which keeps its box):

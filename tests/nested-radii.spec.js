@@ -39,8 +39,6 @@ const markup = (/** @type {string} */ style) => `<main class="container" style="
 	<dialog open><article><header id="dialog-band"><h2>Roll back?</h2></header><p>Nothing is deleted.</p><footer id="dialog-foot"><button type="button">Cancel</button></footer></article></dialog>
 	<fieldset class="segmented"><legend>Period</legend><label id="segment"><input type="radio" name="p" checked> Month</label><label id="middle"><input type="radio" name="p"> Quarter</label><label><input type="radio" name="p"> Year</label></fieldset>
 	<div class="group"><input id="group-field" aria-label="Search"><button id="group-button" type="button">Go</button></div>
-	<details class="dropdown" open><summary>Actions</summary><ul id="panel"><li id="row"><a id="row-link" href="#">Duplicate</a></li><li><label id="row-label"><input type="checkbox"> Notify</label></li></ul></details>
-	<nav aria-label="Sections"><ul><li><details class="dropdown" open><summary>More</summary><ul><li><a id="nav-current" href="#" aria-current="page">Overview</a></li></ul></details></li></ul></nav>
 </main>`;
 
 /** @param {import("@playwright/test").Page} page */
@@ -51,7 +49,6 @@ const measure = (page) => page.evaluate(() => {
 		const s = style(id);
 		return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(px);
 	};
-	const panel = getComputedStyle(/** @type {Element} */ (document.getElementById("panel")));
 	return {
 		card: px(style("card").borderTopLeftRadius),
 		edge: px(style("card").borderTopWidth),
@@ -66,9 +63,6 @@ const measure = (page) => page.evaluate(() => {
 		track: px(style("segment").borderTopLeftRadius),
 		chosen: ["segment", "middle"].flatMap((id) => [style(id, "::before").borderTopLeftRadius, style(id, "::before").borderBottomRightRadius]).map(px),
 		group: [px(style("group-field").borderStartStartRadius), px(style("group-field").borderStartEndRadius), px(style("group-button").borderStartEndRadius)],
-		panel: px(panel.borderTopLeftRadius),
-		inset: px(panel.paddingTop),
-		rows: [...corners("row"), ...corners("row-link"), ...corners("row-label"), ...corners("nav-current")],
 	};
 });
 
@@ -100,11 +94,8 @@ for (const [theme, sheet, style] of themes) for (const colorScheme of /** @type 
 			// same on every corner and every segment.
 			for (const value of m.chosen) close(value, nested(m.track, m.edge * 2, r), "the chosen surface");
 
-			// The dropdown: the card's radius, 4px of padding, every row by
-			// the rule, a label row and a nav's current row included.
-			close(m.panel, R, "the dropdown panel");
-			expect(m.inset, "the panel's inner padding").toBe(4);
-			for (const value of m.rows) close(value, nested(R, m.inset + m.edge, r), "a dropdown row");
+			// A select's picker rows follow the same rule where the engine
+			// styles the picker (tests/select-picker.spec.js).
 
 			// Not against a corner: a control in a card's padding keeps its own
 			// radius, and a group's outer corners are the group's.
@@ -119,7 +110,7 @@ for (const [theme, sheet, style] of themes) for (const colorScheme of /** @type 
 
 // Right to left, and in the other builds: the bands, the corner cells and
 // the dialog follow the same rule; the classless builds have no segmented
-// choice, group or dropdown.
+// choice or group.
 const builds = {
 	"right to left": { sheet: css, scoped: false, dir: "rtl" },
 	scoped: { sheet: read("cirth.scoped.css"), scoped: true, dir: "ltr" },

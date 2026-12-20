@@ -96,9 +96,9 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
       padding-inline: var(--cirth-nav-link-spacing-horizontal);
 
       // WCAG 2.5.8 on the inline axis: adjacent links tile with no spacing,
-      // so a one-character label needs the floor itself
-      // (specs/nav-link-target-size.md).
-      min-inline-size: var(--cirth-space-6);
+      // so a one-character label needs the floor itself, 24px whatever the
+      // base (specs/nav-link-target-size.md, specs/base-size.md).
+      min-inline-size: 1.5rem;
       border-block-end: var(--cirth-border-width-2) solid transparent;
       border-radius: var(--cirth-border-radius);
 
@@ -108,7 +108,7 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
 
       // One edge in the accent's text role is the whole current-state
       // signal; the text role keeps its contrast on every surface level.
-      &:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+      &[aria-current]:not([aria-current="false"]) {
         --cirth-color: inherit;
         --cirth-text-decoration: none;
 
@@ -120,10 +120,7 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
       // every entry would carry the current one's line: the canvas hides
       // it, and the current entry keeps it.
       @media (forced-colors: active) {
-        &:not(
-          [aria-current]:not([aria-current="false"]),
-          [aria-selected="true"]
-        ) {
+        &:not([aria-current]:not([aria-current="false"])) {
           border-block-end-color: Canvas;
         }
       }
@@ -287,10 +284,19 @@ $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, secti
       );
     }
 
-    &:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+    &[aria-current]:not([aria-current="false"]) {
       --cirth-color: var(--cirth-contrast-text);
 
       font-weight: var(--cirth-font-weight-medium);
+
+      // Forced colours flatten the ink to one system colour, so the weight
+      // would be the only mark left: an underline keeps one that is neither
+      // a colour nor a weight (R2, docs/application-first-fixes.md).
+      @media (forced-colors: active) {
+        text-decoration-line: underline;
+        text-decoration-thickness: var(--cirth-border-width-2);
+        text-underline-offset: 0.3em;
+      }
     }
 
     &[aria-disabled="true"] {
@@ -305,23 +311,24 @@ $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, secti
   }
 }
 
-// In a navbar a dropdown's toggler is unfilled chrome with a quiet edge.
-@if $enable-classes {
-  #{$parent-selector}
-    #{$navbar-selector}
-    details.dropdown
-    > summary:not([role]) {
-    border-color: var(--cirth-muted-border-color);
-    background-color: transparent;
-  }
-}
-
 // Stacked nav: a nav in a complementary region or in a disclosure is a
 // list read downward. The zero inline gutter releases the list, item and
 // link insets together, so hover surfaces and the current-entry edge stay
 // inside a clipped or scrolling panel. Only the nav stacks: a plain list
 // beside it keeps its markers. See specs/stacked-nav-disclosure.md.
 $stacked-nav: ":is(aside, details) nav";
+
+// Two items stand this far apart, so the fills of two items (one hovered,
+// one current) never touch; the gap belongs to the item after it.
+$stacked-gap: 0.125rem;
+
+// The current item's bar: 3px, 6px shorter than the item at each end.
+$stacked-bar: 0.1875rem;
+
+// An entry is a text link: a link drawn as a button or as a card keeps its
+// own presentation, as in every nav. Zero weight, as the card exclusion
+// was.
+$stacked-link: "a:where(:not(#{$link-exclusions}))";
 
 #{$parent-selector} #{$stacked-nav} {
   --cirth-nav-element-spacing-horizontal: 0;
@@ -335,44 +342,111 @@ $stacked-nav: ":is(aside, details) nav";
   }
 
   // The item's padding is the link's, which the link's negative margin
-  // cancels: rows tile edge to edge, with no space that belongs to no link.
+  // cancels: an item is its link's row (specs/navigation-and-links.md).
   li {
     padding: var(--cirth-nav-link-spacing-vertical) 0;
 
-    // A card link keeps the card's box and edge.
-    a#{$not-card-link} {
-      display: block;
-      border-inline-start: var(--cirth-border-width-2) solid transparent;
+    + li {
+      margin-block-start: $stacked-gap;
+    }
 
-      &:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
-        border-block-end-color: transparent;
-        border-inline-start-color: var(--cirth-primary-text);
+    // A card link keeps the card's box and edge. An entry has no edge of
+    // its own: the current one's bar is its ::after, and a transparent
+    // edge would show on every entry in forced colours.
+    #{$stacked-link} {
+      --cirth-text-decoration: none;
+
+      display: block;
+      position: relative;
+      padding-block-end: var(--cirth-nav-link-spacing-vertical);
+      border-block-end: 0;
+      border-radius: var(--cirth-border-radius);
+
+      &:hover {
+        background-color: color-mix(
+          in oklab,
+          var(--cirth-ink) 6%,
+          var(--cirth-surface)
+        );
       }
 
-      // Forced colours paint a transparent border in a system colour, so
-      // every row would carry the current entry's bar and the current entry
-      // a second one underneath: the canvas hides them, as the bar does for
-      // its bottom edge, and the current entry keeps its inline-start bar
-      // (D3, specs/application-first-direction.md).
-      @media (forced-colors: active) {
-        &:not(
-          [aria-current]:not([aria-current="false"]),
-          [aria-selected="true"]
+      // The wash and the ring are the signals: an entry keeps its ink and
+      // takes no underline while hovered, focused or pressed. The :not()
+      // adds the weight of the link's own states, so the rule outranks
+      // them.
+      &:is(:hover, :focus, :active):not(
+          [aria-current]:not([aria-current="false"])
         ) {
-          border-inline-start-color: Canvas;
-        }
+        --cirth-color: inherit;
+        --cirth-text-decoration: none;
+      }
 
-        &:is(
-          [aria-current]:not([aria-current="false"]),
-          [aria-selected="true"]
-        ) {
-          border-block-end-color: Canvas;
+      // The current entry: the label and its icon in the accent's text
+      // role, at the title weight, and a bar on its inline-start edge, on
+      // the list's own surface. The bar is a border, so forced colours keep
+      // it: with the weight, it is what they leave. It keeps the entries'
+      // radius for its hover wash, which a navbar's current entry drops.
+      &[aria-current]:not([aria-current="false"]) {
+        --cirth-color: var(--cirth-primary-text);
+
+        border-radius: var(--cirth-border-radius);
+        font-weight: var(--cirth-font-weight-semibold);
+
+        // A link that opens a new tab draws its arrow in this
+        // pseudo-element: on the current entry the bar replaces it.
+        &::after {
+          position: absolute;
+          inset-block: 0.375rem;
+          inset-inline-start: 0;
+          margin: 0;
+          padding: 0;
+          border-inline-start: $stacked-bar solid var(--cirth-primary-text);
+          border-start-end-radius: $stacked-bar;
+          border-end-end-radius: $stacked-bar;
+          background: none;
+          content: "";
+          mask: none;
         }
       }
     }
 
     :is(#{$button-like-selector}) {
       margin: inherit;
+    }
+  }
+
+  // The gap above an item is its own: a press there opens it, and moving
+  // down the list the hover never falls between two items (D18). A busy
+  // link draws its spinner in this pseudo-element and keeps it in place.
+  li + li > #{$stacked-link}:where(:not([aria-busy="true"]))::before,
+  li
+    > :is(ol, ul)
+    > li:first-child
+    > #{$stacked-link}:where(:not([aria-busy="true"]))::before {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    block-size: $stacked-gap;
+    content: "";
+  }
+
+  // A nested list draws a guide rail under its parent's label; its current
+  // entry's bar lies over the rail. :is(:first-of-type, *) weighs one
+  // class, so the indent outranks the list's own edge pull above.
+  li > :is(ol, ul):is(:first-of-type, *) {
+    margin-block-start: $stacked-gap;
+    margin-inline-start: var(--cirth-nav-link-spacing-horizontal);
+    border-inline-start: var(--cirth-border-width) solid
+      var(--cirth-muted-border-color);
+
+    // Forced colours would paint the rail and the bar in one colour: the
+    // rail steps back, so the bar is the one full-contrast line.
+    @media (forced-colors: active) {
+      border-inline-start-color: GrayText;
+    }
+
+    > li > #{$stacked-link}[aria-current]:not([aria-current="false"])::after {
+      inset-inline-start: calc(var(--cirth-border-width) * -1);
     }
   }
 
@@ -399,6 +473,14 @@ $stacked-nav: ":is(aside, details) nav";
     summary:not([role])
   ):focus-visible {
   outline-offset: calc(var(--cirth-outline-width) * -1);
+
+  // The current entry's ring lies inside its bar, 2px apart, so the two
+  // stay distinct (R1, docs/application-first-fixes.md).
+  &[aria-current]:not([aria-current="false"]) {
+    outline-offset: calc(
+      (var(--cirth-outline-width) + #{$stacked-bar} + 0.125rem) * -1
+    );
+  }
 }
 
 /* cirth-component:end */

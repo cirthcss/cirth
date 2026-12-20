@@ -12,6 +12,7 @@
 // shows where Windows supplies it, and Selawik or Open Sans where the page
 // loads one; see the Presets page for how.
 @use "../helpers/cascade";
+@use "../helpers/metrics";
 @use "../helpers/selectors";
 
 // In Cirth's cascade layer, after the build: the theme's declarations and
@@ -75,21 +76,26 @@
 
     // Headings semilight, as Windows Phone set its titles and large text;
     // display light, as its huge text. Titles keep their semibold, the
-    // weight Windows Phone gave accent and contrast text. The heading
-    // ladder opens to 32px, Windows Phone's large size, and display runs
-    // up to 72px, the size of its first title style.
+    // weight Windows Phone gave accent and contrast text. The headings keep
+    // the core's ladder and take their character from the weight; display
+    // runs up to 72px at the default base, the size of its first title
+    // style, and follows the base like the core's sizes (specs/base-size.md).
     --cirth-heading-font-weight: 350;
     --cirth-display-font-weight: var(--cirth-font-weight-light);
-    --cirth-font-size-3xl: 2rem;
-    --cirth-display-font-size: clamp(3rem, 1.5rem + 5vw, 4.5rem);
+    --cirth-display-font-size: clamp(
+      #{metrics.text(48px)},
+      #{metrics.text(24px)} + 5vw,
+      #{metrics.text(72px)}
+    );
 
     // Geometry and space
     // Square corners on everything Cirth draws as a box; the radio, the
-    // switch and the range thumb keep their shapes. The flow opens to
-    // 20px, one unit of the Windows 8 grid, so the steps land on its
-    // units: 10, 20, 40, 60 and 100px.
+    // switch and the range thumb keep their shapes. The rhythm between
+    // blocks opens to 20px, one unit of the Windows 8 grid: 10, 20, 30, 30
+    // and 40px, and 10, 20, 40, 60 and 100px under the editorial layer. The
+    // space inside components stays the core's.
     --cirth-border-radius: var(--cirth-radius-none);
-    --cirth-spacing: var(--cirth-space-5);
+    --cirth-spacing: #{metrics.base(20px)};
     --cirth-modal-overlay-backdrop-filter: none;
 
     // Motion: the Windows animation library's curve, a sharp ease-out, at

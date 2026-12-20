@@ -442,8 +442,9 @@ module.exports = (eleventyConfig) => {
 		if (queryLinks) return "This site has no server: the page links reload this page with their query in the address, and nothing else changes.";
 		return "";
 	};
-	// A demo is an explorer (docs/demo-explorer-design.md): tools above a
-	// thin frame, in two groups, read and tabbed in the order they are seen:
+	// A demo is an explorer (docs/demo-explorer-design.md): tools on the
+	// page above a frame on the code's level, in two groups, read and tabbed
+	// in the order they are seen:
 	// to see the example or its code and to copy it, then to try it in a
 	// colour scheme and a preset of its own. The preview sits in that frame;
 	// the code on the recessed level. Preview, code and copy are the same
@@ -493,14 +494,13 @@ module.exports = (eleventyConfig) => {
 		const toolbar = `<div class="docs-explorer-toolbar" data-pagefind-ignore>
 <div class="docs-explorer-tools">
 <fieldset class="segmented docs-explorer-view" data-explorer-view><legend class="sr-only">View</legend>${radio("view", "preview", "Preview", true)}${radio("view", "code", "Code", false)}</fieldset>
-<button type="button" class="docs-explorer-copy" data-explorer-copy data-explorer-js>${iconSvg("copy", 16)}<span data-explorer-copy-label aria-hidden="true">Copy</span><span class="sr-only">Copy code</span></button>
+<button type="button" class="docs-explorer-copy secondary" data-explorer-copy data-explorer-js>${iconSvg("copy", 16)}<span data-explorer-copy-label aria-hidden="true">Copy</span><span class="sr-only">Copy code</span></button>
 </div>
 <div class="docs-explorer-appearance" data-explorer-js data-explorer-local>
 <span class="docs-explorer-scheme">${twoStateIconSvg("sun", 16, "docs-explorer-light")}<input type="checkbox" role="switch" data-explorer-scheme autocomplete="off" aria-labelledby="${name}-scheme">${twoStateIconSvg("moon", 16, "docs-explorer-dark")}<span class="docs-explorer-hint" id="${name}-scheme" aria-hidden="true">Dark preview</span></span>
 <label class="docs-explorer-preset"><span class="sr-only">Preview preset</span><span aria-hidden="true">Preset</span> <select data-explorer-preset autocomplete="off">${presetOptions}</select></label>
 </div>
-</div>
-<p class="docs-explorer-requirements" data-explorer-requirements hidden></p>`;
+</div>`;
 		// A still is the page as the server returns it for one request: the
 		// real markup, shown but not operable, because this site has no server
 		// to answer it. The caption names the request.
@@ -508,8 +508,10 @@ module.exports = (eleventyConfig) => {
 		const note = still ? "" : demoNote(html);
 		return `<figure class="docs-demo docs-explorer${frameClass}${still ? " docs-demo-still" : ""}" data-explorer>
 ${still ? `<figcaption class="docs-demo-caption">${escapeHtml(caption)}</figcaption>\n` : ""}${toolbar}
-<div class="docs-demo-preview" data-preview-preset="default"${still ? " inert" : ""}><div class="docs-demo-body">${html}</div></div>
+<div class="docs-demo-frame">
+<div class="docs-demo-preview" data-preview-preset="default"${still ? " inert" : ""}><section class="docs-demo-body">${html}</section></div>
 ${note ? `<p class="docs-demo-caption docs-demo-note">${escapeHtml(note)}</p>\n` : ""}<div class="docs-demo-source">${code}</div>
+</div>
 </figure><!--cirth-demo-end:${src}-->`;
 	};
 

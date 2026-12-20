@@ -30,14 +30,6 @@
   --cirth-heading-font-weight: var(--cirth-font-weight-semibold);
   --cirth-title-font-weight: var(--cirth-font-weight-semibold);
   --cirth-display-font-weight: var(--cirth-heading-font-weight);
-  --cirth-display-font-size: clamp(2.5rem, 1.5rem + 3.5vw, 4rem);
-  --cirth-label-font-size: 0.8125rem;
-  --cirth-meta-font-size: 0.75rem;
-
-  // The two heading sizes of an application screen: a page title and a
-  // card or dialog title. h3 to h6 sit at or below h2.
-  --cirth-h1-font-size: 1.375rem;
-  --cirth-h2-font-size: 0.9375rem;
 
   // Borders
   // --cirth-border-radius is the one knob. The component radii derive from
@@ -76,7 +68,7 @@
 
   // The surface level an element sits on, inherited: the canvas here, and
   // rebound by every container that paints a level of its own (a card, its
-  // bands, a dialog, a popover, a dropdown). A control paints it, so a field
+  // bands, a dialog, a popover, a select's picker). A control paints it, so a field
   // in a card is the card's colour and its edge alone marks it. A container
   // of your own that paints a background sets this to the same colour.
   --cirth-surface: var(--cirth-canvas);
@@ -130,58 +122,17 @@
   // Every state change: fills, edges, the focus halo, a hovered row.
   --cirth-transition: var(--cirth-motion-state) var(--cirth-ease-state);
 
-  // Spacings
-  // --cirth-spacing is the flow knob: the space between blocks, the gaps in
-  // a `.grid`, and the padding of running-text blocks (<pre>, <blockquote>,
-  // table cells). It does not time the padding inside a control or a card,
-  // so opening the rhythm never moves a target size.
-  --cirth-spacing: var(--cirth-space-4);
-
-  // The flow scale, steps named by distance of meaning and derived from the
-  // knob: a line binds a thing to what belongs to it, an element separates
-  // two things of one kind, a group separates sets of them, a section opens
-  // a subject, a chapter a new part of the page. 8, 16, 32, 48 and 80px at
-  // the default, each at least 1.5 times the one below. The relation
-  // between two siblings picks the step (content/_flow.scss,
-  // specs/container-owned-flow.md).
-  --cirth-flow-line: calc(var(--cirth-spacing) * 0.5);
-  --cirth-flow-element: var(--cirth-spacing);
-  --cirth-flow-group: calc(var(--cirth-spacing) * 2);
-  --cirth-flow-section: calc(var(--cirth-spacing) * 3);
-  --cirth-flow-chapter: calc(var(--cirth-spacing) * 5);
-
-  // The element step, read by the padding of the running-text blocks.
-  --cirth-typography-spacing-vertical: var(--cirth-flow-element);
-
-  // Spacings for body > header, body > main, body > footer, section, article
-  --cirth-block-spacing-vertical: var(--cirth-spacing);
-  --cirth-block-spacing-horizontal: var(--cirth-spacing);
-
-  // Page gutters scale on their own, so a wide shell can breathe without
-  // enlarging controls, cards and grid gaps. The percentage follows the
-  // container, so a shell in a narrow panel gets a narrow gutter.
-  --cirth-container-gutter: clamp(
-    var(--cirth-space-4),
-    4%,
-    var(--cirth-space-12)
-  );
-
   // The centre track cap of `.container`, and of body > header, main and
-  // footer in the classless build (layout/_landmarks.scss).
-  --cirth-container-max-width: 60rem;
+  // footer in the classless build (layout/_landmarks.scss): the full width,
+  // since an application screen uses the width it has; running text and
+  // fields take their own measures. A length here (60rem) caps them again.
+  // Not `none`, which is not a track size inside minmax().
+  --cirth-container-max-width: 100%;
 
+  // `.grid`: never more than this many columns; its gaps and its column
+  // minimum derive from the base (theme/_base.scss, specs/grid-and-row.md).
   @if $enable-classes {
-    --cirth-grid-column-gap: var(--cirth-spacing);
-    --cirth-grid-row-gap: var(--cirth-spacing);
-
-    // `.grid`: columns at least this wide, and never more than this many
-    // (specs/grid-and-row.md).
-    --cirth-grid-min-column: 16rem;
     --cirth-grid-max-columns: 3;
-
-    // `.row`: the width each child grows from; the line wraps when it has
-    // no room for the next one.
-    --cirth-row-min-column: 12rem;
   }
 
   // Spacings for form elements and buttons, relative to the control's own
@@ -216,32 +167,22 @@
   // forced-scheme subtrees.
   --cirth-popover-color: var(--cirth-ink);
 
-  // Wide enough for a panel or a menu, capped so a single long line cannot
-  // run the width of the screen. Override it per popover.
-  --cirth-popover-max-width: min(30rem, 100% - var(--cirth-spacing) * 2);
-
-  // Modal (<dialog>)
-  --cirth-modal-max-width: 43.75rem;
+  // Modal (<dialog>): its maximum width derives from the base
+  // (theme/_base.scss), as do the popover's and the nav and table rows.
   --cirth-modal-overlay-backdrop-filter: blur(0.375rem);
-
-  // Spacings for nav component
-  --cirth-nav-element-spacing-vertical: var(--cirth-space-4);
-  --cirth-nav-element-spacing-horizontal: var(--cirth-space-2);
-
-  // A row that is a target but not a control (a navigation link, a menu
-  // row): 32px with a fine pointer, 44px wherever any coarse pointer exists
-  // (below). A row with a bottom edge takes the edge from its padding.
-  --cirth-nav-link-spacing-vertical: calc((2rem - 1lh) / 2);
-  --cirth-nav-link-spacing-horizontal: var(--cirth-space-2);
   --cirth-nav-breadcrumb-divider: ">";
 
-  // Icons use a 24 by 24 drawing area. Every rule that consumes one sets its
+  // Icons use a 24 by 24 drawing area unless noted. Every rule that consumes one sets its
   // own background-size or mask-size.
 
   // Checkbox marks, applied as masks (forms/_checkbox-radio-switch.scss).
   // Only the alpha channel is read, so the fill colour is inert.
   --cirth-icon-checkbox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($white)}' d='M20.04 5.2a1.25 1.25 0 0 1 1.92 1.6L11.854 18.92a3.25 3.25 0 0 1-5.036-.052l-4.795-6a1.25 1.25 0 0 1 1.954-1.56l4.794 5.999a.75.75 0 0 0 1.163.012z'/%3E%3C/svg%3E");
   --cirth-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($white)}' d='M20.958 13.5a.96.96 0 0 0 .737-.366c.195-.235.305-.553.305-.884 0-.332-.11-.65-.305-.884a.96.96 0 0 0-.737-.366H3.042a.96.96 0 0 0-.737.366A1.4 1.4 0 0 0 2 12.25c0 .332.11.65.305.884s.46.366.737.366z'/%3E%3C/svg%3E");
+
+  // The new-tab arrow, a mask on a 12 by 12 drawing area: the shape
+  // alone, painted in the link's colour (content/_link.scss).
+  --cirth-icon-external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 12 12' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 3.5h7v7M12.5 3.5l-9 9'/%3E%3C/svg%3E");
 
   // Close icon, masked as well (components/_modal.scss).
   --cirth-icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-400)}' d='M19.647 2.433a1.36 1.36 0 1 1 1.92 1.92L13.921 12l7.647 7.647a1.358 1.358 0 1 1-1.921 1.92L12 13.921l-7.647 7.647a1.358 1.358 0 1 1-1.92-1.921L10.079 12 2.433 4.353a1.359 1.359 0 1 1 1.92-1.92L12 10.079z'/%3E%3C/svg%3E");
@@ -252,15 +193,15 @@
 }
 
 // Touch: wherever any coarse pointer exists (a phone, a tablet, a laptop
-// with a touch screen), a control and a navigation row are 44px. The
-// padding takes the rest of 2.75rem after the line and the edges, so the
-// height holds at any text size.
+// with a touch screen), a control is 44px. The padding takes the rest of
+// 2.75rem after the line and the edges, so the height holds at any text
+// size. A navigation row's touch height is with its token
+// (theme/_base.scss).
 @media (any-pointer: coarse) {
   @include selectors.root {
     --cirth-form-element-spacing-vertical: calc(
       (2.75rem - 1lh) / 2 - var(--cirth-border-width)
     );
-    --cirth-nav-link-spacing-vertical: calc((2.75rem - 1lh) / 2);
   }
 }
 
@@ -306,9 +247,9 @@
     font-size: var(--cirth-font-size);
   }
 
-  // Headings: a page title (h1, 22 on 28px) and a card or dialog title
-  // (h2, 15 on 22px), then titles (h3 to h6) at or below h2: 14, 13, 12 and
-  // 12px. Line heights are unitless ratios. --cirth-font-size is the slot
+  // Headings: a page title (h1, 26 on 32px) and a card or dialog title
+  // (h2, 22 on 28px), then titles (h3 to h6): 20, 18, 16 and 14px, the
+  // last the size of running text. Line heights are unitless ratios. --cirth-font-size is the slot
   // every heading resolves through, and the display role stays fluid.
   h1,
   h2 {
@@ -325,25 +266,28 @@
 
   h1 {
     --cirth-font-size: var(--cirth-h1-font-size);
-    --cirth-line-height: calc(28 / 22);
+    --cirth-line-height: calc(32 / 26);
   }
 
   h2 {
     --cirth-font-size: var(--cirth-h2-font-size);
-    --cirth-line-height: calc(22 / 15);
+    --cirth-line-height: calc(28 / 22);
   }
 
   h3 {
-    --cirth-font-size: var(--cirth-font-size-md);
+    --cirth-font-size: var(--cirth-h3-font-size);
   }
 
   h4 {
-    --cirth-font-size: var(--cirth-label-font-size);
+    --cirth-font-size: var(--cirth-h4-font-size);
   }
 
-  h5,
+  h5 {
+    --cirth-font-size: var(--cirth-h5-font-size);
+  }
+
   h6 {
-    --cirth-font-size: var(--cirth-meta-font-size);
+    --cirth-font-size: var(--cirth-h6-font-size);
   }
 
   // Card (<article>, .card): 16px inside at application density, on the

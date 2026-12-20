@@ -227,6 +227,14 @@ wrapper. If you selected a classless build, optional classes such as
 - [Examples](/examples): a complete application built with the documented
   elements, coming soon.
 
+Each example in this documentation shows a preview and its code, with a
+Copy button. The dark switch and the **Preset** menu above a preview change
+that preview only: the copied code is the same in every preset and scheme.
+To give your page a preset's look, load its stylesheet after Cirth, for
+example `presets/material.min.css` ([Presets](/presets)). The scheme
+follows the reader's setting, or `data-theme` on the root element
+([Light, dark and increased contrast](/customization#light-dark-and-increased-contrast)).
+
 ### Before shipping
 
 - [Compatibility](/compatibility): the browser floor and what your CSS

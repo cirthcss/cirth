@@ -121,9 +121,10 @@ What the recipe sets, and why:
   If the script cannot run in your page, leave the headings native: the
   region then scrolls with them.
 
-Limits, as measured: with a focus ring wider than a control cell's 4px
-inset (the Material preset's is 5px), a control in the first row, before
-any scrolling, has the outer pixel of its ring under the head's rule. The
+Limits, as measured: a control in a cell is compact and its cell's inset
+is 1.5px, so a control in the first row, before any scrolling, has the
+top of its focus ring, 2 to 3px of it, under the head's rule; the ring
+stays whole on its other sides. The
 recipe is for a scrolling region; headings that stick to the page under a
 fixed application bar need your page's own geometry, and are not covered
 here.

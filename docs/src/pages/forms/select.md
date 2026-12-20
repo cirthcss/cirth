@@ -59,6 +59,19 @@ style the open menu, which can look different on each operating system.
 - Explain a multiple select if the required selection gesture may not be
   obvious, or choose checkboxes instead.
 
+## The picker
+
+Where the browser lets a page style a select's picker (customizable
+`select`, `appearance: base-select`) and the primary pointer is fine,
+Cirth draws the picker as one of its overlays: the popover's surface, rows
+of 32px, the chosen option at medium weight with a check at the end of its
+row, group names muted, disabled options dimmed, and the menu's motion.
+The closed select looks the same either way. Elsewhere, and on touch
+screens, the browser's own picker opens, as before. A select with
+`multiple` or `size` keeps its list. Where the picker is styled, a select
+whose width is not set grows with the option it shows, not with its
+longest option.
+
 ## Tokens
 
 | Token | What it sets |
@@ -72,8 +85,9 @@ The background, border and focus tokens are listed on
 
 ## Common mistakes
 
-- Using a dropdown component in place of a form select. A disclosure menu does
-  not submit a value and does not have the keyboard behavior of a select.
+- Building a choice from a disclosure or a list of links in place of a form
+  select. It does not submit a value and does not have the keyboard
+  behavior of a select.
 - Omitting explicit option values when display labels may change.
 - Marking the prompt `selected` without `required`, then assuming the browser
   will reject it.
@@ -81,5 +95,5 @@ The background, border and focus tokens are listed on
 ## Related
 
 - [Checkbox, radio and switch](/forms/checkbox-radio-switch)
-- [Dropdown](/components/dropdown), for links and actions rather than a value.
+- [Popover](/components/popover), for links and actions rather than a value.
 - [Validation and states](/forms/validation)

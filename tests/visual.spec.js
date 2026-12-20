@@ -47,7 +47,6 @@ const visualPages = [
 	"why-cirth/index.html",
 	"components/accordion/index.html",
 	"components/card/index.html",
-	"components/dropdown/index.html",
 	"components/group/index.html",
 	"components/loading/index.html",
 	"components/meter/index.html",
@@ -489,7 +488,7 @@ for (const specimen of frameworkSpecimens) {
 }
 
 // The surface matrix (specs/surface-depth.md): every level side by side,
-// a form in and out of a card, and a dropdown, a popover and a dialog open
+// a form in and out of a card, and a popover and a dialog open
 // at once, for the default theme, each preset and the probe accent.
 for (const variant of ["default", ...listPresetNames(), "probe"]) {
 	test(`surfaces-${variant}`, async ({ page }) => {

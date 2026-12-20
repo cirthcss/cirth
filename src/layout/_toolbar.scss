@@ -1,18 +1,22 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 @if $enable-classes {
   /**
    * Toolbar
    * Two groups on one line, the first at the inline start and the second
-   * at the end, each at its own width; they wrap as units when the line is
-   * too short, the second staying at the end. Layout only: a group lays
-   * out its own content (.actions, .group, a form in its normal flow), and
-   * this sets no padding, surface, type or role, so meaning and keyboard
-   * behaviour stay native (specs/action-bar.md).
+   * at the end, each at its own width, 16px apart; they wrap as units when
+   * the line is too short, and a group alone on a line starts it, so a
+   * wrapped line reads from the same edge as the first. A search that
+   * holds a search field grows beside the other groups. Layout only: a group lays out its own content
+   * (.actions, .group, a filter form, a form in its normal flow), and this
+   * sets no padding, surface, type or role, so meaning and keyboard
+   * behaviour stay native (specs/action-bar.md,
+   * specs/application-layout.md).
    */
 
   #{$parent-selector} .toolbar {
-    gap: calc(var(--cirth-spacing) * 0.5);
+    gap: calc(var(--cirth-spacing) * 0.5) var(--cirth-spacing);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -26,11 +30,25 @@
       margin: 0;
     }
 
-    // The end group: the second rendered child, after any number of
-    // children that never render.
-    > :where(:not(#{$unrendered-selector}))
-      ~ :where(:not(#{$unrendered-selector})) {
-      margin-inline-start: auto;
+    > :is(search, [role="search"]):has([type="search"]) {
+      flex: 1 1 metrics.base(384px);
+
+      // The one rule that reaches inside a group: the search field stops at
+      // its measure, so the filter keeps to the toolbar's end and the free
+      // space stays between it and the title (specs/application-layout.md,
+      // question 4, a documented exception to the toolbar's scope).
+      > form {
+        justify-content: flex-end;
+      }
+    }
+
+    // A title beside a search sits on the search's last line, the text of
+    // its fields, so a filter with visible labels does not leave the title
+    // above it; every other toolbar keeps its groups centred
+    // (specs/application-layout.md, question 3, alternative b).
+    &:has(> :is(search, [role="search"]))
+      > :is(h1, h2, h3, h4, h5, h6, hgroup, search, [role="search"]) {
+      align-self: last baseline;
     }
   }
 }

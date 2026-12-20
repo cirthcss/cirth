@@ -6,8 +6,8 @@ const { setContent } = require("./helpers/render");
 // --cirth-box-shadow used to wrap two whole shadow lists in light-dark(),
 // which only accepts colours. The declaration parsed: custom properties
 // accept any tokens, but every box-shadow that read it was invalid at
-// computed-value time and resolved to none, in every engine, so dropdowns
-// and popovers shipped without their elevation and nothing noticed. The
+// computed-value time and resolved to none, in every engine, so floating
+// panels and popovers shipped without their elevation and nothing noticed. The
 // levels now live in each scheme's own block (specs/depth-and-light.md),
 // and these specs hold that every surface resolves to real layers.
 
@@ -20,15 +20,12 @@ const css = fs.readFileSync(
  * @param {import("@playwright/test").Page} page
  * @param {"light" | "dark"} theme
  */
-const render = (page, theme) =>
-	setContent(
+const render = async (page, theme) => {
+	await setContent(
 		page,
 		`<html data-theme="${theme}"><head><style>${css}</style></head><body>
 		<main class="container">
-			<details class="dropdown" open>
-				<summary>Menu</summary>
-				<ul><li><a href="#">Item</a></li></ul>
-			</details>
+			<div popover id="panel">A popover</div>
 			<article>A card</article>
 			<div id="probe" style="box-shadow: var(--cirth-box-shadow)">probe</div>
 			<section data-theme="dark">
@@ -36,6 +33,8 @@ const render = (page, theme) =>
 			</section>
 		</main></body></html>`,
 	);
+	await page.evaluate(() => /** @type {HTMLElement} */ (document.getElementById("panel")).showPopover());
+};
 
 /** @param {string} value */
 const layers = (value) =>
@@ -57,7 +56,7 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
 	test(`the shared shadow is the rim over level 3 in ${theme}`, async ({ page }) => {
 		await render(page, theme);
 
-		for (const selector of ["details.dropdown > ul", "#probe"]) {
+		for (const selector of ["#panel", "#probe"]) {
 			const shadow = await page
 				.locator(selector)
 				.evaluate((element) => getComputedStyle(element).boxShadow);
@@ -77,7 +76,7 @@ for (const theme of /** @type {const} */ (["light", "dark"])) {
 	}) => {
 		await render(page, theme);
 		const [card, overlay] = await Promise.all(
-			["article", "details.dropdown > ul"].map((selector) =>
+			["article", "#panel"].map((selector) =>
 				page
 					.locator(selector)
 					.evaluate((element) => getComputedStyle(element).boxShadow),

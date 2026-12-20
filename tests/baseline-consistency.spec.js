@@ -284,7 +284,7 @@ test("an open disclosure keeps a bottom gutter whatever its last child is", asyn
 		await page.goto(`${origin}${url}`, { waitUntil: "networkidle" });
 
 		const scope = url === "/why-cirth/" ? ".docs-content" : ".docs-demo-preview";
-		const details = page.locator(`${scope} details:not(.dropdown)`);
+		const details = page.locator(`${scope} details`);
 		const count = await details.count();
 
 		expect(count, `${url} renders disclosures`).toBeGreaterThan(0);
@@ -316,26 +316,31 @@ test("an open disclosure keeps a bottom gutter whatever its last child is", asyn
 	}
 });
 
-// --- Navigation: one marker, squared against the rail ------------------
+// --- Navigation: one marker, the library's bar --------------------------
 
-test("the active navigation item squares off on the rail side", async ({
+test("the active navigation item is the library's current entry, with one bar", async ({
 	page,
 }) => {
 	await page.goto(`${origin}/about/`, { waitUntil: "networkidle" });
 
-	const active = page.locator(
-		'.docs-sidebar nav li a[aria-current="page"]',
-	);
-	const style = await styleOf(active, [
-		"borderStartStartRadius",
-		"borderEndStartRadius",
-		"borderInlineStartWidth",
-	]);
-
-	// Logical corners, so this still describes the rail edge under RTL.
-	expect(style.borderStartStartRadius).toBe("0px");
-	expect(style.borderEndStartRadius).toBe("0px");
-	expect(style.borderInlineStartWidth).not.toBe("0px");
+	// The entry keeps the entries' radius on every corner and has no edge
+	// of its own; its bar is the ::after (specs/navigation-and-links.md).
+	const m = await page.evaluate(() => {
+		const active = /** @type {Element} */ (document.querySelector('.docs-sidebar nav li a[aria-current="page"]'));
+		const style = getComputedStyle(active);
+		const bar = getComputedStyle(active, "::after");
+		return {
+			corners: [style.borderStartStartRadius, style.borderStartEndRadius, style.borderEndStartRadius, style.borderEndEndRadius],
+			edge: style.borderInlineStartWidth,
+			bar: [bar.content, bar.borderInlineStartWidth],
+		};
+	});
+	expect(new Set(m.corners).size).toBe(1);
+	expect(Number.parseFloat(m.corners[0])).toBeGreaterThan(0);
+	expect(m.edge).toBe("0px");
+	expect(m.bar[0]).not.toBe("none");
+	// The docs draw it as the outline's marker, as wide as the rail.
+	expect(m.bar[1]).toBe("2px");
 });
 
 test("the outline uses one decorative marker and no generated duplicate", async ({

@@ -51,9 +51,6 @@ In browsers that support `::details-content` and animating to an automatic
 size, Cirth adds a sliding transition. Without it, opening and closing still
 work. When the user asks for reduced motion, there is no transition.
 
-Cirth does not apply these styles to `details.dropdown`, whose panel is
-placed like a menu. See [Dropdown](/components/dropdown).
-
 ## Accessibility
 
 - Write a summary that still makes sense when the panel is closed.
@@ -81,5 +78,4 @@ placed like a menu. See [Dropdown](/components/dropdown).
 
 ## Related
 
-- [Dropdown](/components/dropdown)
 - [Reduced motion](/guides/accessibility#reduced-motion)

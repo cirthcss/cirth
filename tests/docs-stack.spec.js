@@ -521,65 +521,53 @@ test("documentation active navigation uses the public registered state", async (
 	}));
 	const geometry = await active.evaluate((element) => {
 		const style = getComputedStyle(element);
-		const marker = getComputedStyle(element, "::before");
+		const before = getComputedStyle(element, "::before");
+		const bar = getComputedStyle(element, "::after");
 		const probe = document.createElement("div");
 		document.body.append(probe);
-		// The rail is the accent's text role: it sits on the surface, not
-		// on a fill, and the fill's edge falls to 2.84:1 on the dark canvas
-		// (specs/surface-and-edge-model.md).
-		probe.style.color = "var(--cirth-primary-text)";
-		const accent = getComputedStyle(probe).color;
-		probe.style.color = "var(--cirth-contrast-text)";
-		const contrast = getComputedStyle(probe).color;
-		probe.style.background =
-			"color-mix(in oklab, var(--cirth-primary-text) 8%, transparent)";
-		const wash = getComputedStyle(probe).backgroundColor;
-		probe.style.borderRadius = "var(--docs-chrome-radius)";
-		const chromeRadius = getComputedStyle(probe).borderStartEndRadius;
+		const role = (/** @type {string} */ value) => {
+			probe.style.color = value;
+			return getComputedStyle(probe).color;
+		};
+		const accent = role("var(--cirth-primary-text)");
 		probe.remove();
 		return {
 			accent,
-			contrast,
-			chromeRadius,
-			wash,
 			backgroundColor: style.backgroundColor,
+			boxShadow: style.boxShadow,
 			backgroundImage: style.backgroundImage,
-			borderEndEndRadius: style.borderEndEndRadius,
-			borderEndStartRadius: style.borderEndStartRadius,
-			borderStartEndRadius: style.borderStartEndRadius,
-			borderStartStartRadius: style.borderStartStartRadius,
+			corners: [style.borderStartStartRadius, style.borderStartEndRadius, style.borderEndStartRadius, style.borderEndEndRadius],
 			color: style.color,
 			fontWeight: style.fontWeight,
 			leadingEdge: Number.parseFloat(style.borderInlineStartWidth),
-			leadingEdgeColor: style.borderInlineStartColor,
-			markerContent: marker.content,
+			bar: { content: bar.content, width: bar.borderInlineStartWidth, color: bar.borderInlineStartColor },
+			before: { background: before.backgroundColor, border: Number.parseFloat(before.borderInlineStartWidth) || 0 },
 			textDecoration: style.textDecorationLine,
 		};
 	});
 
-	// One accent marker and no more: the registered edge. Position is also
-	// carried by contrast, the convention the header's current entry follows.
-	// The quiet wash belongs to the sidebar alone and stays square against the
-	// rail, so it reads as a current row rather than a detached pill.
+	// The library's current entry (specs/navigation-and-links.md, amended
+	// 2026-12-17): no surface of its own, the label in the accent at a
+	// heavier weight, and the bar in its ::after. The entry has no edge of
+	// its own; its ::before is the gap's hit area and paints nothing.
 	expect(geometry.backgroundImage).toBe("none");
-	expect(geometry.backgroundColor).toBe(geometry.wash);
-	expect(geometry.borderStartStartRadius).toBe("0px");
-	expect(geometry.borderEndStartRadius).toBe("0px");
-	expect(geometry.borderStartEndRadius).toBe(geometry.chromeRadius);
-	expect(geometry.borderEndEndRadius).toBe(geometry.chromeRadius);
-	expect(geometry.leadingEdge).toBe(2);
-	expect(geometry.leadingEdgeColor).toBe(geometry.accent);
-	expect(geometry.color).toBe(geometry.contrast);
-	expect(geometry.color).not.toBe(geometry.accent);
+	expect(geometry.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+	expect(geometry.boxShadow).toBe("none");
+	expect(new Set(geometry.corners).size).toBe(1);
+	expect(Number.parseFloat(geometry.corners[0])).toBeGreaterThan(0);
+	expect(geometry.leadingEdge).toBe(0);
+	expect(geometry.bar.content).not.toBe("none");
+	// The docs draw it as the outline's marker: as wide as the rail.
+	expect(geometry.bar.width).toBe("2px");
+	expect(geometry.bar.color).toBe(geometry.accent);
+	expect(geometry.color).toBe(geometry.accent);
 	expect(geometry.color).not.toBe(inactiveStyle.color);
 	expect(Number(geometry.fontWeight)).toBeGreaterThan(
 		Number(inactiveStyle.fontWeight),
 	);
 	expect(geometry.textDecoration).toBe("none");
-
-	// One rail. The shell used to add a second accent-coloured bar as a ::before on
-	// top of the one the framework paints.
-	expect(geometry.markerContent).toBe("none");
+	expect(geometry.before.background).toBe("rgba(0, 0, 0, 0)");
+	expect(geometry.before.border).toBe(0);
 });
 
 // --- Navbar: one collapse breakpoint, one row ---------------------------
@@ -1934,7 +1922,7 @@ test("a demo renders the same as the same markup under cirth.css alone", async (
 			);
 			// The explorer's own stage: the preview, with the default theme
 			// restored on it, and its child standing for the page's body.
-			content.innerHTML = `<figure class="docs-demo"><div class="docs-demo-preview" data-preview-preset="default"><div class="docs-demo-body" id="probe">${snippet}</div></div></figure>`;
+			content.innerHTML = `<figure class="docs-demo"><div class="docs-demo-preview" data-preview-preset="default"><section class="docs-demo-body" id="probe">${snippet}</section></div></figure>`;
 			const probe = /** @type {HTMLElement} */ (
 				document.getElementById("probe")
 			);
@@ -2179,12 +2167,13 @@ test("the sidebar rail is a visible edge inside its aside", async ({ page }) => 
 		const aside = /** @type {HTMLElement} */ (
 			document.querySelector(".docs-sidebar")
 		);
-		const style = getComputedStyle(rail);
+		// The bar is the entry's ::after, at its inline-start edge.
+		const style = getComputedStyle(rail, "::after");
 		const asideStyle = getComputedStyle(aside);
 		const asideBox = aside.getBoundingClientRect();
 		const box = rail.getBoundingClientRect();
 		return {
-			left: box.left,
+			left: box.left + Number.parseFloat(style.left),
 			innerStart:
 				asideBox.left +
 				Number.parseFloat(asideStyle.paddingLeft) +
@@ -2290,8 +2279,8 @@ test("the demo stage follows the preset's spacing knob", async ({ page }) => {
 	const figure = page.locator("figure.docs-demo").first();
 	const stagePadding = async (/** @type {string} */ preset) => {
 		await figure.getByRole("combobox", { name: "Preview preset" }).selectOption(preset);
-		await expect(figure.locator(":scope > .docs-demo-preview")).toHaveAttribute("data-preview-preset", preset, { timeout: 15_000 });
-		return figure.locator(":scope > .docs-demo-preview").evaluate((stage) => ({
+		await expect(figure.locator(":scope > .docs-demo-frame > .docs-demo-preview")).toHaveAttribute("data-preview-preset", preset, { timeout: 15_000 });
+		return figure.locator(":scope > .docs-demo-frame > .docs-demo-preview").evaluate((stage) => ({
 			// A narrow stage centers its example with extra inline inset.
 			// Block padding still follows the preset's spacing knob.
 			padding: Number.parseFloat(getComputedStyle(stage).paddingTop),

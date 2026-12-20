@@ -53,8 +53,10 @@ for (const [file, scoped, classes] of builds) {
 				outside: out ? [getComputedStyle(out).paddingTop, style("out-footer").display] : null,
 			};
 		});
-		expect(m).toMatchObject({ control: "4px", rule: "0px", empty: "0px", band: "16px", footer: "flex", mixed: "block", card: "0px" });
-		if (scoped) expect(m.outside, "outside .cirth the browser's").not.toEqual(["4px", "flex"]);
+		// A control cell's block inset is what the row leaves beside a compact
+		// control (specs/density-and-metrics.md, question 6).
+		expect(m).toMatchObject({ control: "1.5px", rule: "0px", empty: "0px", band: "16px", footer: "flex", mixed: "block", card: "0px" });
+		if (scoped) expect(m.outside, "outside .cirth the browser's").not.toEqual(["1.5px", "flex"]);
 		if (!classes) {
 			const sheet = read(file);
 			for (const name of [".numeric", ".sort", ".selection", ".compact", ".toolbar"]) expect(sheet, `${file} has no ${name}`).not.toContain(name);
@@ -64,7 +66,7 @@ for (const [file, scoped, classes] of builds) {
 
 for (const preset of ["", "plain", "material", "metro"]) {
 	for (const scheme of /** @type {const} */ (["light", "dark"])) {
-		test(`native defaults (${preset || "default"}, ${scheme}): bands start with the cells, controls keep the quarter inset and 44px, footers 8px apart`, async ({ browser }) => {
+		test(`native defaults (${preset || "default"}, ${scheme}): bands start with the cells, controls in cells are compact and fill the row, footers 8px apart`, async ({ browser }) => {
 			const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1000, height: 900 } });
 			const page = await context.newPage();
 			const style = preset ? `${read("cirth.css")}${read(`presets/${preset}.css`)}` : read("cirth.css");
@@ -80,10 +82,12 @@ for (const preset of ["", "plain", "material", "metro"]) {
 				};
 				const probe = document.createElement("i");
 				probe.style.paddingTop = "calc(var(--cirth-spacing) * 0.25)";
+				probe.style.paddingBottom = "calc((0.25rem - var(--cirth-border-width)) / 2)";
 				document.body.append(probe);
 				return {
 					starts: [text("title") - box("card").left, text("col") - box("card").left, text("row-head") - box("card").left],
 					quarter: getComputedStyle(probe).paddingTop,
+					inset: getComputedStyle(probe).paddingBottom,
 					control: style("control").paddingTop,
 					field: box("control").height,
 					gap: box("link").left - box("save").right,
@@ -95,8 +99,11 @@ for (const preset of ["", "plain", "material", "metro"]) {
 			// Every preset: title, column head and row head on one start line.
 			expect(Math.abs(m.starts[0] - m.starts[1])).toBeLessThanOrEqual(1);
 			expect(Math.abs(m.starts[1] - m.starts[2])).toBeLessThanOrEqual(1);
-			expect(m.control).toBe(m.quarter);
-			expect(m.field).toBeGreaterThanOrEqual(controlHeight);
+			expect(m.control).toBe(m.inset);
+			// The control cell, its field compact, is as tall as a 32px row (its
+			// collapsed rule counted half).
+			expect(m.field, "a row of a compact field").toBeGreaterThanOrEqual(31);
+			expect(m.field).toBeLessThanOrEqual(32.5);
 			expect(m.gap).toBeCloseTo(parseFloat(m.quarter) * 2, 0);
 			expect(m.save).toBeGreaterThanOrEqual(controlHeight);
 			expect(m.link).toBeGreaterThanOrEqual(controlHeight);
@@ -131,5 +138,5 @@ test("native defaults: print keeps hidden rows hidden and the final rule on the 
 		const hidden = /** @type {HTMLElement} */ (document.querySelector("tr[hidden]"));
 		return { hidden: getComputedStyle(hidden).display, rule: style("row-head").borderBottomWidth, footer: style("footer").display, control: style("control").paddingTop };
 	});
-	expect(m).toEqual({ hidden: "none", rule: "0px", footer: "flex", control: "4px" });
+	expect(m).toEqual({ hidden: "none", rule: "0px", footer: "flex", control: "1.5px" });
 });

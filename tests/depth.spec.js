@@ -40,7 +40,8 @@ const markup = `<main class="container">
 	</article>
 	<p><span class="badge success" id="badge-canvas">Live</span></p>
 	<dialog open id="dialog"><article id="dialog-card"><header id="dialog-band"><h2>Roll back?</h2><button class="close" id="close" aria-label="Close"></button></header><p>Nothing is deleted.</p></article></dialog>
-	<details class="dropdown" open><summary>Actions</summary><ul id="panel"><li><a href="#">Duplicate</a></li></ul></details>
+	<div popover id="panel"><p>Duplicate</p></div>
+	<script>document.getElementById("panel").showPopover();</script>
 </main>`;
 
 /** @param {import("@playwright/test").Page} page */
@@ -94,7 +95,7 @@ const probe = (page) => page.evaluate(() => {
 	const thumb = ratio(rgba(style("switch-invalid", "::before").backgroundColor), over(rgba(style("switch-invalid").backgroundColor), card));
 	// Badges: text on the fill mixed into the surface they sit on.
 	const badge = (/** @type {string} */ id, /** @type {number[]} */ under) => ratio(rgba(style(id).color), over(rgba(style(id).backgroundColor), under));
-	const panel = rgba(token("panel", "--cirth-dropdown-background-color"));
+	const panel = rgba(token("panel", "--cirth-popover-background-color"));
 	const mix = Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById("panel"))).getPropertyValue("--cirth-floating-background-mix")) / 100;
 	const composite = (/** @type {number[]} */ back) => panel.slice(0, 3).map((v, i) => v * mix + back[i] * (1 - mix)).concat(1);
 	const texts = ["--cirth-ink", "--cirth-muted-color", "--cirth-primary-text"].map((name) => rgba(token("panel", name)));
@@ -214,7 +215,7 @@ for (const colorScheme of /** @type {const} */ (["light", "dark"])) {
 		try {
 			const page = await context.newPage();
 			const marks = (/** @type {string} */ at) => `<label><input type="checkbox" role="switch" id="switch-${at}" checked> Live</label> <label><input type="checkbox" id="box-${at}" checked> Notify</label> <label><input type="radio" name="r-${at}" id="radio-${at}" checked> Stable</label>`;
-			await setContent(page, `<style>${css}</style><main class="container"><p id="canvas-row">${marks("canvas")}</p><article id="card-surface"><p>${marks("card")}</p></article><div id="menu-surface" style="padding:1rem;background-color:var(--cirth-dropdown-background-color)">${marks("menu")}</div></main>`);
+			await setContent(page, `<style>${css}</style><main class="container"><p id="canvas-row">${marks("canvas")}</p><article id="card-surface"><p>${marks("card")}</p></article><div id="menu-surface" style="padding:1rem;background-color:var(--cirth-popover-background-color)">${marks("menu")}</div></main>`);
 			const m = await page.evaluate(() => {
 				const cv = document.createElement("canvas");
 				cv.width = cv.height = 1;
@@ -302,7 +303,7 @@ for (const [preset, sheet] of Object.entries(presetSheets)) for (const colorSche
 				<label id="hover-label"><input id="hover-mark" type="checkbox" checked> Hovered</label>
 				<label><input id="mixed" type="checkbox"> Mixed</label>
 				<label><input id="switch" type="checkbox" role="switch" checked> Switch</label>
-			</article><details class="dropdown" open><summary>Menu</summary><ul id="menu"><li><a href="#">Item</a></li></ul></details></main>`);
+			</article><div popover id="menu"><p>Item</p></div><script>document.getElementById("menu").showPopover();</script></main>`);
 			await page.evaluate(() => { /** @type {HTMLInputElement} */ (document.getElementById("mixed")).indeterminate = true; });
 
 			// The halo: keyboard focus on a filled button.
@@ -358,6 +359,9 @@ for (const [preset, sheet] of Object.entries(presetSheets)) for (const colorSche
 				const card = over(rgba(style("card").backgroundColor), canvasColor);
 				const insetColor = (/** @type {string} */ id) => /(oklch|oklab|lch|lab|hsla?|hwb|rgba?|color)\([^)]*\)/.exec(style(id).boxShadow.split(/,(?![^(]*\))/).find((layer) => layer.includes("inset")) ?? "")?.[0] ?? "transparent";
 				const edge = (/** @type {string} */ color) => Math.min(ratio(rgba(color), card), ratio(rgba(color), canvasColor));
+				// The clicks above light-dismiss the popover: open it to read it.
+				const pop = /** @type {HTMLElement} */ (document.getElementById("menu"));
+				if (!pop.matches(":popover-open")) pop.showPopover();
 				const menu = over(rgba(style("menu").backgroundColor), canvasColor);
 				return {
 					dark: matchMedia("(prefers-color-scheme: dark)").matches,

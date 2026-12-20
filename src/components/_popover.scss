@@ -105,6 +105,12 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
       scale: 0.95;
     }
 
+    // A hint grows from its top edge, the side that faces an invoker above
+    // it when an author anchors it there.
+    &[popover="hint"] {
+      transform-origin: 50% 0;
+    }
+
     &:popover-open {
       transition:
         opacity var(--cirth-motion-small-in) var(--cirth-ease-enter),

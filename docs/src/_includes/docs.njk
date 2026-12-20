@@ -35,7 +35,10 @@ layout: base.njk
 				{{ navTree(nav.sidebar, page.url) }}
 			</nav>
 		</aside>
-		<div class="docs-content" data-docs-kind="{{ page.url | docsKind }}" data-pagefind-body>
+		{#- A section without a name is a generic box whose children stack: a
+		    block container, so the library's flow reaches every block of the
+		    page (specs/application-layout.md). -#}
+		<section class="docs-content" data-docs-kind="{{ page.url | docsKind }}" data-pagefind-body>
 			{%- if trail.length %}
 			{#- Breadcrumb, from the same tree the sidebar draws. -#}
 			<nav class="docs-breadcrumb" aria-label="breadcrumb">
@@ -74,7 +77,7 @@ layout: base.njk
 			    body, not on the body itself. -#}
 			<span data-pagefind-index-attrs="data-search-terms" data-search-terms="{{ searchTerms }}"></span>
 			{%- endif %}
-		</div>
+		</section>
 		{% if showOutline %}
 			<aside class="docs-toc" data-docs-rail>
 				<nav aria-label="On this page" id="docs-toc-nav">

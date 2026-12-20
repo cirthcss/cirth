@@ -47,10 +47,6 @@ const content = (suffix = "") => `
 		<label>Field <input id="field${suffix}" value="Surface field"></label>
 	</article>
 	<pre id="code${suffix}"><code>const surface = true;</code></pre>
-	<details class="dropdown">
-		<summary>Dropdown</summary>
-		<ul id="dropdown${suffix}" style="background-color: var(--cirth-dropdown-background-color)"><li>Item</li></ul>
-	</details>
 	<div popover="auto" id="popover${suffix}" style="background-color: var(--cirth-popover-background-color)">Popover</div>
 `;
 
@@ -72,7 +68,6 @@ const surfaces = (page, suffix = "") =>
 			canvas: background("canvas"),
 			card: background("card"),
 			code: background("code"),
-			dropdown: background("dropdown"),
 			field: background("field"),
 			popover: background("popover"),
 		};
@@ -150,13 +145,6 @@ for (const build of builds) {
 
 		// Overlays share one level: equal to the raised one in light, where
 		// there is no room above it, and lighter than it in dark.
-		// Classless builds intentionally omit the dropdown component.
-		if (!build.file.includes("classless")) {
-			expect(lightAfter.dropdown).not.toBe(lightBefore.dropdown);
-			expect(lightAfter.dropdown).toBe(lightAfter.card);
-			expect(forcedAfter.dropdown).toBe(forcedAfter.popover);
-			expect(forcedAfter.dropdown).not.toBe(forcedAfter.card);
-		}
 		expect(lightAfter.popover).toBe(lightAfter.card);
 		expect(forcedAfter.popover).not.toBe(forcedAfter.card);
 
@@ -207,7 +195,7 @@ test("Plain keeps its five-declaration root contract and no surface scale", () =
 	const declarations = rootBlock[1].match(/^\s*--cirth-[\w-]+:/gm) ?? [];
 	expect(declarations).toHaveLength(5);
 	expect(rootBlock[1]).not.toMatch(
-		/--cirth-(?:card|code|dropdown|form-element|popover)-.*background-color/,
+		/--cirth-(?:card|code|form-element|popover)-.*background-color/,
 	);
 });
 

@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -12,21 +13,21 @@
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
   &[type="search"] {
     padding-inline-start: calc(
-      var(--cirth-form-element-spacing-horizontal) + var(--cirth-space-6)
+      var(--cirth-form-element-spacing-horizontal) + #{metrics.base(24px)}
     );
     background-image: var(--cirth-icon-search);
     background-position: center left
       var(--cirth-form-element-spacing-horizontal);
-    background-size: 1rem auto;
+    background-size: metrics.base(16px) auto;
     background-repeat: no-repeat;
 
     &[aria-invalid] {
       padding-inline-start: calc(
-        var(--cirth-form-element-spacing-horizontal) + var(--cirth-space-6)
+        var(--cirth-form-element-spacing-horizontal) + #{metrics.base(24px)}
       );
       background-position:
         center left var(--cirth-form-element-spacing-horizontal),
-        center right var(--cirth-space-3);
+        center right #{metrics.base(12px)};
     }
 
     &[aria-invalid="false"] {
@@ -49,9 +50,88 @@
         &[aria-invalid] {
           background-position:
             center right var(--cirth-form-element-spacing-horizontal),
-            center left var(--cirth-space-3);
+            center left #{metrics.base(12px)};
         }
       }
+    }
+  }
+}
+
+/**
+   * Filter form: a form in a search landmark
+   */
+
+// A form in <search>, or in an element with the search role, filters what
+// the page lists: a row of its controls, not a stacked form. They wrap 8px
+// apart and share the bottom edge of their line, so a field with a visible
+// label above it keeps the axis of one without; a label that wraps its
+// field is one item, so a line never breaks between the two. The search
+// field takes the free space from a 12rem basis; the other fields, the
+// selects and the buttons keep their own width. Under 48rem the search
+// field takes a line of its own and the other fields fill the lines after
+// it; a button keeps its width there too. A choice among values is a
+// native select, whose picker Cirth styles where the engine allows
+// (forms/_basics.scss). Cirth adds no label (specs/application-layout.md).
+
+$filter-field: "input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image']), select, textarea";
+$filter-search: "> [type='search'], > label:has(> [type='search'])";
+$filter-grows: "> :is(#{$filter-field}):not([type='search']), > label:has(> :is(#{$filter-field})):not(:has(> [type='search']))";
+
+// A segmented choice in the row is as wide as its options and stays a row
+// (forms/_segmented.scss), so it shares a line with the fields.
+
+#{$parent-selector} :is(search, [role="search"]) > form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--cirth-spacing) * 0.5);
+
+  // The form owns the space: its controls keep no margin, not even the
+  // one that sets a field under its own label (a label in the row stands
+  // beside its field), and none is wider than its line.
+  > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  // The margin reset weighs more than a field's own margin under a label.
+  > *,
+  > :is(input, select, textarea, #{$group-selector}) {
+    margin-block: 0;
+  }
+
+  > :is(#{$filter-field}) {
+    width: auto;
+  }
+
+  // A select here is as wide as its content, and a styled one sizes to
+  // the option it shows (forms/_basics.scss): a floor keeps a short choice
+  // from shrinking it to a stub. Only here: a select that fills its line
+  // in a form needs none, and would overflow a narrow column with one.
+  > select:not([multiple], [size]) {
+    min-inline-size: metrics.base(128px);
+  }
+
+  // The search field grows from a 12rem basis up to the form measure, so a
+  // wide toolbar does not stretch it across the screen.
+  #{$filter-search} {
+    flex: 1 1 metrics.base(192px);
+    max-inline-size: min(#{metrics.base(640px)}, 100%);
+  }
+
+  @if $enable-classes {
+    > fieldset.segmented {
+      container-type: normal;
+    }
+  }
+
+  @media (width < 48rem) {
+    #{$filter-search} {
+      flex-basis: 100%;
+    }
+
+    #{$filter-grows} {
+      flex: 1 1 auto;
     }
   }
 }

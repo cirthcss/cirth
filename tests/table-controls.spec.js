@@ -3,7 +3,6 @@ const path = require("node:path");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
-const { controlHeight } = require("./helpers/density");
 
 // Form controls placed directly in table cells (gh#108), a native default
 // of every table and every build since table.controls was removed
@@ -100,7 +99,7 @@ test("cells holding a control give up most of their padding; text cells keep the
 	expect(control.inline).toBeGreaterThan(0);
 });
 
-test("controls drop their stacking margin and keep the control height", async ({
+test("controls drop their stacking margin and are compact, 4px under the row, so the row keeps its height", async ({
 	page,
 }) => {
 	await render(page);
@@ -113,8 +112,11 @@ test("controls drop their stacking margin and keep the control height", async ({
 	]) {
 		const control = await look(page, selector);
 		expect(control.marginBottom, selector).toBe(0);
-		expect(control.height, selector).toBeGreaterThanOrEqual(controlHeight);
+		// 28px in a 32px row (specs/density-and-metrics.md, question 6).
+		expect(control.height, selector).toBeCloseTo(28, 0);
 	}
+	const rows = await page.locator(row).first().evaluate((element) => element.getBoundingClientRect().height);
+	expect(rows).toBeCloseTo(32, 0);
 });
 
 test("every state looks the same inside the table as outside it", async ({ page }) => {
@@ -232,7 +234,7 @@ test("at 320px the table scrolls inside its container, not the page", async ({
 		return { squeezed, needed };
 	});
 	expect(select.squeezed).toBeGreaterThanOrEqual(select.needed - 1);
-	expect((await look(page, `${row} input[type="text"]`)).height).toBeGreaterThanOrEqual(controlHeight);
+	expect((await look(page, `${row} input[type="text"]`)).height).toBeCloseTo(28, 0);
 });
 
 test("controls stay inside their cells in RTL", async ({ page }) => {
@@ -297,34 +299,31 @@ test("the classless builds have the same default", async ({ page }) => {
 	}
 });
 
-test("only a cell of rendered controls takes the inset; compact keeps it; text cells and mixed cells keep their own", async ({ page }) => {
+test("only a cell of rendered controls takes the inset; text cells and mixed cells keep their own", async ({ page }) => {
 	await setContent(
 		page,
 		`<html><head><style>${css}</style></head><body><main class="container">
-		<table class="compact"><tbody><tr><td id="compact-control"><input aria-label="Quantity" value="2"></td><td id="compact-text">Ready</td></tr></tbody></table>
 		<table><tbody><tr><td id="hidden-control"><button type="button" hidden>Retry</button>Failed</td><td id="nested-control"><span><input aria-label="Note"></span></td><td id="hidden-input"><input type="hidden" name="id" value="3">Text</td><td id="checkbox"><input type="checkbox" aria-label="Pick"></td></tr>
 		<tr><th scope="row" id="mixed"><code>--cirth-primary</code> <button type="button">Copy</button> <small>input</small></th><td id="with-metadata"><input type="hidden" name="id" value="3"><template><p>x</p></template><button type="button">Delete</button></td><td id="sr-label"><label for="q" class="sr-only">Quantity</label><input id="q" value="2"></td><td id="two-controls"><input type="checkbox" aria-label="Keep"><input aria-label="Note"></td></tr></tbody></table>
 		</main></body></html>`,
 	);
 	const padding = await page.evaluate(() =>
 		Object.fromEntries(
-			["compact-control", "compact-text", "hidden-control", "nested-control", "hidden-input", "checkbox", "mixed", "with-metadata", "sr-label", "two-controls"].map((id) => {
+			["hidden-control", "nested-control", "hidden-input", "checkbox", "mixed", "with-metadata", "sr-label", "two-controls"].map((id) => {
 				const style = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById(id)));
 				return [id, `${style.paddingTop} ${style.paddingLeft}`];
 			}),
 		),
 	);
 	expect(padding).toEqual({
-		"compact-control": "4px 4px",
-		"compact-text": "6px 12px",
-		"hidden-control": "9.5px 12px",
-		"nested-control": "9.5px 12px",
-		"hidden-input": "9.5px 12px",
-		checkbox: "9.5px 12px",
+		"hidden-control": "5.5px 12px",
+		"nested-control": "5.5px 12px",
+		"hidden-input": "5.5px 12px",
+		checkbox: "5.5px 12px",
 		// Code and a note beside a copy button: a mixed cell keeps its padding.
-		mixed: "9.5px 12px",
-		"with-metadata": "4px 4px",
-		"sr-label": "4px 4px",
-		"two-controls": "4px 4px",
+		mixed: "5.5px 12px",
+		"with-metadata": "1.5px 4px",
+		"sr-label": "1.5px 4px",
+		"two-controls": "1.5px 4px",
 	});
 });

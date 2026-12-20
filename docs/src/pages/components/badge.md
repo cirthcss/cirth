@@ -40,13 +40,13 @@ word.
 
 ## Behavior
 
-- A rounded label in the meta type style (13px, medium weight), with a
-  tinted fill and a light border, 22px tall, inside the line of the text
-  around it.
-- The badge looks the same everywhere: on the page, in a card, in a notice,
-  in a table's heading row. Its fill is mixed from the raised surface, not
-  from the surface under it, so its text keeps a contrast of 4.5:1 or more
-  in every preset and scheme.
+- A rounded label in the meta type style (12px, medium weight), with a
+  tinted fill and a light border, 20px tall, inside the line of the text
+  around it, so it does not open the line.
+- Its fill is the family's colour mixed into the surface beneath it: the
+  page, a card, a dialog, a selected or a striped row. It blends into each
+  and keeps its hue, and its text keeps a contrast of 4.5:1 or more in
+  every preset and scheme.
 - Cirth has no pill-shaped buttons, so a badge does not look like a
   button. It has no hover style, no pointer cursor and no focus.
 - In print it becomes an outlined label in the print text colour.

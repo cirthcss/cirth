@@ -1,0 +1,322 @@
+<style>
+  /* Application CSS, not part of Cirth: an application shell on the body,
+     a sidebar beside a top bar and a work area. Cirth spaces what is in
+     the work area; this places the three. The markup reads in the order
+     the narrow layout shows: the top bar, the sidebar, the work area. */
+  body {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-block-size: 100dvh;
+  }
+
+  /* The grid owns the space between its areas. Anything else the body
+     holds (a footer, a live region) spans the grid below them. */
+  body > * {
+    margin-block: 0;
+  }
+
+  body > :not(header, aside, main) {
+    grid-column: 1 / -1;
+  }
+
+  /* The sidebar sits on the canvas, with no edge, and scrolls on its own. */
+  body > aside {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    padding: 0.75rem;
+    overflow-y: auto;
+  }
+
+  /* The current item's bar lies in the sidebar's gutter, on its edge. */
+  body > aside nav > ul > li > a[aria-current="page"]::after {
+    inset-inline-start: -0.75rem;
+  }
+
+  /* With the bar outside the item, its focus ring keeps the other items'
+     inset. */
+  @media (width >= 48rem) {
+    body > aside nav > ul > li > a[aria-current="page"]:focus-visible {
+      outline-offset: calc(var(--cirth-outline-width) * -1);
+    }
+  }
+
+  /* The brand's text on the axis of the items' text: past their padding. */
+  body > aside > .app-brand {
+    display: block;
+    margin-block: 0.25rem 1rem;
+    margin-inline: var(--cirth-nav-link-spacing-horizontal) 0;
+    color: var(--cirth-ink-strong);
+    font-weight: var(--cirth-font-weight-semibold);
+    text-decoration: none;
+  }
+
+  /* The top bar is the canvas, nearly opaque and blurred over what scrolls
+     beneath it: at 95%, muted text and links on it keep 4.5:1 over black
+     content. Wherever Cirth makes its floating surfaces opaque (the dark
+     scheme, more contrast, the flat presets) the bar is opaque too. */
+  body > header {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 1.5rem;
+    background-color: color-mix(
+      in oklab,
+      var(--cirth-canvas) max(95%, var(--cirth-floating-background-mix)),
+      transparent
+    );
+    backdrop-filter: var(--cirth-floating-backdrop-filter);
+  }
+
+  /* Its edge starts where the work area's content starts: the sidebar has
+     no edge for it to meet. */
+  body > header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 1.5rem 0;
+    inset-block-end: 0;
+    border-block-end: var(--cirth-border-width) solid
+      color-mix(in oklab, var(--cirth-muted-border-color) 60%, transparent);
+  }
+
+  body > header > search {
+    flex: 0 1 18rem;
+  }
+
+  @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+    body > header {
+      background-color: var(--cirth-canvas);
+      backdrop-filter: none;
+    }
+  }
+
+  body > main {
+    grid-column: 2;
+    grid-row: 2;
+    min-inline-size: 0;
+    padding: 1.5rem;
+  }
+
+  /* Focus never stops under the top bar. */
+  html {
+    scroll-padding-block-start: 4.5rem;
+  }
+
+  /* Narrow screens: the sidebar becomes a row under the top bar. */
+  @media (width < 48rem) {
+    body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+    }
+
+    body > :is(header, aside, main) {
+      grid-column: 1;
+    }
+
+    body > aside {
+      grid-row: 2;
+      position: static;
+      block-size: auto;
+      padding-block: 0;
+      padding-inline: 1rem 0;
+      overflow: visible;
+    }
+
+    /* The row runs to the screen's end and closes with an edge like the
+       bar's. */
+    body > aside nav {
+      border-block-end: var(--cirth-border-width) solid
+        color-mix(in oklab, var(--cirth-muted-border-color) 60%, transparent);
+    }
+
+    body > aside > .app-brand {
+      display: none;
+    }
+
+    /* The row scrolls; its end fades to say there is more, and a focused
+       item stops before the fade. */
+    body > aside nav ul {
+      display: flex;
+      gap: 0.25rem;
+      padding-block: 0.5rem;
+      padding-inline-end: 3rem;
+      overflow-x: auto;
+      scroll-padding-inline-end: 3rem;
+      mask-image: linear-gradient(to left, transparent, #000 3rem);
+    }
+
+    body > aside nav ul:dir(rtl) {
+      mask-image: linear-gradient(to right, transparent, #000 3rem);
+    }
+
+    body > aside nav li {
+      flex: none;
+      margin-block: 0;
+    }
+
+    body > aside nav li a {
+      padding-inline: 0.75rem;
+    }
+
+    /* The gap before an item is its own, as in the column. */
+    body > aside nav li + li > a::before {
+      inset-block: 0;
+      inset-inline: auto 100%;
+      block-size: auto;
+      inline-size: 0.25rem;
+    }
+
+    /* In a row the current item's bar is on its bottom edge, under its
+       text. */
+    body > aside nav > ul > li > a[aria-current="page"]::after {
+      inset-block: auto 0;
+      inset-inline: 0.75rem;
+      border-inline-start: 0;
+      border-block-end: 0.1875rem solid var(--cirth-primary-text);
+      border-radius: 0.1875rem 0.1875rem 0 0;
+    }
+
+    /* The breadcrumb keeps its own line, the search goes below it.
+       Scrolled, only the search row stays, with the bar's padding around
+       it: the bar sticks above the viewport by the breadcrumb's row (its
+       line and its links' padding above and below) and the gap after it. */
+    body > header {
+      padding-inline: 1rem;
+      inset-block-start: calc(
+        -1lh - 2 * var(--cirth-nav-link-spacing-vertical) - 0.5rem
+      );
+    }
+
+    body > header::after {
+      inset-inline: 1rem 0;
+    }
+
+    body > header > :is(nav, search) {
+      flex: 1 1 100%;
+    }
+
+    body > main {
+      grid-row: 3;
+      padding: 1rem;
+    }
+
+    html {
+      scroll-padding-block-start: 5rem;
+    }
+  }
+
+  /* In forced colours nothing is faded. */
+  @media (width < 48rem) and (forced-colors: active) {
+    body > aside nav ul {
+      mask-image: none;
+    }
+  }
+
+  /* On paper the work area is the page. */
+  @media print {
+    body {
+      display: block;
+    }
+
+    body > aside {
+      display: none;
+    }
+
+    body > header {
+      position: static;
+      backdrop-filter: none;
+    }
+  }
+</style>
+<header>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="#">Atlas</a></li>
+      <li><a href="#" aria-current="page">Deployments</a></li>
+    </ol>
+  </nav>
+  <search>
+    <form method="get">
+      <label for="q" class="sr-only">Search the workspace</label>
+      <input type="search" id="q" name="q" placeholder="Search">
+    </form>
+  </search>
+</header>
+<aside>
+  <a class="app-brand" href="#">Atlas</a>
+  <nav aria-label="Workspace">
+    <ul>
+      <li><a href="#">Overview</a></li>
+      <li><a href="#" aria-current="page">Deployments</a></li>
+      <li><a href="#">Services</a></li>
+      <li><a href="#">Incidents</a></li>
+      <li><a href="#">Members</a></li>
+      <li><a href="#">Settings</a></li>
+    </ul>
+  </nav>
+</aside>
+<main>
+  <header class="toolbar">
+    <hgroup>
+      <h1>Deployments</h1>
+      <p>Production and staging, last seven days.</p>
+    </hgroup>
+    <div class="actions">
+      <button type="button" class="secondary">Export</button>
+      <button type="button">New deployment</button>
+    </div>
+  </header>
+  <section class="card" aria-labelledby="recent">
+    <header class="toolbar">
+      <h2 id="recent">Recent deployments</h2>
+      <search aria-label="Filter deployments">
+        <form method="get">
+          <label for="service" class="sr-only">Find a service</label>
+          <input type="search" id="service" name="service" placeholder="Find a service">
+          <label>
+            Environment
+            <select name="env">
+              <option>All environments</option>
+              <option selected>Production</option>
+              <option>Staging</option>
+            </select>
+          </label>
+          <button type="submit" class="secondary">Filter</button>
+        </form>
+      </search>
+    </header>
+    <div class="overflow-auto" tabindex="0" role="region" aria-labelledby="recent">
+      <table>
+        <thead>
+          <tr><th scope="col">Service</th><th scope="col">Version</th><th scope="col">State</th><th scope="col" class="numeric">Duration</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><a href="#">checkout-api</a></th><td><code>4.18.2</code></td><td>Live</td><td class="numeric">3 min 12 s</td></tr>
+          <tr><th scope="row"><a href="#">search-indexer</a></th><td><code>2.8.1</code></td><td>Failed</td><td class="numeric">11 min 48 s</td></tr>
+          <tr><th scope="row"><a href="#">billing-worker</a></th><td><code>1.4.0</code></td><td>Live</td><td class="numeric">2 min 05 s</td></tr>
+          <tr><th scope="row"><a href="#">media-resizer</a></th><td><code>0.9.7</code></td><td>Queued</td><td class="numeric">0 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="card" aria-labelledby="window">
+      <h2 id="window">Deploy window</h2>
+      <p>Production deploys run on weekdays from 09:00 to 16:00, Central European Time.</p>
+    </section>
+    <section class="card" aria-labelledby="owners">
+      <h2 id="owners">On call</h2>
+      <p>Platform team, until Friday. Page them for a failed production deploy.</p>
+    </section>
+  </div>
+</main>

@@ -87,7 +87,7 @@
 
   // Surface levels, all derived from --cirth-canvas, so a preset or consumer
   // canvas moves the whole ladder: recessed (code, a specimen well), canvas,
-  // raised (a card), overlay (a modal, a popover, a dropdown). The canvas is
+  // raised (a card), overlay (a modal, a popover, a select's picker). The canvas is
   // near white, so the raised level takes 90% of the room left above it and
   // its contact shadow finishes the step; the overlay shares that lightness
   // and is lifted by the stronger shadow. The band a card groups its header
@@ -110,7 +110,6 @@
   --cirth-card-sectioning-background-color: oklch(
     from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h
   );
-  --cirth-dropdown-background-color: var(--cirth-surface-overlay);
   --cirth-popover-background-color: var(--cirth-surface-overlay);
   --cirth-modal-background-color: var(--cirth-surface-overlay);
 
@@ -270,16 +269,6 @@
   --cirth-accordion-active-summary-color: var(--cirth-primary-active);
   --cirth-accordion-close-summary-color: var(--cirth-ink);
   --cirth-accordion-open-summary-color: var(--cirth-ink);
-
-  // Dropdown (details.dropdown)
-  @if $enable-classes {
-    --cirth-dropdown-box-shadow: var(--cirth-box-shadow);
-    --cirth-dropdown-color: var(--cirth-ink);
-    --cirth-dropdown-border-color: var(--cirth-card-border-color);
-    --cirth-dropdown-hover-background-color: var(
-      --cirth-card-sectioning-background-color
-    );
-  }
 
   // Modal (<dialog>): the backdrop dims the page rather than fogging it, so
   // the dialog stays the brightest surface on the screen.

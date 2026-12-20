@@ -10,7 +10,7 @@
 $visited-class-exceptions: "";
 
 @if $enable-classes {
-  $visited-class-exceptions: ".secondary, .contrast, details.dropdown a, ";
+  $visited-class-exceptions: ".secondary, .contrast, ";
 }
 
 $visited-exceptions: $visited-class-exceptions +
@@ -106,6 +106,35 @@ $visited-exceptions: $visited-class-exceptions +
 // line as a native button's does.
 #{$parent-selector} a:is(#{$button-like-selector}) {
   display: inline-block;
+}
+
+// A link that opens a new tab says so with an arrow after its last word: a
+// word joiner, which no line breaks away from the word, painted with the
+// arrow's mask over its padding and empty for assistive technology. The
+// documentation asks authors to say "opens in a new tab" in words. Not on a
+// link drawn as a button or around a card, nor beside a picture. The gap
+// before the arrow is a margin, on the word's side in either direction;
+// the arrow itself is an inline box, so it is not mirrored right to left:
+// a transform does not apply to it (specs/navigation-and-links.md).
+#{$parent-selector}
+  :where(
+    a[target="_blank"]:not(
+        #{$link-exclusions},
+        :has(img, svg, picture, #{$card-selector})
+      )
+  )::after {
+  margin-inline-start: 0.125em;
+  padding-inline-start: 0.75em;
+  background-color: currentcolor;
+  content: "\2060" / "";
+  mask: var(--cirth-icon-external) no-repeat center / 0.75em 0.75em;
+
+  // A masked background vanishes when forced colours replace it: the
+  // arrow takes the link's system colour itself.
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
 }
 
 /* cirth-component:end */

@@ -191,6 +191,7 @@ test("the index runs from starting to the reference, the visual system and the p
 		["Group", "/components/group"],
 		["Toolbar", "/layout/toolbar"],
 		["Overflow auto", "/layout/overflow-auto"],
+		["Application shell", "/layout/shell"],
 	]);
 	expect(await groupPages(page, "Design and customization")).toEqual([
 		["Customization", "/customization"],
@@ -198,6 +199,7 @@ test("the index runs from starting to the reference, the visual system and the p
 		["Token reference", "/tokens"],
 		["Colour schemes and themes", "/themes"],
 		["Presets", "/presets"],
+		["Editorial layer", "/editorial"],
 	]);
 	// Upgrading is about the project's releases, not about starting: it
 	// leads the Project group, at the same address.
@@ -578,10 +580,12 @@ test("the server-rendered outline keeps a static current rail without JavaScript
 	await expect(toc).not.toHaveAttribute("data-toc-marker-ready", "");
 	await expect(toc.locator('.docs-toc-marker[aria-hidden="true"]')).toHaveCount(1);
 	await expect(toc.locator('[data-toc-link][aria-current="true"]')).toHaveCount(1);
+	// Without the script the library's bar, the entry's ::after, is the
+	// marker (specs/navigation-and-links.md).
 	const fallback = await toc
 		.locator('[data-toc-link][aria-current="true"]')
 		.evaluate((element) => {
-			const style = getComputedStyle(element);
+			const style = getComputedStyle(element, "::after");
 			return {
 				color: style.borderInlineStartColor,
 				style: style.borderInlineStartStyle,
@@ -850,7 +854,8 @@ test("an index group's rail and its current stroke sit on the title's text", asy
 			return {
 				rail: rtl ? title.right - rail.right : rail.left - title.left,
 				stroke: rtl ? title.right - stroke.right : stroke.left - title.left,
-				strokeWidth: getComputedStyle(current).borderInlineStartWidth,
+				// The stroke is the library's bar, the entry's ::after.
+				strokeWidth: getComputedStyle(current, "::after").borderInlineStartWidth,
 				indent: rtl ? title.right - label.right : label.left - title.left,
 			};
 		}, root);
@@ -867,6 +872,7 @@ test("an index group's rail and its current stroke sit on the title's text", asy
 			const at = await measure(".docs-sidebar");
 			expect(Math.abs(at.rail), `${url} ${dir}: rail on the title's text`).toBeLessThanOrEqual(0.5);
 			expect(Math.abs(at.stroke), `${url} ${dir}: current stroke on the rail`).toBeLessThanOrEqual(0.5);
+			// The outline's marker: as wide as the rail.
 			expect(at.strokeWidth).toBe("2px");
 			// The links' text is further in than the title's.
 			expect(at.indent, `${url} ${dir}: links indented under the title`).toBeGreaterThan(8);

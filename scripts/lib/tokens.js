@@ -19,7 +19,11 @@ const { DEFAULT_PREFIX } = require("./prefix");
 // kept under $extensions so the relationship is not lost. A value no DTCG
 // type can hold at all (a `calc()`, an `em` length, a `url()`) is not
 // forced into one: it is listed, with its CSS and the reason, under the
-// file's own $extensions, so nothing leaves the export silently.
+// file's own $extensions, so nothing leaves the export silently. The
+// arithmetic it resolves is the one every size derived from
+// --cirth-base-size takes (specs/base-size.md): another length times or
+// over numbers, and clamp(), min() or max() of such lengths in one unit,
+// exported as the length it computes to at the default base, its CSS kept.
 
 const EXTENSION = "com.github.cirthcss";
 
@@ -670,6 +674,8 @@ const dtcgColor = (color) => ({
 
 const DIMENSION = /^(-?(?:\d+\.?\d*|\.\d+))(px|rem)$/;
 const NUMBER = /^-?(?:\d+\.?\d*|\.\d+)$/;
+// A length followed by one or more `* n` or `/ n`.
+const SCALED = /^(.+?)((?:\s*[*/]\s*-?(?:\d+\.?\d*|\.\d+))+)$/;
 
 /** @param {string} value */
 const dimension = (value) => {
@@ -761,6 +767,66 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
   };
 
   /**
+   * The literal length a dimension token holds, through its aliases.
+   *
+   * @param {string} name
+   * @returns {{ value: number, unit: string }}
+   */
+  const lengthOf = (name) => {
+    const token = tokenOf(name);
+    if (token.$type !== "dimension")
+      throw new Unsupported(`${prefix}${name} is not a dimension`);
+    const value = /** @type {string | { value: number, unit: string }} */ (
+      token.$value
+    );
+    return typeof value === "string" ? lengthOf(value.slice(1, -1)) : value;
+  };
+
+  /**
+   * The length an expression computes to at the default base: a literal,
+   * another dimension token, either times or over numbers, or a clamp(),
+   * min() or max() of those in one unit.
+   *
+   * @param {string} expression
+   * @returns {{ value: number, unit: string }}
+   */
+  const lengthOfExpression = (expression) => {
+    const css = normalize(expression);
+    const literal = dimension(css);
+    if (literal) return literal;
+    const call = functionCall(css);
+    if (call?.name === "var") return lengthOf(env.variable(call.args));
+    if (call?.name === "calc") return lengthOfExpression(call.args);
+    if (call && ["clamp", "min", "max"].includes(call.name)) {
+      const lengths = splitTopLevel(call.args, ",").map(lengthOfExpression);
+      const [{ unit }] = lengths;
+      if (lengths.some((length) => length.unit !== unit && length.value !== 0))
+        throw new Unsupported(`${call.name}() mixes units`);
+      const values = lengths.map((length) => length.value);
+      const value =
+        call.name === "clamp"
+          ? Math.max(values[0], Math.min(values[1], values[2]))
+          : Math[/** @type {"min" | "max"} */ (call.name)](...values);
+      return { value, unit };
+    }
+    const scaled = css.match(SCALED);
+    if (scaled) {
+      const length = lengthOfExpression(scaled[1]);
+      let { value } = length;
+      for (const [, operator, number] of scaled[2].matchAll(
+        /([*/])\s*(-?(?:\d+\.?\d*|\.\d+))/g,
+      )) {
+        value =
+          operator === "*"
+            ? value * Number.parseFloat(number)
+            : value / Number.parseFloat(number);
+      }
+      return { value, unit: length.unit };
+    }
+    throw new Unsupported("no DTCG type holds this CSS value");
+  };
+
+  /**
    * @param {string} name
    * @param {string} css
    * @returns {Token}
@@ -817,6 +883,15 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
 
     const length = dimension(css);
     if (length) return token("dimension", length);
+
+    if (/^(calc|clamp|min|max)\(/.test(css)) {
+      try {
+        const { value, unit } = lengthOfExpression(css);
+        return token("dimension", { value: round(value, 6), unit }, true);
+      } catch (error) {
+        if (!(error instanceof Unsupported)) throw error;
+      }
+    }
 
     if (NUMBER.test(css)) return token("number", Number.parseFloat(css));
 

@@ -111,7 +111,6 @@
   --cirth-card-sectioning-background-color: oklch(
     from var(--cirth-card-background-color) calc(l - 0.03) c h
   );
-  --cirth-dropdown-background-color: var(--cirth-surface-overlay);
   --cirth-popover-background-color: var(--cirth-surface-overlay);
   --cirth-modal-background-color: var(--cirth-surface-overlay);
 
@@ -251,16 +250,6 @@
   --cirth-accordion-active-summary-color: var(--cirth-primary-active);
   --cirth-accordion-close-summary-color: var(--cirth-ink);
   --cirth-accordion-open-summary-color: var(--cirth-ink);
-
-  // Dropdown (details.dropdown)
-  @if $enable-classes {
-    --cirth-dropdown-box-shadow: var(--cirth-box-shadow);
-    --cirth-dropdown-color: var(--cirth-ink);
-    --cirth-dropdown-border-color: var(--cirth-card-border-color);
-    --cirth-dropdown-hover-background-color: var(
-      --cirth-card-sectioning-background-color
-    );
-  }
 
   // Modal (<dialog>)
   --cirth-modal-overlay-background-color: #{functions.with-var-alpha(

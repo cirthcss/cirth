@@ -52,7 +52,8 @@ const tokens = {
 const markup = `
 	<main>
 		<article>A card</article>
-		<details class="dropdown" open><summary>Menu</summary><ul><li><a href="#">Item</a></li></ul></details>
+		<div popover id="menu"><p>Item</p></div>
+		<script>document.getElementById("menu").showPopover();</script>
 	</main>
 `;
 
@@ -333,7 +334,7 @@ for (const variant of variants) {
 	test(`${variant.name}: a card casts less than a menu`, async ({ page }) => {
 		await render(page, { scheme: "light", variant });
 		const [card, menu] = await Promise.all(
-			["article", "details.dropdown > ul"].map((selector) =>
+			["article", "#menu"].map((selector) =>
 				page.locator(selector).evaluate((element) => getComputedStyle(element).boxShadow),
 			),
 		);

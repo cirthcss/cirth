@@ -31,7 +31,7 @@ test.afterAll(() => {
 const shown = (figure) =>
 	figure.evaluate((element) => {
 		const visible = (/** @type {string} */ selector) => {
-			const node = element.querySelector(`:scope > ${selector}`);
+			const node = element.querySelector(`:scope > .docs-demo-frame > ${selector}`);
 			return node ? getComputedStyle(node).display !== "none" : null;
 		};
 		return { preview: visible(".docs-demo-preview"), code: visible(".docs-demo-source") };
@@ -42,8 +42,7 @@ const toolsOf = (figure) => ({
 	preset: figure.getByRole("combobox", { name: "Preview preset" }),
 	dark: figure.getByRole("switch", { name: "Dark preview" }),
 	copy: figure.getByRole("button", { name: "Copy code" }),
-	preview: figure.locator(":scope > .docs-demo-preview"),
-	requirements: figure.locator("[data-explorer-requirements]"),
+	preview: figure.locator(":scope > .docs-demo-frame > .docs-demo-preview"),
 });
 
 /** @param {import("@playwright/test").Locator} figure */
@@ -59,7 +58,7 @@ test("without script the view switch still works, and the preview's own controls
 		expect(await figure.locator(selector).isVisible(), selector).toBe(false);
 	}
 	// The preview shows the default theme, in the reader's own scheme.
-	const preview = figure.locator(":scope > .docs-demo-preview");
+	const preview = figure.locator(":scope > .docs-demo-frame > .docs-demo-preview");
 	await expect(preview).toHaveAttribute("data-preview-preset", "default");
 	await expect(preview).not.toHaveAttribute("data-theme", /.*/);
 	await figure.getByRole("radio", { name: "Code" }).check();
@@ -227,7 +226,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 		const { preset, dark, preview } = toolsOf(figure);
 		const read = () =>
 			page.evaluate(() => {
-				const [first, second] = [...document.querySelectorAll("figure.docs-demo > .docs-demo-preview")];
+				const [first, second] = [...document.querySelectorAll("figure.docs-demo > .docs-demo-frame > .docs-demo-preview")];
 				const notice = /** @type {HTMLElement} */ (first.querySelector(".notice.success"));
 				return {
 					root: document.documentElement.getAttribute("data-theme"),
@@ -277,20 +276,22 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 	});
 }
 
-test("a preset chosen for one example changes that example only, and its note says what a page needs", async ({ page }) => {
+test("a preset chosen for one example changes that example only, and adds nothing beside it", async ({ page }) => {
 	await page.goto(`${origin}/components/card/`);
 	const figure = page.locator("figure.docs-demo").first();
 	await ready(figure);
-	const { preset, dark, preview, requirements } = toolsOf(figure);
+	const { preset, dark, preview } = toolsOf(figure);
+	/** The figure's own children, read before and after a choice. */
+	const parts = () => figure.evaluate((element) => [...element.children].map((child) => child.className));
+	const before = await parts();
 	const siteBefore = await page.evaluate(() => ({
 		select: /** @type {HTMLSelectElement} */ (document.querySelector("[data-cirth-preset-select]")).value,
 		link: document.getElementById("cirth-preset-stylesheet") !== null,
 		stored: JSON.stringify({ ...sessionStorage }),
 	}));
-	await expect(requirements).toBeHidden();
 	await preset.selectOption("material");
 	await expect(preview).toHaveAttribute("data-preview-preset", "material");
-	await expect(page.locator("figure.docs-demo").nth(1).locator(":scope > .docs-demo-preview")).toHaveAttribute("data-preview-preset", "default");
+	await expect(page.locator("figure.docs-demo").nth(1).locator(":scope > .docs-demo-frame > .docs-demo-preview")).toHaveAttribute("data-preview-preset", "default");
 	expect(
 		await page.evaluate(() => ({
 			select: /** @type {HTMLSelectElement} */ (document.querySelector("[data-cirth-preset-select]")).value,
@@ -299,15 +300,13 @@ test("a preset chosen for one example changes that example only, and its note sa
 		})),
 		"the site's preset is untouched",
 	).toEqual(siteBefore);
-	// What the copied code needs to look like this, said beside the tools.
-	await expect(requirements).toBeVisible();
-	await expect(requirements).toContainText("presets/material.min.css");
-	await expect(requirements.getByRole("link", { name: "About the Material preset" })).toHaveAttribute("href", "/presets/");
+	// What a page needs to look like the preview is said once, on the
+	// Overview page, not beside every example.
 	await (await dark.isChecked() ? dark.uncheck() : dark.check());
-	await expect(requirements).toContainText("scheme");
+	expect(await parts()).toEqual(before);
 	await (await dark.isChecked() ? dark.uncheck() : dark.check());
 	await preset.selectOption("default");
-	await expect(requirements).toBeHidden();
+	await expect(preview).toHaveAttribute("data-preview-preset", "default");
 });
 
 test("the code view keeps the appearance in place, and the preview as it was", async ({ page }) => {
@@ -452,7 +451,7 @@ test("a page taken back from the history shows its controls and its previews in 
 		[...document.querySelectorAll("figure.docs-demo")].map((element) => {
 			const select = /** @type {HTMLSelectElement} */ (element.querySelector("[data-explorer-preset]"));
 			const scheme = /** @type {HTMLInputElement} */ (element.querySelector("[data-explorer-scheme]"));
-			const box = /** @type {HTMLElement} */ (element.querySelector(":scope > .docs-demo-preview"));
+			const box = /** @type {HTMLElement} */ (element.querySelector(":scope > .docs-demo-frame > .docs-demo-preview"));
 			return [select.value === box.getAttribute("data-preview-preset"), scheme.checked === (box.getAttribute("data-theme") === "dark")];
 		}),
 	);
@@ -466,7 +465,7 @@ test("on paper both the preview and the code print, and the tools do not", async
 	await toolsOf(figure).preset.selectOption("plain");
 	await page.emulateMedia({ media: "print" });
 	expect(await shown(figure)).toEqual({ preview: true, code: true });
-	for (const selector of [".docs-explorer-toolbar", ".docs-explorer-requirements"]) {
+	for (const selector of [".docs-explorer-toolbar"]) {
 		expect(await figure.locator(selector).evaluate((element) => getComputedStyle(element).display), selector).toBe("none");
 	}
 });
@@ -578,7 +577,7 @@ test("without a hovering pointer the lines of tools keep their ordinary gap, and
 	// It may cover the line of tools above, never the preview.
 	const covers = await figure.evaluate((element) => {
 		const box = /** @type {HTMLElement} */ (element.querySelector(".docs-explorer-hint")).getBoundingClientRect();
-		const preview = /** @type {HTMLElement} */ (element.querySelector(":scope > .docs-demo-preview")).getBoundingClientRect();
+		const preview = /** @type {HTMLElement} */ (element.querySelector(":scope > .docs-demo-frame > .docs-demo-preview")).getBoundingClientRect();
 		return box.bottom > preview.top + 0.5;
 	});
 	expect(covers).toBe(false);
@@ -594,7 +593,7 @@ const hintFits = (page) =>
 		const hint = /** @type {HTMLElement} */ (figure.querySelector(".docs-explorer-hint")).getBoundingClientRect();
 		const column = /** @type {HTMLElement} */ (document.querySelector(".docs-content")).getBoundingClientRect();
 		const meets = (/** @type {DOMRect} */ box) => hint.left < box.right - 0.5 && box.left < hint.right - 0.5 && hint.top < box.bottom - 0.5 && box.top < hint.bottom - 0.5;
-		const controls = [...figure.querySelectorAll(".docs-explorer-toolbar :is(label, select, input, button), :scope > .docs-demo-preview")].filter(
+		const controls = [...figure.querySelectorAll(".docs-explorer-toolbar :is(label, select, input, button), :scope > .docs-demo-frame > .docs-demo-preview")].filter(
 			(element) => !element.closest(".docs-explorer-scheme"),
 		);
 		const above = [...document.querySelectorAll(".docs-content :is(a, button, input, select, textarea, summary)")].filter((element) => !figure.contains(element));
@@ -658,7 +657,7 @@ test("a still keeps its request line and an inert preview, with the same tools",
 	await page.goto(`${origin}/patterns/data-table/`);
 	const figure = page.locator("figure.docs-demo-still").first();
 	await expect(figure.locator(":scope > figcaption")).toContainText("GET /deployments");
-	expect(await figure.locator(":scope > .docs-demo-preview").getAttribute("inert")).toBe("");
+	expect(await figure.locator(":scope > .docs-demo-frame > .docs-demo-preview").getAttribute("inert")).toBe("");
 	await expect(figure.getByRole("group", { name: "View" })).toBeVisible();
 	await expect(toolsOf(figure).preset).toBeVisible();
 });

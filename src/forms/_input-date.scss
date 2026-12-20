@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -17,7 +18,7 @@
     [type="time"],
     [type="week"]
   ) {
-    --cirth-icon-position: var(--cirth-space-3);
+    --cirth-icon-position: #{metrics.base(12px)};
     --cirth-icon-width: var(--cirth-font-size-md);
 
     // Native date segments contribute an intrinsic minimum width in

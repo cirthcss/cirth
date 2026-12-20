@@ -22,6 +22,11 @@ const rootBuilds = [
 	{ name: "cirth.classless.scoped", classless: true, scoped: true },
 ];
 
+/**
+ * Opt-in layers, loaded after a screen build and any preset: a class and
+ * what it sets (specs/editorial-layer.md).
+ */
+const layerBuilds = [{ name: "cirth.editorial", className: "editorial" }];
 /** Presets are discovered from src/presets/, never listed by hand. */
 const presetBuilds = () =>
 	listPresetNames().map((name) => ({ name: `presets/${name}` }));
@@ -40,7 +45,7 @@ const tokenSchemes = ["light", "dark"];
  * @returns {string[]}
  */
 const cssFiles = () =>
-	[...rootBuilds, ...presetBuilds()]
+	[...rootBuilds, ...layerBuilds, ...presetBuilds()]
 		.flatMap(({ name }) => [`dist/${name}.css`, `dist/${name}.min.css`])
 		.sort();
 
@@ -63,6 +68,7 @@ const distFiles = () =>
 module.exports = {
 	cssFiles,
 	distFiles,
+	layerBuilds,
 	layerName,
 	minifiedCssFiles,
 	presetBuilds,

@@ -67,13 +67,33 @@ const readScheme = (root, scheme) => {
 	const document = JSON.parse(fs.readFileSync(file, "utf8"));
 	/** @type {Record<string, { css: string }>} */
 	const unrepresented = document.$extensions?.["com.github.cirthcss"]?.unrepresented ?? {};
+	// A size derived from the base (specs/base-size.md) inside an expression
+	// the export cannot type, a clamp() or a min(), is printed as the length
+	// it is at the default base, so the expression reads in rem: the
+	// three-stretch clamp() of an object or a measure, then a share of the
+	// base.
+	/** @type {{ value: number, unit: string } | undefined} */
+	const base = document["base-size"]?.$value;
+	const number = "(\\d*\\.?\\d+)";
+	const share = `var\\(--[a-z0-9-]*base-size\\) \\* ${number} \\/ ${number}`;
+	const stretches = new RegExp(`clamp\\(${share}, ${number}rem, ${share}\\)`, "g");
+	const shareInCalc = new RegExp(`calc\\(${share}\\)`, "g");
+	/** @param {string} css */
+	const shares = (css) => {
+		if (!base) return css;
+		/** @param {string} times @param {string} over */
+		const of = (times, over) => (base.value * Number(times)) / Number(over);
+		return css
+			.replace(stretches, (_, a, b, middle, c, d) => `${trim(Math.max(of(a, b), Math.min(Number(middle), of(c, d))))}${base.unit}`)
+			.replace(shareInCalc, (_, a, b) => `${trim(of(a, b))}${base.unit}`);
+	};
 
 	/** @param {string} name @returns {{ value: string | null, alias: string | null, css: string | null }} */
 	const describe = (name) => {
 		const token = document[name];
 		if (!token) {
 			const css = unrepresented[name]?.css ?? null;
-			return { value: null, alias: null, css };
+			return { value: null, alias: null, css: css && shares(css) };
 		}
 		let current = token;
 		let alias = null;

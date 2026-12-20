@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /**
    * Progress
@@ -29,7 +30,7 @@
   display: inline-block;
   appearance: none;
   width: 100%;
-  height: var(--cirth-space-2);
+  height: #{metrics.base(8px)};
   overflow: hidden;
 
   // The track alone does not meet WCAG 1.4.11, so a >= 3:1 border marks

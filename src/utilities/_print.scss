@@ -117,11 +117,6 @@ $print-root-selector: "body";
     --cirth-mark-background-color: #{$warning-100};
     --cirth-mark-color: var(--cirth-print-color);
 
-    @if $enable-classes {
-      --cirth-dropdown-background-color: transparent;
-      --cirth-dropdown-box-shadow: none;
-    }
-
     // Insertions, deletions and meter readings keep the light scheme's
     // inks: the hue is the meaning, and the dark scheme's pale variants
     // barely register on paper.
@@ -207,11 +202,16 @@ $print-root-selector: "body";
 
   // Absolute link targets are printed after the link, except in
   // navigation and on controls, where the label is the point. A card link
-  // keeps its address: the destination is what it offers.
+  // keeps its address: the destination is what it offers. The address
+  // replaces a new tab's arrow, which draws in the same pseudo-element.
 
   #{$parent-selector}
     a[href^="http"]:not(#{$button-like-selector}, nav a)::after {
+    margin: 0;
+    padding: 0;
+    background: none;
     content: " (" attr(href) ")";
+    mask: none;
     color: var(--cirth-print-muted-color);
     font-size: var(--cirth-font-size-sm);
     word-break: break-all;

@@ -15,6 +15,7 @@
 // shows where it is installed (Android, ChromeOS) or where the page loads
 // it; see the Presets page for how.
 @use "../helpers/cascade";
+@use "../helpers/metrics";
 @use "../helpers/selectors";
 
 // M3 elevation, levels 2 and 3: a key shadow at 30% and an ambient one at
@@ -82,10 +83,14 @@ $level3:
 
     // Headline and display at M3's regular weight, titles at medium; the
     // label weight (medium) is already M3's. Display runs from
-    // display-small to display-large (36 to 57px).
+    // display-small to display-large (36 to 57px at the default base).
     --cirth-heading-font-weight: var(--cirth-font-weight-regular);
     --cirth-title-font-weight: var(--cirth-font-weight-medium);
-    --cirth-display-font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5625rem);
+    --cirth-display-font-size: clamp(
+      #{metrics.text(36px)},
+      #{metrics.text(24px)} + 3vw,
+      #{metrics.text(57px)}
+    );
 
     // Shape
     // One knob, as everywhere in Cirth: 8px is M3's small corner, the one

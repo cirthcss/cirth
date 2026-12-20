@@ -9,6 +9,7 @@ const {
 	isPseudoElement,
 } = require("./lib/component-exclusion");
 const {
+	layerBuilds,
 	layerName,
 	presetBuilds,
 	rootBuilds,
@@ -31,6 +32,8 @@ const lightningcss = path.join(
 //   (`.no-cirth` is the public boundary; `.cirth` is the scoped wrapper);
 // - scoped builds must not emit any rule outside the `.cirth` subtree;
 // - presets must only override custom properties on theme roots;
+// - an opt-in layer only reaches inside its class, and on the class itself
+//   sets only custom properties, its text size and its leading;
 // - every file puts all of its rules in the one `cirth` cascade layer.
 //
 // Which files exist at all is scripts/lib/dist-manifest.js: the same list
@@ -38,7 +41,7 @@ const lightningcss = path.join(
 // package ships it" cannot come to mean different sets.
 const presets = presetBuilds();
 
-const allFiles = [...rootBuilds, ...presets].flatMap(({ name }) => [
+const allFiles = [...rootBuilds, ...layerBuilds, ...presets].flatMap(({ name }) => [
 	`${name}.css`,
 	`${name}.min.css`,
 ]);
@@ -372,6 +375,104 @@ for (const { name } of presets) {
 	});
 }
 
+// An opt-in layer (the editorial one) is a region: every selector starts
+// at its class (or at the class at zero weight, `:where(.class)`, for what
+// a component's own rule must still outweigh) and reaches only inside it (a descendant or a child, never
+// a sibling), so loading the file changes nothing until an element takes
+// the class. On the class itself it sets custom properties, and the size
+// and leading the region's text takes from them; inside, custom properties
+// only, so the layer moves tokens and never restyles a component. No
+// pseudo-element: it would draw something.
+/**
+ * @param {import("postcss").Root} root
+ * @param {string} className
+ * @returns {string[]}
+ */
+const layerViolations = (root, className) => {
+	/** @type {string[]} */
+	const found = [];
+	root.walkAtRules((atRule) => {
+		if (atRule.name === "layer" && atRule.parent?.type === "root") return;
+		if (atRule.name !== "media") found.push(`layer contains @${atRule.name}: only @media is allowed.`);
+	});
+	root.walkRules((rule) => {
+		if (isInsideKeyframes(rule)) return;
+		selectorParser((selectors) => {
+			for (const selector of selectors.nodes) {
+				const text = selector.toString().trim();
+				const [first] = selector.nodes;
+				const atClass =
+					(first?.type === "class" && first.value === className) ||
+					(first?.type === "pseudo" &&
+						first.value === ":where" &&
+						first.nodes.length === 1 &&
+						first.toString().replace(/\s/g, "") === `:where(.${className})`);
+				if (!atClass) {
+					found.push(`selector does not start at .${className}: \`${text}\``);
+					continue;
+				}
+				const combinators = selector.nodes.filter((node) => node.type === "combinator");
+				if (combinators.some((node) => ![" ", ">"].includes(node.value.trim() || " "))) {
+					found.push(`\`${text}\` reaches outside .${className}: only a descendant or a child.`);
+					continue;
+				}
+				let pseudoElement = false;
+				selector.walkPseudos((pseudo) => {
+					if (isPseudoElement(pseudo)) pseudoElement = true;
+				});
+				if (pseudoElement) {
+					found.push(`\`${text}\` styles a pseudo-element.`);
+					continue;
+				}
+				const onClass = combinators.length === 0;
+				rule.each((node) => {
+					if (node.type !== "decl" || node.prop.startsWith("--")) return;
+					if (!onClass || !["font-size", "line-height"].includes(node.prop)) {
+						found.push(`\`${text}\` declares \`${node.prop}\`: a layer sets custom properties, and on .${className} its font-size and line-height.`);
+					}
+				});
+			}
+		}).processSync(rule.selector);
+	});
+	return found;
+};
+
+// The check refuses its negative cases (a sibling, an adjacent sibling, a
+// zero-weight list that names more than the class, a selector outside the
+// class, a pseudo-element on the class, a property
+// inside the region, a property other than size and leading on the class,
+// an @supports) and accepts its positive ones.
+{
+	const negative = postcss.parse([
+		".region ~ p { --cirth-a: 1px; }",
+		":where(.region, p) { --cirth-a: 1px; }",
+		".region + section { --cirth-a: 1px; }",
+		"p .region { --cirth-a: 1px; }",
+		".region::before { font-size: 1px; }",
+		".region p { color: red; }",
+		".region { margin: 0; }",
+		"@supports (display: grid) { .region { --cirth-a: 1px; } }",
+	].join("\n"));
+	const positive = postcss.parse([
+		".region { --cirth-a: 1px; font-size: 1rem; line-height: 1.5; }",
+		".region:not(:root) { font-size: 1rem; }",
+		".region h1, .region > p { --cirth-a: 1px; }",
+		":where(.region) { --cirth-a: 1px; }",
+		"@media (any-pointer: coarse) { .region { --cirth-a: 2px; } }",
+	].join("\n"));
+	const refused = layerViolations(negative, "region");
+	const accepted = layerViolations(positive, "region");
+	if (refused.length !== 8) fail("(layer check)", `refuses ${refused.length} of its 8 negative cases:\n${refused.join("\n")}`);
+	if (accepted.length !== 0) fail("(layer check)", `refuses a positive case:\n${accepted.join("\n")}`);
+}
+
+for (const { name, className } of layerBuilds) {
+	for (const file of [`${name}.css`, `${name}.min.css`]) {
+		if (!fs.existsSync(path.join(distDir, file))) continue;
+		for (const message of layerViolations(parseDist(file), className)) fail(file, message);
+	}
+}
+
 // --- No empty functional pseudo-class --------------------------------
 
 // `:is()`, `:where()`, `:not()` and `:has()` with nothing inside are what a
@@ -693,7 +794,8 @@ console.log(
 	`✓ check-dist: ${allFiles.length} files parse and are non-empty; ` +
 		`every rule is in @layer ${layerName}, with no !important; ` +
 		`classless builds only expose .${EXCLUSION_CLASS}, scoped builds stay ` +
-		`inside .${scopeClass}, presets only touch custom properties; no ` +
+		`inside .${scopeClass}, presets only touch custom properties, ` +
+		`opt-in layers stay inside their class; no ` +
 		`:is(), :where(), :not() or :has() is empty; every custom property ` +
 		`is under ${DEFAULT_PREFIX}; the hidden state outweighs every display; ` +
 		`a named duration only moves under prefers-reduced-motion: no-preference, and the motion check holds its own cases.`,

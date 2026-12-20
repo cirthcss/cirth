@@ -108,6 +108,27 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 	}
 }
 
+test("badge: on a striped row it mixes into the stripe, on a plain row into the card, on a selected row into the untinted level", async ({ page }) => {
+	// specs/depth-and-light.md, amended 2026-12-17: the stripe republishes
+	// the surface a badge mixes into.
+	await render(page, "", `<article class="card"><table class="striped"><tbody>
+		<tr><td class="selection"><label><input type="checkbox" aria-label="Select"></label></td><td><span class="badge success" id="on-stripe">Live</span></td></tr>
+		<tr><td class="selection"><label><input type="checkbox" aria-label="Select"></label></td><td><span class="badge success" id="on-plain">Live</span></td></tr>
+		<tr><td class="selection"><label><input type="checkbox" aria-label="Select" checked></label></td><td><span class="badge success" id="on-selected">Live</span></td></tr>
+	</tbody></table></article>`);
+	const m = await page.evaluate(() => {
+		const fill = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id))).backgroundColor;
+		const probe = document.createElement("span");
+		probe.className = "badge success";
+		const plainCard = /** @type {Element} */ (document.querySelector("article"));
+		plainCard.append(probe);
+		return { stripe: fill("on-stripe"), plain: fill("on-plain"), selected: fill("on-selected"), card: getComputedStyle(probe).backgroundColor };
+	});
+	expect(m.plain, "a plain row is the card's surface").toBe(m.card);
+	expect(m.stripe, "a stripe moves the base").not.toBe(m.plain);
+	expect(m.selected, "a selected striped row keeps the untinted base").toBe(m.card);
+});
+
 test("badge: passive, compact, and it does not open the line it sits in", async ({ page }) => {
 	await render(page);
 	const result = await page.evaluate(() => {

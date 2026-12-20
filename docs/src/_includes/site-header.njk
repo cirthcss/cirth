@@ -14,7 +14,7 @@
 			{% for item in nav.topNav %}
 				<li class="docs-nav-item">
 					{%- if item.external %}
-					<a href="{{ item.link }}" target="_blank" rel="noreferrer">{{ item.text }}<span class="docs-external-mark" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+					<a href="{{ item.link }}" target="_blank" rel="noreferrer">{{ item.text }}<span class="sr-only"> (opens in a new tab)</span></a>
 					{%- else %}
 					<a href="{{ item.link }}"{% if page.url == (item.link | withSlash) %} aria-current="page"{% elif item.section and item.section == pageSection %} aria-current="true"{% endif %}>{{ item.text }}</a>
 					{%- endif %}
@@ -145,7 +145,7 @@
 				<ul>
 					{% for item in nav.topNav %}
 						{%- if item.external %}
-						<li><a href="{{ item.link }}" target="_blank" rel="noreferrer">{{ item.text }}<span class="docs-external-mark" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>
+						<li><a href="{{ item.link }}" target="_blank" rel="noreferrer">{{ item.text }}<span class="sr-only"> (opens in a new tab)</span></a></li>
 						{%- else %}
 						<li><a href="{{ item.link }}"{% if page.url == (item.link | withSlash) %} aria-current="page"{% elif item.section and item.section == pageSection %} aria-current="true"{% endif %}>{{ item.text }}</a></li>
 						{%- endif %}

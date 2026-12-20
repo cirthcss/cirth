@@ -1,3 +1,4 @@
+@use "sass:math";
 @use "../config" as *;
 @use "../helpers/metrics";
 
@@ -17,9 +18,14 @@
 
 // One row or one column, never a wrapped line: CSS cannot tell where a
 // line wraps, so the ends of a wrapped track cannot be right. The group's
-// own width decides, against a width per rendered option: 5rem for two or
-// three options, 5.5rem from four on. A query sees the group's width, never
-// its labels, so the widths hold common labels whole in the system fonts,
+// own width decides, against a width per rendered option: 80px for two or
+// three options, 88px from four on, at the default 14px text. The widths
+// are in em of the group, which is the query container, so they follow its
+// text: 16/14 larger in an .editorial region, or under a base the author
+// sets (specs/base-size.md; in rem, a 16px region broke Monthly and
+// Overview inside the word, measured 2026-12-19). A query sees the group's
+// width, never its labels, so the widths hold common labels whole in the
+// system fonts,
 // the widest measured being DejaVu Sans, system-ui on many Linux desktops:
 // at 14px text there Monthly, Yearly and Lifetime take 4.75rem each, four
 // words of seven or eight letters 5.27rem (specs/density-and-metrics.md,
@@ -28,8 +34,19 @@
 // (below; specs/choice-presentation-and-motion.md).
 $segmented-counted: 8;
 
+// Rounded down to a ten-thousandth of an em, so 14px text meets the same
+// pixel the rem widths had.
 @function segmented-threshold($count) {
-  @return if(sass($count <= 3): 5rem; else: 5.5rem) * $count;
+  $px: if(sass($count <= 3): 80; else: 88) * $count;
+
+  @return math.div(math.floor(math.div($px, 14) * 10000), 10000) * 1em;
+}
+
+// The intrinsic width a row keeps in a box sized by its content: half a
+// pixel over the threshold, since layout rounds a width in em to a 64th of
+// a pixel and could put it under the threshold, which makes a column.
+@function segmented-intrinsic($count) {
+  @return calc(#{segmented-threshold($count)} + 0.5px);
 }
 
 // The labels draw the track between them, so its ends are the first and the
@@ -69,13 +86,14 @@ $chosen-radius: metrics.nested-radius(
 @if $enable-classes {
   #{$parent-selector} fieldset.segmented {
     // A query container for its own segments. Its intrinsic width is the
-    // row's threshold, so in a box sized by its content (a flex row, a
-    // table cell) it keeps a row instead of collapsing.
+    // row's threshold (half a pixel over it), so in a box sized by its
+    // content (a flex row, a table cell) it keeps a row instead of
+    // collapsing.
     // The intrinsic width would otherwise also be the fieldset's minimum
     // (a fieldset's default is min-content), and a narrow container could
     // never make it a column.
     container: cirth-segmented / inline-size;
-    contain-intrinsic-inline-size: segmented-threshold(2);
+    contain-intrinsic-inline-size: segmented-intrinsic(2);
     display: grid;
     width: auto;
     min-inline-size: 0;
@@ -87,7 +105,7 @@ $chosen-radius: metrics.nested-radius(
 
     @for $count from 3 through $segmented-counted {
       &#{segmented-has($count)} {
-        contain-intrinsic-inline-size: segmented-threshold($count);
+        contain-intrinsic-inline-size: segmented-intrinsic($count);
       }
     }
 

@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -18,7 +19,7 @@
   display: inline-block;
   appearance: none;
   width: 100%;
-  height: var(--cirth-space-2);
+  height: #{metrics.base(8px)};
 
   // Clips the value to the track's rounded corners in every engine.
   overflow: hidden;

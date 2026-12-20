@@ -157,7 +157,7 @@ $helper-previous-tags: "input, select, textarea, fieldset, label";
 #{$parent-selector} fieldset legend {
   --cirth-form-label-font-weight: var(--cirth-title-font-weight);
 
-  margin-bottom: var(--cirth-space-1);
+  margin-bottom: #{metrics.base(4px)};
   color: var(--cirth-ink-strong);
   font-size: var(--cirth-label-font-size);
 }
@@ -170,6 +170,22 @@ $helper-previous-tags: "input, select, textarea, fieldset, label";
 #{$parent-selector} select,
 #{$parent-selector} textarea {
   width: 100%;
+}
+
+// A stacked form is one column of at most 40rem, and its fields fill it,
+// so an uncapped container does not stretch them across a wide screen and
+// an error summary, a pair of fields in a row and a joined group share the
+// form's edges. A filter form is a row of controls, and a form that holds
+// a table or cards is as wide as they are: neither takes the measure. Zero
+// weight, so any width wins (specs/application-layout.md, question 4).
+$measure-wide-form: ":is(search, [role='search']) > *, :has(table, article)";
+
+@if $enable-classes {
+  $measure-wide-form: ":is(search, [role='search']) > *, :has(table, article, .card)";
+}
+
+#{$parent-selector} :where(form):where(:not(#{$measure-wide-form})) {
+  max-inline-size: metrics.base(640px);
 }
 
 // Reset appearance (Not Checkboxes, Radios, Range and File)
@@ -396,9 +412,9 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
     &:is(#{$validation-any}) {
       padding-inline: var(--cirth-form-element-spacing-horizontal)
         calc(
-          var(--cirth-form-element-spacing-horizontal) + var(--cirth-space-6)
+          var(--cirth-form-element-spacing-horizontal) + #{metrics.base(24px)}
         );
-      background-position: center right var(--cirth-space-3);
+      background-position: center right #{metrics.base(12px)};
       background-size: var(--cirth-font-size-md) auto;
       background-repeat: no-repeat;
     }
@@ -433,14 +449,14 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
   #{$parent-selector} :where(input, select, textarea) {
     &:not([type="checkbox"], [type="radio"]) {
       &:is(#{$validation-any}) {
-        background-position: center left var(--cirth-space-3);
+        background-position: center left #{metrics.base(12px)};
       }
     }
   }
 
   #{$parent-selector} textarea {
     &:is(#{$validation-any}) {
-      background-position: top left var(--cirth-space-3);
+      background-position: top left #{metrics.base(12px)};
     }
   }
 }
@@ -461,9 +477,9 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
 #{$parent-selector} select {
   &:not([multiple], [size]) {
     padding-inline: var(--cirth-form-element-spacing-horizontal)
-      calc(var(--cirth-form-element-spacing-horizontal) + var(--cirth-space-6));
+      calc(var(--cirth-form-element-spacing-horizontal) + #{metrics.base(24px)});
     background-image: var(--cirth-icon-chevron);
-    background-position: center right var(--cirth-space-3);
+    background-position: center right #{metrics.base(12px)};
     background-size: var(--cirth-font-size-md) auto;
     background-repeat: no-repeat;
   }
@@ -481,7 +497,178 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
 [dir="rtl"] {
   #{$parent-selector} select {
     &:not([multiple], [size]) {
-      background-position: center left var(--cirth-space-3);
+      background-position: center left #{metrics.base(12px)};
+    }
+  }
+}
+
+// Select picker
+// Where the engine lets a page style the picker of a select and the primary
+// pointer is fine, the picker is one of Cirth's overlays: the popover's
+// surface, in every build, a 4px inset and rows of 32px, the chosen
+// option at medium weight with its check at the inline end, the menu's
+// motion. The closed select keeps the
+// field look, its chevron included. Elsewhere, and where the primary
+// pointer is coarse, the system picker stays: an engine without
+// appearance: base-select reads none of this (specs/application-patterns.md,
+// styled select).
+
+$picker-inset: metrics.base(4px);
+$picker-row-radius: metrics.nested-radius(
+  var(--cirth-card-border-radius),
+  calc(#{$picker-inset} + var(--cirth-border-width)),
+  var(--cirth-border-radius)
+);
+
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    #{$parent-selector} select:not([multiple], [size]) {
+      // A styled select is a flex box: its text sits on the centre line, as
+      // a native one's does, whatever height and padding it is given. The
+      // picker states base-select in its own rule: written as one list with
+      // the field, the minifier merged it away.
+      align-items: center;
+      appearance: base-select;
+
+      // The chevron is the field's background image.
+      &::picker-icon {
+        display: none;
+      }
+
+      &::picker(select) {
+        --cirth-surface: var(--cirth-popover-background-color);
+
+        appearance: base-select;
+        min-inline-size: anchor-size(inline);
+        max-block-size: min(#{metrics.base(320px)}, 100%);
+        margin-block: var(--cirth-outline-width);
+        padding: $picker-inset;
+        overflow-y: auto;
+        border: var(--cirth-border-width) solid
+          var(--cirth-popover-border-color);
+        border-radius: var(--cirth-card-border-radius);
+        background-color: color-mix(
+          in oklab,
+          var(--cirth-popover-background-color)
+            var(--cirth-floating-background-mix),
+          transparent
+        );
+        backdrop-filter: var(--cirth-floating-backdrop-filter);
+        box-shadow: var(--cirth-popover-box-shadow);
+        color: var(--cirth-popover-color);
+
+        @media (forced-colors: active) {
+          background-color: Canvas;
+          backdrop-filter: none;
+        }
+
+        @media (prefers-reduced-transparency: reduce) {
+          background-color: var(--cirth-popover-background-color);
+          backdrop-filter: none;
+        }
+      }
+
+      &:not(:open)::picker(select) {
+        opacity: 0;
+      }
+
+      // A row: 32px, 44px wherever any coarse pointer exists, the radius
+      // nested in the panel's, the hover and the keyboard on one fill.
+      option {
+        gap: var(--cirth-space-2);
+        padding: var(--cirth-nav-link-spacing-vertical)
+          var(--cirth-form-element-spacing-horizontal);
+        border-radius: $picker-row-radius;
+        font-size: var(--cirth-font-size-md);
+
+        @media (any-pointer: coarse) {
+          font-size: max(var(--cirth-font-size-md), 16px);
+        }
+
+        &:is(:hover, :focus-visible) {
+          background-color: var(--cirth-card-sectioning-background-color);
+        }
+
+        &:focus-visible {
+          outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
+          outline-offset: calc(var(--cirth-outline-width) * -1);
+        }
+
+        &:checked {
+          font-weight: var(--cirth-font-weight-medium);
+        }
+
+        &::checkmark {
+          order: 1;
+          margin-inline-start: auto;
+          color: var(--cirth-primary-text);
+        }
+
+        &:disabled {
+          color: var(--cirth-disabled-color);
+        }
+      }
+
+      // A group's name: the meta size, muted, above its options.
+      optgroup {
+        color: var(--cirth-muted-color);
+        font-size: var(--cirth-meta-font-size);
+
+        option {
+          color: var(--cirth-popover-color);
+        }
+      }
+    }
+  }
+
+  // Motion (specs/motion-system.md): the menu's entrance, from 95% and
+  // 0.25rem above on the spring, and the small exit, where the engine
+  // keeps the picker in the top layer while it leaves.
+  @media (prefers-reduced-motion: no-preference) {
+    #{$parent-selector} select:not([multiple], [size])::picker(select) {
+      transition:
+        opacity var(--cirth-motion-small-out) var(--cirth-ease-exit),
+        translate var(--cirth-motion-small-out) var(--cirth-ease-exit),
+        scale var(--cirth-motion-small-out) var(--cirth-ease-exit),
+        display var(--cirth-motion-small-out) allow-discrete,
+        overlay var(--cirth-motion-small-out) allow-discrete;
+    }
+
+    #{$parent-selector}
+      select:not([multiple], [size]):not(:open)::picker(select) {
+      translate: 0 -0.25rem;
+      scale: 0.95;
+    }
+
+    #{$parent-selector} select:not([multiple], [size]):open::picker(select) {
+      transition:
+        opacity var(--cirth-motion-small-in) var(--cirth-ease-enter),
+        translate var(--cirth-motion-travel) var(--cirth-ease-spring),
+        scale var(--cirth-motion-travel) var(--cirth-ease-spring),
+        display var(--cirth-motion-small-in) allow-discrete,
+        overlay var(--cirth-motion-small-in) allow-discrete;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -0.25rem;
+        scale: 0.95;
+      }
+    }
+  }
+
+  // Under reduced motion it fades in and out, without moving.
+  @media (prefers-reduced-motion: reduce) {
+    #{$parent-selector} select:not([multiple], [size])::picker(select) {
+      transition:
+        opacity var(--cirth-motion-state),
+        display var(--cirth-motion-state) allow-discrete,
+        overlay var(--cirth-motion-state) allow-discrete;
+    }
+
+    #{$parent-selector} select:not([multiple], [size]):open::picker(select) {
+      @starting-style {
+        opacity: 0;
+      }
     }
   }
 }
@@ -508,7 +695,7 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
         (var(--cirth-border-width) * 2)
     );
 
-    background-position: top right var(--cirth-space-3);
+    background-position: top right #{metrics.base(12px)};
     background-size: var(--cirth-font-size-md) var(--cirth-icon-height);
   }
 }
@@ -522,7 +709,7 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
   + small {
     display: block;
     width: 100%;
-    margin-top: 0.375rem;
+    margin-top: metrics.base(6px);
     color: var(--cirth-muted-color);
     font-weight: var(--cirth-font-weight-medium);
     font-size: var(--cirth-meta-font-size);
@@ -548,14 +735,14 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
 
 #{$parent-selector} label {
   > :where(input, select, textarea) {
-    margin-top: 0.375rem;
+    margin-top: metrics.base(6px);
   }
 }
 
 #{$parent-selector}
   label:not(:has(input, select, textarea))
   + :is(input, select, textarea, #{$group-selector}) {
-  margin-top: 0.375rem;
+  margin-top: metrics.base(6px);
 }
 
 /* cirth-component:end */

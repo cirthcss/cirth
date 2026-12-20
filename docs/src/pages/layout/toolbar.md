@@ -9,14 +9,19 @@ Use `.toolbar` for two groups that belong to the same content but do
 different jobs: a filter beside the commands that act on a list, a
 selection status beside the bulk actions, a title beside its search. The
 first group is at the start of the line, the second at the end, each at its
-own width. When the line is too short, they wrap as whole groups, and the
-second group stays at the end.
+own width, 16px apart. When the line is too short, they wrap as whole
+groups, and a group alone on a line starts it, as the first group does. A
+`search` that holds a search field grows beside the other group; its
+field stops at `40rem`, and its filter keeps to the end of the line. Beside a `search`, the title sits on the line of
+the fields' text, so a filter with visible labels does not leave it above
+them; other toolbars centre their groups.
 
 {% demo "toolbar" %}
 
 `.toolbar` sets only the layout. It adds no padding, border, background,
-type or role, and it styles nothing inside its groups: the controls, the
-forms and their labels look and work as they do anywhere else.
+type or role, and it styles nothing inside its groups, with one exception:
+the filter form of a `search` keeps to the end of its line. The controls,
+the forms and their labels look and work as they do anywhere else.
 
 ## Anatomy
 

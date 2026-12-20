@@ -30,28 +30,29 @@ const body = (id = "") => `<tbody${id ? ` id="${id}"` : ""}><tr><th scope="row">
 const render = (page, markup, { style = css, dir = "ltr", extra = "" } = {}) =>
 	setContent(page, `<html lang="en" dir="${dir}"><head><title>Tables</title><style>${style}</style>${extra}</head><body><main class="container">${markup}</main></body></html>`);
 
-test("table: a one-line body row is 40px, its rule included, and cells sit 12px apart", async ({ page }) => {
+test("table: a one-line body row is 32px, its rule included, and cells sit 12px apart", async ({ page }) => {
 	await render(page, `<table id="t">${head}${body()}</table>`);
 	const m = await page.evaluate(() => {
 		const cell = getComputedStyle(/** @type {Element} */ (document.querySelector("#t tbody td")));
 		const rows = [.../** @type {HTMLTableElement} */ (document.getElementById("t")).rows].map((row) => row.getBoundingClientRect().height);
 		return { padding: [cell.paddingTop, cell.paddingBottom, cell.paddingLeft, cell.paddingRight], rows };
 	});
-	// 9.5 + 20 + 9.5 and the 1px rule (specs/density-and-metrics.md); the
-	// head is a 36px band on the meta line, its collapsed rule counted half.
-	expect(m.padding).toEqual(["9.5px", "9.5px", "12px", "12px"]);
-	expect(m.rows[1]).toBeCloseTo(40, 0);
-	expect(m.rows[0]).toBeGreaterThanOrEqual(34.5);
-	expect(m.rows[0]).toBeLessThanOrEqual(36.5);
+	// 5.5 + 20 + 5.5 and the 1px rule, --cirth-table-row-height
+	// (specs/density-and-metrics.md); the head is a band 4px under it on the
+	// meta line, its collapsed rule counted half.
+	expect(m.padding).toEqual(["5.5px", "5.5px", "12px", "12px"]);
+	expect(m.rows[1]).toBeCloseTo(32, 0);
+	expect(m.rows[0]).toBeGreaterThanOrEqual(26.5);
+	expect(m.rows[0]).toBeLessThanOrEqual(28.5);
 });
 
-test("table: Metro keeps the 40px row: cells do not follow the spacing knob", async ({ page }) => {
+test("table: Metro keeps the row token: cells do not follow the spacing knob", async ({ page }) => {
 	await render(page, `<table id="t">${head}${body()}</table>`, { style: `${css}${read("presets/metro.css")}` });
 	const padding = await page.evaluate(() => {
 		const cell = getComputedStyle(/** @type {Element} */ (document.querySelector("#t tbody td")));
 		return [cell.paddingTop, cell.paddingLeft];
 	});
-	expect(padding).toEqual(["9.5px", "12px"]);
+	expect(padding).toEqual(["5.5px", "12px"]);
 });
 
 test("table: rules sit between rows only; the final rendered row has none, two bodies keep theirs", async ({ page }) => {
@@ -154,7 +155,7 @@ for (const [file, scoped, classes] of /** @type {const} */ ([
 				outside: outside ? getComputedStyle(outside).paddingTop : null,
 			};
 		});
-		expect(m.padding).toBe("9.5px");
+		expect(m.padding).toBe("5.5px");
 		expect(m.last).toBe("0px");
 		expect(m.articleCard, "article with one table qualifies in every build").toBe("0px");
 		expect(m.classCard, classes ? ".card qualifies like article" : ".card is a class: no card at all").toBe("0px");
@@ -342,6 +343,6 @@ test("table: rules and padding survive forced colours; a .no-cirth table is the 
 		return { rule: [td.borderBottomStyle, td.borderBottomWidth], padding: td.paddingTop, excluded: excluded.paddingTop };
 	});
 	expect(m.rule).toEqual(["solid", "1px"]);
-	expect(m.padding).toBe("9.5px");
-	expect(m.excluded).not.toBe("9.5px");
+	expect(m.padding).toBe("5.5px");
+	expect(m.excluded).not.toBe("5.5px");
 });

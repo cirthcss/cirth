@@ -55,6 +55,8 @@ const entryPoints = [
 		must: ["--cirth-", ".cirth", "@media print"],
 		mustNot: [".container"],
 	},
+	// The editorial layer: a class and the tokens it sets, no screen build.
+	{ subpath: "./editorial", must: [".editorial", "--cirth-base-size"], mustNot: [".container", "@media print"] },
 	{ subpath: "./presets/plain", must: ["--cirth-"], mustNot: [] },
 	{ subpath: "./presets/material", must: ["--cirth-"], mustNot: [] },
 	{ subpath: "./presets/metro", must: ["--cirth-"], mustNot: [] },

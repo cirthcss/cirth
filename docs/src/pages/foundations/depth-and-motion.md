@@ -9,7 +9,7 @@ description: Cirth's depth and motion foundations, the two shadows, the stacking
 # Depth and motion
 
 Cirth uses two shadows, one for each raised level: a card's close shadow,
-and a wider one for overlays such as dialogs, popovers and dropdown lists.
+and a wider one for overlays such as dialogs, popovers and a select's picker.
 In the dark scheme a shadow is harder to see, so shadows are denser and an
 overlay is also lighter than what it covers. Motion is one transition for
 every change of state, and it stops when the reader asks for reduced

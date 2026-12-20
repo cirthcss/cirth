@@ -25,10 +25,9 @@ const announce = (message) => {
 
 /** @param {Element} figure */
 const partsOf = (figure) => ({
-	preview: figure.querySelector(":scope > .docs-demo-preview"),
+	preview: figure.querySelector(":scope > .docs-demo-frame > .docs-demo-preview"),
 	preset: figure.querySelector("[data-explorer-preset]"),
 	scheme: figure.querySelector("[data-explorer-scheme]"),
-	requirements: figure.querySelector("[data-explorer-requirements]"),
 	code: figure.querySelector("[data-explorer-view] input[value='code']"),
 });
 
@@ -78,44 +77,10 @@ const labelOf = (select, value) => [...select.options].find((option) => option.v
 // look like the preview, when that is more than the code, is said beside
 // the tools instead.
 /** @param {Element} figure */
-const explain = (figure) => {
-	const { preset, scheme, requirements } = partsOf(figure);
-	const state = states.get(figure);
-	if (!(requirements instanceof HTMLElement) || !(preset instanceof HTMLSelectElement) || !(scheme instanceof HTMLInputElement) || !state) return;
-	const dark = scheme.checked;
-	const schemeNote = dark !== state.siteDark;
-	requirements.replaceChildren();
-	if (state.preset === "default" && !schemeNote) {
-		requirements.hidden = true;
-		return;
-	}
-	/** @param {string} text */
-	const code = (text) => {
-		const element = document.createElement("code");
-		element.textContent = text;
-		return element;
-	};
-	const name = dark ? "dark" : "light";
-	requirements.append("To match this preview, ");
-	if (state.preset !== "default") requirements.append("load ", code(`presets/${state.preset}.min.css`), " after Cirth");
-	if (state.preset !== "default" && schemeNote) requirements.append(" and ");
-	if (schemeNote) requirements.append("give the page the ", name, " scheme (", code(`<html data-theme="${name}">`), ", or a reader who prefers ", name, ")");
-	requirements.append(". The copied code is the same in every preset and scheme.");
-	if (state.preset !== "default") {
-		const link = document.createElement("a");
-		link.href = `${base}/presets/`;
-		link.textContent = `About the ${labelOf(preset, state.preset)} preset`;
-		requirements.append(" ", link);
-	}
-	requirements.hidden = false;
-};
-
-/** @param {Element} figure */
 const applyScheme = (figure) => {
 	const { preview, scheme } = partsOf(figure);
 	if (!(preview instanceof HTMLElement) || !(scheme instanceof HTMLInputElement)) return;
 	preview.setAttribute("data-theme", scheme.checked ? "dark" : "light");
-	explain(figure);
 };
 
 /** @param {Element} figure */
@@ -138,7 +103,6 @@ const choosePreset = async (figure) => {
 	if (request !== state.request) return;
 	state.preset = name;
 	preview.setAttribute("data-preview-preset", name);
-	explain(figure);
 };
 
 // The appearance acts on the preview, so it waits in place, disabled, while
@@ -233,7 +197,7 @@ const resets = new WeakMap();
 document.addEventListener("click", async (event) => {
 	const button = event.target instanceof Element ? event.target.closest("[data-explorer-copy]") : null;
 	if (!(button instanceof HTMLButtonElement)) return;
-	const code = button.closest("[data-explorer]")?.querySelector(":scope > .docs-demo-source code");
+	const code = button.closest("[data-explorer]")?.querySelector(":scope > .docs-demo-frame > .docs-demo-source code");
 	if (!code?.textContent) return;
 	const label = button.querySelector("[data-explorer-copy-label]");
 	/** @param {string} word */

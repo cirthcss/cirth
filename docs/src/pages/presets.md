@@ -13,13 +13,16 @@ after the build and uses the same [cascade layer](/customization#cascade-layers)
 so a token that you set yourself wins over both, wherever you load it. Try
 each preset on the whole site with **Site preset** in the header, or on one
 example with the **Preset** menu above it, which leaves the rest of the
-page unchanged.
+page unchanged. An example's code is the same in every preset: the preset
+is the stylesheet you load. For larger text and a looser rhythm on pages
+that people read, the [editorial layer](/editorial) combines with any
+preset.
 
 | Preset | For | Moves |
 | --- | --- | --- |
 | `plain` | A conventional application look with no decisions to make | Five declarations: accent, canvas, heading face, radius, motion |
 | `material` | An interface that should read as Material Design 3 | Colour roles, face, weights, radius, focus ring, elevation, motion, and derived tokens |
-| `metro` | An interface in the manner of Windows Phone and Windows 8 | Accent, canvas, neutrals, face, weights, heading sizes, radius, flow, shadows, motion |
+| `metro` | An interface in the manner of Windows Phone and Windows 8 | Accent, canvas, neutrals, face, weights, display size, radius, flow, shadows, motion |
 
 ## Loading a preset
 
@@ -118,7 +121,7 @@ M3 derives a state differently from Cirth.
 | Typography | Roboto, then Roboto Flex, then the system stack; headings and display at 400, titles at 500; display from 36 to 57px | [Type scale](https://m3.material.io/styles/typography/type-scale-tokens) |
 | Radius | 8px controls, 12px cards and dialogs | [Corner radius scale](https://m3.material.io/styles/shape/corner-radius-scale) |
 | Focus | A 3px ring, 2px outside the control, in M3's secondary colour | Focus indicator tokens |
-| Elevation | Menus, popovers and dropdowns at level 2, dialogs at level 3; cards flat | [Applying elevation](https://m3.material.io/styles/elevation/applying-elevation) |
+| Elevation | Menus, popovers and select pickers at level 2, dialogs at level 3; cards flat | [Applying elevation](https://m3.material.io/styles/elevation/applying-elevation) |
 | Motion | 200ms on M3's standard easing, `cubic-bezier(0.2, 0, 0, 1)` | [Easing and duration](https://m3.material.io/styles/motion/easing-and-duration/tokens-specs) |
 | Derived tokens | The filled button is the accent in both schemes, with M3's on-primary as its label; hover is M3's state layer (the label at 8% over the fill); edges are M3's outline and outline-variant; the dialog backdrop is M3's scrim | [State layers](https://m3.material.io/foundations/interaction/states/state-layers) |
 
@@ -163,9 +166,9 @@ and [MSDN Magazine, December 2011](https://learn.microsoft.com/en-us/archive/msd
 | Area | What it sets | Metro source |
 | --- | --- | --- |
 | Colour | Cobalt `#0050ef`, filled the same in both schemes, with a light cobalt for text in dark; a near white or near black page; achromatic neutrals, ink one step stronger | Windows Phone 8's accent palette; the dark and light backgrounds |
-| Typography | Segoe UI Variable, Segoe UI, Selawik, Open Sans, then the system stack; headings semilight (350), display light (300); the heading ladder opens to 32px and display runs to 72px | Windows Phone's Segoe WP styles: titles semilight, huge text light, sizes 32 and 72 |
+| Typography | Segoe UI Variable, Segoe UI, Selawik, Open Sans, then the system stack; headings semilight (350) on the core's ladder, display light (300) up to 72px | Windows Phone's Segoe WP styles: titles semilight, huge text light, size 72 |
 | Radius | None: square corners on every box. The radio, the switch and the range thumb keep their shapes | |
-| Space | `--cirth-spacing` at 20px, so the flow steps are 10, 20, 40, 60 and 100px | The Windows 8 grid, in 20px units |
+| Space | `--cirth-spacing` at 20px, so the flow steps are 10, 20, 30, 30 and 40px, and 10, 20, 40, 60 and 100px under the [editorial layer](/editorial) | The Windows 8 grid, in 20px units |
 | Shadows | None, on cards and overlays alike; the dialog dims the page to black | |
 | Motion | 167ms on `cubic-bezier(0.1, 0.9, 0.2, 1)` | The Windows animation library's curve and press timing |
 

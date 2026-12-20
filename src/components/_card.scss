@@ -278,33 +278,6 @@ $table-card-table: "&:is(table)";
     > :where(.overflow-auto) > table > caption {
       padding: var(--cirth-space-3) var(--cirth-block-spacing-horizontal) 0;
     }
-
-    // A compact table moves them with its cells, its first and last cells
-    // included.
-    &:has(> table.compact, > .overflow-auto > table.compact) {
-      > header,
-      > footer,
-      > table > caption,
-      > :where(.overflow-auto) > table > caption {
-        padding-inline: calc(var(--cirth-block-spacing-horizontal) * 0.75);
-      }
-
-      > :is(#{$table-card-body}) {
-        #{$table-card-table} {
-          :is(th, td):first-child#{$table-card-not-selection} {
-            padding-inline-start: calc(
-              var(--cirth-block-spacing-horizontal) * 0.75
-            );
-          }
-
-          :is(th, td):last-child {
-            padding-inline-end: calc(
-              var(--cirth-block-spacing-horizontal) * 0.75
-            );
-          }
-        }
-      }
-    }
   }
 
   // The corners: the first rendered row's outer cells when nothing

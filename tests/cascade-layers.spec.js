@@ -172,15 +172,6 @@ const overrides = [
 		only: (build) => !build.scoped,
 	},
 	{
-		name: "a dropdown item",
-		markup:
-			`<details class="dropdown" open><summary>Menu</summary>` +
-			`<ul><li><a id="target" href="#x">Item</a></li></ul></details>`,
-		css: `.dropdown a { color: ${ink}; }`,
-		read: "color",
-		only: (build) => !build.classless,
-	},
-	{
 		name: "a striped table's header cell",
 		markup:
 			`<table class="striped"><tbody>` +

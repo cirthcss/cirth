@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -114,12 +115,7 @@
 
 // A resting disclosure is a rule, not a box: a divider on the details
 // itself separates closed rows and, open, follows the revealed content.
-// Dropdowns own a menu frame, so the classes build leaves them alone.
 $surface-details: "details";
-
-@if $enable-classes {
-  $surface-details: "details:not(.dropdown)";
-}
 
 #{$parent-selector} #{$surface-details} {
   border-block-end: var(--cirth-border-width) solid
@@ -135,10 +131,10 @@ $surface-details: "details";
   // the middle. A summary with a role keeps its role's padding
   // (specs/density-and-metrics.md).
   > summary:not([role]) {
-    padding-block: var(--cirth-space-2);
+    padding-block: #{metrics.base(8px)};
 
     @media (any-pointer: coarse) {
-      padding-block: max(var(--cirth-space-2), calc((2.75rem - 1lh) / 2));
+      padding-block: max(#{metrics.base(8px)}, calc((2.75rem - 1lh) / 2));
     }
   }
 

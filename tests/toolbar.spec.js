@@ -6,9 +6,10 @@ const { setContent } = require("./helpers/render");
 const { controlHeight } = require("./helpers/density");
 
 // .toolbar (specs/action-bar.md, reduced by
-// specs/native-defaults-and-api-reduction.md): two groups, the first at the
-// inline start and the second at the end, each at its own width, wrapping
-// as units. It is layout only: no padding, surface, role or keyboard model,
+// specs/native-defaults-and-api-reduction.md, revised by
+// specs/application-layout.md): two groups, the first at the inline start
+// and the second at the end, each at its own width, wrapping as units, a
+// wrapped group at the start of its line. It is layout only: no padding, surface, role or keyboard model,
 // and nothing inside a group, so a form keeps its own layout and a select
 // its own width.
 
@@ -64,14 +65,16 @@ for (const [width, dir] of /** @type {const} */ ([[1280, "ltr"], [1280, "rtl"], 
 		const startEdge = (/** @type {DOMRect} */ r) => (rtl ? m.bar.right - r.right : r.left - m.bar.left);
 		const endEdge = (/** @type {DOMRect} */ r) => (rtl ? r.left - m.bar.left : m.bar.right - r.right);
 		expect(startEdge(m.start)).toBeCloseTo(0, 0);
-		expect(endEdge(m.end)).toBeCloseTo(0, 0);
 		const sameLine = Math.abs(m.start.top + m.start.height / 2 - (m.end.top + m.end.height / 2)) <= 1;
+		// On one line the second group ends it; wrapped, a group alone on its
+		// line starts it, as the first does (specs/application-layout.md).
+		expect(sameLine ? endEdge(m.end) : startEdge(m.end)).toBeCloseTo(0, 0);
 		if (width >= 1000) {
 			// One line: both groups share it, neither fills it.
 			expect(sameLine).toBe(true);
 			expect(m.start.width).toBeLessThan(m.bar.width * 0.5);
 		} else if (!sameLine) {
-			// Wrapped as units: the end group on its own line, still at the end.
+			// Wrapped as units: the end group on its own line, at its start.
 			// At application density both may still share a line at 390px.
 			expect(m.end.top).toBeGreaterThanOrEqual(m.start.bottom - 0.5);
 		}
@@ -191,7 +194,8 @@ test("toolbar: as a card band it keeps its own layout and the band's padding; a 
 	expect(m.padding).toEqual(["12px", "16px"]);
 	expect(m.plain).toEqual(["12px", "16px"]);
 	expect(m.justify).toBe("space-between");
-	expect(m.gap).toBe("8px");
+	// 16px between groups, 8px between wrapped lines.
+	expect(m.gap).toBe("16px");
 	expect(m.titleMargin).toBe("0px");
 	expect(m.band - m.end).toBeCloseTo(16, 0);
 	expect(m.dialogForm).toBe("block");
@@ -208,10 +212,18 @@ test("toolbar: its rules reach the bar and its direct groups only", () => {
 			(selector.trim().startsWith(".toolbar") ? own : others).push(selector.replace(/\s+/g, " ").trim());
 		}
 	});
-	// The bar, its direct children, and a rendered child after a rendered
-	// child (the end group); nothing reaches into a group.
-	const unrendered = /:where\(:not\([^)]*\)\)/g;
-	expect(new Set(own.map((selector) => selector.replace(unrendered, ":where(rendered)")))).toEqual(new Set([".toolbar", ".toolbar > *", ".toolbar > :where(rendered) ~ :where(rendered)"]));
+	// The bar, its direct children, a search that holds a search field, and
+	// the direct children that sit on a search's last baseline beside it
+	// (specs/application-layout.md, question 3). Nothing reaches into a group
+	// but the one documented exception: the filter form of that search,
+	// kept at the toolbar's end (question 4).
+	expect(new Set(own)).toEqual(new Set([
+		".toolbar",
+		".toolbar > *",
+		'.toolbar > :is(search, [role="search"]):has([type="search"])',
+		'.toolbar > :is(search, [role="search"]):has([type="search"]) > form',
+		'.toolbar:has( > :is(search, [role="search"])) > :is(h1, h2, h3, h4, h5, h6, hgroup, search, [role="search"])',
+	]));
 	// Elsewhere the class only appears as a member of a selector list, such
 	// as the flow's blocks.
 	for (const selector of others) expect(selector, selector).toMatch(/[(,]\s*\.toolbar\s*[,)]/);

@@ -125,13 +125,12 @@ $pressed-exempt: "[disabled], :is(#{$group-selector}, [role='search']) > *";
 // pointer it does not move: a target that rises can leave a resting
 // pointer behind (specs/motion-system.md). What does not move: a
 // member of a group, whose outline stays one line; the dialog's close
-// control; a dropdown's trigger, which anchors its menu, and its rows
-// (specs/dropdown-command-rows.md); the quiet variants, which sit on their
+// control; a disclosure's summary; the quiet variants, which sit on their
 // surface.
 $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], summary";
 
 @if $enable-classes {
-  $no-move: "#{$no-move}, dialog .close, details.dropdown li *, .outline, .ghost";
+  $no-move: "#{$no-move}, dialog .close, .outline, .ghost";
 }
 
 @media (prefers-reduced-motion: no-preference) {

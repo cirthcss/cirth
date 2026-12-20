@@ -12,16 +12,28 @@
 // one step of the flow scale (theme/_styles.scss). They weigh nothing, so
 // any component or consumer margin wins, and they come after every reset.
 // Containers own the rest: a card or dialog its padding, a .grid or .row
-// its gap, a nav, dropdown or segmented control its own rhythm.
+// its gap, a nav or a segmented control its own rhythm.
 // <div> is not a block here (consumers build rows and grids from it), and
 // buttons are not either (a row of them shares one line).
 // See specs/container-owned-flow.md.
 
+// Every relation applies among the children of a block container, a parent
+// whose children stack. Any other parent may be an author's row or grid,
+// usually a <div> with display: flex, so there only the relations that end
+// on text apply: fields, buttons, options and cards in a row stay on one
+// line, and text in a wrapper, a quote, a list item or a cell keeps its
+// rhythm. A relation that HTML fixes (li + li, dd + dt) applies in any
+// parent (specs/application-layout.md).
+
 $flow-field: "input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='hidden']), select, textarea";
-$flow-block: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup, form, fieldset, label, article, section, aside, progress, meter, [role='search'], #{$flow-field}";
+$flow-block: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup, form, fieldset, label, article, section, aside, progress, meter, search, [role='search'], #{$flow-field}";
+
+// Text: what a relation may end on in any parent.
+$flow-text: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup";
 
 @if $enable-classes {
   $flow-block: "#{$flow-block}, .grid, .row, .actions, .toolbar, .group, .notice, .overflow-auto, .card";
+  $flow-text: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup, .notice, .overflow-auto";
 } @else {
   $flow-block: "#{$flow-block}, [role='group']:not(fieldset)";
 }
@@ -34,59 +46,117 @@ $flow-option: "label:has(> [type='checkbox'], > [type='radio'])";
 // because a :has() cannot hold another.
 $listed-option: "li:has(> label:only-child > :is([type='checkbox'], [type='radio']))";
 
-// Element: a block after any block among its siblings; `~`, so a script,
-// template or hidden input between two paragraphs keeps their space.
-#{$parent-selector}
-  :where(#{$flow-block}, #{$flow-heading})
-  ~ :where(#{$flow-block}) {
-  margin-block-start: var(--cirth-flow-element);
-}
+// A div in a relation is a rendered one: a hidden slot or a closed popover
+// moves nothing.
+$flow-div: "div:not(#{$unrendered-selector})";
 
-// The first action after a block. Only the first: the next button is on
-// the same line.
-#{$parent-selector} :where(#{$flow-block}) + :where(#{$flow-button}) {
-  margin-block-start: var(--cirth-flow-element);
-}
-
-// Group: a fieldset, and whatever follows one.
-#{$parent-selector} :where(#{$flow-block}, #{$flow-heading}) ~ :where(fieldset),
-#{$parent-selector} :where(fieldset) + :where(#{$flow-block}, #{$flow-button}) {
-  margin-block-start: var(--cirth-flow-group);
-}
-
-// A heading opens more than it closes: a section before h1 and h2, a group
-// before the four below them.
-#{$parent-selector} :where(#{$flow-block}, #{$flow-heading}) ~ :where(h1, h2) {
-  margin-block-start: var(--cirth-flow-section);
-}
-
-#{$parent-selector}
-  :where(#{$flow-block}, #{$flow-heading})
-  ~ :where(h3, h4, h5, h6) {
-  margin-block-start: var(--cirth-flow-group);
-}
-
-// A section opens a new subject wherever it starts; the top-level ones of a
-// page are its chapters.
-#{$parent-selector} :where(#{$flow-block}, #{$flow-heading}) ~ :where(section) {
-  margin-block-start: var(--cirth-flow-section);
-}
-
-#{$parent-selector} :where(main) > :where(section) + :where(section) {
-  margin-block-start: var(--cirth-flow-chapter);
-}
-
-// Two cards are a group apart, whatever element carries the card: after
-// the section rules, so two `section.card` in main are cards first
-// (specs/neutral-card-container.md).
+// The card: two of them, or one and the block or div beside it, are a group
+// apart (specs/neutral-card-container.md).
 $flow-card: "article";
 
 @if $enable-classes {
   $flow-card: "article, .card";
 }
 
-#{$parent-selector} :where(#{$flow-card}) + :where(#{$flow-card}) {
-  margin-block-start: var(--cirth-flow-group);
+// Block containers: the document's body (a shadow host for a shadow tree's
+// top level, the scope's root in the scoped builds) and the elements whose
+// children stack, the containers among them.
+$block-container: "main, article, section, aside, form, fieldset, dialog";
+
+@if $enable-classes {
+  $block-container: "#{$block-container}, .card, .container, .container-fluid";
+}
+
+$in-block: if(
+  sass($parent-selector == ""): ":where(body, :host, #{$block-container})";
+    else:
+    "#{$parent-selector}, #{$parent-selector} :where(body, #{$block-container})"
+);
+$in-other: "#{$parent-selector} :where(:not(body, #{$block-container}))";
+
+// Element: a block after any block among its siblings; `~`, so a script,
+// template or hidden input between two paragraphs keeps their space. In a
+// block container a div is a block for whatever follows it and next to a
+// block, and two divs are not apart: a run of field wrappers stays tight
+// (specs/application-layout.md, question 2).
+#{$in-block} {
+  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div})
+    ~ :where(#{$flow-block}),
+  > :where(#{$flow-block}) + :where(#{$flow-div}) {
+    margin-block-start: var(--cirth-flow-element);
+  }
+
+  // The first action after a block. Only the first: the next button is on
+  // the same line.
+  > :where(#{$flow-block}, #{$flow-div}) + :where(#{$flow-button}) {
+    margin-block-start: var(--cirth-flow-element);
+  }
+}
+
+#{$in-other} {
+  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(#{$flow-text}) {
+    margin-block-start: var(--cirth-flow-element);
+  }
+}
+
+// Group: a fieldset, and whatever follows one.
+#{$in-block} {
+  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(fieldset),
+  > :where(fieldset) + :where(#{$flow-block}, #{$flow-div}, #{$flow-button}) {
+    margin-block-start: var(--cirth-flow-group);
+  }
+}
+
+#{$in-other} {
+  > :where(fieldset) + :where(#{$flow-text}) {
+    margin-block-start: var(--cirth-flow-group);
+  }
+}
+
+// A heading opens more than it closes: a section before h1 and h2, a group
+// before the four below them. Text, so in any parent; in a block container
+// after a div too.
+#{$in-block} {
+  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(h1, h2) {
+    margin-block-start: var(--cirth-flow-section);
+  }
+
+  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div})
+    ~ :where(h3, h4, h5, h6) {
+    margin-block-start: var(--cirth-flow-group);
+  }
+}
+
+#{$in-other} {
+  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(h1, h2) {
+    margin-block-start: var(--cirth-flow-section);
+  }
+
+  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(h3, h4, h5, h6) {
+    margin-block-start: var(--cirth-flow-group);
+  }
+}
+
+// A section opens a new subject wherever it starts; the top-level ones of a
+// page are its chapters.
+#{$in-block} {
+  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(section) {
+    margin-block-start: var(--cirth-flow-section);
+  }
+}
+
+#{$parent-selector} :where(main) > :where(section) + :where(section) {
+  margin-block-start: var(--cirth-flow-chapter);
+}
+
+// Two cards are a group apart, whatever element carries the card, and so
+// are a card and the block or div beside it: after the section rules, so
+// two `section.card` in main are cards first.
+#{$in-block} {
+  > :where(#{$flow-card}) + :where(#{$flow-card}, #{$flow-block}, #{$flow-div}),
+  > :where(#{$flow-block}, #{$flow-div}) + :where(#{$flow-card}) {
+    margin-block-start: var(--cirth-flow-group);
+  }
 }
 
 // A page's introduction opens its content at the section step, the space a
@@ -111,23 +181,50 @@ $flow-overlay: "dialog, [popover]";
 }
 
 // Line: what binds a thing to what belongs to it. Last, so a heading after
-// a heading, or a second option in a list of options, takes the line.
-#{$parent-selector} :where(#{$flow-heading}) + :where(*),
+// a heading takes the line. Outside a block container a heading binds the
+// text after it, and not a control beside it in a row.
+#{$in-block} {
+  > :where(#{$flow-heading}) + :where(*) {
+    margin-block-start: var(--cirth-flow-line);
+  }
+}
+
+#{$in-other} {
+  > :where(#{$flow-heading}) + :where(#{$flow-text}, #{$flow-heading}) {
+    margin-block-start: var(--cirth-flow-line);
+  }
+}
+
 #{$parent-selector} :where(li) + :where(li),
 #{$parent-selector} :where(dd) + :where(dt),
-#{$parent-selector} :where(#{$flow-option}) + :where(#{$flow-option}),
 #{$parent-selector} :where(blockquote) > :where(footer) {
   margin-block-start: var(--cirth-flow-line);
 }
 
 // Options are one control: their labels carry the padding that makes each
-// a 24px target (forms/_checkbox-radio-switch.scss), so the space between
-// two takes it back and their text keeps the line step; wherever any coarse
+// a 24px target (forms/_checkbox-radio-switch.scss), so the space after one
+// takes it back and their text keeps the line step; wherever any coarse
 // pointer exists their 44px rows tile, with no space that belongs to none.
-// Options in a list, one per item, are the same control.
-#{$parent-selector} :where(#{$flow-option}) + :where(#{$flow-option}),
+// The space is a bottom margin on every option, and none above one after
+// an option, so options an author lays out in a grid or a flex row share
+// one top edge (D7); after the last option in a padded container it adds
+// to the padding. Options in a list, one per item, are the same control.
+$option-space: max(0px, calc(var(--cirth-flow-line) - (1.5rem - 1lh)));
+
+#{$parent-selector} :where(#{$flow-option}) {
+  margin-block-end: $option-space;
+
+  @media (any-pointer: coarse) {
+    margin-block-end: 0;
+  }
+}
+
+#{$parent-selector} :where(#{$flow-option}) + :where(#{$flow-option}) {
+  margin-block-start: 0;
+}
+
 #{$parent-selector} :where(#{$listed-option}) + :where(#{$listed-option}) {
-  margin-block-start: max(0px, calc(var(--cirth-flow-line) - (1.5rem - 1lh)));
+  margin-block-start: $option-space;
 
   @media (any-pointer: coarse) {
     margin-block-start: 0;

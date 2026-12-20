@@ -1,6 +1,6 @@
 ---
 layout: docs.njk
-description: Mark up accessible data tables, use captions and header scopes, put controls in cells, and apply Cirth's striped, compact, sort, selection and numeric options.
+description: Mark up accessible data tables, use captions and header scopes, put controls in cells, set the row height, and apply Cirth's striped, sort, selection and numeric options.
 ---
 
 # Table
@@ -8,8 +8,8 @@ description: Mark up accessible data tables, use captions and header scopes, put
 Use a table for data whose meaning depends on rows and columns. Do not use it
 to arrange general page content. Cirth styles the table elements without
 classes, including controls placed in cells. Class-enabled builds add a few
-options: `.striped`, `.compact`, a `.sort` control in a heading, a
-`.selection` cell and `.numeric` cells. A
+options: `.striped`, a `.sort` control in a heading, a `.selection` cell
+and `.numeric` cells. A
 [card](/components/card#a-table-as-the-body) holds a data table with a
 title, a filter and a pager. Cirth does not make the table a data grid: your
 application does the sorting, selection, counts and paging.
@@ -101,24 +101,22 @@ padding. [Card](/components/card#a-table-as-the-body) shows the anatomy, and
 [a data table in a card](#a-data-table-in-a-card) below the whole
 composition.
 
-## Compact
+## Row height
 
-{% demo "table-compact" %}
+A row of one line is `--cirth-table-row-height` tall, its rule included:
+32px by default, a dense application row. The column heads are a band 4px
+shorter. Set the token to give every table more room, or one table:
 
-`table.compact` shows more records on the screen. Cells have 6px of padding
-above and below and 12px at the sides by default (three eighths and three
-quarters of `--cirth-spacing`), so a row of one line is about 37px tall.
-The text, its size, weight and wrapping are the same as in a default table,
-and nothing is cut short.
+```css
+.report {
+  --cirth-table-row-height: 2.5rem;
+}
+```
 
-A compact table never makes a target smaller. A cell that holds a control
-keeps its 4px padding, and its field keeps its 44px height and 16px text.
-Sort controls and selection labels keep their 44px targets, so a row that
-holds one is taller than a row of text. The class affects only the table's
-own cells: a table nested in a cell keeps its own spacing, and
-`--cirth-spacing`, the space around the table and other elements do not
-change. In a table card, the body stays at the card's edges, and the
-caption, the header and the footer use the smaller padding.
+Wherever a touch screen is present, a row is at least 45px, so a 44px
+target fits it. A row of controls keeps the same height (see
+[form controls in cells](#form-controls-in-cells)), and a row of wrapped
+text grows with it.
 
 ## Numeric columns
 
@@ -128,8 +126,8 @@ up under their heading. Mark the column yourself: Cirth does not guess which
 cells hold numbers. The [data table in a card](#a-data-table-in-a-card) below uses it
 for a duration.
 
-`.compact`, `.sort`, `.selection` and `.numeric` combine on one table, in
-a card or not. They are available only in class-enabled builds.
+`.sort`, `.selection` and `.numeric` combine on one table, in a card or
+not. They are available only in class-enabled builds.
 
 ## Sortable headings
 
@@ -162,8 +160,8 @@ table needs no class:
   A sortable heading without `aria-sort`, or with `none`, draws both
   chevrons. A heading with no `.sort` control draws nothing, and any other
   button in a heading stays an ordinary button.
-- **The control fills the heading.** It is at least 44px in both
-  directions, and its label starts where a cell's text starts, in the
+- **The control fills the heading.** It is as tall as the head band (44px
+  wherever a touch screen is present), and its label starts where a cell's text starts, in the
   heading's font and colour. The marks are in the heading's end padding.
   They are borders in the current text colour, so they print and stay
   visible in forced colours, and they add no text for assistive technology.
@@ -190,9 +188,10 @@ itself shows the selection without colour, also in forced colours and in
 print. Only that checkbox selects its row: a checkbox in another cell, the
 heading's select-all checkbox or the rows of a nested table do not.
 
-- **Target.** The label is at least 44px wide and high, in compact tables
-  too, and names the record (here with `.sr-only` text). The row is not a
-  click target.
+- **Target.** The label is as tall as the row (44px wherever a touch
+  screen is present) and reaches 30px past the container's edge, so 24px
+  stand between the checkbox and the record's name. It names the record
+  (here with `.sr-only` text). The row is not a click target.
 - **States.** A disabled checked row stays tinted. An indeterminate row
   checkbox is not selected unless it is also checked.
 - **Fields.** A field in a selected row uses the row's tint, so the row
@@ -254,9 +253,12 @@ the minimum width, add this to your application CSS:
 
 Put an editable field or a button directly in a cell, as a child of the
 cell. When the cell holds controls and nothing else that the browser
-renders, Cirth gives it a quarter of the usual padding, so a row of fields
-does not look like boxes inside boxes. The controls keep their borders,
-focus indicators, states, text and 44px targets. A cell that also holds
+renders, Cirth gives it a small inset, and its one-line controls are
+compact: 4px shorter than the row, 28px in a 32px row, at the same text
+size. A row of fields or buttons is as tall as a row of text, and does not
+look like boxes inside boxes. Wherever a touch screen is present the
+controls keep their 44px targets in a 45px row. The controls keep their
+borders, focus indicators, states and text. A cell that also holds
 code, a note or any other element beside its control keeps its padding,
 and so does a cell that holds only checkboxes, radios or hidden inputs. A
 visually hidden label does not count as other content. A select keeps the
@@ -304,7 +306,7 @@ and forms that your server answers.
 - **One name.** The visible heading names the table and its region
   (`aria-labelledby` on both), so there is no caption repeating it. A
   table without a title keeps its `caption`, and the region points at it.
-- **Variants.** `.striped`, `.compact`, controls in cells, `.sort`,
+- **Variants.** `.striped`, controls in cells, `.sort`,
   `.selection`, [`.numeric`](#numeric-columns) and the code-cell width all
   work in the card. Nothing is clipped, so the region's focus ring and the
   rings of controls in the corner cells stay whole.

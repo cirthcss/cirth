@@ -45,6 +45,8 @@ while its text colour changes.
   ([Card](/components/card#a-card-that-is-one-link)).
 - An anchor with `role="button"` also receives button styling. The role does
   not make it a correct replacement for `<button>`.
+- A link with `target="_blank"` ends with a small arrow
+  ([below](#links-that-open-a-new-tab)).
 
 `aria-current` identifies the link for the page or step currently being
 shown. For example:
@@ -58,6 +60,36 @@ shown. For example:
 
 The browser exposes `aria-current="page"` to assistive technology. Cirth adds
 the visual active treatment. Set it only on the current item.
+
+## Links that open a new tab
+
+A link with `target="_blank"` shows an arrow after its last word:
+
+```html
+<p>
+  Read the <a href="https://example.com/guide" target="_blank"
+  rel="noopener">deployment guide<span class="sr-only"> (opens in a new
+  tab)</span></a> before a rollout.
+</p>
+```
+
+- The arrow never wraps onto a line by itself: it stays with the link's
+  last word.
+- It takes the link's colour, and in forced colours mode (such as a
+  Windows contrast theme) the system's link colour.
+- It is silent: assistive technology reads the link's text only. Say that
+  the link opens a new tab in its text, or in visually hidden text as
+  above. `.sr-only` exists in class-enabled builds; in the classless build,
+  write it in the visible text.
+- A link drawn as a button or as a card, and a link that holds an image or
+  an `svg`, show no arrow.
+- The arrow is not mirrored in a right-to-left page. In a `.truncate` link
+  it is clipped with the text.
+
+The arrow's shape is `--cirth-icon-external`, a mask. Setting it to `none`
+does not remove the arrow: it leaves a filled block. Cirth has no switch to
+turn the arrow off; links that draw their own icon should drop it in favour
+of the arrow.
 
 ## Modifiers
 

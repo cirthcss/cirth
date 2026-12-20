@@ -4,8 +4,8 @@
 /* cirth-component:start */
 
 // Config
-$height-track: 0.375rem;
-$height-thumb: 1.25rem;
+$height-track: metrics.base(6px);
+$height-thumb: metrics.base(20px);
 $border-thumb: var(--cirth-border-width-2);
 
 // Slider Track
@@ -23,7 +23,7 @@ $border-thumb: var(--cirth-border-width-2);
 @mixin slider-thumb {
   width: $height-thumb;
   height: $height-thumb;
-  margin-top: #{(-($height-thumb * 0.5) + ($height-track * 0.5))};
+  margin-top: calc((#{$height-track} - #{$height-thumb}) / 2);
   border: $border-thumb solid var(--cirth-range-thumb-border-color);
   border-radius: 50%;
   background-color: var(--cirth-range-thumb-color);

@@ -146,7 +146,7 @@ for (const [build, css] of builds) {
 
 	test(`${build}: the introduction's relation skips what is not in the flow, and reaches one element only`, async ({ page }) => {
 		const gapAfterIntro = async (/** @type {string} */ between) => {
-			await render(page, css, `<header id="intro"><h1>Title</h1><p>Lead.</p></header>${between}<section id="first"><h2>First</h2></section><div id="later">Later</div>`);
+			await render(page, css, `<header id="intro"><h1>Title</h1><p>Lead.</p></header>${between}<section id="first"><h2>First</h2></section><p>Next.</p><button type="button" id="later">Later</button>`);
 			return page.evaluate(() => ({
 				gap: /** @type {Element} */ (document.getElementById("first")).getBoundingClientRect().top - /** @type {Element} */ (document.getElementById("intro")).getBoundingClientRect().bottom,
 				later: Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById("later"))).marginTop),
@@ -159,8 +159,9 @@ for (const [build, css] of builds) {
 		for (const between of ["<script>void 0</script>", "<template><p>t</p></template>", '<input type="hidden" name="t">', "<dialog><p>Dialog</p></dialog>", "<div popover><p>Popover</p></div>"]) {
 			const measured = await gapAfterIntro(between);
 			expect(measured.gap, between).toBeCloseTo(await step(), 0);
-			// `+`, not `~`: an element further on takes nothing from it.
-			expect(measured.later, between).toBe(0);
+			// `+`, not `~`: an element further on takes only its own relation,
+			// the first action after a block.
+			expect(measured.later, between).toBeCloseTo(await token(page, "#later", "--cirth-flow-element"), 0);
 		}
 
 		// An overlay right after the introduction keeps its own margins: an
@@ -476,20 +477,25 @@ for (const [build, css] of builds) {
 			};
 		});
 
-		const scale = [gaps.line, gaps.element, gaps.group, gaps.section, gaps.chapter];
-		for (let index = 1; index < scale.length; index++) {
-			expect(scale[index], `step ${index} is larger than the one below`).toBeGreaterThan(
-				scale[index - 1],
-			);
-		}
+		// The application scale (specs/application-layout.md): line, element
+		// and group rise; a section is a group apart, and a chapter more.
+		expect(gaps.element).toBeGreaterThan(gaps.line);
+		expect(gaps.group).toBeGreaterThan(gaps.element);
+		expect(gaps.section).toBeCloseTo(gaps.group, 0);
+		expect(gaps.chapter).toBeGreaterThan(gaps.section);
 		expect(gaps.listItem).toBeCloseTo(gaps.line, 0);
 		expect(gaps.titleAfterBlock).toBeCloseTo(gaps.group, 0);
 
 		// Stacked fields are equal to a pixel, in a grid or out of one, and a
 		// group of fields is further from the next group than a field is
 		// from the next field.
-		for (const stacked of [...gaps.stacked, ...gaps.gridStacked]) {
+		for (const stacked of gaps.stacked) {
 			expect(Math.abs(stacked - gaps.element)).toBeLessThanOrEqual(1);
+		}
+		// The classless build has no .grid: there the div is a wrapper, and
+		// fields in a wrapper take no flow space (specs/application-layout.md).
+		for (const stacked of gaps.gridStacked) {
+			expect(Math.abs(stacked - (build === "classless" ? 0 : gaps.element))).toBeLessThanOrEqual(1);
 		}
 		expect(gaps.group).toBeGreaterThan(gaps.element);
 		expect(gaps.buttonsShareALine).toBe(0);

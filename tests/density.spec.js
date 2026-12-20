@@ -5,7 +5,7 @@ const { setContent } = require("./helpers/render");
 const { controlHeight, rowHeight, touchHeight } = require("./helpers/density");
 
 // The density contract of specs/density-and-metrics.md, measured on one
-// application screen: 14px text on a 20px line, 36px controls, 40px table
+// application screen: 14px text on a 20px line, 36px controls, 32px table
 // rows, 20px badges and 32px navigation rows with a fine pointer; 44px
 // targets and field text of at least 16px wherever any coarse pointer
 // exists. Each size is a box the reader sees, so each is read from layout,
@@ -37,11 +37,9 @@ const screen = `
 	<nav aria-label="Sections"><ul>
 		<li><a id="bar-link" href="#">Overview</a></li>
 		<li><a href="#">Activity</a></li>
-		<li><details class="dropdown"><summary id="nav-trigger">More</summary><ul><li><a href="#">Export</a></li></ul></details></li>
 	</ul></nav>
 	<nav aria-label="View"><ul><li><a id="view-link" href="#">Grid</a></li><li><label id="nav-switch"><input type="checkbox" role="switch"> Live</label></li></ul></nav>
 	<aside><nav aria-label="Pages"><ul><li><a id="stacked-first" href="#">Invoices</a></li><li><a id="stacked-second" href="#">Customers</a></li></ul></nav></aside>
-	<details class="dropdown" open><summary id="trigger">Actions</summary><ul><li><a id="menu-row" href="#">Duplicate</a></li><li><a href="#">Archive</a></li></ul></details>
 	<details><summary id="disclosure">Advanced</summary><p>Panel</p></details>
 	<details><summary id="role-summary" role="button">Options</summary><p>Panel</p></details>
 	<form>
@@ -121,12 +119,6 @@ const containers = (page, ids, selector) =>
 const hit = (page, x, y) =>
 	page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest("[id]")?.id ?? "", [x, y]);
 
-// An open dropdown covers the page with its summary's backdrop, so a tap
-// outside closes it: the hit tests run with it closed.
-/** @param {import("@playwright/test").Page} page */
-const closeMenu = (page) =>
-	page.evaluate(() => { /** @type {HTMLDetailsElement} */ (document.querySelector("details.dropdown[open]")).open = false; });
-
 /**
  * A page in its own context, closed whatever the test does.
  *
@@ -148,7 +140,7 @@ const inContext = async (browser, options, run) => {
 const coarse = (page) => page.evaluate(() => matchMedia("(any-pointer: coarse)").matches);
 
 for (const [name, build] of Object.entries(builds)) {
-	test(`${name}, fine pointer: 14/20px text, 36px controls, 40px rows, 20px badges, 32px navigation rows`, async ({ page }) => {
+	test(`${name}, fine pointer: 14/20px text, 36px controls, 32px table rows, 20px badges, 32px navigation rows`, async ({ page }) => {
 		await setContent(page, documentOf(build, screen));
 		expect(await coarse(page), "the default context has no coarse pointer").toBe(false);
 
@@ -159,16 +151,18 @@ for (const [name, build] of Object.entries(builds)) {
 		expect(text.size).toBe("14px");
 		expect(text.line).toBeCloseTo(20, 1);
 
-		const box = await boxes(page, ["name", "select", "button", "trigger", "nav-trigger", "disclosure", "role-summary", "row-1", "badge", "bar-link", "stacked-first", "stacked-second", "menu-row", "wrapped", "wrapped-box", "sibling", "div-wrapped", "switch-label", "switch-sibling", "listed-1", "listed-2", "select-1", "middle-row", "switch-row", "sibling-row", "cell-switch", "cell-label"]);
-		for (const id of ["name", "select", "button", "trigger", "nav-trigger", "disclosure", "role-summary"]) {
+		const box = await boxes(page, ["name", "select", "button", "disclosure", "role-summary", "row-1", "badge", "bar-link", "stacked-first", "stacked-second", "wrapped", "wrapped-box", "sibling", "div-wrapped", "switch-label", "switch-sibling", "listed-1", "listed-2", "select-1", "middle-row", "switch-row", "sibling-row", "cell-switch", "cell-label"]);
+		for (const id of ["name", "select", "button", "disclosure", "role-summary"]) {
 			expect(box[id].height, `#${id} is a control`).toBeCloseTo(controlHeight, 0);
 		}
-		expect(box["row-1"].height, "a body row").toBeCloseTo(40, 0);
+		expect(box["row-1"].height, "a body row, --cirth-table-row-height").toBeCloseTo(32, 0);
 		expect(box.badge.height, "a badge").toBeCloseTo(20, 0);
-		for (const id of ["bar-link", "stacked-first", "menu-row"]) {
+		for (const id of ["bar-link", "stacked-first"]) {
 			expect(box[id].height, `#${id} is a navigation row`).toBeCloseTo(rowHeight, 0);
 		}
-		expect(box["stacked-second"].top - box["stacked-first"].bottom, "stacked rows tile").toBeCloseTo(0, 0);
+		// Stacked rows stand 2px apart; the gap belongs to the row below
+		// (specs/navigation-and-links.md).
+		expect(box["stacked-second"].top - box["stacked-first"].bottom, "stacked rows are 2px apart").toBeCloseTo(2, 0);
 
 		// A 20px box around a 16px mark: the band is 2px on each side.
 		const band = await page.evaluate(() => Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById("wrapped-box"))).borderTopWidth));
@@ -202,7 +196,6 @@ for (const [name, build] of Object.entries(builds)) {
 
 	test(`${name}, fine pointer: a record link reaches no further than its text, a breadcrumb link no further than its 32px row`, async ({ page }) => {
 		await setContent(page, documentOf(build, screen));
-		await closeMenu(page);
 		const box = await boxes(page, ["record-1", "crumb"]);
 		for (const id of ["record-1", "crumb"]) {
 			const x = box[id].left + box[id].width / 2;
@@ -216,8 +209,8 @@ for (const [name, build] of Object.entries(builds)) {
 			await setContent(page, documentOf(build, screen));
 			test.skip(!(await coarse(page)), "this engine does not report a coarse pointer under touch emulation");
 
-			const box = await boxes(page, ["name", "select", "button", "trigger", "nav-trigger", "disclosure", "role-summary", "row-1", "row-2", "bar-link", "stacked-first", "menu-row", "wrapped", "sibling", "div-wrapped", "switch-label", "switch-sibling", "listed-1", "listed-2", "segment", "select-1", "select-2", "record-1", "record-2", "crumb", "search", "middle-row", "switch-row", "sibling-row", "cell-switch", "cell-label"]);
-			for (const id of ["name", "select", "button", "trigger", "nav-trigger", "disclosure", "role-summary", "bar-link", "stacked-first", "menu-row", "segment", "select-1"]) {
+			const box = await boxes(page, ["name", "select", "button", "disclosure", "role-summary", "row-1", "row-2", "bar-link", "stacked-first", "wrapped", "sibling", "div-wrapped", "switch-label", "switch-sibling", "listed-1", "listed-2", "segment", "select-1", "select-2", "record-1", "record-2", "crumb", "search", "middle-row", "switch-row", "sibling-row", "cell-switch", "cell-label"]);
+			for (const id of ["name", "select", "button", "disclosure", "role-summary", "bar-link", "stacked-first", "segment", "select-1"]) {
 				expect(box[id].height, `#${id} is a touch target`).toBeGreaterThanOrEqual(touchHeight - 0.5);
 			}
 			for (const id of ["wrapped", "sibling", "div-wrapped", "switch-label", "switch-sibling", "listed-1"]) {
@@ -251,7 +244,6 @@ for (const [name, build] of Object.entries(builds)) {
 			const size = await page.evaluate(() => Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById("name"))).fontSize));
 			expect(size, "field text is never zoomed by iOS").toBeGreaterThanOrEqual(16);
 
-			await closeMenu(page);
 
 			// The record link reaches 18px above and below its centre, inside
 			// its own row: the next row's link and the selection label keep
@@ -294,8 +286,9 @@ test("a hybrid device, a fine primary pointer and a coarse one besides, gets the
 
 // A stacked navigation is one control: scanned along its links, every
 // pixel from the first row to the last belongs to a link, a nested list
-// included, and the rows keep their pitch, in either direction (D18,
-// specs/density-and-metrics.md).
+// and the 2px gaps between rows included, and the rows keep their pitch, a
+// row and its gap, in either direction (D18, specs/density-and-metrics.md,
+// specs/navigation-and-links.md).
 for (const touch of [false, true]) for (const dir of ["ltr", "rtl"]) test(`a two-level stacked navigation has no space outside its links, ${dir}${touch ? ", under any coarse pointer" : ""}`, async ({ browser }) => {
 	await inContext(browser, { viewport: { width: 390, height: 900 }, hasTouch: touch }, async (page) => {
 		await setContent(page, documentOf(builds.default, `<aside><nav aria-label="Pages"><ul>
@@ -314,7 +307,7 @@ for (const touch of [false, true]) for (const dir of ["ltr", "rtl"]) test(`a two
 			return { outside, pitches: links.slice(1).map((box, i) => box.top - links[i].top) };
 		});
 		expect(scan.outside, "pixels that belong to no link").toEqual([]);
-		for (const pitch of scan.pitches) expect(pitch).toBeCloseTo(touch ? touchHeight : rowHeight, 0);
+		for (const pitch of scan.pitches) expect(pitch).toBeCloseTo((touch ? touchHeight : rowHeight) + 2, 0);
 	});
 });
 
@@ -322,7 +315,7 @@ for (const touch of [false, true]) for (const dir of ["ltr", "rtl"]) test(`a two
 // accessibility review of 2026-12-07): a page's navbar wrapped onto two
 // rows, a field right above a breadcrumb, a trail wrapped onto several
 // lines, a sort control above the first row, a table with no selection
-// column and a compact one.
+// column.
 const neighbours = `
 	<header><nav aria-label="Main">
 		<ul><li><a id="bar-1" href="#">Atlas console</a></li><li><a id="bar-2" href="#">Workspace settings</a></li></ul>
@@ -341,13 +334,6 @@ const neighbours = `
 			<tr><th scope="row"><a id="plain-1" href="#">INV-1</a></th><td>Paid</td></tr>
 			<tr><th scope="row"><a id="plain-2" href="#">INV-2</a></th><td>Open</td></tr>
 		</tbody>
-	</table>
-	<table class="compact">
-		<thead><tr><th scope="col"><button class="sort" type="button" id="compact-sort">Invoice</button></th><th scope="col">State</th></tr></thead>
-		<tbody>
-			<tr><th scope="row"><a id="compact-1" href="#">INV-1</a></th><td>Paid</td></tr>
-			<tr><th scope="row"><a id="compact-2" href="#">INV-2</a></th><td>Open</td></tr>
-		</tbody>
 	</table>`;
 
 for (const width of [390, 320]) test(`any coarse pointer at ${width}px: every neighbour of an extended target keeps its own tap`, async ({ browser }) => {
@@ -356,7 +342,7 @@ for (const width of [390, 320]) test(`any coarse pointer at ${width}px: every ne
 		test.skip(!(await coarse(page)), "this engine does not report a coarse pointer under touch emulation");
 		const bar = ["bar-1", "bar-2", "bar-3", "bar-4"];
 		const trail = ["trail-1", "trail-2", "trail-3"];
-		const box = await boxes(page, [...bar, ...trail, "above", "sort", "plain-1", "plain-2", "compact-sort", "compact-1", "compact-2"]);
+		const box = await boxes(page, [...bar, ...trail, "above", "sort", "plain-1", "plain-2"]);
 		const centre = (/** @type {string} */ id) => box[id].left + Math.min(box[id].width / 2, 8);
 		const middle = (/** @type {string} */ id) => (box[id].top + box[id].bottom) / 2;
 		const rows = (/** @type {string[]} */ ids) => [...new Set(ids.map((id) => Math.round(box[id].top)))].sort((a, b) => a - b);
@@ -383,14 +369,6 @@ for (const width of [390, 320]) test(`any coarse pointer at ${width}px: every ne
 		expect(await hit(page, centre("plain-1"), middle("plain-1") - 21), "above the record link's text").toBe("plain-1");
 		expect(await hit(page, centre("plain-1"), middle("plain-1") + 21), "under the record link's text").toBe("plain-1");
 		expect(await hit(page, centre("plain-2"), middle("plain-2") - 21), "the next row's link").toBe("plain-2");
-
-		// A compact row is shorter than a target: the link's reach stops
-		// inside its row, so the sort control and the next row keep their
-		// taps.
-		expect(await hit(page, box["compact-sort"].left + 8, box["compact-sort"].bottom - 1), "the compact sort control").toBe("compact-sort");
-		expect(await hit(page, centre("compact-2"), middle("compact-2")), "the next compact row's link").toBe("compact-2");
-		const compactRow = await page.evaluate(() => document.getElementById("compact-1")?.closest("tr")?.getBoundingClientRect().bottom ?? 0);
-		expect(await hit(page, centre("compact-1"), compactRow + 1), "the first pixel of the next compact row").not.toBe("compact-1");
 	});
 });
 
@@ -408,7 +386,7 @@ const ledger = (/** @type {string} */ extra = "") => `<article><header><h2>Deplo
 for (const [name, build] of Object.entries(builds)) {
 	test(`${name}: the row head takes the spare width up to 30%, and a cell after a numeric one keeps twice the start padding (D16)`, async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await setContent(page, documentOf(build, ledger() + ledger(' class="compact"').replace(/id="([\w-]+)"/g, 'id="compact-$1"')));
+		await setContent(page, documentOf(build, ledger()));
 		const m = await page.evaluate(() => {
 			const style = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
 			const start = (/** @type {string} */ id) => Number.parseFloat(style(id).paddingInlineStart);
@@ -422,8 +400,6 @@ for (const [name, build] of Object.entries(builds)) {
 				numericAfter: start("numeric-after"),
 				numericCell: start("numeric-cell"),
 				control: start("after-control"),
-				compactCell: end("compact-after"),
-				compactAfter: start("compact-after"),
 			};
 		});
 		expect(m.share, "the row head's share of a wide table").toBeCloseTo(0.3, 2);
@@ -432,7 +408,6 @@ for (const [name, build] of Object.entries(builds)) {
 		expect(m.numericAfter, "a numeric column after a numeric one keeps its padding").toBe(m.cell);
 		expect(m.numericCell).toBe(m.cell);
 		expect(m.control, "a control cell keeps its own padding").toBeLessThan(m.cell);
-		expect(m.compactAfter, "a compact table doubles its own padding").toBe(m.compactCell * 2);
 	});
 }
 

@@ -36,7 +36,6 @@ const cases = [
 	{ id: "progress", html: "<progress>Hidden</progress>" },
 	{ id: "meter", html: '<meter value="0.5">Hidden</meter>' },
 	{ id: "popover-open", html: '<div popover="auto">Hidden popover</div>', open: true },
-	{ id: "dropdown", html: '<details class="dropdown"><summary>Menu</summary><ul><li><a href="#t">A</a></li></ul></details>', classes: true },
 	// Form controls
 	{ id: "checkbox", html: '<input type="checkbox" aria-label="Hidden">' },
 	{ id: "radio", html: '<input type="radio" aria-label="Hidden">' },
@@ -54,7 +53,6 @@ const cases = [
 	{ id: "actions-link", html: '<div class="actions"><button>Shown</button><a href="#t" hidden data-case="actions-link">Hidden link</a></div>', classes: true, self: true },
 	// Rules that outweigh the line of actions' link rule, (0,1,1), and still
 	// lose to the hidden state.
-	{ id: "dropdown-link", html: '<details class="dropdown" open><summary>Menu</summary><ul><li class="actions"><a href="#t" hidden data-case="dropdown-link">Hidden item</a></li></ul></details>', classes: true, self: true },
 	{ id: "dialog-close", html: '<dialog open><article><header><button class="close" hidden data-case="dialog-close" aria-label="Close"></button><h2>Dialog</h2></header><p>Body</p></article></dialog>', classes: true, self: true },
 	{ id: "dialog-prev", html: '<dialog open><article><header><a href="#t" rel="prev" hidden data-case="dialog-prev" aria-label="Back"></a><h2>Dialog</h2></header><p>Body</p></article></dialog>', self: true },
 	{ id: "group", html: '<div class="group"><button>A</button><button>B</button></div>', classes: true },

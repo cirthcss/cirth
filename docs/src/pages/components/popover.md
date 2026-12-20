@@ -109,17 +109,28 @@ size and the layout inside do not change. Cirth centres the panel with
 `inset: 0` and automatic margins. To place it next to the button that opens
 it, add your own positioning rules.
 
-Where browsers support it, the panel fades in and out. When the user asks
-for reduced motion, there is no transition.
+Where browsers support it, the panel fades in and moves into place, and
+fades out. A `hint` grows from its top edge, the side that faces a button
+above it. When the user asks for reduced motion, it only fades.
 
 ## Positioning
 
-The centred placement works for a small panel, but a hint can cover the
-button that opens it. Use CSS anchor positioning or your own positioning
-code only after you check your target browsers. When you change the
-placement, set the popover's inset or anchor properties and its margins
-together, so that other layout rules do not leave one side automatic and
-move the panel.
+Cirth centres every popover and adds no placement of its own. The centred
+placement works for a small panel, but a hint can cover the button that
+opens it. Where your target browsers support anchor positioning, a popover
+opened by a `popovertarget` button is anchored to it, and one line places
+it below:
+
+```css
+[popover="hint"] {
+  position-area: block-end;
+  margin: var(--cirth-space-1) 0 0;
+}
+```
+
+When you change the placement, set the popover's inset or anchor
+properties and its margins together, so that other layout rules do not
+leave one side automatic and move the panel.
 
 Cirth is in a cascade layer, so a rule of your application outside a layer
 wins. Make sure that broad rules, such as `:last-child { margin-bottom: 0 }`,
@@ -158,5 +169,6 @@ do not match popovers, unless you want to move the panel.
 ## Related
 
 - [Dialog](/components/modal), for a blocking interaction.
-- [Dropdown](/components/dropdown), for a disclosure-based action list.
+- [Select](/forms/select), for a choice among values; its picker takes the
+  same overlay surface where the browser lets a page style it.
 - [Compatibility](/compatibility)

@@ -116,17 +116,6 @@ for (const [width, dir] of /** @type {const} */ ([[1280, "ltr"], [1280, "rtl"], 
 	});
 }
 
-test("table card: a compact table moves the bands and the caption with its cells", async ({ page }) => {
-	await setContent(page, `<html lang="en"><head><title>Compact</title><style>${css}</style></head><body><main class="container">${card("compact")}
-		<article id="captioned"><header id="captioned-header"><h2>Records</h2></header><table class="compact"><caption id="caption">Every record</caption>${head}${rows}</table></article></main></body></html>`);
-	const m = await page.evaluate(() => {
-		const style = (/** @type {string} */ id) => getComputedStyle(/** @type {HTMLElement} */ (document.getElementById(id)));
-		return { header: style("card-header").paddingInlineStart, footer: style("card-footer").paddingInlineEnd, cell: style("first-col").paddingInlineStart, band: style("captioned-header").paddingInlineStart, caption: style("caption").paddingInlineStart, block: style("card-header").paddingTop };
-	});
-	// The bands keep their 12px block padding (specs/density-and-metrics.md).
-	expect(m).toEqual({ header: "12px", footer: "12px", cell: "12px", band: "12px", caption: "12px", block: "12px" });
-});
-
 test("table card: a dialog inside a band keeps its own layout, and a row head in a scrolling table keeps 10rem", async ({ browser }) => {
 	const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
 	const page = await context.newPage();

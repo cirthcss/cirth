@@ -516,10 +516,6 @@ html {
   inset-inline-start: var(--cirth-space-3);
 }
 
-.docs-external-mark {
-  white-space: nowrap;
-}
-
 /* :visited cannot be shown on demand, so the token is shown as a swatch. */
 .docs-visited-swatch {
   color: var(--cirth-link-visited-color);
@@ -828,6 +824,12 @@ html {
     scrollbar-width: thin;
   }
 
+  /* The outline's title starts a step below the page title's box, beside
+     its text. */
+  .docs-toc {
+    margin-block-start: var(--cirth-space-4);
+  }
+
   .docs-sidebar {
     padding-inline-end: var(--cirth-space-3);
     border-inline-end: var(--cirth-border-width) solid
@@ -880,6 +882,13 @@ html {
 
   /* Cirth applies --cirth-line-height on the root only, so the column applies it too. */
   line-height: var(--cirth-line-height);
+}
+
+/* The column is the site's reading measure, set for its larger text, so the
+   site's prose runs to its width. Cirth's own measure (75ch) still applies
+   inside every preview. */
+.docs-content :where(p, dl, blockquote, li):where(:not(.docs-demo-preview *)) {
+  max-inline-size: none;
 }
 
 
@@ -959,10 +968,11 @@ details.docs-toc-top {
   opacity: 1;
 }
 
-/* aria-current remains the source of truth. Its static edge stays as the
-   no-script fallback and becomes transparent only after the marker is ready. */
-.docs-toc nav[data-toc-marker-ready] a[aria-current="true"] {
-  border-inline-start-color: transparent;
+/* aria-current remains the source of truth. The outline shows the reading
+   position with its own moving marker: the library's bar stays as the
+   no-script fallback, hidden once the marker is ready. */
+.docs-toc nav[data-toc-marker-ready] a[aria-current="true"]::after {
+  content: none;
 }
 
 /* The stacked nav releases the inline insets; only the item padding is the shell's. */
@@ -1905,14 +1915,16 @@ button.copy.docs-token-copy.copied::before {
 /* Live examples */
 
 /* Demo explorer (docs/demo-explorer-design.md): the tools on the page,
-   then a thin frame around what they show, the preview or the code. The
-   figure holds both, so tools, example, source and caption stay one unit;
-   only the frame is drawn, on the panels themselves. The frame's colour and
-   radius are the site's, resolved here; a light-dark() edge still follows
-   the scheme of the panel it is drawn on. */
+   then one frame on the code's recessed level around what they show. The
+   preview is a panel of its own inside the frame, on the page's background
+   of the theme it shows; the code lies on the frame itself. The figure
+   keeps tools, example, source and caption one unit. The frame's colour
+   and radius are the site's, resolved here; a light-dark() edge still
+   follows the scheme of the panel it is drawn on. */
 .docs-demo {
   --docs-demo-edge: var(--cirth-container-border-color);
   --docs-demo-radius: var(--cirth-card-border-radius);
+  --docs-demo-inset: var(--cirth-space-2);
   /* The room the scheme's name takes above the switch: the space between
      the lines of tools (.docs-explorer-hint). The demo's own space above
      the tools is as large. Without a hovering pointer the name shows only
@@ -1929,24 +1941,33 @@ button.copy.docs-token-copy.copied::before {
   }
 }
 
-.docs-demo > :is(.docs-demo-preview, .docs-demo-note, .docs-demo-source) {
+.docs-demo-frame {
+  padding: var(--docs-demo-inset);
   border: var(--cirth-border-width) solid var(--docs-demo-edge);
+  border-radius: var(--docs-demo-radius);
+  background-color: var(--cirth-surface-recessed);
 }
 
-/* Preview and note are one frame: the note's own rule divides them. */
-.docs-demo > .docs-demo-preview:has(+ .docs-demo-note) {
-  border-block-end: 0;
+/* The preview panel stands the frame's inset from its edge, past the
+   frame's radius, so it takes a radius of its own (specs/nested-radii.md:
+   d >= R) and the edge the page's containers draw. */
+.docs-demo-frame > .docs-demo-preview {
+  border: var(--cirth-border-width) solid var(--docs-demo-edge);
+  border-radius: var(--cirth-border-radius);
 }
 
-.docs-demo > :is(.docs-demo-preview, .docs-demo-source) {
-  border-start-start-radius: var(--docs-demo-radius);
-  border-start-end-radius: var(--docs-demo-radius);
+/* Preview and note are one panel: the note's own rule divides them. */
+.docs-demo-frame > .docs-demo-preview:has(+ .docs-demo-note) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 
-.docs-demo > :is(.docs-demo-source, .docs-demo-note),
-.docs-demo > .docs-demo-preview:not(:has(+ .docs-demo-note)) {
-  border-end-start-radius: var(--docs-demo-radius);
-  border-end-end-radius: var(--docs-demo-radius);
+.docs-demo-frame > .docs-demo-note {
+  border: var(--cirth-border-width) solid var(--docs-demo-edge);
+  border-block-start-color: var(--cirth-muted-border-color);
+  border-end-start-radius: var(--cirth-border-radius);
+  border-end-end-radius: var(--cirth-border-radius);
+  background-color: var(--cirth-surface);
 }
 
 /* The tools sit on the page, above the frame, in two groups: the view and
@@ -2143,30 +2164,20 @@ button.copy.docs-token-copy.copied::before {
   opacity: 0.6;
 }
 
-/* Copy keeps its word beside the icon; "Copied" or "Not copied" stands in
-   for it for two seconds, while the name stays "Copy code". */
+/* Copy is the library's secondary button; the shell only sets its
+   icon beside its word. "Copied" or "Not copied" stands in for the word for
+   two seconds, while the name stays "Copy code". */
 .docs-explorer-copy {
   display: inline-flex;
   align-items: center;
   gap: var(--cirth-space-2);
-  min-block-size: 2.25rem;
   margin: 0;
-  padding: 0 var(--cirth-space-3);
-  border-color: var(--cirth-muted-border-color);
-  background: transparent;
-  color: var(--cirth-ink);
-  font-weight: var(--cirth-font-weight-medium);
-  font-size: var(--cirth-font-size-sm);
 }
 
 .docs-explorer-copy > svg {
   flex: none;
   inline-size: 1.15em;
   block-size: 1.15em;
-}
-
-.docs-explorer-copy:is(:hover, :focus-visible) {
-  background: var(--cirth-surface-recessed);
 }
 
 /* The scheme, the preset and the copy button need explorer.js; without it
@@ -2192,15 +2203,6 @@ button.copy.docs-token-copy.copied::before {
   transition: none;
 }
 
-/* What a page needs to look like the preview, when the reader chose a
-   preset or a scheme for it: said beside the tools, never added to the
-   code. */
-.docs-explorer-requirements {
-  margin-block: 0 var(--cirth-space-2);
-  color: var(--cirth-muted-color);
-  font-size: var(--cirth-font-size-sm);
-}
-
 /* The preview: Cirth's default theme restored on it, or the preset chosen
    for it (generated/preview/, explorer.js), which also paints its canvas,
    its ink and its type, as a page's root does. The shell sets only the
@@ -2212,7 +2214,7 @@ button.copy.docs-token-copy.copied::before {
     calc(var(--cirth-spacing) * 1.5)
   );
   /* An example wider than its stage (a .breakout table) never widens the
-     page; a dropdown below the stage still shows whole. */
+     page; an overlay below the stage still shows whole. */
   overflow-x: clip;
 }
 
@@ -2228,15 +2230,20 @@ button.copy.docs-token-copy.copied::before {
    shows the code; Preview the reverse. Both are in the page, so search and
    print read them. */
 .docs-explorer:has([data-explorer-view] input[value="code"]:checked)
+  > .docs-demo-frame
   > :is(.docs-demo-preview, .docs-demo-note),
 .docs-explorer:not(:has([data-explorer-view] input[value="code"]:checked))
+  > .docs-demo-frame
   > .docs-demo-source {
   display: none;
 }
 
 /* A still: the response to one request, shown but not operable. The caption
    names the request above the tools; the stage keeps the demo's look. */
+/* A band of the figure, as wide as the example, not a paragraph of running
+   text: Cirth's reading measure does not apply to it. */
 .docs-demo-caption {
+  max-inline-size: none;
   padding: var(--cirth-space-2) var(--cirth-space-4);
   color: var(--cirth-muted-color);
   font-size: var(--cirth-meta-font-size);
@@ -2255,19 +2262,11 @@ button.copy.docs-token-copy.copied::before {
   font-family: inherit;
 }
 
-.docs-demo > .docs-demo-note {
-  border-block-start-color: var(--cirth-muted-border-color);
-}
-
-/* The code: the snippet's full source on the recessed level, distinct from
-   the canvas of the preview. */
-.docs-demo-source {
-  background: var(--cirth-surface-recessed);
-}
-
+/* The code: the snippet's full source on the frame's recessed level,
+   distinct from the canvas of the preview. */
 .docs-demo-source > pre {
   margin: 0;
-  padding: var(--cirth-space-4);
+  padding: var(--cirth-space-3);
   border: 0;
   border-radius: inherit;
   background-color: transparent;
@@ -2285,14 +2284,15 @@ button.copy.docs-token-copy.copied::before {
 
 /* On paper both panels print, one after the other, and the tools do not. */
 @media print {
-  .docs-explorer-toolbar,
-  .docs-explorer-requirements {
+  .docs-explorer-toolbar {
     display: none;
   }
 
   .docs-explorer:has([data-explorer-view] input[value="code"]:checked)
+    > .docs-demo-frame
     > :is(.docs-demo-preview, .docs-demo-note),
   .docs-explorer:not(:has([data-explorer-view] input[value="code"]:checked))
+    > .docs-demo-frame
     > .docs-demo-source {
     display: block;
   }
@@ -2432,12 +2432,21 @@ button.copy.docs-token-copy.copied::before {
   outline-offset: calc(var(--cirth-outline-width) * -1);
 }
 
-/* One rail per list. Each link's start border sits on it; the library
-   paints it from aria-current. */
+/* One rail per list. Each link's start edge sits on it, and the current
+   page's bar, which the library draws from aria-current, lies over it. */
 .docs-nav-group > ul,
 .docs-toc nav > ul {
   border-inline-start: var(--cirth-border-width-2) solid
     var(--cirth-muted-border-color);
+}
+
+/* In forced colours the rail steps back, as the library's does, so the
+   current page's bar is the one full-contrast line. */
+@media (forced-colors: active) {
+  .docs-nav-group > ul,
+  .docs-toc nav > ul {
+    border-inline-start-color: GrayText;
+  }
 }
 
 /* An index group's rail starts where its title's text starts, the
@@ -2464,27 +2473,40 @@ button.copy.docs-token-copy.copied::before {
   line-height: var(--cirth-line-height-snug);
 }
 
-/* Current entries keep semantic state in aria-current. The sidebar gets a
-   quiet primary wash; the page outline delegates position to its marker. */
-.docs-nav-group a[aria-current="page"] {
-  border-start-end-radius: var(--docs-chrome-radius);
-  border-end-end-radius: var(--docs-chrome-radius);
-  background: color-mix(
-    in oklab,
-    var(--cirth-primary-text) 8%,
-    transparent
-  );
-  color: var(--cirth-contrast-text);
-  font-weight: var(--cirth-font-weight-medium);
+/* Current entries keep semantic state in aria-current. The sidebar's
+   current page is the library's (the accent, the title weight and a bar);
+   the page outline delegates position to its marker. */
+/* The outline's current entry: the title weight in the ink of running
+   text; the moving marker on the outer edge is its only colour. */
+.docs-toc a[aria-current="true"] {
+  color: var(--cirth-ink);
+  font-weight: var(--cirth-font-weight-semibold);
 }
 
-.docs-toc a[aria-current="true"] {
+/* Subsections are indented, with no rail of their own: the outer edge,
+   where the marker moves, is the outline's one line. */
+.docs-toc nav li > :is(ol, ul) {
+  border-inline-start: 0;
+}
+
+/* The sidebar's current page has the outline's marker: a stroke as wide as
+   the rail, a line tall, on the rail. */
+.docs-nav-group a[aria-current]::after {
+  inset-block: 50% auto;
+  block-size: 1.125rem;
+  border-inline-start-width: var(--cirth-border-width-2);
+  border-radius: var(--cirth-radius-xs);
+  translate: 0 -50%;
+}
+
+/* The sidebar's links are muted; the current page takes the library's
+   accent back, beside its bar. */
+.docs-nav-group a[aria-current="page"] {
   color: var(--cirth-primary-text);
-  font-weight: var(--cirth-font-weight-medium);
 }
 
 /* The section holding the page (an index whose guide this is): the
-   library's marker and the strong ink, without the page's wash. */
+   library's marker, in the strong ink rather than the page's accent. */
 .docs-nav-group a[aria-current="true"] {
   color: var(--cirth-contrast-text);
 }
@@ -2503,10 +2525,6 @@ button.copy.docs-token-copy.copied::before {
 }
 
 @media (forced-colors: active) {
-  .docs-nav-group a[aria-current="page"] {
-    background: Canvas;
-  }
-
   .docs-toc-marker {
     background: Highlight;
   }

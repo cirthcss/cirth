@@ -35,8 +35,8 @@ the name can be "Breadcrumb", "Percorso di navigazione" or an
   right-to-left document). The separator is decoration: the generated
   character has an empty text alternative, so screen readers do not read it,
   and it is not a tab stop.
-- The current item uses the full text colour at a medium weight, without the
-  underline that a navbar uses for the current page. A current link does not
+- The current item uses the full text colour at a medium weight, with no
+  underline. A current link does not
   react to the pointer. If the page should not link to itself, write the
   current item as text: `<li><span aria-current="page">Nav</span></li>`.
 - A trail that is too long for its width wraps. Each separator stays at the
@@ -67,10 +67,18 @@ the site's or application's main navigation bar.
 </header>
 ```
 
-The navbar wraps when it needs to and aligns its compact controls in a band
-40px tall. Its links use neutral text colours, not the accent line of in-page
+The navbar wraps when it needs to and centres its links (32px tall) and
+its controls (36px) on one line; wherever a touch screen is present both
+are 44px. Its links use neutral text colours, not the accent line of in-page
 navigation. The current item is also heavier, so its state does not depend
-on colour alone.
+on colour alone. In forced colours mode (such as a Windows contrast theme)
+every link takes the same colour, so the current item is also underlined
+and does not depend on its weight alone.
+
+For a row of links to other pages, use a `nav` with a list: Cirth lays it
+out in a row and marks the current page. Cirth has no tabs: tabs that
+switch panels within a page need a script and the ARIA tab pattern
+([Components Cirth does not ship](/why-cirth#components-cirth-does-not-ship)).
 
 A nav inside the header of an `article` or a `section` stays ordinary section
 navigation, not the main navigation bar.
@@ -83,16 +91,44 @@ navigation list.
 {% demo "nav-vertical" %}
 
 The list and its items stack, and the side spacing that a bar uses becomes
-zero, so hover backgrounds and the current-page line stay inside a panel
-that clips or scrolls. The current-page line moves from the bottom edge to
-the start edge, in left-to-right and right-to-left layouts; in forced
-colours mode (such as a Windows contrast theme) it is the only line, on the
-current page alone, as in a bar. Links and
-summaries draw their focus ring inside their own box, so a scrolling panel
-cannot cut it off. A plain list in the `aside` or disclosure stays a plain
-list; only the nav gets this layout.
+zero, so hover backgrounds and the current item stay inside a panel that
+clips or scrolls.
 
-The same applies to a collapsible menu:
+- **The current item** has its label and an `svg` icon placed directly
+  in the link in the accent's text colour, at semibold, and a 3px bar on
+  its start edge. It has no background of its own. The other items keep
+  the regular weight. In forced colours mode (such as a Windows
+  contrast theme) the bar and the weight remain, and only the current item
+  has a bar.
+- **Items are 2px apart**, so the fills of a hovered item and the current
+  one never touch. The gap above an item belongs to it: a press there
+  opens that item, and the hover never falls between two items.
+- **Hover** adds a light wash behind the item, the current one included.
+  The label keeps its colour and is never underlined.
+- **A nested list** draws a 1px vertical line (a guide rail) at its
+  start, under its parent's label; a current item in it lays its bar over
+  the rail. In forced colours mode the rail turns grey, so the bar is the
+  one full-contrast line.
+- Links and summaries draw their focus ring inside their own box, so a
+  scrolling panel cannot cut it off. A focused current item draws its ring
+  inside the item, 2px clear of the bar.
+
+A plain list in the `aside` or disclosure stays a plain list; only the nav
+gets this layout. The [application shell](/layout/shell) moves the bar of
+a top-level item out of the item into the sidebar's padding, with a line of
+application CSS.
+
+When the entries start with an icon, the rail lies under the parent's
+icon rather than its label. Indent nested lists by the icon and the space
+after it in application CSS, here a 16px icon followed by 8px:
+
+```css
+aside nav li > :is(ol, ul) {
+  margin-inline-start: calc(var(--cirth-nav-link-spacing-horizontal) + 1.5rem);
+}
+```
+
+A nav in a `details` disclosure gets the same stacked layout:
 
 ```html
 <details>
@@ -134,10 +170,9 @@ opposite ends, for example a brand group and a group of links. Links get
 compact padding, a minimum width and visible hover, focus and current
 states.
 
-Buttons and form controls inside nav items use the nav's spacing and are at
-least 40px tall. A [Group](/components/group) or a search form is as wide as
-its content, and a [Dropdown](/components/dropdown) lines up with the links
-next to it.
+Buttons and form controls inside nav items use the nav's spacing and keep
+a control's height: 36px, 44px wherever a touch screen is present. A [Group](/components/group) or a search form is as wide as
+its content.
 
 HTML provides the landmark and the links. Cirth provides the layout and the
 states. It does not create routes, open or close a menu on small screens, or
@@ -147,7 +182,11 @@ stop keyboard users from activating a link with `aria-disabled`.
 
 - Use `nav` for meaningful navigation groups, not every cluster of links.
 - Name multiple navigation landmarks so they can be distinguished.
-- Put `aria-current="page"` only on the current destination.
+- Put `aria-current="page"` only on the current destination. Do not use
+  `aria-selected` on a navigation link: it belongs to tabs, options and
+  grid cells, a link does not support it, and assistive technology does
+  not announce it there. Cirth marks a link as current from `aria-current`
+  only.
 - If a link is unavailable, prefer removing its `href` or implement complete
   disabled behavior. `aria-disabled="true"` communicates state but does not
   cancel navigation by itself.
@@ -160,13 +199,15 @@ stop keyboard users from activating a link with `aria-disabled`.
 | `--cirth-nav-element-spacing-vertical`, `--cirth-nav-element-spacing-horizontal` | Item rhythm and bar gutter |
 | `--cirth-nav-link-spacing-vertical`, `--cirth-nav-link-spacing-horizontal` | Link padding |
 | `--cirth-nav-breadcrumb-divider` | Breadcrumb separator content |
-| `--cirth-primary-text` | Current-item edge in ordinary navs |
+| `--cirth-primary-text` | The accent text colour, shared with links. In a nav: the stacked nav's current bar and `svg` icon, the bottom edge of the current item in a horizontal nav outside the page header, and the breadcrumb's links |
 
 ## Common mistakes
 
 - Using `nav` for links that are incidental to the surrounding content.
 - Omitting a name when several navigation landmarks are present.
 - Adding `aria-current` to more than one page link in the same navigation.
+- Marking the current link with `aria-selected="true"` instead of
+  `aria-current`.
 - Translating a breadcrumb's `aria-label` without adding `.breadcrumb`: the
   label names the nav, and the class gives it its look.
 - Expecting a stacked layout outside `aside` and `details` without applying
@@ -174,6 +215,5 @@ stop keyboard users from activating a link with `aria-disabled`.
 
 ## Related
 
-- [Dropdown](/components/dropdown)
 - [Group](/components/group)
 - [Links](/content/link)

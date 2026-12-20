@@ -58,6 +58,7 @@ These are the public paths declared by the package manifest:
 | `@cirthcss/cirth/classless` | `dist/cirth.classless.min.css` |
 | `@cirthcss/cirth/scoped` | `dist/cirth.scoped.min.css` |
 | `@cirthcss/cirth/classless/scoped` | `dist/cirth.classless.scoped.min.css` |
+| `@cirthcss/cirth/editorial` | `dist/cirth.editorial.min.css` |
 | `@cirthcss/cirth/presets/plain` | `dist/presets/plain.min.css` |
 | `@cirthcss/cirth/presets/material` | `dist/presets/material.min.css` |
 | `@cirthcss/cirth/presets/metro` | `dist/presets/metro.min.css` |
@@ -93,6 +94,19 @@ The maintained presets are `plain`, `material` and `metro`.
 [Presets](/presets) documents their visual choices, limitations and font
 requirements. A preset is not a separate component build.
 
+### Editorial layer
+
+The editorial layer is one class, `.editorial`, that gives a site or a
+region of it larger text and a looser rhythm for pages people read. Load it after a screen build and
+any preset:
+
+```css
+@import "@cirthcss/cirth";
+@import "@cirthcss/cirth/editorial";
+```
+
+[Editorial layer](/editorial) documents what it changes.
+
 ### Token JSON
 
 The `light` and `dark` JSON exports list the root tokens for design and
@@ -104,11 +118,12 @@ shape and safe uses.
 
 ## Physical files
 
-The published `dist/` directory contains 16 generated files:
+The published `dist/` directory contains 18 generated files:
 
 | Directory | Files |
 | --- | --- |
 | `dist/` builds, print rules included | `cirth.css`, `cirth.classless.css`, `cirth.scoped.css`, `cirth.classless.scoped.css`, plus each `.min.css` counterpart |
+| `dist/` editorial layer | `cirth.editorial.css`, plus its `.min.css` counterpart |
 | `dist/presets/` | `plain.css`, `material.css`, `metro.css`, plus each `.min.css` counterpart |
 | `dist/tokens/` | `light.tokens.json`, `dark.tokens.json` |
 

@@ -1,0 +1,66 @@
+<style>
+  /* Application CSS, not part of Cirth: labels beside their fields. The
+     longest label sizes the first column, up to 40% of the form, where a
+     longer one wraps, so no breakpoint is needed; each label places its
+     text and its field on the form's two columns. */
+  .app-side-labels {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    gap: var(--cirth-flow-group) calc(var(--cirth-spacing) * 0.75);
+    align-items: baseline;
+  }
+
+  /* The grid owns the space between its rows: a group step, as between
+     two sets of fields, and three quarters of the spacing between a label
+     and its field. */
+  .app-side-labels > * {
+    margin-block: 0;
+  }
+
+  .app-side-labels > label:not(:has(> [type="checkbox"], > [type="radio"])) {
+    display: grid;
+    grid-column: 1 / -1;
+    max-inline-size: none;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+
+  .app-side-labels
+    > label:not(:has(> [type="checkbox"], > [type="radio"]))
+    > :is(input, select, textarea) {
+    margin-block: 0;
+  }
+
+  /* Help text, options and the actions take the field column. */
+  .app-side-labels > label > small,
+  .app-side-labels > label:has(> [type="checkbox"], > [type="radio"]),
+  .app-side-labels > :is(button, .actions) {
+    grid-column: 2;
+    justify-self: start;
+  }
+</style>
+<form class="app-side-labels" method="post" action="/settings/profile">
+  <label>
+    Display name
+    <input name="name" autocomplete="name" value="Ada Lovelace">
+  </label>
+  <label>
+    Email
+    <input type="email" name="email" autocomplete="email" value="ada@example.com" aria-describedby="side-email-help">
+    <small id="side-email-help">Receipts and security notices go here.</small>
+  </label>
+  <label>
+    Time zone
+    <select name="time-zone">
+      <option>Europe/London</option>
+      <option selected>Europe/Rome</option>
+      <option>America/New_York</option>
+    </select>
+  </label>
+  <label>
+    About you
+    <textarea name="about" rows="3"></textarea>
+  </label>
+  <label><input type="checkbox" name="digest" checked> Send me a weekly digest</label>
+  <button type="submit">Save profile</button>
+</form>

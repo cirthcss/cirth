@@ -196,6 +196,26 @@ when:
 - the team already has a coherent system and Cirth would duplicate it;
 - the required browsers fall below Cirth's support floor.
 
+## Components Cirth does not ship
+
+Cirth styles HTML and ships no JavaScript. A component whose value is a
+behavior that neither HTML nor the browser provides is left out of it, even
+when a stylesheet could draw its look: a look without the behavior would
+promise a component it is not.
+
+| Component | The behavior it needs | Use instead |
+| --- | --- | --- |
+| Tabs | Panels switched in the page, a selected tab, arrow keys (the ARIA tab pattern) | Separate pages linked from a [navigation](/components/nav); [disclosures](/components/accordion) for sections a reader opens |
+| Toasts and notifications | When a message appears, how long it stays, how messages queue, how one is dismissed and announced | A [notice](/components/notice) in the page; a [popover](/components/popover) your application opens |
+| Menus with roving focus | One tab stop, arrow keys between items, type-ahead (the ARIA menu pattern) | A list of links or buttons in a [popover](/components/popover) |
+| Comboboxes and autocomplete | Filtering while typing, a listbox, keyboard and focus management | A [`select`](/forms/select), or an `input` with a `datalist` |
+| Data grids | Sorting, paging, editing and selecting records | A [table](/content/table) Cirth styles, with the sort and selection controls your application runs |
+
+A separate library of web components, an add-on to Cirth, is planned for
+the most used of them, so their behavior comes with them and the core stays
+CSS. Until then, an application builds them, or takes them from a library
+of its choice and styles them with Cirth's tokens.
+
 ## Tradeoffs
 
 Cirth reduces the amount of framework-specific markup, but its defaults are

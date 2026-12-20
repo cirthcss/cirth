@@ -75,6 +75,10 @@ changes:
 
 `--cirth-primary` sets the accent text, filled controls, focus indicators and
 related states. The status inputs set the validation and status roles.
+`--cirth-base-size` sets the text size and the sizes and spaces derived
+from it ([Base size](#base-size)); `--cirth-spacing` and
+`--cirth-component-spacing` set the space between blocks and the space
+inside components ([Spacing and layout](#spacing-and-layout)).
 
 ### Derived values
 
@@ -158,6 +162,38 @@ on the filled button:
 [Colors](/colors) explains the accent, status roles and surfaces.
 [Themes](/themes) explains colour schemes and `data-theme`.
 
+### Base size
+
+```css
+:root {
+  --cirth-base-size: 0.75rem;
+}
+```
+
+`--cirth-base-size` is the size of running text and controls: 0.875rem by
+default, 14px at the reader's usual 16px. Everything that goes with the
+text derives from it, so this one value sets the density of the interface:
+
+- The font sizes and the heading ladder keep their ratio to it, and so do
+  the table rows.
+- The spacing scale and the objects and measures bound to text (a
+  checkbox, an icon, a navigation row, the width of a dialog or a popover,
+  the measure of a form) keep their size while the text is between 14 and
+  16px, and follow it outside: at 12px a 20px checkbox is 17px, at 20px it
+  is 25px.
+- Radii, borders, shadows, motion and the 44px touch targets stay as they
+  are.
+
+A token you set yourself still wins over the value derived from the base.
+
+Set the base on `:root`, or on `.cirth` in the
+[scoped builds](/package#screen-builds), and in rem: Firefox draws some
+nested corners only when their lengths share a unit. A custom property
+keeps the value it computed where it was declared, so a base set on an
+element inside the page does not resize what derives from it there. The
+[editorial layer](/editorial) is such a region done for you: one class with
+its own base, 1rem, for a site or a part of it that people read.
+
 ### Typography
 
 ```css
@@ -180,35 +216,53 @@ heading number. [Text and headings](/content/typography) explains that distincti
 
 ```css
 :root {
-  --cirth-spacing: 0.75rem;
+  --cirth-spacing: 1.25rem;
+  --cirth-component-spacing: 0.75rem;
   --cirth-container-max-width: 72rem;
   --cirth-grid-max-columns: 4;
 }
 ```
+
+Two inputs set the spacing, each 16px by default and derived from the
+[base size](#base-size), so a larger base moves both:
+
+- `--cirth-spacing` is the rhythm: the space between blocks, the gaps of a
+  `.grid`, and the padding of running-text blocks such as `pre` and
+  `blockquote`.
+- `--cirth-component-spacing` is the space inside components: the padding
+  of a card, a dialog, a popover, a notice or a table cell, and the gaps
+  inside them. The spacing scale, `--cirth-space-1` to `-24`, is made of
+  quarters of it, so a component that reads the scale follows it.
+
+Neither changes the size of a control, a table row or a checkbox: those go
+with the text. The example above opens the page's rhythm and tightens its
+components.
 
 `--cirth-grid-min-column` and `--cirth-grid-max-columns` set how narrow and
 how many the columns of a `.grid` can be, and `--cirth-row-min-column` the
 width the children of a `.row` grow from ([Grid](/layout/grid),
 [Row](/layout/row)).
 
-`--cirth-spacing` changes the space between elements and the values derived
-from it. Form control padding is separate, so changing it does not change
-the size of controls. Adjust
+Form control padding is separate from both knobs, so changing them does not
+change the size of controls. Adjust
 `--cirth-form-element-spacing-vertical` and
 `--cirth-form-element-spacing-horizontal` deliberately when controls need
 different proportions.
 
 No element has an outer margin of its own. The second of two siblings gets
 one step of the flow scale above it, chosen by the relation between the
-two:
+two. Every relation applies among the children of a block container (the
+body, `main`, `article`, `section`, `aside`, `form`, `fieldset`, `dialog`,
+a card, a container); in any other parent, such as a `div`, only the
+relations that end on text do:
 
 | Step | Default | Between |
 | --- | --- | --- |
 | `--cirth-flow-line` | 8px | a label and its field, a field and its help text, two list items, a heading and what follows it |
 | `--cirth-flow-element` | 16px | two blocks: paragraphs, lists, tables, fields |
-| `--cirth-flow-group` | 32px | a block and an `h3` to `h6`; a fieldset and its neighbours; two articles |
-| `--cirth-flow-section` | 48px | a block and an `h1` or `h2`; two sections; a page's `main > header` and what follows it |
-| `--cirth-flow-chapter` | 80px | two top-level sections of `main` |
+| `--cirth-flow-group` | 24px | a block and an `h3` to `h6`; a fieldset and its neighbours; two cards, and a card and the block beside it |
+| `--cirth-flow-section` | 24px | a block and an `h1` or `h2`; two sections; a page's `main > header` and what follows it |
+| `--cirth-flow-chapter` | 32px | two top-level sections of `main` |
 
 Every step is a multiple of `--cirth-spacing`, so changing it changes all
 five; set one step to change a single relation. The flow rules have zero

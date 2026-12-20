@@ -1,0 +1,228 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "../config" as *;
+@use "../helpers/metrics";
+
+// The base size and every token that derives from it (specs/base-size.md).
+// --cirth-base-size is declared beside the include, on the theme roots; a
+// length below is written as its pixels at the default base. A size of
+// text keeps its ratio to the base over the layer's own default,
+// $reference (metrics.text); an object or a measure keeps its pixels
+// between 14 and 16px of text and follows it outside (metrics.base). A
+// custom property keeps the value computed where it is declared, so an
+// element that sets its own base includes this mixin again: the editorial
+// layer does on .editorial, at 16px, without the two knobs ($knob: false),
+// so a region keeps the page's --cirth-spacing and
+// --cirth-component-spacing. What is made of the knobs alone it declares
+// again with knob-tokens, at zero weight (cirth.editorial.scss), so a knob
+// set on the region reaches them and a card's own inset still wins on an
+// article.editorial. Radii, borders,
+// rings, shadows, motion and the touch and target floors are not here:
+// they do not follow the text.
+
+// What a layer sets its own way, in its pixels: the role and heading sizes,
+// the display range (its floor, its base beside 3.5vw, its ceiling), the
+// flow steps as multiples of the knob, and the table row. The application
+// density, here and on the theme roots; the reading presentation of the
+// editorial layer (specs/editorial-layer.md): a minor third (1.2) from h6,
+// the size of running text, up to h1, the display continuing it, the rhythm
+// and the row of a page to read.
+$application: (
+  "label": 13px,
+  "meta": 12px,
+  "h1": 26px,
+  "h2": 22px,
+  "h3": 20px,
+  "h4": 18px,
+  "h5": 16px,
+  "display": (
+    40px,
+    24px,
+    64px,
+  ),
+  "group": 1.5,
+  "section": 1.5,
+  "chapter": 2,
+  "table-row": 32px,
+);
+$editorial: (
+  "label": 14px,
+  "meta": 13px,
+  "h1": 40px,
+  "h2": 34px,
+  "h3": 28px,
+  "h4": 24px,
+  "h5": 20px,
+  "display": (
+    48px,
+    24px,
+    68px,
+  ),
+  "group": 2,
+  "section": 3,
+  "chapter": 5,
+  "table-row": 44px,
+);
+
+// What is made of the two knobs alone (specs/base-size.md, three inputs):
+// the spacing scale, from --cirth-component-spacing, the space inside the
+// components; and from --cirth-spacing, the rhythm between blocks, the line
+// and element steps, the padding of the running-text blocks and of the
+// landmarks, sections and articles, and the gaps of a `.grid`.
+@mixin knob-tokens {
+  // Spacing scale: steps of a quarter of the component knob, 4px at the
+  // default. Components read the scale for their padding and gaps, so the
+  // knob moves all of them; geometry bound to text or to a row reads the
+  // base instead (metrics.base).
+  --cirth-space-1: calc(var(--cirth-component-spacing) * 4 / 16);
+  --cirth-space-2: calc(var(--cirth-component-spacing) * 8 / 16);
+  --cirth-space-3: calc(var(--cirth-component-spacing) * 12 / 16);
+  --cirth-space-4: var(--cirth-component-spacing);
+  --cirth-space-5: calc(var(--cirth-component-spacing) * 20 / 16);
+  --cirth-space-6: calc(var(--cirth-component-spacing) * 24 / 16);
+  --cirth-space-8: calc(var(--cirth-component-spacing) * 32 / 16);
+  --cirth-space-10: calc(var(--cirth-component-spacing) * 40 / 16);
+  --cirth-space-12: calc(var(--cirth-component-spacing) * 48 / 16);
+  --cirth-space-16: calc(var(--cirth-component-spacing) * 64 / 16);
+  --cirth-space-20: calc(var(--cirth-component-spacing) * 80 / 16);
+  --cirth-space-24: calc(var(--cirth-component-spacing) * 96 / 16);
+  --cirth-flow-line: calc(var(--cirth-spacing) * 0.5);
+  --cirth-flow-element: var(--cirth-spacing);
+  --cirth-typography-spacing-vertical: var(--cirth-flow-element);
+
+  // Spacings for body > header, body > main, body > footer, section,
+  // article
+  --cirth-block-spacing-vertical: var(--cirth-spacing);
+  --cirth-block-spacing-horizontal: var(--cirth-spacing);
+
+  @if $enable-classes {
+    --cirth-grid-column-gap: var(--cirth-spacing);
+    --cirth-grid-row-gap: var(--cirth-spacing);
+  }
+}
+
+@mixin tokens($reference: 14px, $knob: true, $layer: $application) {
+  $display: map.get($layer, "display");
+
+  // Font sizes: md is the base, the interface and running text.
+  --cirth-font-size-xs: #{metrics.text(12px, $reference)};
+  --cirth-font-size-sm: #{metrics.text(14px, $reference)};
+  --cirth-font-size-md: var(--cirth-base-size);
+  --cirth-font-size-lg: #{metrics.text(18px, $reference)};
+  --cirth-font-size-xl: #{metrics.text(20px, $reference)};
+  --cirth-font-size-2xl: #{metrics.text(24px, $reference)};
+  --cirth-font-size-3xl: #{metrics.text(28px, $reference)};
+  --cirth-font-size-4xl: #{metrics.text(32px, $reference)};
+  --cirth-font-size-5xl: #{metrics.text(36px, $reference)};
+  --cirth-font-size-6xl: #{metrics.text(44px, $reference)};
+  --cirth-font-size-7xl: #{metrics.text(56px, $reference)};
+
+  // Roles that are not steps of the scale (theme/_styles.scss names their
+  // weights): a fluid display size, the label and the meta sizes.
+  --cirth-display-font-size: clamp(
+    #{metrics.text(list.nth($display, 1), $reference)},
+    #{metrics.text(list.nth($display, 2), $reference)} + 3.5vw,
+    #{metrics.text(list.nth($display, 3), $reference)}
+  );
+  --cirth-label-font-size: #{metrics.text(map.get($layer, "label"), $reference)};
+  --cirth-meta-font-size: #{metrics.text(map.get($layer, "meta"), $reference)};
+
+  // The heading scale, one token a level, so a preset sets its own ladder.
+  // At application density it recalls a major second (1.125) from h6, as
+  // large as running text, up to h1: 14, 16, 18, 20, 22 and 26px at the
+  // default base (specs/density-and-metrics.md, question 1).
+  --cirth-h1-font-size: #{metrics.text(map.get($layer, "h1"), $reference)};
+  --cirth-h2-font-size: #{metrics.text(map.get($layer, "h2"), $reference)};
+  --cirth-h3-font-size: #{metrics.text(map.get($layer, "h3"), $reference)};
+  --cirth-h4-font-size: #{metrics.text(map.get($layer, "h4"), $reference)};
+  --cirth-h5-font-size: #{metrics.text(map.get($layer, "h5"), $reference)};
+  --cirth-h6-font-size: var(--cirth-base-size);
+  --cirth-space-0: 0;
+
+  // Two knobs, each 16px at the default and an object of the base, so the
+  // base still moves everything. --cirth-component-spacing is the space
+  // inside the components: the spacing scale, so the padding of a card, a
+  // popover, a notice or a cell and the gaps inside them. --cirth-spacing
+  // is the rhythm: the space between blocks, the gaps in a `.grid`, and the
+  // padding of running-text blocks (<pre>, <blockquote>). Neither times the
+  // padding inside a control, which is in em, so no knob moves a target
+  // size. The flow scale, steps named by distance of meaning and derived
+  // from the rhythm knob: a line binds a thing to what belongs to it, an
+  // element separates two things of one kind, a group separates sets of
+  // them, a section opens a subject, a chapter a new part of the page. 8,
+  // 16, 24, 24 and 32px at the default: an application screen separates
+  // groups of fields, sections and parts of a page by nearly the same
+  // space. The relation between two siblings picks the step
+  // (content/_flow.scss, specs/application-layout.md). The element step is
+  // read by the padding of the running-text blocks.
+  @if $knob {
+    --cirth-spacing: #{metrics.base(16px)};
+    --cirth-component-spacing: #{metrics.base(16px)};
+
+    @include knob-tokens;
+  }
+
+  // A layer's own steps: the group, the section and the chapter.
+  --cirth-flow-group: calc(var(--cirth-spacing) * #{map.get($layer, "group")});
+  --cirth-flow-section: calc(
+    var(--cirth-spacing) * #{map.get($layer, "section")}
+  );
+  --cirth-flow-chapter: calc(
+    var(--cirth-spacing) * #{map.get($layer, "chapter")}
+  );
+
+  // Page gutters scale on their own, so a wide shell can breathe without
+  // enlarging controls, cards and grid gaps, and neither knob moves them.
+  // The percentage follows the container, so a shell in a narrow panel
+  // gets a narrow gutter.
+  --cirth-container-gutter: clamp(
+    #{metrics.base(16px)},
+    4%,
+    #{metrics.base(48px)}
+  );
+
+  @if $enable-classes {
+    // `.grid`: columns at least this wide (specs/grid-and-row.md).
+    --cirth-grid-min-column: #{metrics.base(256px)};
+
+    // `.row`: the width each child grows from; the line wraps when it has
+    // no room for the next one.
+    --cirth-row-min-column: #{metrics.base(192px)};
+  }
+
+  // Wide enough for a panel or a menu, capped so a single long line cannot
+  // run the width of the screen. Override it per popover.
+  --cirth-popover-max-width: min(
+    #{metrics.base(480px)},
+    100% - var(--cirth-spacing) * 2
+  );
+
+  // Modal (<dialog>)
+  --cirth-modal-max-width: #{metrics.base(700px)};
+
+  // Spacings for nav component
+  --cirth-nav-element-spacing-vertical: var(--cirth-space-4);
+  --cirth-nav-element-spacing-horizontal: var(--cirth-space-2);
+
+  // A row that is a target but not a control (a navigation link, a menu
+  // row): 32px with a fine pointer, 44px wherever any coarse pointer exists.
+  // A row with a bottom edge takes the edge from its padding.
+  --cirth-nav-link-spacing-vertical: calc((#{metrics.base(32px)} - 1lh) / 2);
+  --cirth-nav-link-spacing-horizontal: var(--cirth-space-2);
+
+  // A table row, its rule included: 32px at application density; the
+  // editorial layer gives it more room. Wherever any coarse pointer exists
+  // a row is at least 45px, so a 44px target fits (content/_table.scss,
+  // specs/density-and-metrics.md, question 2).
+  --cirth-table-row-height: #{metrics.text(
+      map.get($layer, "table-row"),
+      $reference
+    )};
+
+  @media (any-pointer: coarse) {
+    --cirth-nav-link-spacing-vertical: calc(
+      (max(#{metrics.base(32px)}, 2.75rem) - 1lh) / 2
+    );
+  }
+}

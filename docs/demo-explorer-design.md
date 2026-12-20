@@ -22,7 +22,7 @@ snippet in `docs/src/content/demos/`:
   <div class="docs-explorer-toolbar" data-pagefind-ignore>
     <div class="docs-explorer-tools">
       <fieldset class="segmented docs-explorer-view" data-explorer-view>…Preview | Code…</fieldset>
-      <button class="docs-explorer-copy" data-explorer-copy data-explorer-js>
+      <button class="docs-explorer-copy secondary" data-explorer-copy data-explorer-js>
         <svg aria-hidden="true">copy</svg><span data-explorer-copy-label aria-hidden="true">Copy</span><span class="sr-only">Copy code</span>
       </button>
     </div>
@@ -39,19 +39,26 @@ snippet in `docs/src/content/demos/`:
       </label>
     </div>
   </div>
-  <p class="docs-explorer-requirements" data-explorer-requirements hidden></p>
-  <div class="docs-demo-preview" data-preview-preset="default" [inert]>
-    <div class="docs-demo-body">…snippet…</div>
+  <div class="docs-demo-frame">
+    <div class="docs-demo-preview" data-preview-preset="default" [inert]>
+      <section class="docs-demo-body">…snippet…</section>
+    </div>
+    <p class="docs-demo-caption docs-demo-note">…</p>            <!-- form o link ?… -->
+    <div class="docs-demo-source"><pre><code>…</code></pre></div>
   </div>
-  <p class="docs-demo-caption docs-demo-note">…</p>              <!-- form o link ?… -->
-  <div class="docs-demo-source"><pre><code>…</code></pre></div>
 </figure>
 ```
 
-Gli strumenti stanno sul fondo della pagina, sopra una cornice sottile
-disegnata sui pannelli stessi (preview e nota, oppure codice): il `figure`
-resta una sola unità con strumenti, esempio, sorgente e didascalia, e il
-DOM non viene spezzato. Le classi sono del sito, salvo `.segmented` di
+Gli strumenti stanno sul fondo della pagina, sopra la cornice. Dal 17
+dicembre 2026 (richiesta del maintainer) la cornice è `.docs-demo-frame`:
+un riquadro sempre nel colore del codice (il livello recessed del sito),
+con bordo e raggio della card e 8px di margine interno. In vista Preview
+contiene un pannello con lo sfondo della pagina nel tema mostrato (preset e
+schema della preview), con il bordo dei contenitori e il raggio dei
+controlli (`d >= R` della regola dei raggi annidati); la nota, se c'è, sta
+sotto, nello stesso pannello. In vista Code il codice sta direttamente sul
+riquadro. Il `figure` resta una sola unità con strumenti, esempio, sorgente
+e didascalia. Le classi sono del sito, salvo `.segmented` di
 Preview/Code (dal 16 novembre): nessuna `.toolbar` o altra API pubblica. Le opzioni `narrow` e `still` restano; le miniature del
 catalogo Recipes sono immagini e non hanno explorer.
 
@@ -78,10 +85,12 @@ restano indicizzati.
 
 In vista Code il preset e lo schema restano al loro posto, disabilitati
 (fuori dalla sequenza di Tab).
-Una nota (`data-explorer-requirements`) dice cosa serve alla pagina ospite
-per riprodurre la presentazione scelta: il foglio del preset da caricare
-dopo Cirth, con un link a Presets, e lo schema quando differisce da quello
-del sito all'arrivo. Il codice copiato non cambia mai.
+La nota per esempio (`data-explorer-requirements`, che ripeteva cosa
+serve alla pagina per riprodurre il preset e lo schema scelti) è rimossa il
+17 dicembre 2026 (maintainer): lo dice una volta Installation, in "Next
+steps", e Presets ricorda che il codice è lo stesso in ogni preset. Il
+codice copiato non cambia mai. Copy è il pulsante `.secondary` della
+libreria; il sito ne imposta solo l'icona accanto alla parola.
 
 ### Stato
 
@@ -151,7 +160,11 @@ default, condizione verificata durante il prototipo.
 `.docs-demo-body` rappresenta il `body`: il pass di stampa della libreria
 dichiara gli inchiostri sul body, e un token derivato sulla radice va
 calcolato prima che il body ne sostituisca gli input. Senza questo
-elemento, in stampa i token derivati collassavano sull'inchiostro.
+elemento, in stampa i token derivati collassavano sull'inchiostro. È una
+`section` senza nome, cioè un box generico, perché come il body è un
+contenitore a blocco: il flusso della libreria applica tra i suoi figli
+tutte le relazioni, mentre in un `div` applicherebbe solo quelle del testo
+(`specs/application-layout.md`).
 
 Le regole del sito su `.docs-demo-preview` sono ridotte al padding dello
 stage (attraverso `--cirth-spacing`, quindi del preset locale) e al clip

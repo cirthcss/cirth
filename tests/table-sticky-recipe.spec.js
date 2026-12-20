@@ -110,10 +110,12 @@ for (const preset of ["", "material"]) {
 				if (m.gap < -0.5) covered.push(m);
 			}
 			expect(visited).toBeGreaterThanOrEqual(60);
-			// Material's 5px ring is wider than a control cell's 4px inset: in
-			// the first row, at rest, its outer pixel meets the head's rule.
-			// Recorded as the recipe's one limit; nothing else may be covered.
-			const allowed = covered.filter((m) => preset === "material" && m.top === 0 && /^(i|b)0$/.test(m.id) && m.gap >= -1.5);
+			// A control in a cell is compact and its cell's inset is 1.5px, so
+			// in the first row its ring's top meets the head's rule: 2.5px of
+			// it, 3.5px with Material's wider ring (density and metrics,
+			// question 6). Recorded as the recipe's one limit; nothing else may
+			// be covered.
+			const allowed = covered.filter((m) => /^(i|b)0$/.test(m.id) && m.gap >= (preset === "material" ? -4 : -3));
 			expect(covered.filter((m) => !allowed.includes(m)), JSON.stringify(covered)).toEqual([]);
 			await context.close();
 		});

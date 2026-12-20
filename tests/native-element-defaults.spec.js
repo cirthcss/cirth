@@ -150,13 +150,15 @@ for (const [name, css] of builds) {
 			const links = ["current", "other"].map((id) => {
 				const link = /** @type {HTMLElement} */ (document.getElementById(id));
 				const rect = link.getBoundingClientRect();
-				const linkStyle = getComputedStyle(link);
+				// The current entry's bar is its ::after, at its start edge.
+				const bar = getComputedStyle(link, "::after");
 				return {
 					id,
 					left: rect.left,
 					right: rect.right,
-					railWidth: Number.parseFloat(linkStyle.borderInlineStartWidth),
-					railColor: linkStyle.borderInlineStartColor,
+					barLeft: rect.left + (Number.parseFloat(bar.left) || 0),
+					railWidth: Number.parseFloat(bar.borderInlineStartWidth),
+					railColor: bar.borderInlineStartColor,
 				};
 			});
 			return { inner, links };
@@ -174,9 +176,10 @@ for (const [name, css] of builds) {
 			).toBeLessThanOrEqual(geometry.inner.end + 0.5);
 		}
 
-		// And the rail an aria-current entry paints is a real, visible edge
-		// rather than a transparent one clipped off the side.
+		// And the bar an aria-current entry paints is a real, visible edge
+		// inside the aside rather than one clipped off the side.
 		const current = geometry.links[0];
+		expect(current.barLeft).toBeGreaterThanOrEqual(geometry.inner.start - 0.5);
 		expect(current.railWidth).toBeGreaterThan(0);
 		expect(current.railColor).not.toBe("rgba(0, 0, 0, 0)");
 		expect(current.railColor).not.toBe("transparent");
@@ -1215,7 +1218,7 @@ for (const [name, css] of builds) {
 			expect(
 				Number.parseFloat(dense.section),
 				"section rhythm did not follow --cirth-spacing",
-			).toBeCloseTo(Number.parseFloat(expected) * 3, 1);
+			).toBeCloseTo(Number.parseFloat(expected) * 1.5, 1);
 			expect(dense.paragraph).not.toBe(control.paragraph);
 
 			expect(dense.cardPadding, "card padding followed the flow knob").toBe(
@@ -1306,7 +1309,7 @@ const themeBuilds = [
 
 for (const build of themeBuilds) {
 	for (const width of [390, 1440]) {
-		test(`${build.name}: headings take the application sizes 22/15/14 and system-ui at ${width}px`, async ({
+		test(`${build.name}: headings take the application sizes 26/22/20 and system-ui at ${width}px`, async ({
 			page,
 		}) => {
 			await page.setViewportSize({ width, height: 900 });
@@ -1344,10 +1347,11 @@ for (const build of themeBuilds) {
 			// (specs/density-and-metrics.md).
 			expect(measured.bodySize).toBe("14px");
 			expect(measured.bodyLineHeight).toBe("20px");
+			// One token a level (specs/density-and-metrics.md, question 1).
 			expect(measured.headings).toEqual([
+				{ size: "26px", weight: "600" },
 				{ size: "22px", weight: "600" },
-				{ size: "15px", weight: "600" },
-				{ size: "14px", weight: "600" },
+				{ size: "20px", weight: "600" },
 			]);
 		});
 	}
@@ -1361,18 +1365,18 @@ for (const build of themeBuilds) {
 // later in the layer at the same weight as the help text's meta role.
 
 // At application density (specs/density-and-metrics.md): 14px text on a
-// 20px line, h1 22 on 28, h2 15 on 22, titles at 14, 13 and 12px, labels
+// 20px line, h1 26 on 32, h2 22 on 28, titles at 20, 18, 16 and 14px, labels
 // and legends at 13px, the meta role at 12px. Column heads and foots take
 // the medium weight, as labels do.
 const lineRatio = 20 / 14;
 /** @type {Record<string, [string, string, number | null, string]>} */
 const roleTable = {
-	h1: ["22px", "600", 28 / 22, "strong"],
-	h2: ["15px", "600", 22 / 15, "strong"],
-	h3: ["14px", "600", 1.25, "strong"],
-	h4: ["13px", "600", 1.25, "strong"],
-	h5: ["12px", "600", 1.25, "ink"],
-	h6: ["12px", "600", 1.25, "ink"],
+	h1: ["26px", "600", 32 / 26, "strong"],
+	h2: ["22px", "600", 28 / 22, "strong"],
+	h3: ["20px", "600", 1.25, "strong"],
+	h4: ["18px", "600", 1.25, "strong"],
+	h5: ["16px", "600", 1.25, "ink"],
+	h6: ["14px", "600", 1.25, "ink"],
 	paragraph: ["14px", "400", lineRatio, "ink"],
 	cell: ["14px", "400", lineRatio, "ink"],
 	definition: ["14px", "400", lineRatio, "ink"],

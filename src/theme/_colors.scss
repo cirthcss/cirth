@@ -33,7 +33,7 @@ $white: oklch(100% 0 0deg);
 // surfaces, and the ladder does not reach far enough toward either end.
 // Every text token keeps >= 4.5:1 on all four surface levels in both
 // schemes (specs/surface-depth.md).
-$canvas-light: oklch(94.8% 0.006 132deg);
+$canvas-light: oklch(96% 0.006 132deg);
 $canvas-dark: oklch(16.5% 0.006 132deg);
 
 // Neutral: ink, lines, secondary controls, and the canvases' hue.

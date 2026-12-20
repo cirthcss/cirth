@@ -53,15 +53,27 @@
 
 #{$parent-selector} th,
 #{$parent-selector} td {
-  // A 40px row, its rule included, and 12px between cells; 45px wherever
-  // any coarse pointer exists, so a 44px target fits a row
-  // (specs/density-and-metrics.md). A compact table, a control cell and the
-  // column heads set their own.
-  padding: calc((2.5rem - 1lh - var(--cirth-border-width)) / 2)
+  // A row of --cirth-table-row-height, its rule included (32px at
+  // application density, a preset's own elsewhere), and 12px between
+  // cells; at least 45px wherever any coarse pointer exists, so a 44px
+  // target fits a row (specs/density-and-metrics.md). A control cell and
+  // the column heads set their own.
+  padding: calc(
+      (var(--cirth-table-row-height) - 1lh - var(--cirth-border-width)) / 2
+    )
     var(--cirth-space-3);
 
   @media (any-pointer: coarse) {
-    padding-block: calc((2.75rem - 1lh) / 2);
+    padding-block: calc(
+      (
+          max(
+              var(--cirth-table-row-height),
+              2.75rem + var(--cirth-border-width)
+            ) -
+            1lh - var(--cirth-border-width)
+        ) /
+        2
+    );
   }
 
   border-bottom: var(--cirth-border-width) solid var(--cirth-table-border-color);
@@ -83,10 +95,16 @@
   letter-spacing: 0.01em;
 }
 
-// Column heads are a 36px band. Zero weight on the group, so a compact
-// table's padding still wins (specs/compact-tables.md).
+// Column heads are a band 4px under a row, 28px at application density.
+// Zero weight on the group, so a control cell's padding still wins.
 #{$parent-selector} :where(thead) :is(th, td) {
-  padding-block: calc((2.25rem - 1lh - var(--cirth-border-width)) / 2);
+  padding-block: calc(
+    (
+        var(--cirth-table-row-height) - #{metrics.base(4px)} -
+          1lh - var(--cirth-border-width)
+      ) /
+      2
+  );
 }
 
 #{$parent-selector} thead :is(th, td) {
@@ -147,7 +165,7 @@ $table-last-row: "#{$table-row}:not(:has(~ #{$table-row}))";
 
 @if $enable-classes {
   #{$parent-selector} .overflow-auto > table :where(td, th):has(code, samp) {
-    min-inline-size: 8.5rem;
+    min-inline-size: metrics.base(136px);
   }
 
   // A row head in a scrolling table, the row's identifier, keeps about
@@ -156,13 +174,13 @@ $table-last-row: "#{$table-row}:not(:has(~ #{$table-row}))";
   // phone; the table scrolls instead (specs/framed-data-tables.md,
   // revision 2026-11-12).
   #{$parent-selector} .overflow-auto > table :where(tbody th) {
-    min-inline-size: 10rem;
+    min-inline-size: metrics.base(160px);
   }
 
   // A row head that holds code matches both rules and keeps the larger
   // minimum: at the code cell's weight, (0,1,2), and after it.
   #{$parent-selector} .overflow-auto > table :where(tbody th):has(code, samp) {
-    min-inline-size: 10rem;
+    min-inline-size: metrics.base(160px);
   }
 }
 
@@ -175,23 +193,27 @@ $table-last-row: "#{$table-row}:not(:has(~ #{$table-row}))";
       tbody tr:nth-child(odd) td {
         background-color: var(--cirth-table-row-stripped-background-color);
       }
+
+      // A badge on a stripe mixes into the stripe: the cells record the
+      // stripe over their surface as the surface beneath, the stripe's
+      // colour made opaque (an omitted alpha would keep the token's) at
+      // its default share, 3.75% (theme/_light.scss). A selected
+      // row keeps the base its tint recorded (specs/depth-and-light.md).
+      tbody
+        tr:nth-child(odd):not(
+          :has(> td.selection > label > [type="checkbox"]:checked)
+        )
+        > :is(th, td) {
+        --cirth-surface-base: color-mix(
+          in srgb,
+          rgb(
+              from var(--cirth-table-row-stripped-background-color) r g b / 100%
+            )
+            3.75%,
+          var(--cirth-surface)
+        );
+      }
     }
-  }
-}
-
-// Compact density (gh#150): half the base's block space and three quarters
-// of its inline space in the table's own cells, 6px and 12px at the
-// default; a table nested in one of them keeps its own density. Text,
-// wrapping and every control floor are unchanged. At the base cells'
-// weight, so a control cell, a sort heading and a selection cell keep
-// their own padding (specs/compact-tables.md).
-
-@if $enable-classes {
-  #{$parent-selector}
-    :where(table.compact > :is(thead, tbody, tfoot) > tr)
-    > :is(th, td) {
-    padding: calc(var(--cirth-spacing) * 0.375)
-      calc(var(--cirth-spacing) * 0.75);
   }
 }
 
@@ -213,15 +235,41 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
   $cell-quiet: "#{$cell-quiet}, .sr-only";
 }
 
+// A row of controls keeps the rows' height: the cell's block inset is what
+// the row leaves beside a compact control, 1.5px; under a coarse pointer
+// the control is a 44px target in a 45px row and the inset is 0
+// (specs/density-and-metrics.md, question 6).
 #{$parent-selector}
   :is(th, td):has(> :is(#{$cell-control}):where(:not([hidden]))):where(
     :not(:has(> :not(#{$cell-quiet})))
   ) {
-  padding: calc(var(--cirth-spacing) * 0.25);
+  padding: calc((#{metrics.base(4px)} - var(--cirth-border-width)) / 2)
+    calc(var(--cirth-spacing) * 0.25);
+
+  @media (any-pointer: coarse) {
+    padding-block: 0;
+  }
 }
 
 #{$parent-selector} :is(th, td) > :is(#{$cell-control}) {
   margin: 0;
+}
+
+// A one-line control in a cell is compact: 4px under the row, 28px in a
+// 32px row, at the same text size. Its padding is the knob every control
+// height derives from (helpers/_metrics.scss), resolved on the control.
+// A textarea keeps its rows; under a coarse pointer every control keeps
+// its 44px target.
+@media not all and (any-pointer: coarse) {
+  #{$parent-selector} :is(th, td) > :is(#{$cell-control}):not(textarea) {
+    --cirth-form-element-spacing-vertical: calc(
+      (
+          var(--cirth-table-row-height) - #{metrics.base(4px)} -
+            1lh - var(--cirth-border-width) * 2
+        ) /
+        2
+    );
+  }
 }
 
 // Auto table layout would squeeze a select below its own value; held at its
@@ -246,15 +294,8 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
   // otherwise stand one cell gap apart and read as one column (D16,
   // specs/density-and-metrics.md). At the cells' weight, so a control
   // cell, a sort heading and a selection cell keep their own padding; a
-  // compact table doubles its own.
   #{$parent-selector} :is(th, td):where(.numeric + :not(.numeric)) {
     padding-inline-start: calc(var(--cirth-space-3) * 2);
-  }
-
-  #{$parent-selector}
-    :where(table.compact > :is(thead, tbody, tfoot) > tr)
-    > :is(th, td):where(.numeric + :not(.numeric)) {
-    padding-inline-start: calc(var(--cirth-spacing) * 1.5);
   }
 }
 
@@ -287,10 +328,25 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     inline-size: 100%;
     min-inline-size: metrics.$control-block-size;
     max-width: none;
-    min-block-size: metrics.$control-block-size;
+    min-block-size: 0;
     margin: 0;
-    padding: calc((2.25rem - 1lh - var(--cirth-border-width)) / 2)
+
+    // The head band's height, 4px under a row; a control's 44px under a
+    // coarse pointer.
+    padding: calc(
+        (
+            var(--cirth-table-row-height) -
+              #{metrics.base(4px)} -
+              1lh - var(--cirth-border-width)
+          ) /
+          2
+      )
       var(--cirth-space-3);
+
+    @media (any-pointer: coarse) {
+      min-block-size: metrics.$control-block-size;
+    }
+
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -375,16 +431,6 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     border-width: var(--cirth-border-width-2) 0 0;
     transform: translateY(-50%);
   }
-
-  #{$parent-selector} table.compact > #{$sort-control} {
-    padding: calc(var(--cirth-spacing) * 0.375)
-      calc(var(--cirth-spacing) * 0.75);
-  }
-
-  #{$parent-selector} table.compact > #{$sort-control}::before,
-  #{$parent-selector} table.compact > #{$sort-control}::after {
-    inset-inline-end: calc(var(--cirth-spacing) * 0.375 - 0.4375em / 2);
-  }
 }
 
 // Selected rows (gh#148): a row's checkbox, in its .selection cell, is its
@@ -403,34 +449,52 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     white-space: nowrap;
   }
 
-  // The label fills the row as its target, 39px in a 40px row (44px
-  // wherever any coarse pointer exists), and starts on the container's
-  // inner edge; the next cell's padding spaces the mark from its text
-  // (D10, specs/density-and-metrics.md).
+  // The label fills the row as its target (44px wherever any coarse
+  // pointer exists) and starts on the container's inner edge. It reaches
+  // 30px past that edge: with the next cell's 12px padding, 24px stand
+  // between the mark and the record's name under any pointer, so the
+  // column keeps its axis (D10, specs/density-and-metrics.md, question 5).
   #{$parent-selector} #{$selection-cell} > label {
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    inline-size: auto;
+    inline-size: calc(
+      var(--cirth-block-spacing-horizontal) + #{metrics.base(30px)}
+    );
     min-inline-size: metrics.$control-block-size;
-    min-block-size: max(
-      calc(2.5rem - var(--cirth-border-width)),
-      #{metrics.$control-block-size}
+    min-block-size: calc(
+      var(--cirth-table-row-height) - var(--cirth-border-width)
     );
     margin: 0;
+
+    // Its height is the row's: an option label's own block padding, which
+    // makes a 24px or 44px target elsewhere, would make the row taller.
+    padding-block: 0;
     padding-inline: var(--cirth-block-spacing-horizontal) 0;
     text-indent: 0;
+
+    // As tall as the row, 44px, under a coarse pointer.
+    @media (any-pointer: coarse) {
+      min-block-size: calc(
+        max(
+            var(--cirth-table-row-height),
+            2.75rem + var(--cirth-border-width)
+          ) - var(--cirth-border-width)
+      );
+    }
   }
 
   #{$parent-selector} #{$selection-cell} > label > [type="checkbox"] {
     margin: 0;
   }
 
-  // A compact row is shorter than the default one: the label keeps the
-  // control height, not the 40px row's.
-  #{$parent-selector} table.compact > #{$selection-cell} > label {
-    min-block-size: metrics.$control-block-size;
-    padding-inline: calc(var(--cirth-block-spacing-horizontal) * 0.75) 0;
+  // In the column heads the select-all label fills the head band, 4px
+  // under a row.
+  #{$parent-selector} thead > tr > :is(th, td).selection > label {
+    min-block-size: calc(
+      var(--cirth-table-row-height) -
+        #{metrics.base(4px)} - var(--cirth-border-width)
+    );
   }
 
   // The tint: an eighth of the accent over the surface the row sits on.
@@ -468,7 +532,7 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
 
     &::before {
       position: absolute;
-      inset: calc((2.75rem - 100%) / -2) calc(var(--cirth-space-1) * -1);
+      inset: calc((2.75rem - 100%) / -2) calc(#{metrics.base(4px)} * -1);
       content: "";
     }
   }
@@ -481,22 +545,13 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
   #{$parent-selector} .overflow-auto > table :is(td, th):not(:has(code, samp)) {
     white-space: nowrap;
   }
-
-  // Wherever any coarse pointer exists, a compact row is shorter than a
-  // link's 44px target: the target stops at the row's edges, so it never
-  // covers the next row.
-  @media (any-pointer: coarse) {
-    #{$parent-selector} table.compact tbody th a::before {
-      inset-block: calc(var(--cirth-spacing) * -0.375);
-    }
-  }
 }
 
 // Secondary text in a row head (a version, an email, an ID) is metadata:
 // the meta size in the muted ink, 4px from the name
 // (specs/density-and-metrics.md).
 #{$parent-selector} tbody th small {
-  margin-inline-start: var(--cirth-space-1);
+  margin-inline-start: #{metrics.base(4px)};
   color: var(--cirth-muted-color);
   font-size: var(--cirth-meta-font-size);
 }

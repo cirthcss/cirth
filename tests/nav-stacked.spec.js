@@ -4,9 +4,10 @@ const { expect, test } = require("@playwright/test");
 const { setContent } = require("./helpers/render");
 
 // A nav inside <aside> or <details> is a stacked list: its rows are blocks,
-// the current entry is marked on the inline-start edge, and a focus ring is
-// drawn inside the row so a scrolling rail cannot clip it. A nav anywhere
-// else stays a bar. See specs/stacked-nav-disclosure.md.
+// the current entry is marked by a bar on the inline-start edge (its
+// ::after, specs/navigation-and-links.md), and a focus ring is drawn inside
+// the row so a scrolling rail cannot clip it. A nav anywhere else stays a
+// bar. See specs/stacked-nav-disclosure.md.
 
 const css = fs.readFileSync(
 	path.join(__dirname, "..", "dist", "cirth.css"),
@@ -51,11 +52,14 @@ const layout = (page, id) =>
 		const link = nav.querySelector("[aria-current]");
 		if (!link) throw new Error("no current entry");
 		const current = getComputedStyle(link);
+		const bar = getComputedStyle(link, "::after");
 		return {
 			stacked: second.top >= first.bottom - 0.5,
-			markerStart: current.borderInlineStartWidth !== "0px" &&
-				current.borderInlineStartColor !== "rgba(0, 0, 0, 0)",
-			markerEnd: current.borderBlockEndColor !== "rgba(0, 0, 0, 0)",
+			markerStart: bar.content !== "none" &&
+				bar.borderInlineStartWidth !== "0px" &&
+				bar.borderInlineStartColor !== "rgba(0, 0, 0, 0)",
+			markerEnd: current.borderBlockEndWidth !== "0px" &&
+				current.borderBlockEndColor !== "rgba(0, 0, 0, 0)",
 		};
 	});
 
@@ -79,19 +83,27 @@ test("a nav outside <aside> and <details> stays a bar", async ({ page }) => {
 
 test("a stacked nav draws its focus ring inside the row", async ({ page, browserName }) => {
 	const rail = page.locator("#rail");
-	await rail.locator("a").first().focus();
-	await page.keyboard.press(tab(browserName));
-	await page.keyboard.press(shiftTab(browserName));
-	const ring = await rail.locator("a").first().evaluate((link) => {
-		const style = getComputedStyle(link);
+	/** @param {import("@playwright/test").Locator} link */
+	const ringOf = (link) => link.evaluate((element) => {
+		const style = getComputedStyle(element);
 		return {
-			focusVisible: link.matches(":focus-visible"),
+			focusVisible: element.matches(":focus-visible"),
 			offset: Number.parseFloat(style.outlineOffset),
 			width: Number.parseFloat(style.outlineWidth),
+			bar: Number.parseFloat(getComputedStyle(element, "::after").borderInlineStartWidth) || 0,
 		};
 	});
+	await rail.locator("a").first().focus();
+	await page.keyboard.press(tab(browserName));
+	const ring = await ringOf(rail.locator("a").nth(1));
 	expect(ring.focusVisible).toBe(true);
 	expect(ring.offset).toBe(-ring.width);
+
+	// The current entry's ring lies inside its bar (R1).
+	await page.keyboard.press(shiftTab(browserName));
+	const current = await ringOf(rail.locator("a").first());
+	expect(current.focusVisible).toBe(true);
+	expect(-current.offset - current.width).toBeGreaterThanOrEqual(current.bar);
 
 	// A bar keeps the outset ring every other control draws.
 	await page.locator("#bar a").first().focus();
@@ -130,9 +142,8 @@ test("a summary inside a stacked nav draws its ring inside too", async ({ page, 
 
 // D3 (specs/application-first-direction.md): forced colours paint every
 // transparent border in a system colour, so every row of a stacked nav drew
-// the current entry's bar and the current entry a second one underneath.
-// The canvas hides the others, as the bar already does for its bottom edge;
-// the current entry keeps its inline-start bar.
+// the current entry's bar. The entries now have no edge of their own, and
+// the current entry's bar is its ::after (specs/navigation-and-links.md).
 test("under forced colours only the current entry of a stacked nav draws a bar", async ({ page, browserName }) => {
 	test.skip(browserName !== "chromium", "forced-colors emulation is Chromium's");
 	await page.emulateMedia({ forcedColors: "active" });
@@ -143,15 +154,20 @@ test("under forced colours only the current entry of a stacked nav draws a bar",
 		const canvas = getComputedStyle(reference).backgroundColor;
 		return ["#aside", "#details"].map((id) => {
 			const [current, other] = /** @type {HTMLElement[]} */ ([...document.querySelectorAll(`${id} a`)]);
-			const c = getComputedStyle(current);
-			const o = getComputedStyle(other);
-			return {
-				id,
-				currentStart: c.borderInlineStartColor !== canvas,
-				currentEnd: c.borderBlockEndColor !== canvas,
-				otherStart: o.borderInlineStartColor !== canvas,
-				otherEnd: o.borderBlockEndColor !== canvas,
+			/** @param {Element} link */
+			const marks = (link) => {
+				const style = getComputedStyle(link);
+				const bar = getComputedStyle(link, "::after");
+				const painted = (/** @type {string} */ width, /** @type {string} */ color) => width !== "0px" && color !== canvas;
+				return {
+					start: (bar.content !== "none" && painted(bar.borderInlineStartWidth, bar.borderInlineStartColor)) ||
+						painted(style.borderInlineStartWidth, style.borderInlineStartColor),
+					end: painted(style.borderBlockEndWidth, style.borderBlockEndColor),
+				};
 			};
+			const c = marks(current);
+			const o = marks(other);
+			return { id, currentStart: c.start, currentEnd: c.end, otherStart: o.start, otherEnd: o.end };
 		});
 	});
 	for (const edge of edges) {

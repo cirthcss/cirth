@@ -67,9 +67,15 @@ constraint validation and form submission. Cirth adds a consistent control
 height, background, border, spacing, typography and visible states. It does
 not send form data, check business rules or write error messages.
 
-Text fields, `select` and `textarea` fill their container by default. Buttons
+Text fields, `select` and `textarea` fill their container by default. A
+form is a column of at most `40rem`, so a wide screen does not stretch its
+fields, and an error summary, a pair of fields in a [Row](/layout/row) and
+a field joined to a button share the same edges. A filter form, a row of
+controls, and a form that holds a table or cards keep the width they are
+given. Buttons
 are as wide as their text. One-line controls and buttons are at least
-2.75rem tall (44px at the default text size), so they line up when placed
+2.25rem tall (36px at the default text size, 44px wherever any coarse
+pointer exists), so they line up when placed
 together.
 
 ## Layout
@@ -82,9 +88,39 @@ together.
   for that number of characters, instead of filling the row.
 - Use [Group](/components/group) when a field and button must form one joined
   control.
+- Put each field inside its label, as the examples do. Cirth spaces the
+  children of a `form` or a `fieldset`, but not the children of a `div`,
+  which may be your own row of controls. In a form, a `div` counts as one
+  block: the button, heading or fieldset after it stands apart, but two
+  `div` elements in a row touch, so a form built from one `div` per field
+  stacks its fields with no space between them. If you need a wrapper per
+  field, space the wrappers in your CSS.
+- An option (a checkbox or a radio in its label) takes its space below
+  it, so options you lay out in a row or a grid stay aligned. After the
+  last option of a fieldset or a card, that space adds to the padding. To
+  remove it, lay the options out with [Row](/layout/row) or
+  [Grid](/layout/grid), or set `margin-block-end: 0` on the last one in your
+  CSS.
 
 Do not use the visual position to change the meaning or order of fields.
 Keyboards and assistive technology follow the order of the HTML.
+
+### Labels beside their fields
+
+A wide settings form can put its labels beside its fields. This is a
+recipe: the CSS in the example is application CSS, not part of Cirth. The
+longest label sizes the first column, up to 40% of the form, where a longer
+label wraps, so the form needs no breakpoint;
+each label lays out its text and its field on the form's two columns with
+`subgrid`, and help text, options and the button take the field column.
+
+{% demo "recipe-side-labels" %}
+
+The form is a grid that owns its gaps, three quarters of `--cirth-spacing`
+between a label and its field (12px) and the group step between rows
+(24px), so it removes its children's margins. Keep labels
+short: a long label widens the first column for every row, and on a
+narrow screen a label of more than 40% of the form wraps.
 
 ## Accessibility
 

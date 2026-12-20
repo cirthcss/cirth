@@ -101,12 +101,17 @@ for (const build of builds) {
 				paragraphToList: box("top-level-ul").top - box("lead").bottom,
 				listToList: box("top-level-ol").top - box("top-level-ul").bottom,
 				// Read where the list is: a scoped build declares the knob on
-				// its wrapper, not on the root.
-				element: Number.parseFloat(
-					getComputedStyle(
-						/** @type {HTMLElement} */ (document.getElementById("lead")),
-					).getPropertyValue("--cirth-spacing"),
-				) * 16,
+				// its wrapper, not on the root. The knob is a calc() of the
+				// base (specs/base-size.md), so a probe resolves it.
+				element: (() => {
+					const lead = /** @type {HTMLElement} */ (document.getElementById("lead"));
+					const probe = document.createElement("i");
+					probe.style.cssText = "display: block; position: absolute; inline-size: var(--cirth-spacing);";
+					lead.append(probe);
+					const width = probe.getBoundingClientRect().width;
+					probe.remove();
+					return width;
+				})(),
 			};
 		});
 

@@ -1,0 +1,59 @@
+// Editorial layer
+// ––––––––––––––––––––
+// The reading presentation as one opt-in class (specs/editorial-layer.md):
+// 16px running text on a 24px line, a minor-third heading ladder from 16 to
+// 40px, the section and chapter rhythm, a 960px measure and 44px table rows.
+// On `html` it sets the whole site; on any other element, that region, so a
+// documentation home or an article can read as a page beside the screens
+// of an application. Import after the main Cirth stylesheet and after any
+// preset: it combines with each of them.
+@use "helpers/cascade";
+@use "helpers/metrics";
+@use "theme/base";
+
+// In Cirth's cascade layer, after the build: the theme roots and .editorial
+// weigh the same, so source order hands .editorial the win on `html`, and
+// any rule a consumer writes outside a layer still beats both.
+@include cascade.layer {
+  .editorial {
+    // Its own base, and every token that derives from it again at 16px
+    // (theme/_base.scss): a custom property keeps the value computed where
+    // it is declared, so the region needs its own. The flow knob,
+    // --cirth-spacing, stays the page's, so a preset's rhythm (Metro's
+    // 20px) holds in the region; set on the region, it moves its rhythm.
+    --cirth-base-size: 1rem;
+
+    @include base.tokens(16px, $knob: false, $layer: base.$editorial);
+
+    --cirth-line-height: var(--cirth-line-height-normal);
+
+    // A page to read is capped at a reading width, 960px at 16px.
+    --cirth-container-max-width: #{metrics.base(960px)};
+
+    line-height: var(--cirth-line-height);
+  }
+
+  // What is made of the knob alone, again at zero weight: it follows a knob
+  // set on the region, and a component's own value on the same element (a
+  // card's inset on an article.editorial) still wins. On `html` the theme
+  // root declares the same values.
+  :where(.editorial) {
+    @include base.knob-tokens;
+  }
+
+  // The root keeps --cirth-font-size, 100%, so rem keeps the reader's
+  // preference; the body takes the base from it, any other element here.
+  .editorial:not(:root) {
+    font-size: var(--cirth-font-size-md);
+  }
+
+  // A page title on 48px and a section heading on 40px, on the 4px grid;
+  // titles (h3 to h6) keep the core's snug leading.
+  .editorial h1 {
+    --cirth-line-height: calc(48 / 40);
+  }
+
+  .editorial h2 {
+    --cirth-line-height: calc(40 / 34);
+  }
+}

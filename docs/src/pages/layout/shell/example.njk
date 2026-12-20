@@ -1,0 +1,28 @@
+---
+layout: false
+permalink: /layout/shell/example/index.html
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Application shell — example</title>
+		<link rel="stylesheet" href="/styles/generated/cirth-lab-default.css" />
+		<script>
+			// Documentation-only enhancement: ?theme=dark or ?theme=light forces a
+			// scheme; without it the page follows the system, as Cirth does.
+			// After the stylesheet, so the document is styled once it is parsed.
+			(function () {
+				var requested = new URLSearchParams(location.search).get("theme");
+				if (requested === "dark" || requested === "light") {
+					document.documentElement.setAttribute("data-theme", requested);
+				}
+			})();
+		</script>
+	</head>
+	<body>
+{% snippet "recipe-app-shell" %}
+	</body>
+</html>

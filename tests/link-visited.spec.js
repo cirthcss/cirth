@@ -90,15 +90,14 @@ for (const build of builds) {
 			expect(rule, `${exception} is excluded`).toContain(exception);
 		}
 
-		// The color variants and the dropdown are class-based, so they only
-		// exist to exclude where classes ship.
+		// The color variants are class-based, so they only exist to exclude
+		// where classes ship; the dropdown left the core
+		// (specs/dropdown-removal.md).
 		if (build.classes) {
 			expect(rule).toContain(".secondary");
 			expect(rule).toContain(".contrast");
-			expect(rule).toContain("details.dropdown a");
-		} else {
-			expect(rule).not.toContain("details.dropdown");
 		}
+		expect(rule).not.toContain("dropdown");
 	});
 
 	test(`both color schemes define the visited token in the ${build.name} build`, () => {

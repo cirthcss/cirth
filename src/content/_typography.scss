@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /**
    * Typography
@@ -91,6 +92,31 @@
   font-style: normal;
 }
 
+// Running text takes a reading measure, about 88 characters of interface
+// text, so an uncapped container does not stretch a paragraph across a
+// wide screen. A list takes it on its items, so a list an author lays out
+// as a grid keeps its width and only its text wraps. Text that belongs to
+// a component follows it: a nav, a disclosure or a menu, a table cell, a
+// toolbar, and an item of a grid, a row or a line of actions. An item
+// that holds a control is a row of an application list, its action at the
+// end of the line, not text: it keeps the list's width. Zero weight, so
+// any width wins (specs/application-layout.md).
+$measure-owners: "nav, details, menu, td, th";
+$measure-row-control: "button, #{$button-like-selector}, form, input, select, textarea";
+$measure-items: "li:not(:has(> :is(#{$measure-row-control})))";
+
+@if $enable-classes {
+  $measure-owners: "#{$measure-owners}, .toolbar";
+  $measure-items: "li:not(:is(.grid, .row, .actions, .group) > *, :has(> :is(#{$measure-row-control}, .actions)))";
+}
+
+#{$parent-selector}
+  :where(p, dl, blockquote, #{$measure-items}):where(
+    :not(:is(#{$measure-owners}) *)
+  ) {
+  max-inline-size: 75ch;
+}
+
 // Avoid single orphaned words on the last line of a paragraph
 
 #{$parent-selector} p {
@@ -162,8 +188,7 @@
 
 // A nested list belongs to its item: a line above it and nothing below
 // (gh#76). :is(), not :where(), to outrank the zero-weight flow relations;
-// navs and dropdowns style their own nested lists at equal or higher
-// weight.
+// navs style their own nested lists at equal or higher weight.
 
 #{$parent-selector} :is(dl, ol, ul) :is(dl, ol, ul) {
   margin: 0; // 1
@@ -197,7 +222,7 @@
 // Highlighted text
 
 #{$parent-selector} mark {
-  padding: 0 var(--cirth-space-1);
+  padding: 0 #{metrics.base(4px)};
   background-color: var(--cirth-mark-background-color);
   color: var(--cirth-mark-color);
   vertical-align: baseline;

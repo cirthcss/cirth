@@ -292,8 +292,8 @@ the only line under the last row.
   recognize an `article` with a direct table; `.card` and `.overflow-auto`
   need a class-enabled build.
 - **Bands.** The header and the footer keep their vertical padding and
-  their background, and take the cells' horizontal padding (16px, or 12px
-  beside a `.compact` table, by default), so the title, the first column
+  their background, and take the cells' horizontal padding (16px by
+  default), so the title, the first column
   and the footer's text start on one line. A band with a title and a filter, or
   with a count and a pager, is a [`.toolbar`](/layout/toolbar). A `nav` in a
   band wraps instead of extending past the card.

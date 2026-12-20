@@ -85,23 +85,25 @@ test("selection: clicking the label or pressing Space toggles the row; a disable
 	expect(values).toEqual(["r1"]);
 });
 
-test("selection: the label is a target at least as tall and wide as a control, compact too, and the cell sizes to it", async ({ page }) => {
-	for (const classes of ["", "compact"]) {
-		await render(page, selectable(classes));
-		const m = await page.evaluate(() => {
-			const label = /** @type {HTMLElement} */ (document.getElementById("l1")).getBoundingClientRect();
-			const cell = /** @type {HTMLElement} */ (document.querySelector("#r1 > td.selection")).getBoundingClientRect();
-			const box = /** @type {HTMLElement} */ (document.getElementById("c1")).getBoundingClientRect();
-			const style = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById("c1")));
-			return { label: [label.width, label.height], cell: cell.width, box: [box.width, box.height], margin: style.margin };
-		});
-		expect(m.label[0], classes).toBeGreaterThanOrEqual(controlHeight);
-		expect(m.label[1], classes).toBeGreaterThanOrEqual(controlHeight);
-		expect(m.cell - m.label[0], `${classes}: the column is the label's width`).toBeLessThanOrEqual(1);
-		// The mark's 20px box; the label around it is the target.
-		expect(m.box[0]).toBeCloseTo(20, 0);
-		expect(m.margin).toBe("0px");
-	}
+test("selection: the label fills the row, is at least as wide as a control, and the cell sizes to it", async ({ page }) => {
+	await render(page, selectable());
+	const m = await page.evaluate(() => {
+		const label = /** @type {HTMLElement} */ (document.getElementById("l1")).getBoundingClientRect();
+		const row = /** @type {HTMLElement} */ (document.getElementById("r1")).getBoundingClientRect();
+		const cell = /** @type {HTMLElement} */ (document.querySelector("#r1 > td.selection")).getBoundingClientRect();
+		const box = /** @type {HTMLElement} */ (document.getElementById("c1")).getBoundingClientRect();
+		const style = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById("c1")));
+		return { label: [label.width, label.height], row: row.height, cell: cell.width, box: [box.width, box.height], margin: style.margin };
+	});
+	expect(m.label[0]).toBeGreaterThanOrEqual(controlHeight);
+	// As tall as the row, its rule aside, and above WCAG 2.5.8's 24px
+	// (specs/density-and-metrics.md).
+	expect(m.label[1]).toBeCloseTo(m.row - 1, 0);
+	expect(m.label[1]).toBeGreaterThanOrEqual(24);
+	expect(m.cell - m.label[0], "the column is the label's width").toBeLessThanOrEqual(1);
+	// The mark's 20px box; the label around it is the target.
+	expect(m.box[0]).toBeCloseTo(20, 0);
+	expect(m.margin).toBe("0px");
 });
 
 for (const preset of ["", "plain", "material", "metro"]) {

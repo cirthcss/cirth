@@ -1,3 +1,5 @@
+@use "sass:math";
+
 // Shared control geometry: one line of the control's own text, its padding
 // and its edges (specs/density-and-metrics.md). 36px at 14px with a fine
 // pointer; 44px wherever any coarse pointer exists, because the padding
@@ -31,5 +33,39 @@ $control-block-size: calc(
       #{$R} / 2 + (#{$r} - #{$R} / 2) *
         clamp(0, tan(atan2(#{$d} - #{$R} / 2, max(#{$R} / 2, 0.001rem))), 1)
     )
+  );
+}
+
+// Two ways a length follows --cirth-base-size, the size of running text
+// (specs/base-size.md). Each is written as its pixels at a default base.
+
+// base(): an object or a measure that goes with the text (a checkbox, an
+// icon, a field's measure, a dialog's width, a step of the spacing scale).
+// It keeps its designed pixels while the text is between 14px (the
+// application) and 16px (the editorial layer), and follows the text below
+// and above, at the ratio of the nearer end: three stretches, one clamp().
+// At 12px a 20px checkbox is 17.1px, at 20px it is 25px.
+@function base($px) {
+  @if math.div($px, 1px) == 0 {
+    @return 0;
+  }
+
+  $n: math.div($px, 1px);
+
+  @return clamp(
+    calc(var(--cirth-base-size) * #{$n} / 16),
+    #{math.div($n, 16) * 1rem},
+    calc(var(--cirth-base-size) * #{$n} / 14)
+  );
+}
+
+// text(): a size of text, which keeps its ratio to running text: the base
+// times its pixels over the layer's own default base, $reference (14px on
+// the theme roots, 16px on .editorial). Declared where the layer declares
+// its base, so it resolves against it.
+@function text($px, $reference: 14px) {
+  @return calc(
+    var(--cirth-base-size) * #{math.div($px, 1px)} /
+      #{math.div($reference, 1px)}
   );
 }

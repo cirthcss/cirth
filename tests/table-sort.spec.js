@@ -72,7 +72,7 @@ test("sort: the state comes only from aria-sort: one chevron each way, a pair wh
 	expect(plain).toEqual(["none", "none"]);
 });
 
-test("sort: the control is the heading's one hit area, the 36px head band, its label where a cell's text starts", async ({ page }) => {
+test("sort: the control is the heading's one hit area, the head band, its label where a cell's text starts", async ({ page }) => {
 	await render(page, sortable());
 	const m = await page.evaluate(() => {
 		const box = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id)).getBoundingClientRect();
@@ -98,14 +98,16 @@ test("sort: the control is the heading's one hit area, the 36px head band, its l
 	// control's heading keeps none, and its control the cell's.
 	expect(m.heading.padding).toBe("0px");
 	expect(Math.abs(m.control.width - m.heading.width)).toBeLessThanOrEqual(1);
-	// The head band, its collapsed rule counted half (specs/density-and-metrics.md).
-	expect(m.control.height).toBeGreaterThanOrEqual(34.5);
+	// The head band, 4px under the 32px row, its collapsed rule counted
+	// half (specs/density-and-metrics.md).
+	expect(m.control.height).toBeGreaterThanOrEqual(26.5);
 	expect(m.control.width).toBeGreaterThanOrEqual(24);
 	expect(Math.abs(m.label - m.bodyText)).toBeLessThanOrEqual(1);
 	// Other buttons in headings keep their own look; text headings their padding.
-	expect(m.command[0]).toBe("4px");
+	// A control cell's block inset beside a compact control.
+	expect(m.command[0]).toBe("1.5px");
 	expect(m.command[1]).not.toBe("rgba(0, 0, 0, 0)");
-	expect(m.plainHeading).toBe("8.9");
+	expect(m.plainHeading).toBe("4.9");
 	// In a region that scrolls a long label keeps one line and the table
 	// scrolls (specs/density-and-metrics.md); nothing is truncated.
 	expect(m.wrapped.whiteSpace).toBe("nowrap");
@@ -117,18 +119,6 @@ test("sort: the control is the heading's one hit area, the 36px head band, its l
 	expect(m.font[2]).toBe(m.font[3]);
 	expect(m.link[0]).toBe(m.link[1]);
 	expect(m.link[2]).toBe("none");
-});
-
-test("sort: compact keeps a target above the WCAG minimum and the label on the compact inset", async ({ page }) => {
-	await render(page, sortable("compact"));
-	const m = await page.evaluate(() => {
-		const box = /** @type {HTMLElement} */ (document.getElementById("asc")).getBoundingClientRect();
-		const style = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById("asc")));
-		return { height: box.height, width: box.width, padding: [style.paddingTop, style.paddingLeft] };
-	});
-	expect(m.height).toBeGreaterThanOrEqual(24);
-	expect(m.width).toBeGreaterThanOrEqual(24);
-	expect(m.padding).toEqual(["6px", "12px"]);
 });
 
 test("sort: Tab reaches the control, the inset ring is drawn whole inside the scroller, and the form submits the chosen order", async ({ page, browserName }) => {
@@ -239,7 +229,7 @@ test("sort: the control alone opts in; a button in a nested table's heading sort
 		return { inner: style("inner-head").paddingTop, outer: Number.parseFloat(style("outer-head").paddingTop).toFixed(1), mark: style("inner-sort", "::before").display, label: style("inner-sort").display };
 	});
 	// The outer head keeps the 36px band's padding at its 12px text.
-	expect(m).toEqual({ inner: "0px", outer: "8.9", mark: "block", label: "flex" });
+	expect(m).toEqual({ inner: "0px", outer: "4.9", mark: "block", label: "flex" });
 });
 
 test("sort is a class: the classless builds have none", () => {

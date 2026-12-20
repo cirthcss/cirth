@@ -197,6 +197,13 @@ const listPages = (dir = docsDist, prefix = "") => {
 			if (relative === "examples/crud") {
 				continue;
 			}
+			// The application shell's example is shell-free in the same way: the
+			// recipe on a real body, Cirth and its markup alone. The recipe is
+			// checked over Cirth by tests/layout-recipes.spec.js (reflow at
+			// 320px, focus under the bar, forced colors).
+			if (relative === "layout/shell/example") {
+				continue;
+			}
 
 			pages.push(...listPages(path.join(dir, entry.name), relative));
 		} else if (

@@ -16,9 +16,12 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
    */
 
 // Hidden metadata stays in the child order, so the group's ends are found
-// with :nth-child(... of ...) among the rendered members.
+// with :nth-child(... of ...) among the rendered members. An element with
+// the search role that holds a form is a landmark around a filter form
+// (forms/_input-search.scss), not a joined row: zero weight, so the role
+// keeps its own.
 
-#{$parent-selector} [role="search"],
+#{$parent-selector} [role="search"]:where(:not(:has(> form))),
 #{$parent-selector} #{$group-selector} {
   display: inline-flex;
   position: relative;

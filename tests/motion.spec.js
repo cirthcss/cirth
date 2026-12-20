@@ -15,7 +15,6 @@ const enter = "cubic-bezier(0.16, 1, 0.3, 1)";
 const exit = "cubic-bezier(0.5, 0, 0.75, 0)";
 
 const markup = `<main class="container">
-	<details class="dropdown" id="menu"><summary>Actions</summary><ul><li><a href="#">Retry</a></li><li><a href="#">Archive</a></li></ul></details>
 	<p><button id="raised" type="button">Save</button></p>
 	<dialog id="dialog"><article><header><h2>Roll back?</h2></header><p>Nothing is deleted.</p></article></dialog>
 	<div popover id="pop">Concurrency is how many instances are replaced at once.</div>
@@ -70,18 +69,6 @@ const find = (list, property, target) => {
 test.describe("motion allowed", () => {
 	test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-	test("a menu enters on every opening: opacity on the entrance curve, travel on the spring (D4)", async ({ page }) => {
-		await setContent(page, `<style>${css}</style>${markup}`);
-		for (let opening = 1; opening <= 3; opening++) {
-			const list = await running(page, "#menu > ul", () => { /** @type {HTMLDetailsElement} */ (document.getElementById("menu")).open = true; });
-			expect(find(list, "opacity"), `opening ${opening}`).toEqual({ property: "opacity", duration: 220, easing: enter });
-			for (const property of ["translate", "scale"]) expect(find(list, property), `opening ${opening}`).toEqual({ property, duration: 420, easing: "spring" });
-			await page.waitForTimeout(450);
-			await page.evaluate(() => { /** @type {HTMLDetailsElement} */ (document.getElementById("menu")).open = false; });
-			await twoFrames(page);
-		}
-	});
-
 	test("a dialog dims in, its panel rises on the spring, and its own backdrop is transparent (D5)", async ({ page }) => {
 		await setContent(page, `<style>${css}</style>${markup}`);
 		expect(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.getElementById("dialog")), "::backdrop").backgroundColor)).toBe("rgba(0, 0, 0, 0)");
@@ -129,29 +116,14 @@ test.describe("motion allowed", () => {
 		await page.mouse.up();
 	});
 
-	test("a menu grows from the corner at its trigger's start edge, in either direction", async ({ page }) => {
-		await setContent(page, `<style>${css}</style>${markup}<div dir="rtl"><details class="dropdown" id="rtl-menu" open><summary>إجراءات</summary><ul><li><a href="#">أرشفة</a></li></ul></details></div>`);
-		const origins = await page.evaluate(() => {
-			/** @type {HTMLDetailsElement} */ (document.getElementById("menu")).open = true;
-			return ["#menu > ul", "#rtl-menu > ul"];
-		}).then((selectors) => page.evaluate((list) => list.map((selector) => {
-			const list = /** @type {Element} */ (document.querySelector(selector));
-			return [getComputedStyle(list).transformOrigin, `${getComputedStyle(list).width} 0px`];
-		}), selectors));
-		expect(origins[0][0], "left to right: the top left corner").toBe("0px 0px");
-		expect(origins[1][0], "right to left: the top right corner").toBe(origins[1][1]);
-	});
-
-	test("an author's transform on an open menu, popover or dialog panel holds: the travel is on translate and scale", async ({ page }) => {
-		await setContent(page, `<style>@layer before { #menu > ul, #pop, #dialog > article { transform: translateX(10px); } } ${css}</style>${markup}`);
+	test("an author's transform on an open popover or dialog panel holds: the travel is on translate and scale", async ({ page }) => {
+		await setContent(page, `<style>@layer before { #pop, #dialog > article { transform: translateX(10px); } } ${css}</style>${markup}`);
 		const transform = (/** @type {string} */ selector) => page.evaluate((target) => getComputedStyle(/** @type {Element} */ (document.querySelector(target))).transform, selector);
 		// One at a time: a modal dialog dismisses an open popover.
 		await page.evaluate(() => {
-			/** @type {HTMLDetailsElement} */ (document.getElementById("menu")).open = true;
 			/** @type {HTMLElement} */ (document.getElementById("pop")).showPopover();
 		});
 		await page.waitForTimeout(600);
-		expect(await transform("#menu > ul"), "the menu").toBe("matrix(1, 0, 0, 1, 10, 0)");
 		expect(await transform("#pop"), "the popover").toBe("matrix(1, 0, 0, 1, 10, 0)");
 		await page.evaluate(() => {
 			/** @type {HTMLElement} */ (document.getElementById("pop")).hidePopover();
@@ -170,7 +142,6 @@ test.describe("motion allowed", () => {
 		await setContent(page, `<style>${css}</style>${markup}`);
 		// WebKit reaches a button with Option-Tab, as Safari does by default.
 		const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
-		await page.keyboard.press(tab);
 		await page.keyboard.press(tab);
 		expect(await page.evaluate(() => document.activeElement?.id)).toBe("raised");
 		const ring = await page.locator("#raised").evaluate((element) => {
@@ -236,12 +207,13 @@ test.describe("motion allowed", () => {
 	});
 
 	// Metro: every entrance in its 167ms on its one curve, no spring.
-	test("metro enters a menu and a dialog in its state length, on its curve", async ({ page }) => {
+	test("metro enters a popover and a dialog in its state length, on its curve", async ({ page }) => {
 		await setContent(page, `<style>${css}${read("presets/metro.css")}</style>${markup}`);
 		const metro = "cubic-bezier(0.1, 0.9, 0.2, 1)";
-		const menu = await running(page, "#menu > ul", () => { /** @type {HTMLDetailsElement} */ (document.getElementById("menu")).open = true; });
-		expect(find(menu, "opacity")).toEqual({ property: "opacity", duration: 167, easing: metro });
-		expect(find(menu, "translate")).toEqual({ property: "translate", duration: 167, easing: metro });
+		const pop = await running(page, "#pop", () => { /** @type {HTMLElement} */ (document.getElementById("pop")).showPopover(); });
+		expect(find(pop, "opacity")).toEqual({ property: "opacity", duration: 167, easing: metro });
+		expect(find(pop, "translate")).toEqual({ property: "translate", duration: 167, easing: metro });
+		await page.evaluate(() => { /** @type {HTMLElement} */ (document.getElementById("pop")).hidePopover(); });
 		const opened = await running(page, "#dialog", () => { /** @type {HTMLDialogElement} */ (document.getElementById("dialog")).showModal(); });
 		expect(find(opened, "opacity", "dialog")?.duration, "the dim").toBe(167);
 		expect(find(opened, "translate", "article"), "the panel").toEqual({ property: "translate", duration: 167, easing: metro });
@@ -279,11 +251,6 @@ test.describe("motion reduced", () => {
 		expect(find(opened, "opacity", "dialog")?.duration, "the dialog fades").toBe(150);
 		expect(opened.filter((entry) => /^(transform|translate|scale)$/.test(entry.property)), "the panel does not move").toEqual([]);
 		await page.evaluate(() => { /** @type {HTMLDialogElement} */ (document.getElementById("dialog")).close(); });
-
-		const menu = await running(page, "#menu > ul", () => { /** @type {HTMLDetailsElement} */ (document.getElementById("menu")).open = true; });
-		expect(find(menu, "opacity")?.duration, "the menu fades").toBe(150);
-		for (const property of ["transform", "translate", "scale"]) expect(find(menu, property), "the menu does not move").toBeUndefined();
-		await page.evaluate(() => { /** @type {HTMLDetailsElement} */ (document.getElementById("menu")).open = false; });
 
 		const pop = await running(page, "#pop", () => { /** @type {HTMLElement} */ (document.getElementById("pop")).showPopover(); });
 		expect(find(pop, "opacity")?.duration, "the popover fades").toBe(150);
