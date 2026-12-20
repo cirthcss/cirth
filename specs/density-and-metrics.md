@@ -81,7 +81,14 @@ minimum font size.
   100%, so rem tokens and the reader's preference are untouched.
 - Headings: h1 22px on 28px, h2 15px on 22px (a card or dialog title),
   h3 14px, h4 13px, h5 and h6 12px (the md, label and meta sizes), so no
-  title exceeds h2. Today h3 and h4 are 20px and 18px.
+  title exceeds h2. Today h3 and h4 are 20px and 18px. **Amended
+  2026-12-17** (question 1): one token a level, `--cirth-h1-font-size` to
+  `--cirth-h6-font-size`, so a preset sets its own ladder; at application
+  density 24px on 30px, 18px on 24px, 16px, 14px, 13px and 12px; the
+  editorial layer widens it (spec 6). **Amended 2026-12-18**: the ladder
+  recalls a major second (1.125) from h6, the size of running text, up to
+  h1, rounded to eighths of a rem: 26px on 32px, 22px on 28px, 20, 18, 16
+  and 14px (h6 at 14px confirmed by the maintainer, 2026-12-18).
 - Running text takes the md step from `body` (from the scope root in a
   scoped build); the document root stays at `--cirth-font-size` (100%).
 - Field text: 14px; **at least 16px under `@media (any-pointer: coarse)`**,
@@ -114,7 +121,7 @@ minimum font size.
 | Navigation link, breadcrumb link, pagination link, dropdown row | 32px | 44px; a navbar's and a breadcrumb's items grow to hold the row, so wrapped rows tile |
 | Segmented option (inside the 1px track) | 34px | 44px |
 | Choice label (checkbox, radio, switch), wrapping its control or right after it | a 24px row, its line and 2px above and below; two options keep 8px between their lines, 4px of it margin (WCAG 2.5.8 by size, whatever wraps the option); options one per list item alike; alone in a table cell or a navigation item, the label reaches into the cell's or the item's padding, so the row keeps its height | 44px rows that tile, no margin; alone in a cell or an item, a 44px target inside the row |
-| Selection cell label | the row, 39px (row 40px) | 44px (row 45px) |
+| Selection cell label | the row, 31px (row 32px; amended 2026-12-17, was 39px in a 40px row) | 44px (row 45px) |
 | Link in a row head (`tbody th a`), which opens its record | its text | a target 44px tall around it, without moving the layout and never over a neighbouring control: the extension stays inside its row (45px under any coarse pointer), and inside a compact row it stops short of the row's edges |
 
 **No dead space inside one control.** A list whose items read as one
@@ -141,8 +148,8 @@ breadcrumb, whose separators stand between different destinations.
   and a quarter of the label's em. The switch is 18px tall (at 12px).
 - A control in a navigation is the control height, as anywhere else: the
   40px band of the navigation's own floor goes away.
-- In a compact table the selection label keeps the control height, not
-  the 40px row's.
+- ~~In a compact table the selection label keeps the control height, not
+  the 40px row's.~~ Withdrawn 2026-12-17 with `.compact`.
 - Badges: 12px text on a 16px line, 1px vertical padding, side padding
   `py + (1lh − 1cap) / 2 + r × (1 − π/4) × r/R` (extra space beside the
   rounded end; `r` the radius, `R` half the height): 20px tall, 6.9px
@@ -152,7 +159,15 @@ breadcrumb, whose separators stand between different destinations.
   **40px rows**, 45px under `any-pointer: coarse`; side padding 12px, the first and last cells on the card's
   16px inner edge; in a region that scrolls (`.overflow-auto > table`) a
   cell keeps one line. The selection cell label fills the row and reaches
-  the card's edge (D10).
+  the card's edge (D10). **Amended 2026-12-17** (question 2): the row is a
+  token, `--cirth-table-row-height`, its rule included, **32px** at
+  application density (the editorial layer gives it more, about 40px);
+  `padding-block: calc((var(--cirth-table-row-height) - 1lh - 1px) / 2)`,
+  at least 45px under `any-pointer: coarse`. Column heads are a band 4px
+  under a row (28px). `table.compact` is removed: the row height is the
+  one density knob. The selection label is as tall as the row and reaches
+  30px past the container's inner edge, so 24px stand between the mark and
+  the record's name under any pointer (question 5).
 - Cards and dialogs: 16px inset.
 - Dialog close button: as tall as a control and centred on the title's
   line box (D8).
@@ -165,7 +180,7 @@ carry, each adopted:
 | Element | Variant C | Today | Expressed as |
 | --- | --- | --- | --- |
 | Card header and footer bands | 12px block padding | 8px with the 16px inset (`src/components/_card.scss`) | three quarters of the card's block inset |
-| Table column heads | 36px row, meta size, medium weight, 0.01em tracking | 40px, the body cells' formula | `padding-block: calc((2.25rem - 1lh - 1px) / 2)` |
+| Table column heads | 36px row, meta size, medium weight, 0.01em tracking | 40px, the body cells' formula | `padding-block: calc((2.25rem - 1lh - 1px) / 2)`; amended 2026-12-17: a band 4px under the row token (28px) |
 | Field label to its field; help text below a field | 6px; help text 12px on a 16px line | 8px (`src/forms/_basics.scss`) | `0.375rem`; help text at the meta size |
 | Weight of buttons, field labels, badges, column heads and navigation links | medium | regular | `--cirth-font-weight-medium` |
 | `legend` | label size, semibold, 4px above the first field | 14px, the title weight | `--cirth-label-font-size`, `--cirth-font-weight-semibold` |
@@ -208,6 +223,11 @@ DejaVu Sans (the CI's `system-ui`), and replaced by the smallest widths
 that keep whole words. In a `.toolbar` the group takes its options' width
 with the documented `container-type: normal`; a group in a form gets no
 spacing between its options from form rules.
+
+Amended 2026-12-19 (maintainer): the thresholds, 80px and 88px an option
+at 14px, are written in em of the group, the query container, so they
+follow its text under the editorial layer or another base; rem broke words
+at 16px ([base size](base-size.md), evidence ledger).
 
 ### Not promised
 
@@ -278,11 +298,18 @@ Today's values: `tools/measure-current.cjs`, 2026-12-04, three engines.
 | A 0.125em band at a 12.8px mark (the first draft, and variant C) is 1.6px, which Chromium draws as 1px: the mark showed at 17.2px, the ring 1px from it, and the drawn corner 0.6px rounder | Computed `border-top-width` 1px on a 1.6px declaration, 2026-12-07 | Chromium 149 | Invalid; the band is now 0.125rem on a 20px box |
 | Behavior suite after the implementation: Chromium 1,302 passed, 6 skipped, after updating the specs that pinned 44px controls, 16px text, 49px rows, 24px marks and 13px meta text to this contract | `npx playwright test --config=playwright.behavior.config.js --project=behavior-chromium` on the working tree, 2026-12-07 | Chromium 149 | Verified |
 | Behavior suite after the verification round: 3,930 passed and 39 skipped across Chromium, Firefox and WebKit, none failed | `npx playwright test --config=playwright.behavior.config.js` (three behaviour projects, `--no-deps` after `docs:build`) on an isolated copy of the working tree, 2026-12-09; lint, `check:dist`, `check:prefix`, `check:exclusion` and `check:tokens` pass on the same copy | Chromium 149, Firefox 151, WebKit 26.5 | Verified |
+| Amendment of 2026-12-17: a 32px row with a fine pointer and 45px under touch, a selection row alike; column heads 27 to 28px; 24px from the selection mark to the record's name and a 46px label under both pointers; h1 to h6 at 24, 18, 16, 14, 13 and 12px | A fixture on `dist/cirth.css` of 2026-12-17, touch emulated with `hasTouch` | Chromium 149, Firefox 151, WebKit 26.5 | Verified |
+| The selection row grew to 48px under touch: an option label's block padding (13.5px a side, its 44px target elsewhere) applied to the selection label | Same fixture, before the label's `padding-block: 0` | Same engines | Verified; fixed |
 
 ## Decisions
 
 | Decision | Basis | Rationale |
 | --- | --- | --- |
+| Controls placed directly in a cell are compact, 4px under the row; under a coarse pointer they keep 44px. Rejected: accepting 45px rows of controls among 32px rows; a cell inset that follows the row with full-size controls (41px rows) | Maintainer, 2026-12-18 | A row of controls reads as a row of the table; the text size stays, so only the padding gives |
+| A token per heading level; application steps 24, 18, 16, 14, 13, 12px. Rejected: a ratio token that derives the ladder | Maintainer, 2026-12-17 | An application ladder is not geometric (h3 to h6 sit near the body size); six tokens let a preset write its own |
+| The table row is a token, 32px at application density; `.compact` removed. Rejected: keeping `.compact` beside a token | Maintainer, 2026-12-17 | One density knob, set by a preset or on one table; the class was never published |
+| Column heads 4px under the row | Design, 2026-12-17 | Keeps the band under the rows that the 36px head over 40px rows had |
+| The selection mark 24px from the record's name under any pointer | Delegated by the maintainer, 2026-12-17 | Variant C's distance; one axis for fine and coarse pointers; the label clears 44px in a card |
 | 14px text including running text, 36px controls, 40px rows | Maintainer, 2026-12-01 and 2026-12-06 | Application density |
 | No dead space between the items of one control: a gap belongs to the item after it. Rejected: removing the gaps, which lets two adjacent fills touch; giving each item half of each gap, which needs a pseudo-element on both sides | Maintainer, 2026-12-07 | The hover follows the pointer without flickering and every pixel of the control acts |
 | Touch sizes under `any-pointer: coarse` for targets and field text alike | Maintainer, 2026-12-06 | One condition for every touch-capable device. Rejected: `pointer: coarse` for targets with `any-pointer` for text |
@@ -325,26 +352,38 @@ Today's values: `tools/measure-current.cjs`, 2026-12-04, three engines.
 
 ## Open questions
 
-1. **Heading ladder in the editorial layer.** h3 to h6 now read the md,
-   label and meta sizes (implementation, 2026-12-07). If the editorial
-   preset must restore today's 20, 18, 16 and 14px, they need tokens of
-   their own; spec 6 decides. The UX review of 2026-12-07 found h2, h3
-   and h4 1px apart, h4 equal to a `legend`, and h5 and h6 equal to a
-   column head; a fixture with h2 > h3 > h4 in a card, a legend beside an
-   h4 and a text block with h2 to h5 is captured before the ladder is
-   settled, and spec 6 says whether the editorial layer can apply to one
-   region of an application.
-2. **`.compact`.** Default rows near 40px make `.compact` (about 33px
-   now) a near duplicate: keep it as a 32px row, or retire it with a
-   migration.
+1. ~~**Heading ladder in the editorial layer.**~~ Closed 2026-12-17
+   (maintainer): one token a level, `--cirth-h1-font-size` to
+   `--cirth-h6-font-size`; application density takes slightly wider steps
+   (24, 18, 16, 14, 13, 12px), the editorial preset a wider ladder (spec 6).
+   Revised 2026-12-18 (maintainer): a major second from h6 at the size of
+   running text, 26, 22, 20, 18, 16 and 14px; the editorial ladder a
+   perfect fourth from 1rem (spec 6).
+2. ~~**`.compact`.**~~ Closed 2026-12-17 (maintainer): removed; the row
+   height is the token `--cirth-table-row-height`, 32px at application
+   density, more in the editorial preset (spec 6 decides whether 40px).
+   The class was never published (absent from 0.17.0).
 3. ~~**D16, where a table's spare width goes.**~~ Decided 2026-12-10:
    alternative (d) and the padding after a numeric cell (Contract,
    Decisions).
 4. ~~**D15, choice labels beside a switch.**~~ Decided 2026-12-10:
    alternatives (c) and (d) (Contract, Decisions).
-5. **The distance from the selection mark to the record's name.** About
-   15px now, about 23px in C and 34px before: C's value came from the old
-   44px minimum of the selection label, and under a coarse pointer the
-   minimum returns to 44px, so the column's axis moves with the pointer.
-   Choose the value, record it with D10 and add its key to
-   `measures.json`.
+5. ~~**The distance from the selection mark to the record's name.**~~
+   Decided 2026-12-17 (the maintainer delegated the value): 24px under any
+   pointer. The label reaches 30px past the container's inner edge, 46px
+   in a card, which also clears the 44px touch target, so the column's
+   axis no longer moves with the pointer; 24px is variant C's 23px on the
+   scale (`--cirth-space-6`), against 15px at the fine pointer and 22px
+   under touch before.
+
+6. ~~**A row that holds a control.**~~ Closed 2026-12-18 (maintainer:
+   compact controls in cells). A one-line control placed directly in a
+   cell is 4px under the row (28px in a 32px row) at the same text size:
+   the cells set `--cirth-form-element-spacing-vertical` on the control,
+   the knob every control height derives from, and a cell of controls keeps
+   a block inset of `(0.25rem − 1px) / 2`, 1.5px. A row of fields or
+   buttons is then 32px, as a row of text. Under a coarse pointer the
+   controls keep their 44px targets and the inset is 0, so such a row is
+   45px, as every row there. A textarea keeps its rows. Measured in
+   Chromium 149, Firefox 151 and WebKit 26.5 (`tests/table-controls.spec.js`,
+   `tests/native-defaults-matrix.spec.js`).

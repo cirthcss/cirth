@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | gh#150 |
-| Status | Decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, committed in `7dff80b0d`, unreleased; nested boundary and gate removals 2026-11-14 (also in `7dff80b0d`) |
+| Status | **Withdrawn 2026-12-17** (maintainer): `table.compact` is removed and the row height becomes the token `--cirth-table-row-height`, 32px at application density ([density and metrics](density-and-metrics.md), question 2). The class was never published. Earlier: decisions recorded 2026-11-13 before source; branch implementation in the working tree of `docs/recipes-page` over `b75dec5cc`, committed in `7dff80b0d`, unreleased; nested boundary and gate removals 2026-11-14 (also in `7dff80b0d`) |
 | Baseline | `b75dec5cc` on `docs/recipes-page`, package 0.17.0; source inspection only |
 | Breaking | Additive opt-in; existing `table.compact` markup may collide |
 | Depends on | [Table presentation](table-presentation.md); preserves [table controls](table-controls.md) |

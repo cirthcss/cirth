@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | [Application-first direction](application-first-direction.md), spec 10; maintainer decision of 2026-12-06 |
-| Status | Draft, 2026-12-06 |
+| Status | Draft, 2026-12-06. The styled select is implemented in the working tree, 2026-12-12: the maintainer brought it forward when the dropdown left the core ([dropdown removal](dropdown-removal.md)); the rest is still a Draft |
 | Baseline | `dd2799b1f` on `docs/recipes-page`, package 0.17.0; `dist/cirth.min.css` `f32d8009…4b1c38` |
 | Breaking | 💥 Yes, visually: `kbd` and the `select` picker change presentation, the busy spinner yields to placeholders, and a `hint` popover sits by its invoker where the engine anchors it. Additive: three classes (classes builds) and the status families on popovers |
 | Related / supersedes | Builds on [page notices](page-notices.md) and [passive badges](passive-badges.md) (branch †); motion from [motion system](motion-system.md); depth from [depth and light](depth-and-light.md); tabs left the core with [navigation and links](navigation-and-links.md) |
@@ -62,12 +62,16 @@ message shown like a toast.
   (a tinted surface takes neither). On a `manual` popover the class is the
   author's opt-in to the surface, so a toast-like message is
   `<div popover="manual" class="success">`.
-- **Placement.** A popover is centred in the viewport, as today. Where the
-  engine supports `position-area`, a `hint` popover sits below its invoker
-  (`position-area: block-end`, flipped above when there is no room) through
-  the implicit anchor its `popovertarget` gives it; elsewhere it stays
-  centred. A popup or a toast-like popover keeps the centre, or the
-  placement the application gives it.
+- **Placement.** A popover is centred in the viewport, as today, a `hint`
+  included. An author who wants it beside its invoker sets `position-area`
+  (and, where needed, an anchor); Cirth adds no placement and leaves the
+  browser's behaviour as it is (amended 2026-12-17, maintainer: the draft
+  anchored every `hint` below its invoker).
+- **Motion.** A popover enters with the menu pattern of the motion spec. A
+  `hint` grows from its top edge (`transform-origin` at its top), the side
+  that faces an invoker above it (2026-12-17, implemented). The family
+  surfaces take the same motion as the neutral one, a `manual` popover with
+  a family included (2026-12-17, decided; it comes with the families).
 - **Toasts.** Cirth gives a toast-like message its look and nothing else:
   when to show it, how long it stays, how messages queue, how it is
   dismissed and how it is announced belong to the application, or to the
@@ -164,23 +168,46 @@ combination) keeps one cap per key.
 
 ### Styled select
 
-Under `@supports (appearance: base-select)` (Chrome 135, Safari 27) and
-`@media (pointer: fine)`, for `select:not([multiple], [size])`:
+Under `@supports (appearance: base-select)` (Chrome 135, Safari 27; in
+the suite Chromium 149 and WebKit 26.5, not Firefox 151) and
+`@media (pointer: fine)`, for `select:not([multiple], [size])`, the select
+and its `::picker(select)` take `appearance: base-select`:
 
-- the closed select keeps the field look;
-- the picker takes the overlay material of spec 3 (rim, level 3, the
-  translucency floor), the dropdown panel's 4px padding, at least the
-  select's width, at most 20rem or the space available in height, with
-  scrolling;
-- rows of 32px (44px with a coarse pointer anywhere) with the dropdown
-  rows' radius; the chosen option at medium weight with a check mark at
-  its inline end; `optgroup` labels at the meta size, muted; disabled
-  options in the disabled color;
-- it opens and closes with the menu pattern of the motion spec;
-- in forced colors and with more contrast it is opaque.
+- the closed select keeps the field look: its chevron is the field's
+  background image, and the engine's `::picker-icon` is hidden; its text
+  sits on the field's centre line at any height and padding, as a native
+  select's does (`align-items: center`, 2026-12-17);
+- the picker takes the overlay material of spec 3 from the popover's
+  tokens (`--cirth-popover-*`, the floating mix and blur), which every
+  build declares, so the classless builds have it too: the card's radius,
+  a 4px inset, at least the select's width (`anchor-size(inline)`), at most
+  20rem or the space available in height, with scrolling;
+- rows of 32px (44px with a coarse pointer anywhere) with the radius nested
+  in the panel's (specs/nested-radii.md); hover and keyboard focus on one
+  fill, the card bands' tint; the chosen option at medium weight with its
+  check mark (`option::checkmark`) at its inline end, in the accent's text
+  colour; `optgroup` labels at the meta size, muted; disabled options in
+  the disabled colour;
+- it opens with the menu's entrance and leaves on the small exit, with
+  discrete transitions on `display` and `overlay`; under reduced motion
+  it fades without moving. The motion blocks sit under `@supports` alone,
+  so `check:dist` reads them as motion under `no-preference`;
+- in forced colors it is `Canvas` without blur, and with more contrast or
+  reduced transparency it is opaque.
 
 Phones and tablets, whose primary pointer is coarse, keep the system
-picker; so do engines without `base-select`.
+picker; so do engines without `base-select`, which read none of these
+rules.
+
+Where the picker is styled, the engine sizes a select whose width is not
+set to the option it shows, not to its longest option. In a filter form,
+where a select is as wide as its content, a floor of `8rem` keeps a short
+choice from shrinking it to a stub, for a native select as well; beyond
+the floor the width is the author's (2026-12-17, maintainer, open question
+3). Not on every select: one that fills its line in a form needs none, and
+with one it overflowed a 124px column at 320px; nor as
+`min(8rem, 100%)`, which a joined group ignores in its own width and then
+wraps its button (both measured on 2026-12-17).
 
 ### Empty state recipe
 
@@ -200,6 +227,13 @@ one action; published as a recipe with its CSS.
 | The recessed level is near black in the dark scheme | `captures/states/layered-dark.png` (the segmented track) | Chromium 149, 2026-12-05 | Verified (Chromium only) |
 | An avatar of 2.25em would grow a table row to about 52px | Arithmetic on 14px text, as D9 for badges | None | Reported |
 | `appearance: base-select`: Chrome 135, Safari 27, no Firefox | `@mdn/browser-compat-data` 8.1.12 | Compatibility data | Verified against the data |
+| `appearance: base-select` in the suite's engines | `CSS.supports("appearance", "base-select")` and `::picker(select)`: true in Chromium 149 and WebKit 26.5, false in Firefox 151 | 2026-12-12 | Verified |
+| The styled picker: rows of 32px, 5px from the select's edge (its border and the 4px inset), at least as wide as the field, radius nested in the panel's, the chosen option at 500, a disabled option in the disabled colour; the closed select 36px with one chevron; `multiple` and `size` untouched; the system picker with a coarse primary pointer | `tests/select-picker.spec.js`, new, default and classless builds; on `09edea832` it fails in Chromium and WebKit | Chromium 149, WebKit 26.5; Firefox 151 runs the parts that hold without the picker | Verified |
+| A select with `appearance: base-select` sizes to the option it shows: 121px with "Production" chosen, 158px with "All environments", where the native select is 157px either way; `field-sizing: fixed` does not change it | `fsizing.cjs`, 2026-12-12 | Chromium 149, WebKit 26.5 | Verified; open question 3 |
+| A styled select given a height and no block padding (the documentation's preset menu) drew its text at the top: with `appearance: base-select` the select is an inline flex box whose items align to the start; a native select centres its text | `tests/select-picker.spec.js`, a pixel scan of a 48px select: text rows 2 to 11 of 40 before, on the centre line after | Chromium 149, WebKit 26.5; Firefox 151 keeps the native select | Verified; fixed |
+| Written as one list (`select, select::picker(select) { appearance: base-select }`) next to a rule with another declaration, the minifier dropped `appearance: base-select` from the picker, which then showed the system list | `dist/cirth.min.css` read on 2026-12-17; the picker's rows measured 0px | Chromium 149, WebKit 26.5 | Verified; the picker states it in its own rule |
+| The dropdown's tokens are declared in the classes builds only, so a picker on them would be unstyled in the classless builds | `grep` of `dist/cirth.classless.css` | Working tree | Verified; the picker reads the popover's tokens |
+| The picker's motion as configured | The transition values in the source | Not read from running animations | Reported |
 | `kbd` is styled today | `src/content/_code.scss` | Source | Verified by reading |
 | C's pagination draws a transparent bottom edge that turns `CanvasText` in forced colors | `target/common.css` | Target | Verified by reading |
 | C's current page fill against the card: 1.22:1 light, 1.04:1 dark | Pixels of `captures/screens/layered-*-1440-screen.png`, read by the visual audit of 2026-12-06 | Chromium 149 captures | Reported (measured by the audit, not reproduced) |
@@ -225,18 +259,23 @@ one action; published as a recipe with its CSS.
 | Avatars 24px with a negative margin by default. Rejected: 2.25em, which grows a row; `1lh`, whose initials would be 8px | UX review and visual audit, 2026-12-06 | A default avatar must not grow a row and its initials must be legible |
 | The current page carries an edge in the accent's text role | Visual audit, 2026-12-06 | The fill alone does not reach 3:1 |
 | The styled picker only with a fine primary pointer | Design | A touch device's system picker is the better control there |
+| The styled select implemented now, under `@supports`, the dropdown removed. Rejected: keeping `details.dropdown` as a select's stand-in | Maintainer, 2026-12-12 | The native select keeps its semantics and behavior and degrades to the system picker |
+| The picker on the popover's tokens. Rejected: the dropdown's, declared in the classes builds only | Implementation, 2026-12-12 | One overlay surface in every build (the decision of 2026-12-07) |
 | Empty state as a recipe | Scope review | A card and its content already express it |
 | Toasts out of the core, a candidate for the web components add-on. Rejected: a `.toast` class with placement, clearance and entrance | Maintainer, 2026-12-07 | Badges and notices present information; a toast's value is a behavior CSS cannot carry, and a CSS-only toast would promise a component without its essential part |
 | Hover-opened tooltips out of scope | Floor | `interestfor` is above it; a `hint` popover opened by its invoker works at the floor |
+| No placement for any popover: centred unless the author sets `position-area`. Rejected: anchoring every `hint` below its invoker | Maintainer, 2026-12-17 | One generic surface; the use case, not the library, knows where a popover belongs |
+| A `hint` grows from its top edge; the families take the popover's motion | Maintainer, 2026-12-17 | The entrance faces where a hint usually hangs from; one motion for one surface |
+| A select in a filter form has a floor of `8rem`. Rejected: a floor as wide as a typical long option (10rem and up); the floor on every select | Maintainer, 2026-12-17 ("a floor on the low side") | It stops the stub without choosing widths that are the author's |
 
 ## Acceptance
 
 - [ ] Each pattern on a fixture in light, dark and forced colors (emulated in Chromium, the engine the suite emulates them in), three engines, 1440 and 390px, in a table, a menu and a card (`tests/patterns.spec.js`, new).
 - [ ] A busy `table`, `ul` and card with placeholders: one indicator, no generated box in the table; reduced motion makes the shimmer static; a placeholder line keeps its line when content replaces it.
 - [ ] A default avatar and a keycap leave table and menu rows at their height.
-- [ ] The select picker where supported with a fine pointer, the system picker elsewhere; `multiple` and `size` untouched; `optgroup`, disabled options and a long list scrolled.
+- [x] The select picker where supported with a fine pointer, the system picker elsewhere; `multiple` and `size` untouched; `optgroup` and disabled options (2026-12-12; a long list scrolled is not tested).
 - [ ] Current page fill and keycap edge measured at ≥ 3:1; pagination wraps at 320px; no pixel outside a link along a row of pages, a press in a gap opening the next page.
-- [ ] Popovers: neutral `auto` and `hint`, the three families on `auto`, `hint` and `manual`, family text ≥ 4.5:1 in light and dark; an unstyled `manual` popover without a family; a `hint` beside its invoker where anchored and centred elsewhere (`tests/popover.spec.js`, updated).
+- [ ] Popovers: neutral `auto` and `hint`, the three families on `auto`, `hint` and `manual`, family text ≥ 4.5:1 in light and dark; an unstyled `manual` popover without a family; a `hint` centred unless the author anchors it, and growing from its top edge (`tests/popover.spec.js`, updated).
 - [ ] Component pages and the empty state recipe published; announcements tested with a screen reader before the markup is recommended in the documentation.
 
 ## Migration
@@ -246,19 +285,17 @@ one action; published as a recipe with its CSS.
 | `kbd` becomes a keycap | Everyone, visually | Nothing; the `--cirth-code-kbd-*` tokens still tune it |
 | The closed `select` keeps the field look and its picker is styled with a fine pointer | Everyone, visually | `appearance: auto` on a select restores the system picker |
 | A busy region with placeholders loses its spinner | Pages that used both | Nothing |
-| A `hint` popover sits by its invoker where the engine anchors it | Pages that relied on a centred hint | Set `position-area: none` on it |
 | A `manual` popover with `.success`, `.warning` or `.error` takes the popover surface | Pages that put those classes on their own chrome | Rename the class in application CSS |
 
 ## Open questions
 
-1. **Implicit anchors.** Whether every engine that supports
-   `position-area` also anchors a popover to the invoker of its
-   `popovertarget`; if not, the hint stays centred there.
-2. **Motion of the anchored and tinted popovers** (raised by the UX review
-   of [motion system](motion-system.md), 2026-12-10). A popover enters
-   from 0.25rem above, scaled from its centre: a `hint` placed below its
-   invoker should grow from its top edge, and one flipped above should
-   enter from below. And a family-tinted `manual` popover, the toast-like
-   message, takes no motion today, where variant C's toast faded in and
-   rose on the spring: decide whether the tinted surface takes the
-   popover's entrance.
+1. ~~**Implicit anchors.**~~ Closed 2026-12-17 (maintainer): Cirth anchors
+   nothing; a popover stays centred unless its author sets
+   `position-area`, and the browser's behaviour is left alone.
+2. ~~**Motion of the anchored and tinted popovers.**~~ Closed 2026-12-17
+   (maintainer): a `hint` grows from its top edge; the family surfaces,
+   `manual` included, take the popover's motion. A hint an author flips
+   above its invoker still grows from its top: CSS at the floor cannot
+   tell which side the engine chose.
+3. ~~**The width of a styled select.**~~ Closed 2026-12-17 (maintainer): a
+   floor of `8rem` in a filter form; the rest of the width is the author's.

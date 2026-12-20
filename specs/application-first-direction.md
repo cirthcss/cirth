@@ -154,6 +154,13 @@ invariants, an order and weight inside the single `cirth` layer, scoped and
 classless variants, and coverage in `check:prefix`, `check:exclusion`,
 `check:package` and the exports. Spec 6 owns the decision.
 
+Decided 2026-12-18 (maintainer): a class, `.editorial`, in one opt-in
+stylesheet that serves every build, so it needs no scoped or classless
+variant; Material and Metro stay identity presets, orthogonal to it. Its
+manifest entry, `check:dist` invariant, order and exports are in
+[spec 6](editorial-layer.md). It styles no component, so `check:exclusion`
+has nothing to guard in it.
+
 ### The specs
 
 The specs exist as Drafts since 2026-12-06. "Revises" names contracts
@@ -179,7 +186,7 @@ direction.
 | 8 | [Classless for applications](classless-applications.md) | Which classless modules are editorial and how they change, under the criterion "forms, tables, dialogs and navigation without classes" | 5, 6 | The module list in `src/cirth.classless.scss` |
 | 9 | [Navigation and links](navigation-and-links.md) | Whether tabs exist in the core, under the scope review (assessed and left out, 2026-12-07); the current item with several signals and an edge bar that survives forced colors; the edge bar and a guide rail (a line along the vertical list that marks the levels) for vertical navigation, other markers as recipes; the new-tab arrow that never wraps alone and stays out of the accessible name | 1, 3, 4 | Published: [nav-link target size](nav-link-target-size.md), [stacked nav disclosure](stacked-nav-disclosure.md) |
 | 10 | [Application patterns](application-patterns.md) | The patterns an application expects that CSS can carry and that degrade well (maintainer, 2026-12-06): empty states, loading placeholders, avatars, keyboard keys, pagination, a styled native select, tabs if spec 9 admits them; each with its own scope review | 1, 3, 4 | Branch †: [page notices](page-notices.md), [passive badges](passive-badges.md) |
-| 11 | [Dropdown command rows](dropdown-command-rows.md) | Native buttons in dropdown rows presented like link rows; a button trigger for a menu of commands (independent fix X1) | 1 | The dropdown documentation |
+| 11 | [Dropdown command rows](dropdown-command-rows.md) | Withdrawn 2026-12-12: the dropdown left the core ([dropdown removal](dropdown-removal.md)); a choice is a `select` with the styled picker of spec 10, a list of links or commands a popover | 1 | The dropdown documentation |
 
 Implementation order: density, radii, depth and light, motion, layout,
 navigation and links, application patterns, application presets, removal
@@ -193,7 +200,8 @@ Independent of this order, the fixes listed in
 [`docs/application-first-fixes.md`](../docs/application-first-fixes.md):
 F1, F2 and F3 from the
 [follow-up audit](../docs/interaction-and-motion-follow-up-audit.md), D2
-and D3 below, and X1, the dropdown command rows (spec 11).
+and D3 below. X1, the dropdown command rows (spec 11), was withdrawn on
+2026-12-12 with the dropdown itself.
 
 ### Constraints every listed spec meets
 
@@ -325,6 +333,7 @@ applies.
 | Components whose value is a behavior that neither HTML nor the browser provides stay out of the core, as candidates for a planned add-on library of web components: the toast (timing, queueing, dismissal, announcement); tabs in any form, with or without links (panels that fold content in the page, selection state, arrow keys: an ARIA tablist); menus with roving focus (an ARIA menu); a combobox (filtering while typing, a listbox, keyboard and focus management; `<input list>` with `<datalist>` stays the native path in the core). Rejected: a CSS-only `.toast`, which would carry placement and an entrance without the behavior; `nav.tabs`, a bar of links that the horizontal navigation already draws, under a name that promises a panel switch. Pagination (links to pages, `aria-current`) and the skeleton (presentation of `aria-busy`) stay. Supersedes the persistent toast region decided earlier the same day | Maintainer, 2026-12-07 | Badges, notices, pagination and placeholders present information or a native state; Cirth ships CSS and no runtime |
 | No dead space between the items of one control (a stacked navigation, menu rows, a pagination, a segmented choice): a gap the list keeps belongs to the item after it | Maintainer, 2026-12-07 | Spec 1 states the rule; specs 9 and 10 apply it (D18) |
 | A dropdown whose rows are commands only takes a button trigger | Maintainer, 2026-12-07, confirming the proposal of spec 11 | Fix X1 |
+| The dropdown built on `details` leaves the core: a choice is a native `select`, whose picker Cirth styles where the engine allows it (spec 10, brought forward), and a list of links or commands is a popover. X1 is withdrawn | Maintainer, 2026-12-12 | A disclosure presented as a select or a menu is not semantic ([dropdown removal](dropdown-removal.md)) |
 | Running text and form fields take a measure on wide screens (`75ch`, `40rem`); tables and grids keep the full width | Maintainer, 2026-12-07 | Spec 5 |
 | No visual spec before an approved visual target | Process, after November | November verified rules and produced little visible change; `.segmented` was corrected after five rounds |
 | One spec per responsibility, eleven in all: ten for the direction and one for the independent fix X1, whose contract is observable. Rejected: one spec for everything (not reviewable); one spec per component (the formulas cross components) | Design | Matches the review roles and the order of dependencies |
@@ -364,7 +373,7 @@ for contracts published in 0.17:
 | Classless builds take the application defaults; no module is removed | 8 | Classless users with hand-written text pages | Load the editorial layer |
 | The current navigation item gains several signals and an edge bar; links that open a new tab gain an arrow | 9 | Everyone, visually; authors who draw their own new-tab icon | Remove the own icon |
 | `kbd` becomes a keycap; the `select` picker is styled with a fine pointer; a busy region with placeholders loses its spinner | 10 | Everyone, visually | Nothing; `appearance: auto` restores the system picker |
-| Buttons in dropdown rows lose their fill; a menu of commands shows a button trigger | 11 | Authors who wanted filled buttons in a menu | Move the button outside the list |
+| The dropdown is removed: `details.dropdown` renders as a disclosure, and six `--cirth-dropdown-*` and z-index tokens leave the CSS and the token export | [Dropdown removal](dropdown-removal.md) | Pages with a dropdown; themes that set its tokens | A `select` for a choice; a popover for a list of links or commands |
 | Tokens change DTCG type or become `unrepresented` in `./tokens/light` and `./tokens/dark` | 1, 3, 4, 5 | Consumers of the token export | Each spec lists them |
 
 API new on the branch (`.badge`, `.notice`, `.compact`, selected rows) is
@@ -396,3 +405,8 @@ only when the maintainer asks.
    both sizes follow `any-pointer: coarse`.
 8. **Nested radii.** Closed 2026-12-05: the rule recorded in Decisions;
    spec 2 implements it.
+9. **Where the components left out are named.** Closed 2026-12-17
+   (maintainer): Why Cirth lists the components Cirth does not ship
+   (tabs, toasts, menus with roving focus, comboboxes, data grids), the
+   behavior each needs, what to use instead, and the planned add-on
+   library for the most used of them.

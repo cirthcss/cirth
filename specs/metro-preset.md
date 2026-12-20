@@ -32,10 +32,9 @@ no request, no font, every build.
 | `--cirth-font-family`, `-display` | `"Segoe UI Variable", "Segoe UI", Selawik, "Open Sans", var(--cirth-font-family-sans)` | | local font preferences, then Cirth's system fallback |
 | `--cirth-heading-font-weight` | 350 | | semilight content headings |
 | `--cirth-display-font-weight` | 300 | | light display headings |
-| `--cirth-font-size-3xl` | 2rem | | 32px content h1 step |
-| `--cirth-display-font-size` | `clamp(3rem, 1.5rem + 5vw, 4.5rem)` | | display scale up to 72px |
+| `--cirth-display-font-size` | `clamp(3rem, 1.5rem + 5vw, 4.5rem)` at the default base | | display scale up to 72px; a share of `--cirth-base-size` (amended 2026-12-18, [base size](base-size.md)) |
 | `--cirth-border-radius` | `var(--cirth-radius-none)` | | square |
-| `--cirth-spacing` | `var(--cirth-space-5)` | | 20px base flow; derived steps 10, 20, 40, 60 and 100px |
+| `--cirth-spacing` | 20px at the default base (`var(--cirth-space-5)` until 2026-12-20, when the scale came to derive from the component knob, [base size](base-size.md)) | | 20px rhythm between blocks; derived steps 10, 20, 30, 30 and 40px since the application rhythm ([application layout](application-layout.md)); the space inside components stays the core's |
 | `--cirth-box-shadow` | `none` | | flat; the dialog, popover and dropdown shadows follow it |
 | `--cirth-modal-overlay-backdrop-filter` | `none` | | |
 | `--cirth-transition` | `167ms cubic-bezier(0.1, 0.9, 0.2, 1)` | | quick ease-out transition |
@@ -119,7 +118,7 @@ results retain their artifact and verdict and were not rerun for this edit.
 | The radius tests accept zero and zero | Existing contract | `theme/_styles.scss` derives every radius so that zeroing the knob zeroes cards too; "container is 1.5 times the control" still holds |
 | No shadows, no blur, a black backdrop | Design | Metro is flat; a floating surface keeps its level and its edge |
 | Headings 350, display 300, titles 600 | Design | A light content/display hierarchy distinguishes the preset while titles retain stronger emphasis |
-| 32px for the 3xl step | Design | A larger content heading within the existing Cirth scale |
+| ~~32px for the 3xl step~~ Withdrawn 2026-12-18 | Maintainer ([editorial layer](editorial-layer.md), question 1) | The headings read their own ladder since [density and metrics](density-and-metrics.md), so the 3xl step no longer reached h1; Metro keeps the core's ladder and takes its heading character from weight |
 | Flow at 20px | Design | Existing spacing primitive; derived flow steps remain proportional |
 | 167ms ease-out | Design | Quick feedback using the existing transition token |
 | Visited at L 0.50 in light | Constraint | A darker grey met the success text under deuteranopia |

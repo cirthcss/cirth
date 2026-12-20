@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | [Application-first direction](application-first-direction.md), spec 3; visual target variant C, chosen 2026-12-04 |
-| Status | Implemented in the working tree, 2026-12-10 (phase 3, uncommitted, on top of specs 1 and 2); reviewed (CSS, accessibility, UX) and corrected; **amended 2026-12-10**: buttons leave the levels and the volume; **2026-12-11**: checked marks hold 3:1 by their fill alone, and the radio's dot is centred (Amendments, below); striped rows open; Foundations and Upgrading wait for phase 4; Draft of 2026-12-06 below |
+| Status | Implemented in the working tree, 2026-12-10 (phase 3, uncommitted, on top of specs 1 and 2); reviewed (CSS, accessibility, UX) and corrected; **amended 2026-12-10**: buttons leave the levels and the volume; **2026-12-11**: checked marks hold 3:1 by their fill alone, and the radio's dot is centred (Amendments, below); **2026-12-17**: the light canvas is 0.96; striped rows open; Foundations and Upgrading wait for phase 4; Draft of 2026-12-06 below |
 | Baseline | `dd2799b1f` on `docs/recipes-page`, package 0.17.0; `dist/cirth.min.css` `f32d8009…4b1c38` |
 | Breaking | 💥 Yes: the canvas, card, button, field, switch, badge and overlay presentation change; the shadow tokens change value and stop resetting buttons and switch thumbs to no shadow; `--cirth-box-shadow` no longer turns the dialog's shadow off; nine tokens are added |
 | Related / supersedes | Revises the tuning of [surface and edge model](surface-and-edge-model.md) and [surface depth](surface-depth.md), [dark elevation shadow](dark-elevation-shadow.md), [control emphasis](control-emphasis.md) and the canvas of [default palette](default-palette.md); branch †: the fills of [passive badges](passive-badges.md) (and its clause "the same chip on every surface") and the surfaces of [page notices](page-notices.md) |
@@ -78,9 +78,10 @@ raise them.
 
 ### Surfaces
 
-- The canvas is one step below the cards: `oklch(0.948 0.006 132)` light,
-  `oklch(0.165 0.006 132)` dark, given as values (deriving it from the
-  raised level would be circular).
+- The canvas is one step below the cards: `oklch(0.96 0.006 132)` light
+  (amended 2026-12-17 from `0.948`: the maintainer asked for a softer step
+  to the cards), `oklch(0.165 0.006 132)` dark, given as values (deriving
+  it from the raised level would be circular).
 - Cards and dialog panels draw no visible edge (`--cirth-card-border-color:
   transparent`; forced colors still draw it).
 - A card's or a dialog's header and footer bands are one fixed step below
@@ -273,11 +274,13 @@ Chromium 149; label contrast read on the painted pixels of the text box.
 | Amendment of 2026-12-11: in both schemes a checked switch, checkbox and radio draw no edge of another colour, their fill holds 3:1 on the canvas, a card and a menu's surface, and the white mark or thumb 3:1 on the fill; in the dark scheme the default accent's fill is 4.0:1 on a card, 3.4:1 on a menu, its white mark 4.3:1 | `tests/depth.spec.js`, failing on the build before (the edge, and 2.18:1 on a card), 2026-12-11 | Chromium 149, Firefox 151, WebKit 26.5 | Verified |
 | A checked radio's dot against its disk, by the centroid of their pixels, the radio placed at four fractions of a pixel: before, up to 0.82 device pixels off in Chromium, 1.3 in Firefox, 0.47 in WebKit; masked, 0 in Chromium and WebKit, and in Firefox under 0.4, which also stays when the dot is a second background of the radio itself, so it is Firefox drawing the disk clipped by its radius apart from anything inside it | `tests/choice-marks.spec.js` and the probe behind it, 2026-12-11 | Chromium 149, Firefox 151, WebKit 26.5 | Verified |
 | `tests/depth.spec.js` compared marks with the canvas read from `body`, which is transparent, so with black; it now reads the root element, which carries the canvas | The Metro hover case at 2.81:1 against black, about 7:1 against the canvas, 2026-12-11 | Chromium 149 | Verified; the check had passed by chance before |
+| Amendment of 2026-12-17: the light canvas at 0.96. The cards stand apart by their shadow at 0.956 and 0.964 alike, the step softer; every contrast floor of this spec and of surface depth holds (accent text on the recessed level, control edges, notice fills, marks on their fills) | The shell example at 0.948, 0.956 and 0.964 (`tmp/captures/2026-12-17/canvas-compare.png`); `tests/depth.spec.js`, `surface-depth.spec.js`, `control-text-contrast.spec.js` and `surface-derivation.spec.js` on `dist/cirth.css` of 2026-12-17 | Chromium 149, Firefox 151, WebKit 26.5 (captures in Chromium) | Verified |
 
 ## Decisions
 
 | Decision | Basis | Rationale |
 | --- | --- | --- |
+| The light canvas moves from 0.948 to 0.96; the dark canvas is unchanged. Rejected: 0.956, where the change barely shows | Maintainer, 2026-12-17 | The step to the cards stays visible by their shadow and lift, less marked |
 | `--cirth-container-border-color` is added, the container edge a code block, a table's head, the range's active groove and an application's panels keep (a split view's divider, an inspector or a sidebar bounded as a panel, which the shell of [application layout](application-layout.md) will show; the fixture's shell still uses the separator); `--cirth-card-border-color` becomes transparent, and with it the borders of menus and popovers that alias it; a flat preset and more contrast set it back to the container edge. Rejected: a private Sass value, the first implementation | CSS review, 2026-12-10: about twenty uses of the card edge in the documentation's own panels, plus code and tables, show the role is a general need, the same reason the levels are tokens | One edge role keeps its name and its relation; cards alone lose theirs by default |
 | Volume and level on filled buttons only: outline and ghost stay flat at rest and under the pointer, and keep the pressed wash | Implementation, 2026-12-09 | They have no fill to shade and sit on the surface they paint; the spec speaks of a button's fill |
 | Material keeps its published materials until [spec 7](application-presets.md): buttons without volume or a resting level, opaque menus, cards outlined by the container edge | Implementation, 2026-12-09 | Not retuning a preset in an unrelated spec; Metro turns everything off as the contract says |
@@ -299,7 +302,7 @@ Chromium 149; label contrast read on the painted pixels of the text box.
 | The neutral button also takes a tonal step under the pointer (6% of the ink), not only the level | Implementation, 2026-12-09; the specimen's distinct-states contract | A flat preset turns the levels off, and the hover must still show |
 | The secondary badge stays the quietest: the ink at 6% and the separator edge, blended into the surface beneath; the 13% and 38% of the contract are the status families' | Implementation, 2026-12-09; the passive-badges contract that secondary is quieter than the rest | Secondary is metadata, not a status |
 | On the dark canvas a floating panel's shadow darkens the canvas by about 0.027 of lightness, a third of the light step; its edge is the ring, lighter than the panel. The published floor of specs/dark-elevation-shadow.md (the dark step at least three quarters of the light one) is revised to twice its old minimum | Measurement, 2026-12-09 | A near-black canvas has little room to darken; the lighter ring carries the edge (D13) |
-| Striped rows do not republish `--cirth-surface` yet: a cell cannot derive it from its own inherited value, and the row-level slot is the selection tint's | Implementation, 2026-12-09 | Open; a badge on a striped row mixes into the row's surface without the stripe |
+| Striped rows do not republish `--cirth-surface` yet: a cell cannot derive it from its own inherited value, and the row-level slot is the selection tint's | Implementation, 2026-12-09 | Closed 2026-12-18 (maintainer, alternative b): the cells of a striped row, unless the row is selected, record the stripe over their surface as `--cirth-surface-base`, the stripe's colour at its default 3.75%, so a badge mixes into the stripe (`tests/badge.spec.js`). Before: a badge on a striped row mixed into the row's surface without the stripe. Evaluated 2026-12-17 at the maintainer's request: badges of four families on striped rows, today and with the stripe composited into the surface the badge mixes into, light and dark (`tmp/captures/2026-12-17/decisions/decision-striped-rows.png`); the stripe is a neutral at 3.75% and a badge takes 13% of its family, so the two read the same at 2x |
 | Variant C's materials | Maintainer, 2026-12-04 | Elevation and translucency over a lower canvas |
 | The rim apart from the levels | UX review, 2026-12-06, reading variant C | Buttons keep the flat fill C gives them |
 | Ten tokens. Rejected: classes per surface; an undocumented custom property for the badge base | Design; AGENTS.md (a new public token solves a demonstrated general need, recorded here) | One public place to tune and to turn off |

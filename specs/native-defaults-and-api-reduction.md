@@ -371,6 +371,10 @@ ledger reproduce every number.
    unbounded. Limits: with Material's 5px ring, a control in the first
    row at rest loses 1px of its ring under the head's rule (its cell
    inset is 4px); page-scrolling sticky heads are not part of the recipe.
+   Amended 2026-12-18 with compact controls in cells (density and metrics,
+   question 6): the cell's inset is 1.5px, so in every preset a control in
+   the first row at rest has 2.5px of its ring under the head's rule
+   (3.5px with Material's), whole on its other sides.
    No field is raised above the head.
 10. **Frame decoration.** The recessed head and the shadowless perimeter
     become a labelled application-CSS example, never a second container.

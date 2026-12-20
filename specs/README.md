@@ -162,7 +162,7 @@ as history.
 | Palette and text | [Default palette](default-palette.md), including its 2026-11-12 status revision; [accent text contrast](accent-text-contrast.md) owns later accent-text formulas |
 | Content type | [Typographic roles](typographic-roles.md); [default theme refresh](default-theme-refresh.md) replaces its fluid content heading ladder; the 2026-11-12 table-head revision is explicit |
 | Cards | [Component rhythm](component-rhythm-and-card-composition.md) owns insets/media; [collections](card-collections-and-page-intro.md) owns grid/footer and page-intro relations; [neutral cards](neutral-card-container.md) owns semantic class parity; [interactive card links](interactive-card-links.md) owns `a.card[href]` |
-| Tables | [Editorial tables and card composition](table-presentation.md) owns the base rhythm, terminal rules and table-card body; [native defaults and API reduction](native-defaults-and-api-reduction.md) owns control cells, `.numeric`, the table card's band insets, the gate-free `.sort` and `.selection`, the compact boundary and the sticky recipe; [code cells](table-code-cells.md) retains its minimum; [compact](compact-tables.md), [sortable](sortable-table-headers.md) and [selected](selected-table-rows.md) keep their remaining clauses. [Framed tables](framed-data-tables.md), [sticky heads](sticky-table-headers.md) and the [controls](table-controls.md) opt-in are history |
+| Tables | [Editorial tables and card composition](table-presentation.md) owns the base rhythm, terminal rules and table-card body; [native defaults and API reduction](native-defaults-and-api-reduction.md) owns control cells, `.numeric`, the table card's band insets, the gate-free `.sort` and `.selection`, the compact boundary and the sticky recipe; [code cells](table-code-cells.md) retains its minimum; [sortable](sortable-table-headers.md) and [selected](selected-table-rows.md) keep their remaining clauses; [compact](compact-tables.md) is withdrawn (row height token). [Framed tables](framed-data-tables.md), [sticky heads](sticky-table-headers.md) and the [controls](table-controls.md) opt-in are history |
 | Action layouts | [Natural-width actions](natural-width-actions.md) and [dialog footers](dialog-footer-actions.md) remain; card footers of commands and the layout-only `.toolbar` are in [native defaults and API reduction](native-defaults-and-api-reduction.md), with [action bar](action-bar.md) as their history |
 | Choices | [Choice marks](choice-marks.md) owns input state/shape; [segmented radio](segmented-radio.md) owns native option semantics; [row or column](segmented-row-or-column.md) replaces its old wrapping behavior; [choice presentation and motion](choice-presentation-and-motion.md) owns the segmented track and selection, the row thresholds and switch motion and forced colours |
 | Buttons and links | [Control emphasis](control-emphasis.md) and [default theme refresh](default-theme-refresh.md) own the button treatments; [button-like links](button-like-links.md) owns `a.button[href]` |
@@ -185,13 +185,15 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Nested radii](nested-radii.md) | Implemented in the working tree, 2026-12-09, uncommitted; application-first spec 2 |
 | [Depth and light](depth-and-light.md) | Draft, 2026-12-06; application-first spec 3 |
 | [Motion system](motion-system.md) | Draft, 2026-12-06; application-first spec 4 |
-| [Application layout](application-layout.md) | Draft, 2026-12-06; application-first spec 5 |
-| [Editorial layer](editorial-layer.md) | Draft, 2026-12-06; application-first spec 6, decided last |
+| [Application layout](application-layout.md) | Implemented in the working tree, 2026-12-11; application-first spec 5 |
+| [Editorial layer](editorial-layer.md) | Implemented in the working tree, 2026-12-18; application-first spec 6, a class in an opt-in stylesheet |
 | [Application presets](application-presets.md) | Draft, 2026-12-06; application-first spec 7 |
 | [Classless for applications](classless-applications.md) | Draft, 2026-12-06; application-first spec 8 |
-| [Navigation and links](navigation-and-links.md) | Draft, 2026-12-06; application-first spec 9 |
-| [Application patterns](application-patterns.md) | Draft, 2026-12-06; application-first spec 10 |
-| [Dropdown command rows](dropdown-command-rows.md) | Draft, 2026-12-06; application-first spec 11, independent fix X1 |
+| [Navigation and links](navigation-and-links.md) | Implemented in the working tree, 2026-12-16; application-first spec 9 |
+| [Base size](base-size.md) | Implemented in the working tree, 2026-12-18; maintainer decision, under application-first specs 1 and 6 |
+| [Application patterns](application-patterns.md) | Draft, 2026-12-06; application-first spec 10; its styled select implemented in the working tree, 2026-12-12 |
+| [Dropdown command rows](dropdown-command-rows.md) | Withdrawn 2026-12-12: the dropdown left the core |
+| [Dropdown removal](dropdown-removal.md) | Implemented in the working tree, 2026-12-12; maintainer decision |
 | [Brotli sidecars](brotli-sidecars.md) | Withdrawn before shipping |
 | [Card collections and page intro](card-collections-and-page-intro.md) | Branch implementation `392b87aca` |
 | [Cascade layer](cascade-layer.md) | Released v0.16.0 |
@@ -236,7 +238,7 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Sortable table headers](sortable-table-headers.md) | Branch implementation `7dff80b0d`, unreleased; gh#147; table gate removed |
 | [Checkbox-selected rows](selected-table-rows.md) | Branch implementation `7dff80b0d`, unreleased; gh#148; table gate removed |
 | [Sticky table headers](sticky-table-headers.md) | Withdrawn from the core 2026-11-14; application recipe instead; gh#149 |
-| [Compact table density](compact-tables.md) | Branch implementation `7dff80b0d`, unreleased; gh#150; nested boundary fixed |
+| [Compact table density](compact-tables.md) | Withdrawn 2026-12-17, never released: the row height is a token ([density and metrics](density-and-metrics.md)); gh#150 |
 | [Interactive card links](interactive-card-links.md) | Branch implementation `075b7f0dc`, unreleased; native link case of the existing card primitive |
 | [Native links with button presentation](button-like-links.md) | Branch implementation `075b7f0dc`, unreleased; one presentation utility, native link semantics |
 | [Choice presentation and interaction motion](choice-presentation-and-motion.md) | Branch implementation `075b7f0dc`, unreleased; segmented track, thresholds, switch state and reduced motion |

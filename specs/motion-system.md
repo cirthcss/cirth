@@ -233,6 +233,7 @@ of `2b04d6433` (identical at `dd2799b1f`) plus the target CSS.
 | The full suite after the amendments: 4,075 passed, 46 skipped, 5 failed, the same five `accessibility-resilience` timeouts; the file alone, with six workers in Chromium, passes 24 of 24 in 43s on both the spec 3 build and this one, so the timeouts come from sharing the machine with the other engines' workers, not from this spec | `npm run check:behavior` and the file alone, in isolated copies, 2026-12-10 | Chromium 149, Firefox 151, WebKit 26.5 | Verified |
 | No lift: a raised button's `translate` stays `none` under the pointer, and it still lands 0.5px below its rest when pressed | `tests/motion.spec.js`, failing on the build before, 2026-12-10 | Chromium 149, Firefox 151, WebKit 26.5 | Verified |
 | The 0.5px press loses a click in a button's top pixel row in Firefox: pressed at 0.25 and 0.75px from the top edge, the click reaches the parent; the same page with the offset at 0 lands every click; Chromium and WebKit land every click with the offset. The published 1px offset of 0.17.0 has the same effect | A 36px button, pointer held 250ms, pressed for 150ms, 2026-12-10 | Firefox 151; Chromium 149 and WebKit 26.5 as controls | Verified |
+| No exit in Firefox and WebKit can be made in CSS: a closed popover and a closed dialog are `display: none` at the first frame, at 60 and 120ms, with Cirth and on a bare page with every form of the discrete transition | Probes of 2026-12-17 (`exit.cjs`, `exit2.cjs` in the scratchpad); `CSS.supports("overlay", "auto")` false in both | Firefox 151, WebKit 26.5; Chromium 149 fades the popover out over about 200ms | Verified |
 
 ## Decisions
 
@@ -289,8 +290,17 @@ of `2b04d6433` (identical at `dd2799b1f`) plus the target CSS.
 
 ## Open questions
 
-1. **Exits without `overlay`.** Safari and Firefox see no exit; a future
-   engine release may close the gap without a change here.
+1. ~~**Exits without `overlay`.**~~ Closed 2026-12-17 (maintainer asked
+   whether anything can be done): nothing in CSS. Measured on a bare page
+   without Cirth, Firefox 151 and WebKit 26.5 set a closed popover to
+   `display: none` at once, with `display` and `overlay` transitioned with
+   `allow-discrete`, without `overlay`, or with `transition-behavior` on its
+   own; a dialog alike, and neither engine supports `overlay`. An exit
+   there needs a script that runs the animation before it closes the
+   element, which belongs to the application or to the planned add-on
+   library; the stylesheet keeps the exit where the engine keeps the
+   element in the top layer (Chromium) and stays correct elsewhere, where
+   the panel leaves at once.
 2. ~~**The lift's bottom edge.**~~ Resolved 2026-12-10: the maintainer
    dropped the lift (Decisions).
 3. ~~**The press's top edge.**~~ Resolved 2026-12-11: the maintainer
