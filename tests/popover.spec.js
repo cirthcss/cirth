@@ -79,10 +79,17 @@ for (const build of builds) {
 		// Only the popovers the library can claim. A manual popover belongs to
 		// whoever is driving it, including tooling that injects one, which is
 		// how a blanket rule once handed Playwright's own screenshot-mask
-		// overlay a fade and made every masked capture unstable.
+		// overlay a fade and made every masked capture unstable. Its author
+		// can opt it in with a status family, in the builds with classes only
+		// (specs/application-patterns.md): every mention of a manual popover
+		// carries a family.
 		expect(source, "auto is styled").toContain('[popover="auto"]');
 		expect(source, "hint is styled").toContain('[popover="hint"]');
-		expect(source, "manual is left alone").not.toContain('[popover="manual"]');
+		const manual = source.split('[popover="manual"]').slice(1);
+		for (const after of manual) {
+			expect(after.startsWith(":where(.success, .warning, .error)"), "a manual popover is styled only with a family").toBe(true);
+		}
+		if (build.name.startsWith("classless")) expect(manual, "the classless builds leave every manual popover alone").toHaveLength(0);
 	});
 
 	test(`the ${build.name} build has no trace of the old tooltip`, () => {

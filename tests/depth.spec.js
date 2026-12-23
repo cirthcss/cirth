@@ -285,7 +285,7 @@ test("more contrast makes floating panels opaque, with no blur", async ({ browse
 	}
 });
 
-const presetSheets = { default: "", material: read("presets/material.css"), metro: read("presets/metro.css"), plain: read("presets/plain.css") };
+const presetSheets = { default: "", material: read("presets/material.css"), metro: read("presets/metro.css") };
 
 // States the review of 2026-12-10 found uncovered: the focus halo on every
 // theme, the ring against its halo, a pressed button, a selection's edge

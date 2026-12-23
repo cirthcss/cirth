@@ -57,7 +57,6 @@ const entryPoints = [
 	},
 	// The editorial layer: a class and the tokens it sets, no screen build.
 	{ subpath: "./editorial", must: [".editorial", "--cirth-base-size"], mustNot: [".container", "@media print"] },
-	{ subpath: "./presets/plain", must: ["--cirth-"], mustNot: [] },
 	{ subpath: "./presets/material", must: ["--cirth-"], mustNot: [] },
 	{ subpath: "./presets/metro", must: ["--cirth-"], mustNot: [] },
 	// The DTCG token export, one file per scheme (gh#93).
@@ -75,7 +74,7 @@ const entryPoints = [
 	},
 	// The two `*` patterns, reached by a path only they can serve: the
 	// expanded builds, which no explicit subpath names.
-	{ subpath: "./presets/plain.css", must: ["--cirth-"], mustNot: [] },
+	{ subpath: "./presets/material.css", must: ["--cirth-"], mustNot: [] },
 	{ subpath: "./dist/cirth.css", must: ["--cirth-", ".container"], mustNot: [] },
 ];
 
@@ -88,6 +87,11 @@ const sealed = [
 	"./HANDOFF.md",
 	"./docs/src/pages/index.md",
 	"./package-lock.json",
+	// Removed API: the plain preset (specs/application-presets.md). A stale
+	// dist/presets/plain.css in the tarball would resolve through
+	// `./presets/*`.
+	"./presets/plain",
+	"./presets/plain.css",
 ];
 
 /** @type {string[]} */

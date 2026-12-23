@@ -163,25 +163,35 @@ $table-last-row: "#{$table-row}:not(:has(~ #{$table-row}))";
 // code face per line. Outside a wrapper nothing changes, so no page widens
 // (specs/table-code-cells.md).
 
+$table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
+
 @if $enable-classes {
-  #{$parent-selector} .overflow-auto > table :where(td, th):has(code, samp) {
-    min-inline-size: metrics.base(136px);
-  }
+  $table-scroller: ".overflow-auto, #{$table-scroller}";
+}
 
-  // A row head in a scrolling table, the row's identifier, keeps about
-  // fifteen characters of the body face on a line (10rem with the cell's
-  // padding) before it wraps, so a hyphenated name is not broken on a
-  // phone; the table scrolls instead (specs/framed-data-tables.md,
-  // revision 2026-11-12).
-  #{$parent-selector} .overflow-auto > table :where(tbody th) {
-    min-inline-size: metrics.base(160px);
-  }
+#{$parent-selector}
+  :is(#{$table-scroller})
+  > table
+  :where(td, th):has(code, samp) {
+  min-inline-size: metrics.base(136px);
+}
 
-  // A row head that holds code matches both rules and keeps the larger
-  // minimum: at the code cell's weight, (0,1,2), and after it.
-  #{$parent-selector} .overflow-auto > table :where(tbody th):has(code, samp) {
-    min-inline-size: metrics.base(160px);
-  }
+// A row head in a scrolling table, the row's identifier, keeps about
+// fifteen characters of the body face on a line (10rem with the cell's
+// padding) before it wraps, so a hyphenated name is not broken on a
+// phone; the table scrolls instead (specs/framed-data-tables.md,
+// revision 2026-11-12).
+#{$parent-selector} :is(#{$table-scroller}) > table :where(tbody th) {
+  min-inline-size: metrics.base(160px);
+}
+
+// A row head that holds code matches both rules and keeps the larger
+// minimum: at the code cell's weight, and after it.
+#{$parent-selector}
+  :is(#{$table-scroller})
+  > table
+  :where(tbody th):has(code, samp) {
+  min-inline-size: metrics.base(160px);
 }
 
 // Striped

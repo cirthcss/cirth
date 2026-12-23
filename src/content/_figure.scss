@@ -25,4 +25,24 @@
   }
 }
 
+// A figure that holds a table, and at most its caption, is the table's
+// scrolling region, in every build: a wide table scrolls inside it instead
+// of widening the page (WCAG 1.4.10), and its cells keep one line, as in
+// .overflow-auto (specs/classless-applications.md). Positioned, so a
+// visually hidden header is clipped there too. A cell holding code keeps
+// its wrapping (specs/table-code-cells.md). A scroll region needs
+// tabindex="0" to be keyboard operable, so it takes the focus ring.
+#{$parent-selector} figure:has(> table):not(:has(> :not(table, figcaption))) {
+  position: relative;
+  overflow-x: auto;
+
+  > table :is(td, th):not(:has(code, samp)) {
+    white-space: nowrap;
+  }
+
+  &:focus-visible {
+    outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
+  }
+}
+
 /* cirth-component:end */

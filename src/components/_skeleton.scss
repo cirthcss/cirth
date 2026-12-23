@@ -1,0 +1,125 @@
+@use "../config" as *;
+
+/**
+   * Skeleton (.skeleton, classes build only)
+   */
+
+// A placeholder for content that arrives after the page: presentation only.
+// The region being loaded carries aria-busy="true" and the placeholders
+// aria-hidden="true"; whatever loads the content swaps them and clears
+// aria-busy (specs/application-patterns.md).
+
+/* cirth-component:start */
+
+@if $enable-classes {
+  // The corner is the control's, at zero weight, so a placeholder that is
+  // also an avatar keeps the avatar's circle.
+  #{$parent-selector} :where(.skeleton) {
+    border-radius: var(--cirth-border-radius);
+  }
+
+  #{$parent-selector} .skeleton {
+    // The ink at 8% over the surface it sits on, so it reads as a shape on
+    // a card and on the canvas in both schemes (the recessed level, near
+    // black in dark, would read as a hole). A block keeps the author's
+    // width and height.
+    background-color: color-mix(
+      in oklab,
+      var(--cirth-ink) 8%,
+      var(--cirth-surface)
+    );
+    color: transparent;
+    text-decoration: none;
+    user-select: none;
+
+    // Text inside gives the placeholder its width and lines: one band per
+    // line, 1em of that text centred in its 1lh, so the line does not move
+    // when the content replaces it.
+    &:not(:empty) {
+      mask-image: linear-gradient(
+        transparent calc((1lh - 1em) / 2),
+        #000 0 calc((1lh + 1em) / 2),
+        transparent 0
+      );
+      mask-size: 100% 1lh;
+
+      @media (forced-colors: active) {
+        mask-image: none;
+      }
+    }
+
+    // A placeholder holds invented text, not content: anything inside it is
+    // hidden, kept in the layout and out of the tab order.
+    * {
+      visibility: hidden;
+    }
+
+    // An inline placeholder becomes a box, so its bands follow its lines;
+    // an avatar keeps its own box. Non-interactive elements only: a link
+    // with aria-hidden="true" would stay focusable.
+    &:where(span, b, strong, em, i, small, code):not(.avatar) {
+      display: inline-block;
+      max-inline-size: 100%;
+      vertical-align: top;
+    }
+
+    // Forced colours would paint the placeholder's text in CanvasText and
+    // drop the fill: the system's colours are set here instead, the text
+    // stays unseen, and each placeholder is one whole box in GrayText,
+    // which the bands' mask would clip.
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      outline: var(--cirth-border-width) solid GrayText;
+      outline-offset: calc(var(--cirth-border-width) * -1);
+      background: Canvas;
+      color: transparent;
+    }
+  }
+
+  // One indicator: a busy region holding placeholders draws no spinner,
+  // and so no generated box in a table or a list (components/_loading.scss).
+  #{$parent-selector} [aria-busy="true"]:has(.skeleton)::before {
+    content: none;
+  }
+
+  // A lighter band crosses each placeholder every 1.5s; under reduced
+  // motion the placeholder stays still.
+  @media (prefers-reduced-motion: no-preference) {
+    #{$parent-selector} .skeleton {
+      // Lighter in both schemes: toward the surface in light, toward the
+      // ink in dark.
+      background-image: linear-gradient(
+        90deg,
+        transparent,
+        light-dark(
+          color-mix(in oklab, var(--cirth-surface) 60%, transparent),
+          color-mix(in oklab, var(--cirth-ink) 6%, transparent)
+        ),
+        transparent
+      );
+      background-size: 50% 100%;
+      background-repeat: no-repeat;
+      animation: cirth-skeleton-shimmer 1.5s linear infinite;
+    }
+  }
+
+  // Forced colours: the whole Canvas box, still, after the shimmer.
+  @media (forced-colors: active) {
+    #{$parent-selector} .skeleton {
+      background-image: none;
+      animation: none;
+    }
+  }
+
+  @keyframes cirth-skeleton-shimmer {
+    from {
+      background-position: -100% 0;
+    }
+
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+/* cirth-component:end */

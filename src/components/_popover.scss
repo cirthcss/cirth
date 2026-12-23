@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/tint";
 
 /* cirth-component:start */
 
@@ -19,8 +20,15 @@
 // Only `auto` (a bare `popover`) and `hint`, the popovers the browser
 // light-dismisses. `popover="manual"` belongs to application chrome,
 // toasts and injected tooling overlays (Playwright's screenshot masks
-// among them), which this library must not redecorate.
+// among them), which this library must not redecorate, unless its author
+// opts it in with a status family (classes builds, below): the family
+// classes stay at zero weight here, so every popover rule keeps one
+// attribute's weight.
 $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
+
+@if $enable-classes {
+  $popover-selector: '#{$popover-selector}, [popover="manual"]:where(.success, .warning, .error)';
+}
 
 #{$parent-selector} :is(#{$popover-selector}):not(dialog) {
   // Fails closed: an unrecognised popover attribute carries no behaviour,
@@ -82,6 +90,57 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
 
   &:not(:popover-open) {
     opacity: 0;
+  }
+}
+
+// Status families (classes builds): `.success`, `.warning` and `.error` on
+// a popover of any kind give it a notice's tint of the family, mixed in
+// dark into the overlay level it stands on: opaque, without the blur, and
+// with the family's links. The words name the state; the tint repeats it,
+// and forced colours draw every popover the same Canvas box
+// (specs/application-patterns.md).
+@if $enable-classes {
+  #{$parent-selector} :is(#{$popover-selector}):not(dialog):popover-open {
+    &.success {
+      @include tint.tinted(
+        var(--cirth-success-surface),
+        var(--cirth-success-border),
+        var(--cirth-success-text),
+        55%,
+        45%,
+        var(--cirth-popover-background-color)
+      );
+    }
+
+    &.warning {
+      @include tint.tinted(
+        var(--cirth-warning-surface),
+        var(--cirth-warning-border),
+        var(--cirth-warning-text),
+        55%,
+        45%,
+        var(--cirth-popover-background-color)
+      );
+    }
+
+    &.error {
+      @include tint.tinted(
+        var(--cirth-error-surface),
+        var(--cirth-error-border),
+        var(--cirth-error-text),
+        55%,
+        45%,
+        var(--cirth-popover-background-color)
+      );
+    }
+
+    &:is(.success, .warning, .error) {
+      backdrop-filter: none;
+
+      @media (forced-colors: active) {
+        background-color: Canvas;
+      }
+    }
   }
 }
 

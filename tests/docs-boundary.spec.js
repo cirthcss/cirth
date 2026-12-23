@@ -660,9 +660,9 @@ test("choosing one preset after another leaves nothing of the one before", async
 	const alone = await context.newPage();
 	await alone.goto(`${origin}/404.html`, { waitUntil: "load" });
 	await docs.goto(`${origin}/components/card/`, { waitUntil: "networkidle" });
-	// Material overrides derived tokens; Plain restates five inputs and
-	// derives the rest, so whatever Material left behind would show.
-	for (const preset of ["material", "plain", "default", "material", "default"]) {
+	// Material and Metro override different derived tokens, so whatever
+	// one left behind would show under the other or under the default.
+	for (const preset of ["material", "metro", "default", "material", "default"]) {
 		const { figure, body } = await showPreviewIn(docs, "article", preset, "light");
 		const html = await figure.locator(":scope > .docs-demo-frame > .docs-demo-source code").evaluate((element) => element.textContent ?? "");
 		const width = await body.evaluate((element) => element.clientWidth);

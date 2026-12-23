@@ -310,10 +310,10 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 	});
 }
 
-// The default theme and plain share their ends: a page near white in
-// light and near black in dark. The presets that set their own canvas to a
-// design language's values (material, metro) keep them.
-for (const name of ["default", "plain"]) {
+// The default theme's ends: a page near white in light and near black in
+// dark. The presets that set their own canvas to a design language's
+// values (material, metro) keep them.
+for (const name of ["default"]) {
 	const variant = variants.find((entry) => entry.name === name);
 	if (!variant) throw new Error(`missing variant ${name}`);
 	test(`${name}: the light page is near white and the dark one near black`, async ({ page }) => {

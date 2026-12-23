@@ -347,6 +347,51 @@ test("the close button is a full-size target around a small icon", async ({
 	expect(header.height).toBeLessThan(44);
 });
 
+// The target reaches into the panel's padding at its inline end and the
+// panel scrolls, so a ring drawn outside the target was clipped once the
+// control grew past 36px: Material's 40px, any coarse pointer's 44px. The
+// ring, its width and offset included, stays inside the panel's padding box
+// at every control height, with a wide ring as well.
+for (const [label, extra] of /** @type {const} */ ([
+	["36px controls", ""],
+	["40px controls and a 3px ring 2px out", ":root { --cirth-form-element-spacing-vertical: calc(9em / 14); --cirth-outline-width: 0.1875rem; --cirth-outline-offset: 0.125rem; }"],
+	["44px controls", ":root { --cirth-form-element-spacing-vertical: calc((2.75rem - 1lh) / 2 - var(--cirth-border-width)); }"],
+])) {
+	for (const dir of ["ltr", "rtl"]) test(`the close button's focus ring stays inside the panel, ${label}, ${dir}`, async ({ page }) => {
+		await setContent(page,
+			`<html dir="${dir}"><head><style>${css}</style><style>${extra}</style></head><body>
+			<dialog id="sheet"><article id="panel">
+				<header><button id="close" aria-label="Close" rel="prev"></button><h2>Confirm</h2></header>
+				<p>Body copy.</p>
+			</article></dialog></body></html>`,
+		);
+		await page.evaluate(() => /** @type {HTMLDialogElement} */ (document.getElementById("sheet")).showModal());
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Shift+Tab");
+		const m = await page.evaluate(() => {
+			const close = /** @type {HTMLElement} */ (document.getElementById("close"));
+			const panel = /** @type {HTMLElement} */ (document.getElementById("panel"));
+			if (!close.matches(":focus-visible")) close.focus({ focusVisible: true });
+			const style = getComputedStyle(close);
+			const reach = Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
+			const box = close.getBoundingClientRect();
+			const outer = panel.getBoundingClientRect();
+			const p = getComputedStyle(panel);
+			// The panel clips at its padding box: inside its border.
+			const clip = {
+				left: outer.left + Number.parseFloat(p.borderLeftWidth),
+				right: outer.right - Number.parseFloat(p.borderRightWidth),
+				top: outer.top + Number.parseFloat(p.borderTopWidth),
+			};
+			return { focused: close.matches(":focus-visible"), height: box.height, ring: { left: box.left - reach, right: box.right + reach, top: box.top - reach }, clip };
+		});
+		expect(m.focused).toBe(true);
+		expect(m.ring.left).toBeGreaterThanOrEqual(m.clip.left - 0.01);
+		expect(m.ring.right).toBeLessThanOrEqual(m.clip.right + 0.01);
+		expect(m.ring.top).toBeGreaterThanOrEqual(m.clip.top - 0.01);
+	});
+}
+
 test("the footer sits its buttons in the middle of its band", async ({
 	page,
 }) => {

@@ -105,6 +105,15 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
     outline-offset: var(--cirth-outline-offset);
   }
 
+  &:has(
+    :is(
+      [type="reset"],
+      button:is([command="close"], [command="request-close"])
+    ):focus-visible
+  ) {
+    outline-color: var(--cirth-secondary-focus);
+  }
+
   @if $enable-classes {
     &:has(.secondary:focus-visible) {
       outline-color: var(--cirth-secondary-focus);

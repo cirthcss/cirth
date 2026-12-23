@@ -60,14 +60,54 @@
   overflow-wrap: anywhere;
 }
 
-// A key is an object, not a word: <kbd> keeps its cap.
+// A key is an object, not a word: <kbd> keeps its cap, as tall as the line
+// less 2px (18px at 14px text) and never taller, so a line or a table row
+// never grows: one em of its own text, a 2px padding at the default base
+// above and below and its edge, the negative block margins taking padding
+// and edge back out of the line box. At least as wide as tall, so a single
+// key is square; side padding of 0.375em, so it follows the key's text. A
+// combination (nested <kbd>) keeps one cap per key and none around them.
+// Its corner is code's, two thirds of the control's (4px), and its weight
+// medium (theme/_styles.scss); its colours are the tokens
+// --cirth-code-kbd-background-color and --cirth-code-kbd-color
+// (specs/application-patterns.md).
+$kbd-pad: metrics.base(2px);
+
 #{$parent-selector} kbd {
   display: inline-block;
+  box-sizing: border-box;
+  min-inline-size: calc(1em + #{$kbd-pad} * 2 + var(--cirth-border-width) * 2);
   max-inline-size: 100%;
-  padding: #{metrics.base(4px)} #{metrics.base(8px)};
+  margin-block: calc((#{$kbd-pad} + var(--cirth-border-width)) * -1);
+  padding: $kbd-pad 0.375em;
+
+  // The control's edge, at least 3:1 on the page and on a card, and a
+  // second line of it at the bottom, inside the box: the cap's lower side,
+  // lit from above, adding no height.
+  border: var(--cirth-border-width) solid var(--cirth-form-element-border-color);
   border-radius: var(--cirth-border-radius);
-  line-height: initial;
+  box-shadow: inset 0 calc(var(--cirth-border-width) * -1) 0
+    var(--cirth-form-element-border-color);
+  line-height: 1;
+  text-align: center;
   overflow-wrap: anywhere;
+
+  &:has(kbd) {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+  }
+
+  // A key in a combination is the size of a single key, not a share of
+  // the cap around it.
+  kbd {
+    margin-inline: 0.0625rem;
+    font-size: inherit;
+  }
 }
 
 // The block listing: the recessed surface level, framed by the container

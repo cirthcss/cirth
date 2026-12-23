@@ -443,8 +443,8 @@ for (const build of builds.filter(({ scoped }) => scoped)) {
 test.describe("@import … layer(cirth), as gh#110 described it", () => {
 	const origin = "https://cirth.test";
 	const build = builds.find(({ name }) => name === "cirth");
-	const plain = presets[0];
-	if (!build || !plain) throw new Error("no default build or preset");
+	const preset = presets[0];
+	if (!build || !preset) throw new Error("no default build or preset");
 
 	/**
 	 * @param {import("@playwright/test").Page} page
@@ -455,7 +455,7 @@ test.describe("@import … layer(cirth), as gh#110 described it", () => {
 			const url = new URL(route.request().url());
 			const files = {
 				"/cirth.css": build.css,
-				"/preset.css": plain.css,
+				"/preset.css": preset.css,
 			};
 			if (url.pathname in files) {
 				return route.fulfill({

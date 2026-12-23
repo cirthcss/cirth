@@ -106,7 +106,7 @@ test("selection: the label fills the row, is at least as wide as a control, and 
 	expect(m.margin).toBe("0px");
 });
 
-for (const preset of ["", "plain", "material", "metro"]) {
+for (const preset of ["", "material", "metro"]) {
 	for (const scheme of /** @type {const} */ (["light", "dark"])) {
 		test(`selection (${preset || "default"}, ${scheme}): every text role keeps 4.5:1 on the tint, on the canvas and in a card`, async ({ browser }) => {
 			const context = await browser.newContext({ colorScheme: scheme });

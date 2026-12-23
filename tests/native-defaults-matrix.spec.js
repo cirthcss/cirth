@@ -64,7 +64,7 @@ for (const [file, scoped, classes] of builds) {
 	});
 }
 
-for (const preset of ["", "plain", "material", "metro"]) {
+for (const preset of ["", "material", "metro"]) {
 	for (const scheme of /** @type {const} */ (["light", "dark"])) {
 		test(`native defaults (${preset || "default"}, ${scheme}): bands start with the cells, controls in cells are compact and fill the row, footers 8px apart`, async ({ browser }) => {
 			const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1000, height: 900 } });

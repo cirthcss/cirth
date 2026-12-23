@@ -267,12 +267,43 @@ test("in the scoped build it works on the scope root and inside it", async ({ pa
 	expectRow(outer.row, 32);
 });
 
+// The classless builds take the layer as their one class, from the separate
+// stylesheet (specs/classless-applications.md): on html the whole page reads,
+// and the body's landmarks stop at the 960px measure.
+test("in the classless builds, html.editorial gives the reading presentation and the landmarks stop at 960px", async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 1600 });
+	// A table takes the landmark's whole track, where running text keeps its
+	// own measure.
+	const wide = `<table id="wide"><tbody><tr><td>One</td><td>Two</td><td>Three</td></tr></tbody></table>`;
+	await setContent(page, `<html lang="en" class="editorial"><head><title>Editorial</title><style>${read("cirth.classless.css")}</style><style>${editorial}</style></head><body><main>${content("classless")}${wide}</main></body></html>`);
+	expectMetrics(await measure(page, "classless"), { ...reading, cap: 960 }, "classless html.editorial");
+	expect(await page.locator("#wide").evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(960);
+	await setContent(page, `<html lang="en"><head><title>Editorial</title><style>${read("cirth.classless.css")}</style></head><body><main>${wide}</main></body></html>`);
+	expect(await page.locator("#wide").evaluate((el) => el.getBoundingClientRect().width), "without the layer the landmark takes the full width").toBeGreaterThan(960);
+});
+
+test("in the classless scoped build it works on the scope root", async ({ page }) => {
+	await setContent(page, `<html lang="en"><head><title>Editorial</title><style>${read("cirth.classless.scoped.css")}</style><style>${editorial}</style></head><body>
+		<div class="cirth editorial">${content("root")}</div>
+		<div class="cirth">${content("outer")}</div>
+	</body></html>`);
+	const root = await measure(page, "root");
+	expect(root.text).toBeCloseTo(16, 1);
+	expect(root.h1[0]).toBeCloseTo(40, 1);
+	expectRow(root.row, 44);
+	const outer = await measure(page, "outer");
+	expect(outer.text).toBeCloseTo(14, 1);
+	expectRow(outer.row, 32);
+});
+
 test("an article that takes the class keeps a card's inset, whatever the preset's knob, in every build", async ({ page }) => {
 	const metro = read("presets/metro.css");
 	/** @type {[string, (markup: string) => string][]} */
 	const builds = [
 		["cirth.css", (markup) => markup],
 		["cirth.scoped.css", (markup) => `<div class="cirth">${markup}</div>`],
+		["cirth.classless.css", (markup) => markup],
+		["cirth.classless.scoped.css", (markup) => `<div class="cirth">${markup}</div>`],
 	];
 	for (const [build, wrap] of builds) {
 		await setContent(page, `<html lang="en"><head><title>Editorial</title><style>${read(build)}</style><style>${metro}</style><style>${editorial}</style></head><body><main class="container">${wrap(`<article class="editorial" id="card"><h2>Notes</h2><p>Text.</p></article>`)}</main></body></html>`);

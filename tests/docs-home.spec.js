@@ -731,7 +731,7 @@ test("the presets' import is the one the package exports for the preset chosen, 
 	await expect(page.locator(".docs-presets a[href='/presets']")).toHaveText("Compare every preset");
 	const select = page.locator("[data-docs-compare-preset]");
 	const options = await select.locator("option").evaluateAll((items) => items.map((item) => /** @type {HTMLOptionElement} */ (item).value));
-	expect(options).toEqual(["default", "material", "metro", "plain"]);
+	expect(options).toEqual(["default", "material", "metro"]);
 	const sizes = new Set();
 	for (const name of options) {
 		await select.selectOption(name);

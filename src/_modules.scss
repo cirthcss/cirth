@@ -31,6 +31,7 @@
 
 // Components
 @use "components/accordion"; // details, summary
+@use "components/avatar"; // .avatar
 @use "components/badge"; // .badge
 @use "components/card"; // article, .card
 @use "components/group"; // role="group"
@@ -39,8 +40,10 @@
 @use "components/modal"; // dialog
 @use "components/notice"; // .notice
 @use "components/nav"; // nav
+@use "components/pagination"; // nav.pagination
 @use "components/popover"; // [popover]
 @use "components/progress"; // progress
+@use "components/skeleton"; // .skeleton
 
 // After every component, so its zero-weight relations follow every
 // zero-weight reset in the sheet.

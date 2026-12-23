@@ -142,10 +142,12 @@ for (const build of builds) {
 					expect(radii[id], `${id} takes the container radius`).toBe(container);
 				}
 
-				// Small marks stay small.
-				for (const id of ["checkbox", "kbd"]) {
-					expect(radii[id], `${id} stays a small mark`).toBe(Math.min(control, small));
-				}
+				// Small marks stay small: kbd takes the derived corner; a checkbox
+				// takes it too unless a preset sets the checkbox's own, smaller one
+				// (Material's 2px, specs/application-presets.md).
+				expect(radii.kbd, "kbd stays a small mark").toBe(Math.min(control, small));
+				expect(radii.checkbox, "checkbox stays a small mark").toBeLessThanOrEqual(Math.min(control, small));
+				if (theme !== "material") expect(radii.checkbox, "checkbox takes the derived corner").toBe(Math.min(control, small));
 
 				// No box is rounder than a container. The radio is a shape,
 				// not a box, and keeps its circle.

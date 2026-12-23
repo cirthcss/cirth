@@ -11,7 +11,6 @@
 		"./scoped": "./dist/cirth.scoped.min.css",
 		"./classless/scoped": "./dist/cirth.classless.scoped.min.css",
 		"./editorial": "./dist/cirth.editorial.min.css",
-		"./presets/plain": "./dist/presets/plain.min.css",
 		"./presets/material": "./dist/presets/material.min.css",
 		"./presets/metro": "./dist/presets/metro.min.css",
 		"./presets/*": "./dist/presets/*",

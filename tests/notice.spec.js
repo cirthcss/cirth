@@ -20,7 +20,7 @@ const read = (file) => {
 };
 
 const css = read("cirth.css");
-const presets = { default: "", plain: read("presets/plain.css"), material: read("presets/material.css"), metro: read("presets/metro.css") };
+const presets = { default: "", material: read("presets/material.css"), metro: read("presets/metro.css") };
 const families = /** @type {const} */ (["success", "warning", "error"]);
 
 // The formulas of the contract: fill per scheme, edge per family and scheme.

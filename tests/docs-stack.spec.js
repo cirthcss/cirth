@@ -1380,10 +1380,10 @@ test("the browser's picture is its defaults and a picture; Cirth's ticket is liv
 test("the imports under the list load the preset the halves wear", async ({ page }) => {
 	await page.goto(`${origin}/`, { waitUntil: "networkidle" });
 	const options = await page.locator("[data-docs-compare-preset] option").evaluateAll((items) => items.map((item) => [item.getAttribute("value"), item.textContent?.trim()]));
-	expect(options).toEqual([["default", "Default"], ["material", "Material"], ["metro", "Metro"], ["plain", "Plain"]]);
+	expect(options).toEqual([["default", "Default"], ["material", "Material"], ["metro", "Metro"]]);
 	const line = page.locator("[data-docs-compare-import][data-current]");
 	await expect(line).toHaveText('@import "@cirthcss/cirth";', { useInnerText: true });
-	for (const name of ["material", "metro", "plain"]) {
+	for (const name of ["material", "metro"]) {
 		await page.locator("[data-docs-compare-preset]").selectOption(name);
 		// Cirth, then the preset after it, as the Presets page loads one.
 		await expect(line).toHaveText(`@import "@cirthcss/cirth";\n@import "@cirthcss/cirth/presets/${name}";`, { useInnerText: true });
@@ -1416,7 +1416,7 @@ test("one preset in both halves: light on the left, dark on the right, never on 
 	await expect(pick).toHaveValue("default");
 	/** @type {Record<string, string>} */
 	const radii = {};
-	for (const name of ["default", "material", "metro", "plain"]) {
+	for (const name of ["default", "material", "metro"]) {
 		await pick.selectOption(name);
 		const [light, dark] = await read();
 		expect(light.host, "a data-theme on the shadow host").toBeNull();
@@ -1453,7 +1453,7 @@ test("picking a preset moves nothing on the page", async ({ page }) => {
 				}),
 			);
 		const first = await layout();
-		for (const name of ["material", "metro", "plain", "default"]) {
+		for (const name of ["material", "metro", "default"]) {
 			await page.locator("[data-docs-compare-preset]").selectOption(name);
 			expect(await layout(), `${width}px ${name}`).toEqual(first);
 		}
@@ -1561,7 +1561,7 @@ test("the demonstration's theme is its own: no value is the default's or a prese
 	};
 	/** @type {Record<string, Record<string, string>>} */
 	const shipped = { default: themeRoot("cirth-lab-scoped.css") };
-	for (const name of ["material", "metro", "plain"]) shipped[name] = themeRoot(`presets/${name}.css`);
+	for (const name of ["material", "metro"]) shipped[name] = themeRoot(`presets/${name}.css`);
 	for (const [name, values] of Object.entries(shipped)) {
 		expect(values["--cirth-primary"], `${name} declares an accent`).toBeTruthy();
 	}

@@ -271,6 +271,18 @@ $print-root-selector: "body";
     break-inside: avoid;
   }
 
+  // A figure that scrolls a table on screen prints whole and breaks across
+  // pages like any table, with its cells wrapping to fit paper
+  // (specs/classless-applications.md).
+  #{$parent-selector} figure:has(> table):not(:has(> :not(table, figcaption))) {
+    overflow: visible;
+    break-inside: auto;
+
+    > table :is(td, th):not(:has(code, samp)) {
+      white-space: normal;
+    }
+  }
+
   #{$parent-selector} :is(blockquote, li, p) {
     orphans: 3;
     widows: 3;

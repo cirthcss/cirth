@@ -346,8 +346,8 @@ test("an example's own script runs once, whatever its preset and scheme", async 
 	await preview.locator("script").first().evaluate((element) => {
 		/** @type {any} */ (element).marked = true;
 	});
-	await preset.selectOption("plain");
-	await expect(preview).toHaveAttribute("data-preview-preset", "plain");
+	await preset.selectOption("metro");
+	await expect(preview).toHaveAttribute("data-preview-preset", "metro");
 	await dark.click();
 	expect(await preview.locator("script").first().evaluate((element) => /** @type {any} */ (element).marked)).toBe(true);
 });
@@ -406,12 +406,12 @@ test("a preset that cannot be loaded leaves the example as it was, says so, and 
 	const figure = page.locator("figure.docs-demo").first();
 	await ready(figure);
 	const { preset, preview } = toolsOf(figure);
-	await preset.selectOption("plain");
-	await expect(preview).toHaveAttribute("data-preview-preset", "plain");
+	await preset.selectOption("material");
+	await expect(preview).toHaveAttribute("data-preview-preset", "material");
 	await preset.selectOption("metro");
-	await expect(page.locator("[data-copy-status]")).toHaveText("The Metro preset could not be loaded. The example still shows Plain.");
-	await expect(preset).toHaveValue("plain");
-	await expect(preview).toHaveAttribute("data-preview-preset", "plain");
+	await expect(page.locator("[data-copy-status]")).toHaveText("The Metro preset could not be loaded. The example still shows Material.");
+	await expect(preset).toHaveValue("material");
+	await expect(preview).toHaveAttribute("data-preview-preset", "material");
 	await page.unroute("**/styles/generated/preview/metro.css");
 	await preset.selectOption("metro");
 	await expect(preview).toHaveAttribute("data-preview-preset", "metro");
@@ -462,7 +462,7 @@ test("on paper both the preview and the code print, and the tools do not", async
 	await page.goto(`${origin}/components/notice/`);
 	const figure = page.locator("figure.docs-demo").first();
 	await ready(figure);
-	await toolsOf(figure).preset.selectOption("plain");
+	await toolsOf(figure).preset.selectOption("metro");
 	await page.emulateMedia({ media: "print" });
 	expect(await shown(figure)).toEqual({ preview: true, code: true });
 	for (const selector of [".docs-explorer-toolbar"]) {

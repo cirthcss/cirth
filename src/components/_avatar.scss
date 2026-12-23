@@ -1,0 +1,70 @@
+@use "../config" as *;
+@use "../helpers/metrics";
+
+/**
+   * Avatar (.avatar, classes build only)
+   */
+
+// A person, as an image or as initials. An img needs alt (the name, or
+// empty when the name is written beside it); initials beside the name are
+// aria-hidden="true", alone they are a span with role="img" and an
+// aria-label (specs/application-patterns.md).
+
+/* cirth-component:start */
+
+@if $enable-classes {
+  $avatar-size: metrics.base(24px);
+
+  #{$parent-selector} .avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background-color: color-mix(
+      in oklab,
+      var(--cirth-ink) 8%,
+      var(--cirth-surface)
+    );
+    color: var(--cirth-ink-strong);
+    font-weight: var(--cirth-font-weight-semibold);
+    line-height: 1;
+    object-fit: cover;
+    vertical-align: top;
+    white-space: nowrap;
+
+    // Never more than the line it sits in: the block margins take back what
+    // the default avatar exceeds the line of text it is placed in (20px at
+    // 14px), whatever its own size, and aligned to the line's top that
+    // margin box is the line, so the avatar is centred on it; in a flex or
+    // grid row it is centred across the row instead of stretched.
+    margin-block: calc(
+      (var(--cirth-base-size) * var(--cirth-line-height) - #{$avatar-size}) / 2
+    );
+    align-self: center;
+
+    // Initials: 45% of the default avatar, a size of text that keeps its
+    // ratio to the base; a larger avatar of initials sets its own.
+    font-size: #{metrics.text(10.8px)};
+
+    // Forced colours drop the fill, so a non-image avatar keeps its circle
+    // as an edge; an avatar placeholder keeps its own GrayText outline.
+    @media (forced-colors: active) {
+      &:not(img, .skeleton) {
+        border: var(--cirth-border-width) solid CanvasText;
+      }
+    }
+  }
+
+  // The default: 24px at 14 to 16px of text, an object of the base. An img
+  // sized by its width and height attributes, or a span given an inline
+  // size, keeps its own.
+  #{$parent-selector} .avatar:not([width]) {
+    inline-size: $avatar-size;
+  }
+}
+
+/* cirth-component:end */

@@ -341,10 +341,8 @@ test("presets change the dialect, not the grammar", async ({ page }) => {
 			await page.locator('input[name="owner"]').evaluate((field) => {
 				const style = getComputedStyle(field);
 				const card = field.closest(".card, article");
-				// A button in the page body, not the one in the <nav>: a nav
-				// opts its controls down to a compact 40px band on purpose
-				// (components/_nav.scss), and asserting the 44px floor
-				// against it would assert the opposite of that decision.
+				// A button in the page body, and the one in the <nav>: a control
+				// in a nav is as tall as anywhere else (components/_nav.scss).
 				const button = document.querySelector('[role="group"] button');
 				const navButton = document.querySelector("nav button");
 				return {
@@ -375,9 +373,11 @@ test("presets change the dialect, not the grammar", async ({ page }) => {
 		// The control height is not a preset's to give away.
 		expect(value.buttonHeight, name).toBeGreaterThanOrEqual(controlHeight);
 		// A control in a nav is a control (specs/density-and-metrics.md),
-		// never below WCAG 2.5.8's 24px AA minimum.
+		// never below WCAG 2.5.8's 24px AA minimum, and as tall as the
+		// preset's own controls: a preset may set their density (Material's
+		// 40px, specs/application-presets.md).
 		expect(value.navButtonHeight, name).toBeGreaterThanOrEqual(24);
-		expect(value.navButtonHeight, name).toBeLessThanOrEqual(controlHeight + 0.5);
+		expect(value.navButtonHeight, name).toBeCloseTo(value.buttonHeight, 0);
 		// The pair holds wherever the scale is moved to, zero included.
 		if (value.controlRadius === 0) {
 			expect(value.cardRadius, name).toBe(0);

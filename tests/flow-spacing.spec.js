@@ -522,7 +522,7 @@ for (const build of ["cirth.scoped", "cirth.classless.scoped"]) {
 for (const build of ["cirth", "cirth.classless", "cirth.scoped", "cirth.classless.scoped"]) {
 	test(`${build}: card bands follow their container insets without losing content`, async ({ page }) => {
 		const css = read(`dist/${build}.min.css`);
-		for (const preset of ["default", "plain", "material", "metro"]) {
+		for (const preset of ["default", "material", "metro"]) {
 			for (const scheme of ["light", "dark"]) {
 				await page.setViewportSize({ width: 320, height: 900 });
 				const presetCss = preset === "default" ? "" : read(`dist/presets/${preset}.min.css`);

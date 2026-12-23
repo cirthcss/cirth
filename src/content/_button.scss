@@ -215,6 +215,13 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
 
 // .secondary, .contrast & .outline
 
+// A button that closes a dialog without submitting it (a close or
+// request-close command) is the safe action of a confirmation: the neutral
+// button in every build, the native attribute its only opt-in, so a
+// confirmation written without classes keeps one emphasis
+// (specs/classless-applications.md).
+$close-command: 'button:is([command="close"], [command="request-close"])';
+
 @if $enable-classes {
   // Secondary
   #{$parent-selector}
@@ -224,6 +231,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
       [type="button"],
       #{$button-like-selector}
     ).secondary,
+  #{$parent-selector} #{$close-command},
   #{$parent-selector} [type="reset"],
   #{$parent-selector} [type="file"]::file-selector-button {
     // The neutral button: the raised level without an edge, one step
@@ -261,6 +269,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
       [type="button"],
       #{$button-like-selector}
     ).secondary:focus-visible,
+  #{$parent-selector} #{$close-command}:focus-visible,
   #{$parent-selector} [type="reset"]:focus-visible {
     outline-color: var(--cirth-secondary-focus);
   }
@@ -536,6 +545,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
   }
 } @else {
   // Secondary button without .class
+  #{$parent-selector} #{$close-command},
   #{$parent-selector} [type="reset"],
   #{$parent-selector} [type="file"]::file-selector-button {
     // The neutral button: the raised level without an edge, one step
@@ -566,6 +576,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
     }
   }
 
+  #{$parent-selector} #{$close-command}:focus-visible,
   #{$parent-selector} [type="reset"]:focus-visible {
     outline-color: var(--cirth-secondary-focus);
   }
@@ -603,11 +614,13 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
 
 // The neutral button in a group takes the field's edge, so the joint is one
 // line between two controls of the same kind.
-#{$parent-selector}
-  #{$group-selector}
-  > :is(
-    #{if(sass($enable-classes): ".secondary, [type='reset']"; else: "[type='reset']")}
-  ) {
+$group-neutral: "[type='reset'], :where(button):is([command='close'], [command='request-close'])";
+
+@if $enable-classes {
+  $group-neutral: ".secondary, [type='reset'], :where(button:not(.danger, .contrast, .outline, .ghost)):is([command='close'], [command='request-close'])";
+}
+
+#{$parent-selector} #{$group-selector} > :is(#{$group-neutral}) {
   &,
   &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
     --cirth-border-color: var(--cirth-form-element-border-color);

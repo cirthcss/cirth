@@ -229,6 +229,15 @@
         background-image: none;
         opacity: 1;
       }
+
+      // The target reaches into the panel's padding at its inline end, and
+      // the panel scrolls, so a ring drawn outside it was clipped once the
+      // control grew past 36px (44px wherever any coarse pointer exists, a
+      // preset's taller controls): the ring is drawn inside the target,
+      // around the icon.
+      &:focus-visible {
+        outline-offset: calc(var(--cirth-outline-width) * -1);
+      }
     }
   }
 

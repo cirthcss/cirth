@@ -242,12 +242,17 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
 // A breadcrumb in that header keeps its own treatment, and a header inside
 // a card is that component's; both at zero weight.
 $navbar-exclusions: "";
+$own-navs: $breadcrumb-selector;
 
 @if $enable-classes {
   $navbar-exclusions: ", :where(.card)";
+
+  // A pagination keeps its own anatomy in a banner header and in a side
+  // column (components/_pagination.scss).
+  $own-navs: "#{$breadcrumb-selector}, .pagination";
 }
 
-$navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, section, td#{$navbar-exclusions}) *) > nav:not(:where(#{$breadcrumb-selector}))";
+$navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, section, td#{$navbar-exclusions}) *) > nav:not(:where(#{$own-navs}))";
 
 #{$parent-selector} #{$navbar-selector} {
   // 8px around a link, or the link's own padding where it is more (12px
@@ -317,6 +322,10 @@ $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, secti
 // inside a clipped or scrolling panel. Only the nav stacks: a plain list
 // beside it keeps its markers. See specs/stacked-nav-disclosure.md.
 $stacked-nav: ":is(aside, details) nav";
+
+@if $enable-classes {
+  $stacked-nav: ":is(aside, details) nav:not(:where(.pagination))";
+}
 
 // Two items stand this far apart, so the fills of two items (one hovered,
 // one current) never touch; the gap belongs to the item after it.

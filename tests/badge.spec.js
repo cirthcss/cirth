@@ -17,7 +17,7 @@ const read = (file) => {
 };
 
 const css = read("cirth.css");
-const presets = { default: "", plain: read("presets/plain.css"), material: read("presets/material.css"), metro: read("presets/metro.css") };
+const presets = { default: "", material: read("presets/material.css"), metro: read("presets/metro.css") };
 const variants = ["", "secondary", "success", "warning", "error"];
 /** @param {string} context */
 const chips = (context) => variants.map((variant) => `<span class="badge ${variant}" data-variant="${variant || "primary"}" data-context="${context}">${variant || "primary"}</span>`).join(" ");

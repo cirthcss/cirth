@@ -5,12 +5,11 @@
 // as far as Cirth's token model can carry them. Values are M3's own, from
 // the baseline and high-contrast schemes Google publishes as tokens
 // (@material/web 2.5.0, design system version 34.0.21), not approximations.
-// specs/material-preset.md records every mapping and what cannot be mapped.
-// It is also the longer half of a worked example. Where
-// src/presets/plain.scss changes five declarations and lets the theme
-// derive the rest, this one overrides broadly, derived tokens included,
-// where M3 derives a state differently from Cirth: the fill of a filled
-// button in dark, the hover state layer, the focus ring, the edges.
+// specs/material-preset.md records every mapping and what cannot be mapped;
+// specs/application-presets.md, how far the tokens carry it on the
+// application core. It overrides broadly, derived tokens included, where
+// M3 derives a state differently from Cirth: the fill of a filled button in
+// dark, the hover state layer, the focus ring, the edges, the surfaces.
 // Import after the main Cirth stylesheet. No @import, no webfont: Roboto
 // shows where it is installed (Android, ChromeOS) or where the page loads
 // it; see the Presets page for how.
@@ -18,8 +17,11 @@
 @use "../helpers/metrics";
 @use "../helpers/selectors";
 
-// M3 elevation, levels 2 and 3: a key shadow at 30% and an ambient one at
+// M3 elevation, levels 1 to 3: a key shadow at 30% and an ambient one at
 // 15%, the pair material-web's elevation component draws.
+$level1:
+  0 1px 2px 0 rgb(0 0 0 / 30%),
+  0 1px 3px 1px rgb(0 0 0 / 15%);
 $level2:
   0 1px 2px 0 rgb(0 0 0 / 30%),
   0 2px 6px 2px rgb(0 0 0 / 15%);
@@ -82,10 +84,20 @@ $level3:
     --cirth-font-family-display: var(--cirth-font-family);
 
     // Headline and display at M3's regular weight, titles at medium; the
-    // label weight (medium) is already M3's. Display runs from
-    // display-small to display-large (36 to 57px at the default base).
+    // label weight (medium) is already M3's. The ladder is M3's type scale
+    // for an application screen: h1 headline-medium (28px), the title of a
+    // large top app bar, h2 title-large (22px), both regular; h3
+    // title-medium (16px) and h4 and h5 title-small (14px), at the title
+    // weight; h6 stays the base. Display runs from display-small to
+    // display-large (36 to 57px). Pixels at the default base, each a share
+    // of it (specs/base-size.md).
     --cirth-heading-font-weight: var(--cirth-font-weight-regular);
     --cirth-title-font-weight: var(--cirth-font-weight-medium);
+    --cirth-h1-font-size: #{metrics.text(28px)};
+    --cirth-h2-font-size: #{metrics.text(22px)};
+    --cirth-h3-font-size: #{metrics.text(16px)};
+    --cirth-h4-font-size: #{metrics.text(14px)};
+    --cirth-h5-font-size: #{metrics.text(14px)};
     --cirth-display-font-size: clamp(
       #{metrics.text(36px)},
       #{metrics.text(24px)} + 3vw,
@@ -98,6 +110,16 @@ $level3:
     // container radius it derives lands on M3's medium, 12px, the card's.
     --cirth-border-radius: var(--cirth-radius-lg);
 
+    // A checkbox's corner is M3's 2px, apart from the controls' 8px.
+    --cirth-checkbox-border-radius: 0.125rem;
+
+    // Density: M3's buttons are 40px. The vertical padding is 9px at 14px
+    // of text, in em so it follows the control's own text: 20 + 9 + 9 + 2.
+    // Fields share it, between M3's 40px buttons and its 56px fields.
+    // Wherever any coarse pointer exists, the core's 44px (below). Rows and
+    // both spacing knobs stay the core's: M3's cards are 16px inside.
+    --cirth-form-element-spacing-vertical: calc(9em / 14);
+
     // Focus ring: 3px, 2px outside the control, as M3 draws it.
     --cirth-outline-width: 0.1875rem;
     --cirth-outline-offset: var(--cirth-border-width-2);
@@ -105,14 +127,38 @@ $level3:
     // A scrim, not a blur.
     --cirth-modal-overlay-backdrop-filter: none;
 
-    // Motion: M3's standard easing at 200ms, the duration M3 gives
-    // selection controls, for states and entrances. Expressive's springs
-    // have no CSS form, so overlays travel on the standard curve
-    // (specs/motion-system.md).
+    // Motion: states on M3's standard curve at 200ms, the duration M3 gives
+    // selection controls; entrances on the emphasized deceleration and
+    // exits on the emphasized acceleration, at M3's medium and long
+    // durations for small and large surfaces and its short ones for their
+    // exits. Its springs have no CSS form, so the spring is the entrance
+    // curve, without overshoot (specs/motion-system.md). A pressed button
+    // does not move.
     --cirth-motion-state: var(--cirth-duration-normal);
+    --cirth-motion-small-in: 300ms;
+    --cirth-motion-small-out: 150ms;
+    --cirth-motion-large-in: 500ms;
+    --cirth-motion-large-out: 200ms;
+    --cirth-motion-travel: var(--cirth-motion-large-in);
+    --cirth-motion-glide: 300ms;
     --cirth-ease-state: cubic-bezier(0.2, 0, 0, 1);
-    --cirth-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+    --cirth-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --cirth-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
     --cirth-ease-spring: var(--cirth-ease-enter);
+    --cirth-control-press-offset: 0px;
+  }
+
+  // Touch: the core's 44px wherever any coarse pointer exists, restated
+  // because the density above is declared after the core's own pass; a
+  // floor, so a control on larger text (an editorial region) keeps the
+  // height it has with a mouse.
+  @media (any-pointer: coarse) {
+    @include selectors.theme-roots {
+      --cirth-form-element-spacing-vertical: max(
+        calc(9em / 14),
+        calc((2.75rem - 1lh) / 2 - var(--cirth-border-width))
+      );
+    }
   }
 
   // Derived roles, restated wherever a scheme is applied
@@ -129,16 +175,28 @@ $level3:
     --cirth-modal-box-shadow: #{$level3};
     --cirth-card-box-shadow: 0 0 0 transparent;
 
-    // M3's own materials until the preset is redrawn for applications
-    // (specs/application-presets.md): filled buttons without a resting
-    // shadow, opaque menus and popovers, and cards outlined by the
-    // container edge. A zero transparent shadow, not none, so a focused
-    // button still adds its halo (specs/depth-and-light.md).
-    --cirth-button-box-shadow: 0 0 0 transparent;
-    --cirth-button-hover-box-shadow: 0 0 0 transparent;
+    // M3's own materials (specs/application-presets.md): buttons flat, at
+    // level 1 under the pointer, and at rest only a faint ring of the
+    // on-surface colour in light, imperceptible on a filled button, where a
+    // neutral button on a card would otherwise read as text; opaque menus
+    // and popovers with no outline in light, where the shadow carries them,
+    // and the cards' edge in dark, where a black shadow does not and a
+    // popover in a dialog shares the panel's level (the core's rule for the
+    // dark scheme; under more contrast both schemes, below); cards outlined
+    // in M3's outline-variant, the separator here. The surfaces stay Cirth's levels:
+    // the picker's hover is the card band's tone and a notice is the card's
+    // level, so a tinted menu or a band-less card would invert one and flatten
+    // the other. A transparent border, which forced colours still paint.
+    --cirth-button-box-shadow: 0 0 0 1px
+      light-dark(rgb(29 27 32 / 12%), transparent);
+    --cirth-button-hover-box-shadow: #{$level1};
     --cirth-floating-backdrop-filter: none;
     --cirth-floating-background-mix: 100%;
-    --cirth-card-border-color: var(--cirth-container-border-color);
+    --cirth-card-border-color: var(--cirth-muted-border-color);
+    --cirth-popover-border-color: light-dark(
+      transparent,
+      var(--cirth-card-border-color)
+    );
 
     // The filled button is the primary itself in both schemes, with M3's
     // on-primary as its label: white in light, a deep violet in dark. The
@@ -146,6 +204,12 @@ $level3:
     // selected segment and, through its alias, the danger button.
     --cirth-primary-surface: var(--cirth-primary);
     --cirth-primary-on-surface: light-dark(#fff, #381e72);
+
+    // The danger fill takes the primary's lightness, light in dark; its
+    // label is a deep red of M3's error palette there (error10) rather than
+    // the violet the core's alias would hand it: 8.2:1 at rest and 5.6:1
+    // pressed, where on-error (#601410) fell to 4.49:1 under the wash.
+    --cirth-danger-on-surface: light-dark(#fff, #410e0b);
 
     // Hover is M3's state layer: the label colour at 8% over the fill,
     // which lightens in light and darkens in dark. Pressed adds Cirth's own
@@ -169,9 +233,9 @@ $level3:
   }
 
   // Increased contrast (prefers-contrast: more)
-  // M3 publishes a high-contrast scheme, and this is it, restated for the
-  // same reason as in plain.scss: this file loads after the theme's own
-  // pass and would otherwise hand the base values back. The error keeps
+  // M3 publishes a high-contrast scheme, and this is it, restated because
+  // this file loads after the theme's own pass and would otherwise hand the
+  // base values back. The error keeps
   // its base value in dark, where the danger fill is a deeper mix of it
   // and M3's paler high-contrast error would leave white under 7:1.
   @media (prefers-contrast: more) {
@@ -193,6 +257,10 @@ $level3:
       --cirth-muted-border-color: light-dark(#49454f, #cac4d0);
       --cirth-form-element-invalid-border-color: var(--cirth-error);
       --cirth-switch-background-color: var(--cirth-form-element-border-color);
+
+      // The core gives menus and popovers their edge back here, so their
+      // reading does not rest on a shadow (specs/depth-and-light.md).
+      --cirth-popover-border-color: var(--cirth-card-border-color);
     }
   }
 }

@@ -238,8 +238,12 @@
       $neutral-500,
       $alpha: 0.0375
     )};
-  --cirth-code-kbd-background-color: var(--cirth-ink);
-  --cirth-code-kbd-color: var(--cirth-background-color);
+
+  // A key is a raised cap: the raised level with the strong ink, light in
+  // the light scheme and dark in the dark one; its edge is the control's
+  // (content/_code.scss, specs/application-patterns.md).
+  --cirth-code-kbd-background-color: var(--cirth-surface-raised);
+  --cirth-code-kbd-color: var(--cirth-ink-strong);
   --cirth-form-element-placeholder-color: var(--cirth-muted-color);
 
   // A field's focus ring is the opaque ring a button draws; a validation
