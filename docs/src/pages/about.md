@@ -5,9 +5,11 @@ description: Cirth's purpose, scope, principles, maintenance, relationship to Pi
 
 # About
 
-Cirth is a semantic-first CSS framework for building interfaces from
-standard HTML. It supplies compiled styles for document structure, content,
-forms, layout utilities and a focused set of native components.
+Cirth is a semantic-first CSS framework for building web application
+interfaces from standard HTML. It supplies compiled styles for forms,
+tables, dialogs, disclosures, navigation, layout primitives and a small set
+of application patterns, with an opt-in editorial layer for reading-focused
+pages.
 
 Riccardo Pastori maintains the project with contributions from the community.
 Source, documentation, tests and release tooling are developed in the
@@ -15,20 +17,23 @@ Source, documentation, tests and release tooling are developed in the
 
 ## Purpose
 
-Cirth aims to make well-structured HTML useful before an application adopts
-a component abstraction. Its primary API is the browser's element
-vocabulary. The project prioritizes good native defaults, a few composition
-primitives, small utilities for frequent needs, and recipes for application
-patterns.
+Cirth targets internal tools, administration panels, MVPs and application
+screens written directly in HTML, without a separate design system or
+component runtime. Its primary API is the browser's element vocabulary. The
+project prioritizes good native defaults, a few composition primitives,
+small utilities for frequent needs, and recipes for application patterns.
 
 The project is designed for:
 
-- documents and applications built from native elements;
+- application screens built from native forms, tables, dialogs, disclosures
+  and navigation;
 - client-rendered, server-rendered and static HTML;
 - light and dark colour schemes;
-- CSS-first customization;
+- CSS-first customization from a few root inputs;
 - progressive enhancement of browser controls;
-- coexistence with an established page through a scoped build.
+- coexistence with an established page through a scoped build;
+- reading-focused pages and prose regions through the opt-in
+  [editorial layer](/editorial).
 
 It is not a JavaScript component library, application framework or complete
 design system for every product-specific widget.
@@ -103,8 +108,10 @@ terms are on the [Brand](/brand) page.
 ## What the project includes
 
 - SCSS source used by the maintainers to produce the package;
-- four compiled builds, each carrying its print rules;
-- maintained token presets;
+- four compiled screen builds, each carrying its print rules;
+- an opt-in [editorial layer](/editorial) stylesheet for reading pages and
+  prose regions;
+- maintained token presets (`material` and `metro`);
 - light and dark token JSON;
 - this versioned documentation and its rendered examples;
 - automated package, selector, browser, accessibility and visual checks.

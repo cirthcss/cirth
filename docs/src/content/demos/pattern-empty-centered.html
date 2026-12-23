@@ -1,0 +1,28 @@
+<style>
+  /* Application CSS, not part of Cirth. */
+  .empty-state {
+    display: grid;
+    justify-items: center;
+    gap: var(--cirth-space-2);
+    padding-block: var(--cirth-space-6);
+    text-align: center;
+  }
+
+  .empty-state > * {
+    margin: 0;
+  }
+
+  .empty-state > p {
+    max-inline-size: 40ch;
+    color: var(--cirth-muted-color);
+  }
+</style>
+
+<section class="card empty-state" aria-labelledby="empty-tokens-title">
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M12 5v14M5 12h14"/>
+  </svg>
+  <h3 id="empty-tokens-title">No API tokens yet</h3>
+  <p>Create a token to authenticate scripts and CI workflows against this workspace.</p>
+  <a href="#empty-tokens-title" class="button">Create token</a>
+</section>

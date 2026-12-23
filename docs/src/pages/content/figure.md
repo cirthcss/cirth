@@ -41,6 +41,18 @@ it.
 vertical padding. The relevant values include `--cirth-muted-color`,
 `--cirth-meta-font-size`, and the shared spacing tokens.
 
+When a `<figure>` holds a `<table>` and at most its `<figcaption>`, Cirth
+makes the figure a horizontal scrolling region (`overflow-x: auto`) in
+every build, keeps non-code cells on one line, applies the table-card
+layout inside an `<article>` or `.card`, and shows a focus ring when you
+add `tabindex="0"` for keyboard scrolling. When you omit `<figcaption>` on
+a focusable `<figure tabindex="0">`, give the figure an accessible name
+with `aria-labelledby` or `aria-label`. Because `<figcaption>` is inside
+the scroll box, it scrolls horizontally with the table; use a heading
+outside the figure when the title should remain fixed. Figures with images
+or mixed content are unaffected. See
+[Table: wide tables](/content/table#a-wide-table-scrollable-and-operable).
+
 Cirth does not generate numbering and does not create alternative text for
 the figure's contents.
 

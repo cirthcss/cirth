@@ -33,7 +33,7 @@ const updateBaseline = process.argv.includes("--update-baseline");
  *   page: string,
  *   theme: string,
  *   mode: "light" | "dark" | "forced-colors",
- *   state: "default" | "dialog-open" | "popover-open" | "search-open" | "button-hover" | "button-focus" | "button-active" | "input-hover" | "input-focus" | "accordion-hover" | "accordion-focus" | "accordion-open",
+ *   state: "default" | "dialog-open" | "popover-open" | "popover-families-open" | "search-open" | "button-hover" | "button-focus" | "button-active" | "input-hover" | "input-focus" | "accordion-hover" | "accordion-focus" | "accordion-open",
  *   violation: import("axe-core").Result,
  * }} Finding
  */
@@ -82,13 +82,17 @@ const openStates = [
 				if (dialog.open) dialog.close();
 				dialog.showModal();
 			});
+			await page.waitForFunction(() => {
+				const dialog = document.querySelector(".docs-demo-preview dialog");
+				return dialog && getComputedStyle(dialog).opacity === "1";
+			});
 		},
 	},
 	{
 		page: "components/popover/index.html",
 		state: "popover-open",
 		prepare: async (page) => {
-			const popover = page.locator(".docs-demo-preview [popover]");
+			const popover = page.locator(".docs-demo-preview [popover]").first();
 			await popover.evaluate((popover) => {
 				if (!(popover instanceof HTMLElement)) {
 					throw new Error("popover demo not found");
@@ -99,6 +103,31 @@ const openStates = [
 				const element = document.querySelector(".docs-demo-preview [popover]");
 				return element && getComputedStyle(element).opacity === "1";
 			});
+		},
+	},
+	{
+		page: "components/popover/index.html",
+		state: "popover-families-open",
+		prepare: async (page) => {
+			await page.evaluate(() => {
+				for (const id of ["pop-saved", "pop-queued", "pop-failed"]) {
+					const el = document.getElementById(id);
+					if (!(el instanceof HTMLElement)) {
+						throw new Error(`popover family demo #${id} not found`);
+					}
+					el.showPopover();
+				}
+			});
+			await page.waitForFunction(() =>
+				["pop-saved", "pop-queued", "pop-failed"].every((id) => {
+					const el = document.getElementById(id);
+					return (
+						el &&
+						el.matches(":popover-open") &&
+						getComputedStyle(el).opacity === "1"
+					);
+				}),
+			);
 		},
 	},
 ];
@@ -375,6 +404,12 @@ const run = async () => {
 			await page.goto(`${origin}/specimen/surfaces/${variant}/`, {
 				waitUntil: "load",
 			});
+			await page.waitForFunction(() =>
+				["[data-matrix-dialog]", "[data-matrix-popover]"].every((selector) => {
+					const el = document.querySelector(selector);
+					return el && getComputedStyle(el).opacity === "1";
+				}),
+			);
 			const results = await analyze(
 				page,
 				/** @type {Finding["mode"]} */ (mode.name),

@@ -24,8 +24,9 @@ faq:
       <a href="/guides/accessibility">Accessibility</a>.
   - q: What does the package contain?
     a: >-
-      Compiled CSS builds (each includes its print rules), presets and token JSON. It
-      contains no runtime JavaScript and no published Sass API. See
+      Four compiled CSS builds (each includes its print rules), the opt-in
+      editorial layer, two token presets (material and metro) and token JSON.
+      It contains no runtime JavaScript and no published Sass API. See
       <a href="/package">Package and builds</a>.
   - q: Where can I read about the name and license?
     a: >-
@@ -37,10 +38,13 @@ faq:
 # Why Cirth
 
 Use this page to decide whether Cirth fits your project. Cirth is a
-semantic-first CSS framework: you write standard HTML and load one
-stylesheet, and Cirth gives the page a consistent visual system. It needs no
-component runtime, and it styles HTML without classes; a few classes add
-layout and some components.
+semantic-first CSS framework for web application interfaces: internal tools,
+administration panels, MVPs and screens written directly in HTML. You write
+standard elements (`form`, `table`, `dialog`, `details`, `nav`) and load
+one stylesheet to get application-density defaults with no component
+runtime. A few optional classes add layout primitives and common
+application patterns; an opt-in [editorial layer](/editorial) restores
+reading typography and measure for text pages.
 
 <div class="overflow-auto docs-table-scroll" tabindex="0" role="region" aria-label="Cirth at a glance">
 <table>
@@ -176,13 +180,15 @@ before using the figures in a decision.
 
 Cirth is a strong option when:
 
-- forms, tables, navigation, articles and other standard elements make up
-  most of the interface;
-- a small team needs a consistent baseline without maintaining a component
+- forms, dense tables, dialogs, disclosures and navigation make up most of
+  the interface (internal tools, admin panels, dashboards and MVPs);
+- backend developers, small teams or AI agents generate semantic HTML and
+  need a consistent application baseline without maintaining a component
   library;
 - server-rendered or progressively enhanced HTML is central to the project;
 - avoiding a framework-specific runtime is useful;
-- an existing page needs an opt-in styled region through the scoped build.
+- an existing page needs an opt-in styled region through the scoped build,
+  or a text page needs reading rhythm through the [editorial layer](/editorial).
 
 ## Where another approach may fit better
 

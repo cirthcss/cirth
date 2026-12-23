@@ -113,6 +113,7 @@ const sidebar = [
 		reference: true,
 		items: [
 			{ text: "Accordion", link: "/components/accordion" },
+			{ text: "Avatar", link: "/components/avatar" },
 			{ text: "Badge", link: "/components/badge" },
 			{ text: "Card", link: "/components/card" },
 			{ text: "Dialog", link: "/components/modal" },
@@ -120,8 +121,10 @@ const sidebar = [
 			{ text: "Meter", link: "/components/meter" },
 			{ text: "Navigation", link: "/components/nav" },
 			{ text: "Notices", link: "/components/notice" },
+			{ text: "Pagination", link: "/components/pagination" },
 			{ text: "Popover", link: "/components/popover" },
 			{ text: "Progress", link: "/components/progress" },
+			{ text: "Skeleton", link: "/components/skeleton" },
 		],
 	},
 	// Native structure and containers first, then the primitives that

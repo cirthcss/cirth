@@ -595,7 +595,7 @@ Il prototipo deve dimostrare tutti questi punti:
 
 Fonti: [`build-docs.js`](../scripts/build-docs.js),
 [`selectors`](../src/helpers/_selectors.scss),
-[`preset Plain`](../src/presets/plain.scss),
+`src/presets/plain.scss` (preset Plain, rimosso il 2026-12-20),
 [`preset Material`](../src/presets/material.scss).
 
 Se il prototipo non raggiunge la parità, registrare quali casi falliscono

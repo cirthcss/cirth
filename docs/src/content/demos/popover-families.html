@@ -1,0 +1,19 @@
+<div class="actions">
+  <button type="button" popovertarget="pop-saved">Success</button>
+  <button type="button" class="secondary" popovertarget="pop-queued">Warning</button>
+  <button type="button" class="secondary" popovertarget="pop-failed">Error</button>
+</div>
+
+<div id="pop-saved" popover class="success">
+  <p><strong>Saved.</strong> Deployment window updated. <a href="/components/notice">View notice roles</a></p>
+</div>
+
+<div id="pop-queued" popover="hint" class="warning">
+  <p><strong>Queued.</strong> Two deployments are waiting for the window.</p>
+  <button type="button" popovertarget="pop-queued" popovertargetaction="hide" class="secondary">Dismiss</button>
+</div>
+
+<div id="pop-failed" popover="manual" class="error">
+  <p><strong>Failed.</strong> search-indexer did not start.</p>
+  <button type="button" popovertarget="pop-failed" popovertargetaction="hide" class="secondary">Dismiss</button>
+</div>

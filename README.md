@@ -9,9 +9,10 @@
 <p align="center"><strong>CSS for the HTML you already write.</strong></p>
 
 <p align="center">
-  Cirth styles semantic HTML into a usable interface. Load one stylesheet,
-  customize it with CSS variables, and ship without a JavaScript runtime or
-  a required build step.
+  Cirth styles semantic HTML into clean web application interfaces: internal
+  tools, admin panels, MVPs and screens built from native forms, tables,
+  dialogs and navigation. Load one stylesheet, customize it with CSS
+  variables, and ship without a JavaScript runtime or a required build step.
 </p>
 
 <p align="center">
@@ -59,24 +60,33 @@ Then write ordinary HTML. Only the layout wrapper needs a class:
 
 ## What you get
 
-- **Semantic defaults:** typography, navigation, forms, tables, and a small
-  set of components, with layout classes where HTML alone is not enough.
+- **Application-density defaults:** 14px interface text, 36px controls (44px
+  wherever a coarse pointer exists), dense tables, visible surface depth
+  and motion for native forms, tables, dialogs, disclosures and navigation.
+- **Small core API, optional reading layer:** a few composition primitives
+  and application patterns (badges, notices, skeletons, avatars,
+  pagination), plus an opt-in [editorial layer](docs/src/pages/editorial.md)
+  (`@cirthcss/cirth/editorial`) for long-form reading pages.
 - **A theme you can change at runtime:** light and dark schemes, CSS custom
-  properties, and no Sass step for consumers.
+  properties derived from a few inputs (`--cirth-primary`, `--cirth-canvas`,
+  `--cirth-base-size`, `--cirth-spacing`, `--cirth-component-spacing`), two
+  presets (`material` and `metro`), and no Sass step for consumers.
 - **No shipped JavaScript:** interactive patterns build on native elements
-  such as `<details>` and `<dialog>`.
-- **A tested baseline:** accessibility checks run in CI, beside a report of
-  each bundle's compressed size. Your application still needs its own
-  accessibility testing.
+  such as `<details>`, `<dialog>`, `popover` and `<select>`.
+- **A tested baseline:** accessibility and behavior checks run in CI across
+  Chromium, Firefox and WebKit, beside a report of each bundle's compressed
+  size. Your application still needs its own accessibility testing.
 
 See [About Cirth](docs/src/pages/about.md) for the scope and trade-offs.
 
 ## Choose a build
 
-The default build is the right starting point for most projects. Classless
-and scoped variants are available when you need a stricter selector boundary.
+The default build is the right starting point for most web applications.
+Classless and scoped variants are available when you need a stricter
+selector boundary, and `@cirthcss/cirth/editorial` adds reading typography
+and measure to any build.
 [Package and builds](docs/src/pages/package.md) is the authoritative list of
-entry points, generated files, presets, token JSON and print companions.
+entry points, generated files, presets and token JSON.
 
 Use the [installation quickstart](docs/src/pages/installation/index.md) for
 the basic setup. Then choose one of the 53 verified

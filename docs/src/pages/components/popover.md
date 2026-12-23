@@ -81,20 +81,82 @@ A filter panel can contain an ordinary form:
 These remain a list of links and a form. The `popover` attribute does not turn
 their contents into an ARIA menu or dialog.
 
-## Popover modes
+## Popover modes and status families
 
-Cirth styles only these values:
+Cirth styles these neutral modes in every build:
 
 - an empty value, as produced by the bare `popover` attribute;
 - `popover="auto"`;
 - `popover="hint"`.
 
-Cirth does not style `popover="manual"`. Your code controls a manual popover
-completely, and it can be a toast, a tool panel or another surface whose
-appearance Cirth cannot guess. Browsers support `hint` more recently than
-`auto`; check [Compatibility](/compatibility) before you depend on it.
+A bare `popover="manual"` stays unstyled so application chrome and tooling
+overlays are not redecorated. In class-enabled builds, adding a status
+family (`.success`, `.warning` or `.error`) opts **any** popover mode,
+`popover="manual"` included, into the tinted popover surface (opaque tint,
+family edge and family link colour, matching [Notices](/components/notice)).
 
-`dialog[popover]` also keeps the dialog component's presentation.
+{% demo "popover-families" %}
+
+- **Always name the status in words:** in forced colours (`forced-colors: active`)
+  and print, every popover draws the same `Canvas` box. Start the message
+  with the outcome word ("Saved.", "Queued.", "Failed.") so meaning never
+  depends on colour alone.
+- **Not an announcement:** adding `.success`, `.warning` or `.error` styles
+  the surface and does not announce the popover to screen readers. When an
+  asynchronous action finishes, announce the outcome through a persistent
+  status region (`role="status"` or `aria-live="polite"`) already present in
+  the DOM rather than relying on a popover opening. Test announcements with
+  real screen readers in your application.
+
+Browsers support `hint` more recently than `auto`; check
+[Compatibility](/compatibility) before you depend on it. On browsers at
+Cirth's floor that do not support `popover="hint"`, the browser falls back
+to `popover="manual"`, so the popover does not light-dismiss; use
+`popover="auto"` or include an explicit Dismiss button if you target those
+browsers. `dialog[popover]` keeps the dialog component's presentation.
+
+## Toast-like placement (application recipe)
+
+Cirth provides the tinted surface (`<div popover="manual" class="success">`)
+and nothing else: timing, queueing, dismissal and screen-reader
+announcements belong to your application. To place a manual status popover
+in the end corner of the viewport instead of the centre, add your own
+application CSS and pair the popover with a persistent status region in the
+page DOM:
+
+```html
+<!-- Keep this region in the DOM on load; update its text when the toast opens. -->
+<div id="app-status" role="status" class="sr-only"></div>
+
+<div id="save-toast" popover="manual" class="success app-toast">
+  <p><strong>Saved.</strong> Deployment settings updated.</p>
+  <button type="button" popovertarget="save-toast" popovertargetaction="hide" class="secondary">
+    Dismiss
+  </button>
+</div>
+```
+
+```css
+/* Application CSS, not part of Cirth. */
+.app-toast[popover="manual"] {
+  inset-block: auto var(--cirth-space-4);
+  inset-inline: auto var(--cirth-space-4);
+  margin: 0;
+  inline-size: min(24rem, calc(100% - var(--cirth-space-4) * 2));
+}
+
+@media print {
+  .app-toast[popover="manual"] {
+    display: none;
+  }
+}
+```
+
+Keep a visible Dismiss button inside `popover="manual"` because manual
+popovers do not light-dismiss. On narrow screens (390px and 320px), a
+bottom-corner toast can sit over the lower controls of a screen: reserve
+matching bottom space on `main` (or place toasts away from sticky footers)
+so a focused control is never obscured (WCAG 2.4.11).
 
 ## Behavior
 

@@ -1,58 +1,92 @@
 ---
 layout: docs.njk
 tokenTools: true
-description: Cirth's depth and motion foundations, the two shadows, the stacking scale and transition timing, with their tokens, values and an override.
+description: Cirth's depth and motion foundations, elevation levels, rim light, translucent overlays, stacking and named motion patterns.
 ---
 
 {% from "foundation-specimens.njk" import specimens %}
 
 # Depth and motion
 
-Cirth uses two shadows, one for each raised level: a card's close shadow,
-and a wider one for overlays such as dialogs, popovers and a select's picker.
-In the dark scheme a shadow is harder to see, so shadows are denser and an
-overlay is also lighter than what it covers. Motion is one transition for
-every change of state, and it stops when the reader asks for reduced
-motion.
+Cirth models depth with four elevation levels (`--cirth-elevation-1` to
+`--cirth-elevation-4`), a top-edge highlight (`--cirth-rim`) composed onto
+floating untinted surfaces, and translucent overlays
+(`--cirth-floating-background-mix` and `--cirth-floating-backdrop-filter`)
+for neutral popovers and select pickers. Cards float on level 1 over a
+canvas one step below them without a visible border; buttons keep a flat
+fill on a ring and a 2px shadow (3px under the pointer) so controls sit in
+their form instead of floating above it. In the dark scheme each level's
+ring is lighter than the surface it outlines, and overlays sit on a lighter
+surface level.
 
-## Shadows, stacking and timing
+Motion is split by size and direction rather than one shared duration:
+state changes (`--cirth-motion-state`, 150ms), button presses
+(`--cirth-motion-press`, 90ms), small overlays (`-small-in` 220ms,
+`-small-out` 140ms), large overlays (`-large-in` 320ms, `-large-out`
+200ms), overlay travel (`--cirth-motion-travel` on `--cirth-ease-spring`)
+and indicator glides (`--cirth-motion-glide`). Under
+`prefers-reduced-motion: reduce`, movement stops and overlays switch to a
+short fade instead of flashing.
+
+## Elevation, materials, stacking and motion
 
 {{ specimens(foundations.depth, "Depth and motion tokens: sample, token and role, value") }}
 
-A modal dialog opened with `showModal()` is in the browser's top layer,
-above every `z-index`; the stacking scale orders everything else.
-Every [motion and depth token](/tokens#motion-depth-and-layering) is in
-the reference.
+A modal dialog opened with `showModal()` and an open popover live in the
+browser's top layer, above every `z-index`; the stacking scale orders
+everything else. Under `prefers-contrast: more`, `forced-colors: active`
+and (where supported) `prefers-reduced-transparency: reduce`, floating
+panels become opaque without blur and recover visible borders. Print drops
+shadows, gradients and backdrop filters. Every
+[motion and depth token](/tokens#motion-depth-and-layering) is in the
+reference.
 
 ## Override
 
-For flat surfaces, set the shadows to a transparent shadow of zero size
-rather than `none`, so a component that builds a shadow from the token still
-gets a valid value.
+For flat, opaque surfaces with visible card edges (as `metro` does), set
+shadow tokens to `0 0 0 transparent` rather than `none`. A `none` value
+invalidates any shadow list composed from the token, including a control's
+focus halo. Restate scheme-level tokens on `[data-theme]` subtrees if your
+page mixes light and dark regions.
 
 ```css
-:root {
-  --cirth-card-box-shadow: 0 0 0 transparent;
-  --cirth-box-shadow: 0 0 0 transparent;
+:root,
+[data-theme] {
+  --cirth-elevation-1: 0 0 0 transparent;
+  --cirth-elevation-2: 0 0 0 transparent;
+  --cirth-elevation-3: 0 0 0 transparent;
+  --cirth-elevation-4: 0 0 0 transparent;
+  --cirth-rim: 0 0 0 transparent;
+  --cirth-button-box-shadow: 0 0 0 transparent;
+  --cirth-button-hover-box-shadow: 0 0 0 transparent;
+  --cirth-floating-backdrop-filter: none;
+  --cirth-floating-background-mix: 100%;
+  --cirth-card-border-color: var(--cirth-container-border-color);
 }
 ```
 
-Quicker state changes:
+Because `--cirth-modal-box-shadow` composes `--cirth-elevation-4`
+directly, overriding `--cirth-box-shadow` alone no longer removes a
+dialog's shadow: set the elevation levels or set `--cirth-modal-box-shadow`
+too.
+
+For quicker state transitions and no overshoot on overlays:
 
 ```css
 :root {
-  --cirth-transition: var(--cirth-duration-fast) var(--cirth-ease-out);
+  --cirth-motion-state: 100ms;
+  --cirth-ease-spring: var(--cirth-ease-enter);
+  --cirth-control-press-offset: 0px;
 }
 ```
 
-The override reaches every Cirth transition built on the token, such as
-those of buttons, links and fields, the switch's thumb, a segmented
-option's fade and a card link's press.
-
-Under `prefers-reduced-motion: reduce`, Cirth makes transitions instant,
-whatever you choose here. A busy indicator keeps moving, because stopping it
-would suggest that nothing is happening. Reduce your own animations
-yourself.
+`--cirth-transition` derives from `--cirth-motion-state` and
+`--cirth-ease-state`, so changing the state tokens updates every control
+transition built on it. Under `prefers-reduced-motion: reduce`, Cirth
+removes movement, zeroes control transitions and keeps a short opacity fade
+on dialogs and popovers. A busy spinner keeps moving because stopping it
+would suggest that nothing is happening; a `.skeleton` placeholder stops
+shimmering. Reduce your own animations yourself.
 
 ## Related pages
 

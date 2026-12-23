@@ -104,8 +104,8 @@ inside: CSS does not cross a shadow boundary that way.
 
 ## Presets
 
-Cirth includes three optional preset stylesheets that change only tokens:
-`plain`, `material` and `metro`. Try them with **Site preset** in this
+Cirth includes two optional preset stylesheets that change only tokens:
+`material` and `metro`. Try them with **Site preset** in this
 site's header, or with the preset menu above a live example.
 
 {% include "theme-swatches.njk" %}

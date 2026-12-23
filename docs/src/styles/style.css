@@ -21,7 +21,7 @@ html {
 :root {
   /* Shell tokens. None of them renames a --cirth-* token. */
   /* A step squarer than the content it frames, following a preset's
-     radius down (plain is 2px) and capped at radius-sm. */
+     radius down (metro is 0) and capped at radius-sm. */
   --docs-chrome-radius: min(
     var(--cirth-border-radius),
     var(--cirth-radius-sm)
@@ -1530,8 +1530,16 @@ pre > button.copy.copied::before {
 }
 
 /* Foundations specimens: the sample column is narrow, the role column
-   takes the room, the value column keeps a value on one line. */
-.docs-specimens th[scope="row"] {
+   takes the room, the value column keeps a value on one line. Explicit
+   column proportions prevent the generic row-head rule from squeezing
+   the middle prose column when the first column is a narrow sample cell. */
+.docs-specimens :is(thead, tbody) > tr > :first-child {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+.docs-specimens tbody > tr > th[scope="row"] {
+  inline-size: 56%;
   font-weight: var(--cirth-font-weight-regular);
 }
 

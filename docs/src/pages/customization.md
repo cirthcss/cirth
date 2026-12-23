@@ -344,7 +344,7 @@ fills them:
 ```css
 @layer reset, cirth, components;
 @import "@cirthcss/cirth";
-@import "@cirthcss/cirth/presets/plain";
+@import "@cirthcss/cirth/presets/material";
 
 @layer reset {
   /* Lower priority than Cirth. */
@@ -380,7 +380,7 @@ so its token declarations follow the defaults:
 
 ```css
 @import "@cirthcss/cirth";
-@import "@cirthcss/cirth/presets/plain";
+@import "@cirthcss/cirth/presets/material";
 ```
 
 Your overrides outside a layer can load before or after that pair and still

@@ -102,21 +102,22 @@ state needs another value. The status families below use the same
 vocabulary.
 
 `--cirth-secondary-text` and `--cirth-contrast-text` start the other two
-colour groups, which have the same roles. The secondary group is tonal: its fill
-is the ink at 9% (14% pressed) with no border, so a secondary button never
-looks stronger than the primary one beside it. The contrast group is the
-fill with the most contrast. `.secondary` and `.contrast` on a button or a
-link choose its colour group; `.outline` and `.ghost` keep the group and
-remove the fill. See
+colour groups, which have the same roles. A neutral button (`.secondary`,
+`[type="reset"]`, or a dialog close command) paints the raised surface
+level without an edge in light and one step lighter than a card in dark,
+with a 6% ink wash on hover, so it stays quieter than the primary action
+beside it. The contrast group is the fill with the most contrast.
+`.secondary` and `.contrast` on a button or a link choose its colour group;
+`.outline` and `.ghost` keep the group and remove the fill. See
 [Button](/content/button).
 
 ## Surface levels
 
 Four levels, each derived from `--cirth-canvas` with relative colour syntax,
-lowest first. The light canvas is nearly white, so the level above it can
-only be slightly lighter, and the visible step is to the level below it.
-The dark canvas is nearly black, so every level above it can look clearly
-raised.
+lowest first. The light canvas (`oklch(0.96 0.006 132)`) sits one clear
+step below the raised level so cards lift off the page without needing a
+visible border. The dark canvas (`oklch(0.165 0.006 132)`) is nearly black,
+so each level above it reads as a distinct step.
 
 {% if measured %}
 | Level | Light | Dark |
@@ -144,47 +145,60 @@ Each level is written from the canvas, `--cirth-canvas`, the input:
 
 What sits on each:
 
-- **Recessed**: a code block, a live example's stage, a band that groups a
-  section of a page.
+- **Recessed**: a code block, a segmented control's track, a live example's
+  stage.
 - **Canvas**: the page.
-- **Raised**: an `<article>`. A card's header and footer bands sit halfway
-  between the canvas and this level
-  (`--cirth-card-sectioning-background-color`). In the light scheme the
-  step above the canvas is small, and a single close shadow
-  (`--cirth-card-box-shadow`) makes it visible.
-- **Overlay**: a dialog, a popover, a select's picker. In the light scheme it
-  is the raised level with a larger shadow. In the dark scheme it is also
-  clearly lighter than the raised level, so a floating panel is lighter
-  than what it covers as well as shadowed, and a one-pixel light line marks
-  its top edge.
+- **Raised**: an `<article>`, a `.card`, a neutral `.notice`, a neutral
+  button in light and a `<kbd>` key cap. A card's header and footer bands
+  sit halfway between the canvas and this level in light, and one step
+  below the panel in dark (`--cirth-card-sectioning-background-color`).
+  Cards draw no visible border by default (`--cirth-card-border-color:
+  transparent`); level 1 elevation and the top rim separate them from the
+  canvas.
+- **Overlay**: a dialog, a popover, a select's picker. Neutral popovers and
+  select pickers paint the opaque overlay token mixed at
+  `--cirth-floating-background-mix` (88% light, 100% dark) with
+  `--cirth-floating-backdrop-filter`, while children still read the opaque
+  colour as `--cirth-surface`. In the dark scheme the overlay level is
+  lighter than the raised level, and a dialog's bands step down from its
+  own panel so card and dialog bands keep the same visual contrast.
 
 Every level keeps the canvas's hue (the raised level in light keeps a
 quarter of its chroma on its way to white), so a preset that tints its
-canvas tints every level with it: `plain` is neutral, `material` keeps its
+canvas tints every level with it: `metro` is neutral, `material` keeps its
 own hue, and no level is a wash of the accent.
 
-`--cirth-surface` is the level that the current element is on: the canvas at
-the root, and a new value in every container that paints a level (an
-`<article>`, a card's bands, a dialog, a popover, a select's picker). A field
-paints `--cirth-surface`, so it takes the level of the element that holds
-it. If you paint a container of your own, set `--cirth-surface` on it to the
-same colour, and the fields inside follow.
+`--cirth-surface` is the opaque level that the current element is on: the
+canvas at the root, and a new value in every container that paints a level
+(a card, its bands, a code block, a dialog, a popover, a notice, a select's
+picker, a selected row). A field paints `--cirth-surface`, so it takes the
+level of the element that holds it. State tints (such as a notice, a
+selected row or a striped row) also record the untinted surface beneath
+them in `--cirth-surface-base`, so a `.badge` mixes into that base and
+keeps its hue and 4.5:1 contrast. If you paint a container of your own, set
+`--cirth-surface` on it to the same colour, and the fields and badges
+inside follow.
 
 Component tokens alias a level: `--cirth-card-background-color` is the
 raised level, `--cirth-code-background-color` the recessed one, and the
-popover backgrounds the overlay one. Override the level to
-move every component on it, or the component token to move one.
+popover and modal backgrounds the overlay one. Override the level to move
+every component on it, or the component token to move one.
 
 ## Elevation
 
-Two shadows, one for each raised level. A card has a single close shadow; a
-dialog, a popover and a select's picker have `--cirth-box-shadow`, a close
-shadow and a wide soft one. In the dark scheme the shadow is black and
-denser, because a shadow is hard to see on a nearly black page, and the
-overlay adds a one-pixel light line on its top edge. `--cirth-modal-box-shadow`
-follows `--cirth-box-shadow`, so one declaration turns every floating
-shadow off; a card's is its own token. `material` keeps Material's own
-elevation levels and flat cards; `metro` turns every shadow off.
+Four elevation levels (`--cirth-elevation-1` to `--cirth-elevation-4`) and
+a top-edge highlight (`--cirth-rim`). Cards compose `--cirth-rim` with
+level 1; neutral popovers and select pickers compose `--cirth-rim` with
+level 3 (`--cirth-box-shadow`); dialogs compose `--cirth-rim` with level 4
+(`--cirth-modal-box-shadow`). Buttons stay off the elevation levels with a
+flat fill on a ring and a 2px shadow (3px under the pointer). In the dark
+scheme each level's ring is lighter than the surface it outlines, so cards
+and overlays stay readable on a near-black canvas. `--cirth-modal-box-shadow`
+reads `--cirth-elevation-4` directly, so flattening overlays requires
+setting the level tokens or both `--cirth-box-shadow` and
+`--cirth-modal-box-shadow` to `0 0 0 transparent`. `material` uses its own
+overlay elevation and flat outlined cards; `metro` turns every shadow off
+with `0 0 0 transparent`. See [Depth and motion](/foundations/depth-and-motion).
 
 ## Edges
 
@@ -209,13 +223,17 @@ Contrast columns read light · dark. The rules, from the canvas:
 ```
 {% endif %}
 
-- **Separator** divides content inside a surface: table rows, a card's
-  bands, a rule, a blockquote's edge.
-- **Container** bounds a surface: a card, a popover, a select's picker. It
-  sits a quarter of the way from the separator to the control edge unless
-  you set it.
-- **Control** bounds something you operate: a field, a checkbox, a select,
-  a meter.
+- **Separator** (`--cirth-muted-border-color`) divides content inside a
+  surface: table rows, a card's bands, a rule, a blockquote's edge.
+- **Container** (`--cirth-container-border-color`) bounds structured panels
+  such as code blocks, table heads, flat presets and cards under increased
+  contrast. It sits a quarter of the way from the separator to the control
+  edge unless you set it. `--cirth-card-border-color` is `transparent` by
+  default in the default theme because cards float on elevation 1, and
+  returns to the container edge in flat presets and under
+  `prefers-contrast: more`.
+- **Control** (`--cirth-form-element-border-color`) bounds something you
+  operate: a field, a checkbox, a select, a meter, a `<kbd>` key cap.
 
 Only the control border has a contrast requirement, 3:1 for the boundary of
 a control (WCAG 1.4.11), and it keeps it on every level in both schemes. The
@@ -240,10 +258,10 @@ metadata, and `--cirth-primary-text` for links.
 {% endif %}
 
 `--cirth-ink` is the input of this family: `--cirth-color` and the
-component inks (accordion summary, popover, the `<kbd>` fill)
-use its value. Headings `h1` to `h4` take the strong ink; `h5` and `h6` take
-the body ink, because at the body size a stronger ink would be the only
-difference from bold text.
+component inks (accordion summary, popover) use its value. Headings `h1` to
+`h4` and `<kbd>` take the strong ink (`--cirth-ink-strong`); `h5` and `h6`
+take the body ink, because at the body size a stronger ink would be the
+only difference from bold text.
 
 ## States
 
@@ -251,18 +269,19 @@ Three families, each driving the same roles:
 
 | Role | Used by |
 | --- | --- |
-| `--cirth-error` | The solid reading: a worst-band `<meter>` and the `.danger` button fill |
-| `--cirth-error-text` | `<del>`, and status text on the page |
+| `--cirth-error` | The solid reading: a worst-band `<meter>` and error badges |
+| `--cirth-error-text` | `<del>`, status links in notices and tinted popovers, and status text on the page |
 | `--cirth-error-border` | An `[aria-invalid="true"]` field, and its focus ring |
 | `--cirth-error-active` | The edge of an outline `.danger` button while hovered or pressed |
-| `--cirth-error-surface` | A tint to sit status content on |
+| `--cirth-error-surface` | The tint mixed into notices, badges and error popovers |
 
-`--cirth-success` and `--cirth-warning` have the same shape. The error family
-has one role more, `--cirth-danger-on-surface`: the label on a `.danger`
-button. It is white, and it is its own token rather than the primary's
-label, so a theme that sets a dark `--cirth-primary-on-surface` for a light
-accent keeps a readable label on a deep red fill. Set it only if your error
-colour is light enough to need dark ink.
+`--cirth-success` and `--cirth-warning` have the same shape. The `.danger`
+button fill takes the primary fill's chroma at a fixed red hue (25deg; 0.04
+darker at rest, 0.09 darker on hover) so destructive actions carry the same
+visual weight as primary ones. Its label token, `--cirth-danger-on-surface`, aliases
+`--cirth-primary-on-surface` by default and can be set independently when a
+preset or theme needs its own contrast (for example, `material` uses a deep
+red label in dark mode on its light danger fill).
 
 {% if measured %}
 | State | Hue | Text, lowest on any level | Edge, lowest on any level |
@@ -362,8 +381,8 @@ keep them apart without making either one more prominent.
 The presets (`src/presets/`) declare only the values for the
 inputs and roles they intentionally change. They do not duplicate the theme's
 surface levels, component styles, reset rules, or scheme wiring: each scheme
-difference is stated once as a `light-dark()` pair, which is why `plain` fits
-in five declarations.
+difference is stated once as a `light-dark()` pair, which is why a preset
+that changes only the accent and the canvas fits in two declarations.
 
 Cirth targets browsers with native `oklch()` support (see the
 [browser floor](/compatibility#browser-support)), so the compiled CSS ships

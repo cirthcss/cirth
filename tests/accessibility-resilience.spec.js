@@ -281,7 +281,7 @@ for (const theme of themeVariants) {
 				for (const surface of surfaces) {
 					await openPage(page, surface.target, theme);
 					await scenario.prepare();
-					const layer = page.locator(surface.selector);
+					const layer = page.locator(surface.selector).first();
 					await layer.evaluate(surface.open);
 					await expect(
 						layer,
@@ -482,7 +482,7 @@ for (const theme of themeVariants) {
 					if (element instanceof HTMLDialogElement) element.close();
 				});
 				await openPage(page, "components/popover/index.html", theme);
-				const popover = page.locator(".docs-demo-preview [popover]");
+				const popover = page.locator(".docs-demo-preview [popover]").first();
 				await popover.evaluate((element) => {
 					if (!(element instanceof HTMLElement)) {
 						throw new Error("popover demo not found");

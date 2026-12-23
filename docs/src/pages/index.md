@@ -5,9 +5,9 @@ stylesheets:
 
 hero:
   tagline: >-
-    One stylesheet for the HTML you already write. Standard elements gain a
-    tested, themeable visual baseline without a distributed JavaScript
-    runtime, whatever renders them.
+    One stylesheet for the HTML you already write. Forms, tables, dialogs and
+    navigation get application-density defaults, themeable tokens and no
+    distributed JavaScript runtime, whatever renders them.
   actions:
     - theme: brand
       text: Get started

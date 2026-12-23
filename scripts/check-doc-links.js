@@ -13,6 +13,7 @@ const excludedDirnames = new Set([
 	"dist",
 	"cache",
 	".temp",
+	"tmp",
 	".astro",
 	".agent-harness",
 	".claude",

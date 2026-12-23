@@ -32,7 +32,19 @@ system.
 
 The classless builds keep one class, `.no-cirth`, which excludes an
 element and its content from Cirth's content, form and component styles.
-So not every selector in them is free of classes.
+So not every selector in them is free of classes. They are for application
+screens written without classes: forms, tables, dialogs, disclosures and
+navigation. A page of running text written without classes loads the
+[editorial layer](/editorial) as well and puts `class="editorial"` on
+`html` or on a region: the one class such a page uses, from its own
+stylesheet, which serves the classless builds as it serves the others.
+
+Two native defaults matter most without classes, and hold in every build.
+A button with `command="close"` or `command="request-close"`, which closes
+a dialog without submitting it, is drawn as the neutral button, so a
+confirmation keeps one filled action. A `figure` that holds a table, and
+at most its `figcaption`, scrolls the table sideways instead of widening
+the page; give it `tabindex="0"` so a keyboard can scroll it.
 
 The scoped builds require a wrapper:
 
@@ -59,7 +71,6 @@ These are the public paths declared by the package manifest:
 | `@cirthcss/cirth/scoped` | `dist/cirth.scoped.min.css` |
 | `@cirthcss/cirth/classless/scoped` | `dist/cirth.classless.scoped.min.css` |
 | `@cirthcss/cirth/editorial` | `dist/cirth.editorial.min.css` |
-| `@cirthcss/cirth/presets/plain` | `dist/presets/plain.min.css` |
 | `@cirthcss/cirth/presets/material` | `dist/presets/material.min.css` |
 | `@cirthcss/cirth/presets/metro` | `dist/presets/metro.min.css` |
 | `@cirthcss/cirth/tokens/light` | `dist/tokens/light.tokens.json` |
@@ -87,10 +98,10 @@ Presets override tokens and must load after a screen build:
 
 ```css
 @import "@cirthcss/cirth";
-@import "@cirthcss/cirth/presets/plain";
+@import "@cirthcss/cirth/presets/material";
 ```
 
-The maintained presets are `plain`, `material` and `metro`.
+The maintained presets are `material` and `metro`.
 [Presets](/presets) documents their visual choices, limitations and font
 requirements. A preset is not a separate component build.
 
@@ -124,7 +135,7 @@ The published `dist/` directory contains 18 generated files:
 | --- | --- |
 | `dist/` builds, print rules included | `cirth.css`, `cirth.classless.css`, `cirth.scoped.css`, `cirth.classless.scoped.css`, plus each `.min.css` counterpart |
 | `dist/` editorial layer | `cirth.editorial.css`, plus its `.min.css` counterpart |
-| `dist/presets/` | `plain.css`, `material.css`, `metro.css`, plus each `.min.css` counterpart |
+| `dist/presets/` | `material.css`, `metro.css`, plus each `.min.css` counterpart |
 | `dist/tokens/` | `light.tokens.json`, `dark.tokens.json` |
 
 The npm tarball also contains `package.json`, `README.md`,

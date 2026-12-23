@@ -32,6 +32,10 @@ The spinner continues to move under a reduced-motion preference because its
 motion communicates an active process. Other Cirth transitions around it are
 reduced normally.
 
+When a busy container holds [`.skeleton`](/components/skeleton)
+placeholders (`[aria-busy="true"]:has(.skeleton)`), Cirth suppresses the
+spinner automatically so the region shows placeholders alone.
+
 ## Browser and application responsibility
 
 Assistive technologies may defer announcements from a busy region until the
@@ -63,6 +67,7 @@ failure. Cirth only shows the spinner.
 
 ## Related
 
+- [Skeleton](/components/skeleton)
 - [Progress](/components/progress)
 - [Validation and states](/forms/validation)
 - [Reduced motion](/guides/accessibility#reduced-motion)

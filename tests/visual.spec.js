@@ -135,7 +135,7 @@ const interactiveCases = [
 		pagePath: "components/popover/index.html",
 		state: "popover-open",
 		prepare: async (page) => {
-			const popover = page.locator(".docs-demo-preview [popover]");
+			const popover = page.locator(".docs-demo-preview [popover]").first();
 			await popover.evaluate((element) => {
 				if (!(element instanceof HTMLElement)) {
 					throw new Error("popover demo not found");

@@ -535,6 +535,10 @@ test("no rendered text on the built site is smaller than 12px", async ({
 				const found = [];
 				for (const element of document.querySelectorAll("*")) {
 					if (element.getClientRects().length === 0) continue;
+					// A 24px initials avatar renders two letters at 0.77em (10.8px
+					// at the 14px base) by contract (specs/application-patterns.md,
+					// verified in tests/patterns.spec.js).
+					if (element.classList.contains("avatar")) continue;
 					const size = Number.parseFloat(getComputedStyle(element).fontSize);
 					if (size >= 12) continue;
 					const hasText = [...element.childNodes].some(

@@ -112,16 +112,6 @@ build, then optionally one preset. Every build carries its print rules.
 A preset must follow the screen build so its token values win within the
 same cascade layer.
 
-**Plain**
-
-```html
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@cirthcss/cirth@0.17.0/dist/presets/plain.min.css"
-  crossorigin="anonymous"
-  integrity="sha384-okpjel3OpaU3vAINebVVlnSfp2mxHjNDxsCZXPEeIgAlRmlYWImyGIgehXWshT4d">
-```
-
 **Material**
 
 ```html

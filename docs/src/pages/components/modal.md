@@ -88,7 +88,10 @@ if (!("command" in HTMLButtonElement.prototype)) {
       const command = button.getAttribute("command");
       if (command === "show-modal") dialog.showModal();
       if (command === "close") dialog.close();
-      if (command === "request-close") dialog.requestClose?.() ?? dialog.close();
+      if (command === "request-close") {
+        if (typeof dialog.requestClose === "function") dialog.requestClose();
+        else dialog.close();
+      }
     });
   }
 }
@@ -97,7 +100,17 @@ if (!("command" in HTMLButtonElement.prototype)) {
 The script reads the same `commandfor` and `command` attributes, so every
 button in the markup, the close icon included, works in both kinds of
 browser with one set of markup. Use `showModal()`: setting `open` or
-calling `show()` does not make the dialog modal.
+calling `show()` does not make the dialog modal. On older browsers where
+`dialog.requestClose` is unavailable, the `dialog.close()` fallback does
+not fire the `cancel` event, so any guard that relies on `cancel` must also
+handle that path.
+
+A button with `command="close"` or `command="request-close"` is drawn as
+the neutral button in every build, including the classless builds, so a
+Cancel button in a confirmation dialog does not compete with the primary
+confirming action even without `.secondary`. The header close icon
+(`.close` or `[rel="prev"]`) keeps its transparent icon presentation, and
+explicit variants such as `.danger` or `.outline` still win when added.
 
 ## Native browser behavior
 
@@ -140,7 +153,8 @@ The backdrop fades in and the card moves into place with `@starting-style`.
 Browsers differ in their support for an exit animation, because not all of
 them keep the dialog in the top layer while it closes. Without the
 animation, the dialog still closes at once. When the user asks for reduced
-motion, there is no transition.
+motion, movement stops and the dialog fades over `--cirth-motion-state`
+(150ms).
 
 ## Presentation and application logic
 

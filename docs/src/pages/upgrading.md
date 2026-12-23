@@ -16,361 +16,366 @@ the same format.
 ## Next release, from v0.17.x
 
 These changes are on the development line and not yet in a published
-version. Each one that a consumer can observe has a spec in the
-repository's `specs/` directory.
+version. Cirth moves its default presentation to **application density**
+(14px interface text, 36px controls, 32px table rows, fluid containers,
+visible depth and motion) and moves reading presentation to an opt-in
+[editorial layer](/editorial). Each change a consumer can observe has a
+spec in the repository's `specs/` directory.
 
-### Card composition
+Check these breaking removals and selector changes first:
 
-Cards now use 24px padding instead of 20px. Their direct header and footer
-use 16px vertical insets instead of 12px and keep the body's inline alignment.
-The header no longer draws a separator; the footer still does. Palette,
-band colours, contact shadows and global flow distances stay the same.
+- **Removed files and classes:** [`details.dropdown`](#removed-detailsdropdown),
+  [the `plain` preset](#removed-the-plain-preset), and
+  [`table.controls`](#tables-native-defaults-scrolling-figures-and-removed-controls).
+- **Markup and token changes:**
+  [`aria-selected` in navigation](#navigation-and-links),
+  [heading tokens (`--cirth-h1-font-size`)](#heading-tokens),
+  [spacing knobs and `--cirth-container-max-width`](#spacing-knobs-container-width-and-flow),
+  [application density and `.editorial`](#application-density-base-size-and-the-editorial-layer).
 
-To keep the previous geometry, set both `--cirth-block-spacing-horizontal`
-and `--cirth-block-spacing-vertical` to `var(--cirth-space-5)` on your article.
-To retain the header separator too:
+### Application density, base size and the editorial layer
+
+Running text, form controls and table rows are now tuned for application
+screens instead of long-form reading:
+
+| What | v0.17.x → Next release | How to restore |
+| --- | --- | --- |
+| Text and leading | 16px / 24px → 14px / 20px (`--cirth-base-size: 0.875rem`) | Load the [editorial layer](/editorial) with `class="editorial"`, or set `--cirth-base-size: 1rem` |
+| Controls (mouse) | 44px → 36px (44px and 16px field text on coarse pointers) | Set `--cirth-form-element-spacing-vertical` (and `-horizontal` when overriding on a descendant) |
+| Table body row | 41px → 32px (45px coarse, 44px `.editorial`) | Set `--cirth-table-row-height` |
+| Card padding | 20px → 16px (`--cirth-space-4`) | Set `--cirth-component-spacing` or `--cirth-block-spacing-vertical` / `-horizontal` |
+
+Every font size, heading step, spacing knob and text-bound metric now
+derives from `--cirth-base-size`. Set `--cirth-base-size` in `rem` on a
+theme root (`:root`, `:host` or `.cirth`) so relative formulas work in
+every browser. For reading-focused pages or prose regions (16px on 24px,
+60rem measure, reading heading ladder and 44px rows), load
+`dist/cirth.editorial.min.css` (`@cirthcss/cirth/editorial`) after Cirth
+and any preset, and add `class="editorial"` to `html` or to a region.
+Control spacing tokens now use `em` formulas; four tokens move to the
+`unrepresented` list in `dist/tokens/*.tokens.json`:
+`--cirth-form-element-spacing-vertical`,
+`--cirth-form-element-spacing-horizontal`,
+`--cirth-nav-link-spacing-vertical` and `--cirth-line-height`.
+[Editorial layer](/editorial), [Type system](/foundations/typography).
+
+### Heading tokens
+
+Headings now read dedicated tokens (`--cirth-h1-font-size` through
+`--cirth-h6-font-size`: 26, 22, 20, 18, 16 and 14px at the default base),
+so `h1` no longer reads `--cirth-font-size-3xl`. If your theme sized `h1`
+through `--cirth-font-size-3xl`, set `--cirth-h1-font-size` instead.
+
+### Spacing knobs, container width and flow
+
+Spacing is split between two root knobs that both default to 16px at 14px
+to 16px text:
+
+- `--cirth-spacing` controls **flow rhythm** between blocks, `.grid` gaps
+  and landmark/section padding. It no longer reads `--cirth-space-4`.
+- `--cirth-component-spacing` drives the **space scale** (`--cirth-space-1`
+  to `--cirth-space-24`) and component interiors (cards, dialogs, notices,
+  popovers, table cells).
+
+If you set `--cirth-space-4` to move page rhythm, set `--cirth-spacing`
+instead; if you set `--cirth-spacing` to change card padding, set
+`--cirth-component-spacing` instead.
+
+- **Tighter flow steps:** group, section and chapter steps tighten to 24,
+  24 and 32px at the default base; load the [editorial layer](/editorial)
+  or set `--cirth-flow-group`, `-section` and `-chapter` to restore the
+  reading rhythm.
+- **Fluid container:** `--cirth-container-max-width` is now `100%` (was
+  `60rem`) on `.container` and classless landmarks (`body > main`, etc.),
+  and moves to `unrepresented` in the DTCG token export. Set
+  `--cirth-container-max-width: 60rem` or load `.editorial` for a reading
+  column.
+- **Flow in block containers:** sibling flow applies inside block
+  containers (including `div` wrappers beside blocks, and cards taking the
+  group step). If a layout relied on `0px` after a `div`, set
+  `margin-block-start: 0` on the element.
+- **Choice options:** checkbox and radio labels take a bottom margin
+  instead of a sibling top margin (fixing misaligned first items in grids),
+  adding 4px below the last option at the default base (8px under
+  `.editorial`, 0px on coarse pointers) in a padded container; use `.row`,
+  `.grid` or remove the margin in application CSS if needed.
+- **Filter forms:** a `<form>` directly inside `<search>` lays out as a
+  wrapping horizontal filter row, and its `<select>` gets an `8rem` minimum
+  width. Move fields out of `<search>` or override the form layout if you
+  want a stacked search form.
+- **Page introduction:** the element directly after `main > header` starts
+  at the section step below it; remove custom margins you added there, or
+  set `main > header + * { margin-block-start: 0; }`.
+
+[Spacing and layout](/foundations/spacing), [Container](/layout/container).
+
+### Depth, surfaces and materials
+
+Cirth adds layered elevation, a lower light canvas and translucent
+overlays:
+
+- **Canvas and cards:** the light canvas steps down to
+  `oklch(0.96 0.006 132)`. Cards float on `--cirth-elevation-1` and
+  `--cirth-rim` with `--cirth-card-border-color: transparent` (restored in
+  flat presets, forced colours and `prefers-contrast: more`). The container
+  border now has its own token, `--cirth-container-border-color`; if your
+  CSS read `--cirth-card-border-color` to draw borders on other panels,
+  read `--cirth-container-border-color` instead.
+- **Elevation tokens and flat overrides:** four levels
+  (`--cirth-elevation-1` to `--cirth-elevation-4`) and `--cirth-rim`
+  compose into cards, popovers and dialogs. `--cirth-modal-box-shadow` no
+  longer aliases `--cirth-box-shadow`, so flattening every overlay requires
+  setting the level tokens or setting both `--cirth-box-shadow` and
+  `--cirth-modal-box-shadow`. Always disable shadows with
+  `0 0 0 transparent`, never `none` (`none` invalidates shadow lists that
+  compose a focus halo).
+- **Buttons:** raised buttons paint a flat fill on a ring and a 2px shadow
+  (3px under the pointer). Neutral buttons (`.secondary`, `[type="reset"]`,
+  close commands) paint the raised surface in light (one step lighter than
+  a card in dark) instead of a 9% ink fill. `.danger` derives its fill from
+  `--cirth-primary-surface` at the error hue, with
+  `--cirth-danger-on-surface` aliasing `--cirth-primary-on-surface`.
+- **Translucent overlays:** neutral popovers and styled select pickers mix
+  their overlay background at `--cirth-floating-background-mix` (88% light,
+  100% dark) with `--cirth-floating-backdrop-filter`. Set `100%` and `none`
+  for opaque overlays.
+- **Checked marks and focus halo:** checked checkboxes, radios and switches
+  hold 3:1 against their surface by fill alone in both schemes, and focused
+  controls add a 20% accent halo outside the focus ring (omitted inside
+  groups).
+- **Nested radii:** card bands tighten by 1px (`$band-radius`) and chosen
+  segmented options move from 5px to 4px to stay concentric with their
+  containers.
+
+[Depth and motion](/foundations/depth-and-motion), [Colors](/colors).
+
+### Motion system
+
+- `--cirth-transition` changes from `200ms` decelerating to `150ms` state
+  easing, derived from `--cirth-motion-state` and `--cirth-ease-state`.
+  Override the named duration and easing tokens (`--cirth-motion-*`,
+  `--cirth-ease-*`) to retune motion by size and direction.
+- `--cirth-control-press-offset` changes from `1px` to `0.5px` (and moves
+  only inside `prefers-reduced-motion: no-preference`).
+- Dialogs and popovers enter on `translate` and `scale` (instead of
+  `transform`) using `--cirth-ease-spring`, so an author's `transform`
+  composes cleanly. Under `prefers-reduced-motion: reduce`, overlays fade
+  in 150ms without moving instead of flashing abruptly.
+
+### Removed: `details.dropdown`
+
+`details.dropdown`, the five `--cirth-dropdown-*` tokens and
+`--cirth-z-index-dropdown` are removed. A `<details class="dropdown">`
+now renders as an ordinary disclosure.
+
+- For choosing a value, use a native `<select>` (whose picker Cirth styles
+  automatically on fine pointers where supported).
+- For a menu of links or commands, use a `<button popovertarget="...">`
+  and a `[popover]` holding a list.
+- For a navigation submenu, use a popover, a separate page, or a
+  `<details>` disclosure in a sidebar.
+- Replace `--cirth-dropdown-*` overrides with `--cirth-popover-*`, and
+  define your own `z-index` (was `1000`) if you read
+  `--cirth-z-index-dropdown`.
+
+[Select](/forms/select), [Popover](/components/popover).
+
+### Removed: the `plain` preset
+
+`@cirthcss/cirth/presets/plain`, `@cirthcss/cirth/presets/plain.css` and
+`dist/presets/plain.css` and `.min.css` no longer exist. If you loaded
+Plain, paste its declarations into your own stylesheet, after Cirth:
 
 ```css
-article > header {
-  border-bottom: var(--cirth-border-width) solid var(--cirth-card-border-color);
+@layer cirth {
+  :root, :host, .cirth {
+    --cirth-primary: light-dark(oklch(52% 0.17 258deg), oklch(72% 0.13 258deg));
+    --cirth-canvas: light-dark(oklch(97.8% 0 0deg), oklch(16.5% 0.006 264deg));
+    --cirth-font-family-display: var(--cirth-font-family);
+    --cirth-border-radius: var(--cirth-radius-xs);
+    --cirth-motion-state: var(--cirth-duration-fast);
+  }
+
+  @media (prefers-contrast: more) {
+    :root, :host, .cirth {
+      --cirth-primary: light-dark(oklch(41% 0.17 258deg), oklch(86% 0.09 258deg));
+      --cirth-primary-surface: light-dark(oklch(41% 0.17 258deg), oklch(42% 0.14 258deg));
+      --cirth-primary-surface-active: light-dark(oklch(34% 0.15 258deg), oklch(35% 0.13 258deg));
+      --cirth-link-visited-color: light-dark(oklch(38% 0.02 258deg), oklch(80% 0.02 258deg));
+    }
+  }
 }
 ```
 
-The [flush-card pattern](/components/card#a-flush-card) still accepts zero
-padding tokens. Band padding is clamped at zero rather than becoming negative.
+The block sits in Cirth's layer, as the preset did, so any rule of yours
+outside a layer still wins over it.
 
-### Media in a card's header
+### Material and Metro presets
 
-A card's direct `header` that holds only a `figure` of an image no longer
-frames it in the band: the image meets the card's top and side edges. The
-band keeps its padding for a bare image alone in the header (such as a
-logo), an image inside a link, and a header with an image and a heading. To
-frame a figure again, wrap it in a `div`.
+Material takes its own density, surfaces and motion on the application
+core: 40px controls (44px under a coarse pointer), headings 28/22/16/14/14px,
+2px checkbox corner, outlined cards in outline-variant, menus and popovers
+without an edge in light (restored in dark and under increased contrast), a
+faint button ring at rest in light, level 1 shadow on hover, no press
+movement, emphasized motion curves and a deep red danger label (`#410e0b`)
+in dark. To restore an earlier value, set its token after the preset (and
+on `[data-theme]` elements for scheme tokens):
 
-### Dialog footers
+| What | Token | Earlier value |
+| --- | --- | --- |
+| 36px controls with a mouse | `--cirth-form-element-spacing-vertical` | `0.5em`, inside `@media not all and (any-pointer: coarse)`, so touch keeps 44px |
+| Heading sizes | `--cirth-h1-font-size` to `--cirth-h5-font-size` | `calc(var(--cirth-base-size) * 26 / 14)`, then 22, 20, 18 and 16 in place of 26 |
+| Checkbox corner | `--cirth-checkbox-border-radius` | `min(var(--cirth-border-radius), var(--cirth-radius-sm))` |
+| Card edge | `--cirth-card-border-color` | `var(--cirth-container-border-color)` |
+| Menu and popover edge | `--cirth-popover-border-color` | `var(--cirth-card-border-color)` |
+| Button ring and hover shadow | `--cirth-button-box-shadow`, `--cirth-button-hover-box-shadow` | `0 0 0 transparent` |
+| Press movement | `--cirth-control-press-offset` | `0.5px` |
+| Entrances and exits | `--cirth-ease-enter`, `-exit`, `--cirth-motion-small-in`, `-small-out`, `-large-in`, `-large-out`, `-travel`, `-glide` | `cubic-bezier(0.16, 1, 0.3, 1)`, `cubic-bezier(0.5, 0, 0.75, 0)`, 220, 140, 320, 200, 420 and 280ms |
+| Dark danger label | `--cirth-danger-on-surface` | `var(--cirth-primary-on-surface)` |
 
-A dialog's card footer that holds only actions, such as a cancel button and
-a submit button inside a `method="dialog"` form, now keeps them on one line
-at the end of the band and wraps them with a gap. The submit button used to
-drop onto a line of its own under the other one. A footer that also holds
-another element, such as a paragraph, is unchanged.
+Metro no longer sets `--cirth-font-size-3xl` (set `--cirth-font-size-3xl: 2rem`
+after the preset if your CSS reads it) and no longer sets
+`--cirth-transition` directly (it sets the motion tokens, from which
+`--cirth-transition` still resolves). Both presets combine with the
+[editorial layer](/editorial): load Cirth, the preset, then
+`cirth.editorial.css`. [Presets](/presets).
 
-### Cards in a grid and the page introduction
+### Navigation and links
 
-A card that is a direct child of `.grid` and has a direct `footer` now puts
-that footer on its bottom edge, so the cards of a row end on the same line
-instead of each footer ending where its card's content ends. Such a card
-lays out its children in a column: text or a link written straight into the
-article, without a paragraph, takes a line of its own, and a direct button
-or image is as wide as the card. Wrap them in a `p` or a `figure`, or keep
-the previous flow with `.grid > article { display: block; }`. Cards without a footer, and cards
-inside a list item (`.grid > li > article`), are unchanged.
+- **`aria-selected` no longer marks the current navigation link:** replace
+  `aria-selected="true"` on nav links with `aria-current="page"` (or
+  `"step"`, `"location"`, `"true"`).
+- **External link indicator:** links with `target="_blank"` automatically
+  show a trailing arrow drawn through `--cirth-icon-external` (never
+  wrapping onto a line alone and omitted from the accessible name). Remove
+  your own icon if you drew one; do not set `--cirth-icon-external: none`
+  as an opt-out (the arrow is a masked fill).
+- **Stacked navigation:** current items show a bold accent label and an
+  inline-start edge bar (preserved in forced colours); nested lists draw a
+  guide rail; `a.button` and `a[role="button"]` keep their button box
+  instead of becoming `display: block` links.
+- **Breadcrumbs:** in class-enabled builds, `nav.breadcrumb` draws a
+  breadcrumb with any accessible name (`aria-label="breadcrumb"` still
+  works in every build). Ancestors use `--cirth-primary-text`, the current
+  item uses full ink at medium weight, separators are quieter and silent,
+  and a breadcrumb inside a page header is no longer styled as a navbar.
+  [Navigation](/components/nav#breadcrumb).
 
-The element right after a page's introduction, `main > header`, now starts
-48px below it (the section step), the space a block already takes before an
-`h2`. It used to touch the header. A dialog or a popover there keeps its own
-margins, and a script or another element that is never rendered in between
-is skipped. If you spaced the introduction yourself,
-remove that margin, or zero the new relation with
-`main > header + * { margin-block-start: 0; }`.
+### Tables: native defaults, scrolling figures and removed `.controls`
 
-### A line of actions
+- **Row rules and headings:** rules appear between rendered rows only (no
+  closing line under the last visible row, skipping `[hidden]` rows).
+  Column and footer heads use medium weight; the line under `thead` uses
+  `--cirth-container-border-color`; `tbody th` uses strong ink at medium
+  weight.
+- **`table.controls` removed:** styling controls placed alone in table
+  cells is now the default of every table in every build (compact controls
+  4px shorter than the row, 44px on coarse pointers). Remove `controls`
+  from your tables. A cell with another rendered element beside its control
+  keeps ordinary cell padding.
+- **Scrolling `<figure>` in every build:** a `<figure>` holding a `<table>`
+  and at most its `<figcaption>` now scrolls horizontally, keeps non-code
+  cells on one line, protects `code`/`samp` cells (`8.5rem`) and `tbody th`
+  (`10rem`), participates in the table-card layout inside `article`/`.card`,
+  and opens to `overflow: visible` in print. Add `tabindex="0"` to the
+  `<figure>` so keyboard users can scroll it.
+- **Code and row heads in scrolling tables:** inside `.overflow-auto > table`
+  or a scrolling `figure > table`, cells holding `code`/`samp` have a
+  `8.5rem` minimum width and `tbody th` has a `10rem` minimum width.
+- **Tables in cards:** an `article` or `.card` whose body is one table
+  (directly, in a scrolling `<figure>`, or in `.overflow-auto`), with
+  optional `header` and `footer`, removes outer card padding so rows reach
+  the inner edges and headers, footers, captions and figcaptions align with
+  the first column. Wrap the table in a `div` to keep padded card spacing.
+- **New table options (classes builds):** `.numeric` aligns columns to the
+  end, `.sort` in a `<th>` draws chevrons from `aria-sort`, `.selection` on
+  the checkbox cell tints checked rows, and `.toolbar` pairs a start group
+  and an end group in a card band. Preview-only classes `.table-frame`,
+  `table.sortable`, `table.selectable`, `table.sticky-header`,
+  `table.compact` and `--cirth-table-sticky-inset` were removed before
+  release: set `--cirth-table-row-height` for denser rows and use the
+  [sticky headings recipe](/patterns/data-table#sticky-column-headings) for
+  sticky headers.
 
-A new class, `.actions`, lays out buttons and links at their own widths,
-8px apart, wrapping 8px apart. If your markup already uses
-`class="actions"` on an element other than a table cell, that element now
-becomes a wrapping flex row, its children lose their margins and a direct
-link becomes at least 44px tall: rename the class. In a dialog footer
-an `.actions` element counts as an action, so such a footer lays its actions
-out at the end of the band. [Actions](/layout/actions).
+[Table](/content/table), [Card](/components/card#a-table-as-the-body).
 
-### Page notices
+### Cards and dialogs
 
-A new class, `.notice`, with `.success`, `.warning` and `.error`, draws a
-message about the page: a 1px edge on all four sides and a light fill in
-the family's colours, or neutral without a family. An inline `svg` as its first child is an optional
-icon in the family's colour, beside the title. It adds no role and no announcement, and in forced
-colours and in print every notice is the same 1px box, so the title has to
-name the outcome. If your markup already uses `class="notice"`, that
-element gains an edge, a fill, padding and spacing for its children:
-rename the class. [Messages](/components/notice).
+- **Card structure:** header separators are removed (footers keep theirs);
+  a direct `header` holding only an image `<figure>` makes the image flush
+  with the card's top and side edges (wrap the figure in a `div` to frame
+  it). A direct card in `.grid` with a direct `footer` pins its footer to
+  the bottom edge in a flex column. A card `footer` holding only commands
+  lays them out as a wrapping row of actions without `.actions`.
+- **`.card` and `a.card`:** `.card` applies card styling to any element
+  (such as `section.card`); `<a class="card" href="...">` renders as a
+  block interactive card without underline or visited colour. Rename any
+  existing `.card` class of your own if it conflicts.
+- **Dialog footers and close commands:** a dialog `footer` holding only
+  actions (including `form[method="dialog"]`) lays them out on one wrapping
+  line at the end of the band. A button with `command="close"` or
+  `command="request-close"` is drawn as the neutral button in every build
+  (including classless); set explicit colours if you want a filled close
+  button.
 
-### Segmented groups
+[Card](/components/card), [Dialog](/components/modal).
 
-A `fieldset.segmented` no longer wraps. It is one row while it is at least
-6rem wide per shown option (6.5rem from four options), and one column below
-that width (the group's threshold); the fieldset is now as wide as its
-container. In a flex row or a table cell it takes its threshold as its
-width when there is room, which can widen a table that has no scroll
-wrapper. In `.actions` (not a table cell) and `.toolbar` its options fill
-that width; where the line is narrower than the group and the next item,
-the group takes a line of its own, and four or more options become a column
-there. A word longer than about eight letters can break inside its option
-at or near the threshold; use
-a column of radios or a `select` for long labels. To keep a group a row as
-wide as its options, set `container-type: normal` on it; it then keeps its
-words whole but never becomes a column, and in a narrower container the
-row overflows
-([Segmented choice](/forms/checkbox-radio-switch#segmented-choice)).
+### Forms, choices, keys and overlays
 
-### Code in a scrolling table
+- **Styled `<select>` picker:** on fine pointers where the browser supports
+  `appearance: base-select`, Cirth styles the dropdown picker using the
+  overlay surface tokens while keeping the closed field look. Set
+  `appearance: auto` on a `select` to restore the system picker.
+- **Segmented choice:** `fieldset.segmented` renders as one recessed track
+  with a raised chosen option and a gliding indicator; it switches between
+  a row and a column at `em` thresholds instead of wrapping.
+- **Switch:** the thumb moves with `translate` and `--cirth-transition`
+  (150ms default); update any custom CSS that moved `[role="switch"]::before`
+  with `margin-inline-start`.
+- **Keyboard keys (`<kbd>`):** `<kbd>` renders as a key cap on the raised
+  surface with the control border and an inner bottom edge, sized so lines
+  and table rows never grow. `--cirth-code-kbd-background-color` and
+  `--cirth-code-kbd-color` change from ink/canvas to raised/strong ink; set
+  them to `var(--cirth-ink)` and `var(--cirth-background-color)` to keep
+  the inverted cap. [Code](/content/code).
+- **Popover status families:** in class-enabled builds, `.success`,
+  `.warning` and `.error` style any `[popover]`, including
+  `popover="manual"` (opting that manual popover into the surface). If your
+  own manual popover chrome already used those class names, rename them.
+  [Popover](/components/popover).
+- **Busy regions with placeholders:** `[aria-busy="true"]:has(.skeleton)`
+  suppresses the loading spinner so placeholders are the sole indicator.
 
-In a table that is the direct child of `.overflow-auto`, a cell that holds
-`code` or `samp` is now at least 8.5rem wide, so an identifier is no longer
-shredded into a column of single characters; the table scrolls sooner.
-Tables outside a wrapper are unchanged. To restore the previous shrinking:
-`.overflow-auto > table :is(td, th) { min-inline-size: 0; }`.
+### New classes (class-enabled builds)
 
-### Badges
+If your markup already uses any of these class names for other styles,
+rename them or adjust your selectors:
 
-A new class, `.badge`, draws a passive label for a state or a category:
-primary by default, with `.secondary`, `.success`, `.warning` and `.error`.
-If your markup already uses `class="badge"`, that element becomes a pill
-with a tinted fill, an edge and the meta text size: rename the class. In a
-table inside `.overflow-auto` a badge keeps one line and the table scrolls.
-[Badge](/components/badge).
+- Layout and actions: `.actions` ([Actions](/layout/actions)), `.toolbar`
+  ([Toolbar](/layout/toolbar)), `.button` on links
+  ([Button](/content/button#a-link-drawn-as-a-button)), `.card`
+  ([Card](/components/card)).
+- Status and feedback: `.badge` ([Badge](/components/badge)), `.notice`
+  ([Notices](/components/notice)).
+- Application patterns: `.skeleton` ([Skeleton](/components/skeleton)),
+  `.avatar` ([Avatar](/components/avatar)), `nav.pagination`
+  ([Pagination](/components/pagination)).
+- Table helpers: `.numeric`, `.sort`, `.selection`
+  ([Table](/content/table)).
 
-### Breadcrumbs
+### Hidden elements and colour contrast
 
-In the class-enabled builds, `nav.breadcrumb` draws a breadcrumb whatever
-its accessible name, so the name can be in the page's language.
-`aria-label="breadcrumb"` still works, in every build. Both now draw ancestors in the accent's text colour, the
-current item in the full ink at a medium weight, and quieter separators
-that are not read aloud; a one-line trail is 16px shorter. To get the
-previous height back, set
-`--cirth-nav-element-spacing-vertical: var(--cirth-space-4)` on the nav.
-A breadcrumb inside the page's header is no longer drawn as the header's
-navbar. [Nav](/components/nav#breadcrumb).
-
-### Numeric cells
-
-A new class, `.numeric`, on a table's heading and data cells aligns the
-column to the logical end and keeps each value on one line, in any table.
-If your markup already uses `class="numeric"` on table cells for something
-else, rename it. [Table](/content/table#a-data-table-in-a-card).
-
-### Table headings
-
-Every table's column and footer headings now use the semibold weight, the
-line under the column headings takes the card's edge colour
-(`--cirth-card-border-color`) instead of the row rule's, and
-a row heading (`th` in `tbody`) is set in the strong ink at the medium
-weight. To keep the previous look:
-`:is(thead, tfoot) :is(th, td) { font-weight: var(--cirth-font-weight); }`,
-`thead :is(th, td) { border-bottom-color: var(--cirth-table-border-color); }`
-and `tbody th { color: inherit; font-weight: var(--cirth-font-weight); }`.
-In a table that is the direct child of `.overflow-auto`, a row heading is
-now at least 10rem wide, so a hyphenated name stays on one line and the
-table scrolls sooner;
-to let it shrink again: `.overflow-auto > table tbody th { min-inline-size: 0; }`.
-
-### Editorial tables
-
-Every table's cells now take 12px above and below their text instead of
-8px (three quarters of `--cirth-spacing` instead of half), so a one-line row
-is about 49px instead of 41px; the 16px at the sides is unchanged. Rules
-are drawn between rows only: the last row a table renders no longer has a
-rule under it, and a footer's top rule is now the last body row's bottom
-rule, which looks the same. To keep the previous rhythm:
-`th, td { padding-block: calc(var(--cirth-spacing) * 0.5); }`; to keep the
-closing rule: `tbody:last-of-type > tr:last-child > :is(th, td) { border-bottom: var(--cirth-border-width) solid var(--cirth-table-border-color); }`
-(use `tfoot` for a table with a footer). Rows and row groups with the
-`hidden` attribute are skipped: the rule closes the last row the table
-shows. A row heading that holds code in a scrolling table now keeps 10rem,
-the larger of its two minimum widths, instead of 8.5rem.
-[Table](/content/table#behavior).
-
-### Controls in table cells, without `.controls`
-
-`table.controls` is removed: what it did is now the default of every table,
-in every build, the classless ones included. A cell whose rendered
-children are controls only, at least one of them a field (other than a
-checkbox, a radio or a hidden input), a select, a textarea or a button,
-takes a quarter of the usual padding (4px); a direct control loses its
-margin, and a direct select keeps the width of its value, so a narrow
-table grows instead of hiding it. Borders, states, focus and the 44px
-target are unchanged.
-
-Remove `controls` from your tables' classes; a cell of controls renders as
-before. One difference: a cell that holds another element beside its
-control, such as a `span` of text or a `code`, now keeps the full padding
-it had without the class. A table without the class that holds controls
-alone in its cells now renders like one that had it. To keep the full
-padding in a particular table, in your own CSS:
-
-```css
-.my-table :is(th, td):has(> :is(input, select, textarea, button)) {
-  padding: calc(var(--cirth-spacing) * 0.75) var(--cirth-spacing);
-}
-```
-
-[Table](/content/table#form-controls-in-cells).
-
-### Card footers of commands
-
-A card's footer (an `article`'s, or `.card`'s in the class-enabled builds)
-whose children are only commands (buttons, links, submit, reset and button
-inputs, and forms holding only those) now lays them out as a line of actions without a class: from the
-inline start, 8px apart, wrapping 8px apart, a link as tall as a control.
-Hidden inputs and other unrendered elements do not count. A footer with
-text, metadata, a field or another layout keeps the block flow, and a
-dialog's footer is unchanged. `.actions` keeps working there; it is no
-longer needed. To keep the block flow in a footer of commands:
-
-```css
-article > footer { display: block; }
-article > footer > :is(a, form) { display: inline; min-block-size: 0; }
-```
-
-[Card](/components/card#footer-commands).
-
-### Tables in cards
-
-A card (an `article`, or `.card`) whose only rendered children are a table,
-or one `.overflow-auto` region holding it, and an optional direct `header`
-and `footer`, no longer has padding: the rows reach its inner edges and the
-header and footer meet the table without the margins they used to take.
-A card with anything else beside the table is unchanged. To keep the padded
-card, wrap the table in a `div`; or restore the padding and band margins
-together:
-
-```css
-article:has(> table, > .overflow-auto > table) {
-  padding: var(--cirth-block-spacing-vertical) var(--cirth-block-spacing-horizontal);
-}
-```
-
-This rule alone leaves the header and the footer inside the padding, away
-from the card's edges. To keep the bands as well, wrap the table in a `div`
-instead. The header and the
-footer of such a card start their text where the cells do: 16px from the
-card's edge instead of 24px, 12px beside a `.compact` table. To keep the
-previous inset:
-`article:has(> table, > .overflow-auto > table) > :is(header, footer) { padding-inline: var(--cirth-block-spacing-horizontal); }`.
-A nav in any card's header or footer now wraps instead of running past the
-card. [Card](/components/card#a-table-as-the-body).
-
-### Table variants and the toolbar
-
-New classes, available only in the class-enabled builds: `.toolbar` (a line
-with a start group and an end group; Cirth does not style the groups'
-content),
-`table.compact` (denser cells in that table only), `.sort` on a link or
-button in a column heading (marks drawn from `aria-sort`) and `.selection`
-on the cell holding a row's checkbox (a tint on rows whose checkbox is
-checked). If your markup already uses any of these class names, rename
-them or review the new styles: Cirth now lays them out.
-[Table](/content/table), [Toolbar](/layout/toolbar).
-
-If you followed previews of this development line: `.table-frame`,
-`table.sortable`, `table.selectable`, `table.sticky-header`, `.numeric`
-limited to a frame and `--cirth-table-sticky-inset` appeared there and were
-removed before release. Put a framed table in a card (its bands become the
-card's `header` and `footer`, a band with two groups a `.toolbar`), drop
-the three table classes, and take sticky headings from the
-[recipe](/patterns/data-table#sticky-column-headings), which is your own
-CSS and script.
-
-### Status colours
-
-The default error input is a red in both schemes
-(`oklch(48.3% 0.167 26deg)` in light and `oklch(80% 0.12 26deg)` in dark;
-it was a maroon and a pale pink) and the light warning input an amber
-(`oklch(55% 0.12 70deg)`; it was a brown): invalid-field edges, the danger
-fill, meter readings and badge edges follow. The default theme's status
-text keeps its previous colour, because its formulas changed to compensate. That means a theme that sets
-`--cirth-error` or `--cirth-warning` itself, and Material (which sets its
-own error), gets slightly darker error and warning text in light and a
-lighter error text in dark from the same input; each still reads 4.5:1.
-To keep the previous text:
-`:root { --cirth-error-text: light-dark(color-mix(in oklch, var(--cirth-error) 80.2%, black), oklch(from var(--cirth-error) calc(l * 1.059) calc(c * 0.797) h)); --cirth-warning-text: light-dark(color-mix(in oklch, var(--cirth-warning) 73.1%, black), oklch(from var(--cirth-warning) calc(l * 1.124) calc(c * 1.121) h)); }`.
-
-### Active accent text
-
-`--cirth-primary-active`, the accent as text while a link, an outline or
-ghost control or an open accordion summary is hovered, pressed, focused or
-current, now has a contrast
-floor like the resting text: its luminance is at most 0.068 in light and at
-least 0.40 in dark. The label of a link or of an outline or ghost control
-now reads at least 4.5:1 on every surface, notices and dialogs included;
-before, the default dark outline fell to 3.97:1 over a success notice and
-the light pressed state to 4.33:1 on the page. The default theme's active text is a little darker in light
-and lighter in dark, as are Plain's and Metro's in light; nothing else
-changes. If you set `--cirth-primary-active` yourself, your value still
-wins. [Colors](/colors).
-
-### A card that is not an article
-
-`.card` gives any element the card an `article` gets, and a dialog's panel
-can be a `section.card`. `article` is unchanged, and the classless builds
-keep it as the only card. If your markup already uses `class="card"` (a
-common name in other frameworks), it now draws Cirth's card: rename it, or
-reset padding, border, radius, background and shadow.
-[Card](/components/card#choosing-the-element).
-
-### Hidden elements
-
-An element with the `hidden` attribute is now never displayed by a Cirth
-rule, in every build. Before, an element with `.actions`, `.badge`,
-`.group` or `fieldset.segmented`, a `role="search"` element, a checkbox, a
-radio, a switch, a link with `role="button"`, an open popover and, in the
-classless builds, a `role="group"` element stayed visible with `hidden`, and
-its controls could take focus. If your page relied on that, remove
-`hidden` from the element. `hidden="until-found"` is left to the browser in
-any letter case; `hidden="UNTIL-FOUND"` used to be hidden for good.
-
-`aria-hidden="false"` no longer shows an element that has `hidden`: Cirth
-used to display it and clip it out of sight. For text that only assistive
-technology reads, remove `hidden` and use `.sr-only`, or with a classless
-build a rule of your own ([Screen-reader only](/utilities/sr-only)).
-[Breaks and hidden content](/content/misc#hidden-content).
-
-### A card that is a link
-
-`<a class="card" href="…">` is now drawn as a block card: on its own line,
-in the card's text colour, with no underline and no visited colour. Hover
-gives it a control's edge colour, a press adds a tonal step to its surface
-and, unless reduced motion is requested, moves it down 1px; focus draws the
-ring of every control. In forced colours its edge takes the system's link
-colour, under the pointer as well.
-Before, it stayed inline outside a grid and its text was underlined on
-hover. To keep an inline card link, set `display: inline` on it in your own
-CSS. [Card](/components/card#a-card-that-is-one-link).
-
-### Links with `.button`
-
-In the class-enabled builds, a link with `class="button"` and an `href` now
-takes Cirth's button appearance, with the colour and quiet modifiers. If
-your markup already uses `class="button"` on links for another style,
-rename the class. For a navigation link that has `role="button"` only to
-look like a button, replace the role with `class="button"`; keep
-`role="button"` only on a widget that behaves as a button.
-[Button](/content/button#a-link-drawn-as-a-button).
-
-### Segmented choice
-
-`fieldset.segmented` is now drawn as one recessed track, below its legend,
-with the chosen option raised on it and its radios transparent over their
-options; it used to draw joined segments, an accent fill and visible
-radios. The markup, the keyboard and the submitted values are unchanged,
-and each option keeps its 44px minimum height; the row or column layout is
-under [Segmented groups](#segmented-groups). A new choice is shown at once;
-the previous one loses its edge at once and its surface fades with
-`--cirth-transition`, unless reduced motion is requested. There is no class
-for the previous look: if you need it, write it in your own CSS.
-[Checkbox, radio and switch](/forms/checkbox-radio-switch#segmented-choice).
-
-### Switch
-
-A switch's thumb now moves with `translate` and the theme's transition,
-`--cirth-transition` (200ms by default; it was 100ms), unless reduced
-motion is requested; under `reduce` it is at its end at once. In Chromium
-the thumb of a switch that is off now sits at the start of the track, as in
-Firefox and Safari; it used to sit about 10px in from it.
-In forced colours the switch draws its states in system colours. If your
-CSS moved the thumb with `margin-inline-start` on
-`[role="switch"]::before`, move it with `translate` instead.
-[Checkbox, radio and switch](/forms/checkbox-radio-switch#states).
+- **`hidden` enforcement:** Cirth rules never display an element with the
+  `hidden` attribute in any build (`hidden="until-found"` is left to the
+  browser in any letter case), and `aria-hidden="false"` no longer overrides
+  `hidden`. Use `.sr-only` without `hidden` for screen-reader-only text.
+  [Breaks and hidden content](/content/misc#hidden-content).
+- **Status colours and active accent text:** the default error input moves
+  to red (`oklch(48.3% 0.167 26deg)` light, `oklch(80% 0.12 26deg)` dark)
+  and light warning to amber (`oklch(55% 0.12 70deg)`). `--cirth-primary-active`
+  enforces a contrast floor so active links and outline/ghost controls stay
+  at least 4.5:1 on every surface, notices and dialogs included.
+  [Colors](/colors).
 
 ## To v0.17.0, from v0.16.x
 

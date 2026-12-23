@@ -6,17 +6,17 @@ description: The visual foundations of Cirth, colour and surfaces, typography, s
 # Foundations
 
 Every component in Cirth is drawn from a small set of decisions: an accent
-colour and a page background, a type scale, one base spacing, one base
-radius, two shadows and one transition. These pages show each decision with
+colour and a page background, one base text size, two spacing knobs, one
+base radius, four elevation levels and named motion patterns. These pages show each decision with
 a sample, what it means, the custom property that holds it and its value,
 so you can find the token behind what you see before you change it.
 
 <ul class="docs-foundation-index">
   <li><a href="/colors"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-color" aria-hidden="true"><span></span><span></span><span></span><span></span></span><strong>Color and surfaces</strong><span>The accent, the four surface levels, edges, inks and status families.</span></div></a></li>
-  <li><a href="/foundations/typography"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-type" aria-hidden="true">Ag</span><strong>Type system</strong><span>Font stacks, the size ladder, roles such as label and meta, weights and leading.</span></div></a></li>
-  <li><a href="/foundations/spacing"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-space" aria-hidden="true"><span></span><span></span><span></span></span><strong>Spacing and layout</strong><span>The base spacing and its five steps, container padding, gutters and the grid.</span></div></a></li>
-  <li><a href="/foundations/borders"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-radius" aria-hidden="true"><span></span><span></span></span><strong>Borders and radii</strong><span>The base radius, the border at rest and the focus ring.</span></div></a></li>
-  <li><a href="/foundations/depth-and-motion"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-depth" aria-hidden="true"><span></span></span><strong>Depth and motion</strong><span>Shadows, the stacking scale and transition timing.</span></div></a></li>
+  <li><a href="/foundations/typography"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-type" aria-hidden="true">Ag</span><strong>Type system</strong><span>The base size, font stacks, heading ladder, roles, weights and leading.</span></div></a></li>
+  <li><a href="/foundations/spacing"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-space" aria-hidden="true"><span></span><span></span><span></span></span><strong>Spacing and layout</strong><span>The rhythm and component knobs, the five flow steps, gutters and the grid.</span></div></a></li>
+  <li><a href="/foundations/borders"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-radius" aria-hidden="true"><span></span><span></span></span><strong>Borders and radii</strong><span>The base radius, nested corners, borders at rest and the focus ring.</span></div></a></li>
+  <li><a href="/foundations/depth-and-motion"><div class="card docs-foundation-tile"><span class="docs-foundation-preview docs-foundation-preview-depth" aria-hidden="true"><span></span></span><strong>Depth and motion</strong><span>Elevation levels, rim light, translucency, stacking and motion patterns.</span></div></a></li>
 </ul>
 
 ## Which tokens to set

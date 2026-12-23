@@ -168,7 +168,7 @@
   line-height: 1.65;
 }
 
-/* The listing's longest line is 36 characters: one size less on the
+/* The listing's longest line is 38 characters: one size less on the
    narrowest phones keeps it free of a sideways scroll. */
 @media (width < 26rem) {
   .docs-hero-source pre {
@@ -186,17 +186,17 @@
 }
 
 /* From 48rem the card sits in a second track that starts past the source's
-   longest line (21.5rem), below its label band and copy control. */
+   longest line (24.5rem), below its label band and copy control. */
 @media (width >= 48rem) {
   .docs-hero-stack {
-    grid-template-columns: minmax(0, 21.5rem) minmax(16rem, 1fr);
+    grid-template-columns: minmax(0, 24.5rem) minmax(16rem, 1fr);
   }
 
   .docs-hero-source {
     grid-row: 1;
     grid-column: 1 / -1;
     align-self: start;
-    max-inline-size: 32rem;
+    max-inline-size: 35rem;
   }
 
   .docs-hero-render {

@@ -52,17 +52,17 @@ document's direction. Digits all have the same width, so numbers align more
 predictably; `.numeric` aligns a column to the end.
 
 The table has no frame, no vertical lines and no background behind the
-headings. Each cell has padding of three quarters of `--cirth-spacing` above
-and below its text and the whole of `--cirth-spacing` at the sides (12px and
-16px by default), so a row of one line is about 49px tall with its line.
-Lines appear only between rows: under the column headings, between body
-rows, between two `tbody` groups and above the footer. The last row that
-the browser renders has no line, so the space or container after it ends
-the table. A row or a group of rows with the `hidden` attribute is not
+headings. Rows default to 32px (`--cirth-table-row-height`, 45px wherever
+a coarse pointer exists, 44px under the [editorial layer](/editorial)) with
+12px side padding (`--cirth-space-3`, or 16px on the outer edges of a table
+card). Lines appear only between rows: under the column headings, between
+body rows, between two `tbody` groups and above the footer. The last row
+that the browser renders has no line, so the space or container after it
+ends the table. A row or a group of rows with the `hidden` attribute is not
 rendered, so the line moves to the row above it. Hide rows with `hidden`,
 not with your own CSS, which Cirth cannot detect.
 
-Column headings and footer cells use the muted meta style at the semibold
+Column headings and footer cells use the muted meta style at the medium
 weight. The line under the column headings is slightly stronger than the
 lines between rows, so the headings form one band. A row heading (`th` in
 `tbody`) identifies the row: it uses the strong text colour at the medium
@@ -92,12 +92,14 @@ row or column headers. The variant is available only in class-enabled builds.
 
 ## In a card
 
-When a card's body is one table, alone or in its `.overflow-auto` region,
-between an optional `header` and `footer`, the card removes its own padding.
-The rows reach from one inner edge of the card to the other, and the cells'
-padding insets the text. The header, the footer and a caption start their text
-where the cells do. A card holding a table among other content keeps its
-padding. [Card](/components/card#a-table-as-the-body) shows the anatomy, and
+When a card's body is one table, alone, inside a `<figure>` holding only
+that table (and at most its `<figcaption>`), or inside an `.overflow-auto`
+region, between an optional `header` and `footer`, the card removes its own
+padding. The rows reach from one inner edge of the card to the other, and
+the cells' padding insets the text. The header, the footer, a `<figcaption>`
+and a `<caption>` start their text where the cells do. A card holding a
+table among other content keeps its padding.
+[Card](/components/card#a-table-as-the-body) shows the anatomy, and
 [a data table in a card](#a-data-table-in-a-card) below the whole
 composition.
 
@@ -217,8 +219,31 @@ the table is the ordinary one, and its headings scroll with the region.
 
 ## A wide table, scrollable and operable
 
-Wrap a table that can exceed its container in `.overflow-auto`. The wrapper
-also needs keyboard focus and an accessible name:
+In every build, including the classless builds, a `<figure>` that holds a
+`<table>` and at most its `<figcaption>` becomes that table's horizontal
+scrolling region (`overflow-x: auto`), keeps non-code cells on one line,
+and draws Cirth's focus ring on `:focus-visible`. Add `tabindex="0"` to the
+`<figure>` so keyboard users can focus and scroll it:
+
+```html
+<figure tabindex="0">
+  <figcaption id="history-cap">Deployment history</figcaption>
+  <table aria-labelledby="history-cap">...</table>
+</figure>
+```
+
+A `<figure>` containing any other element beside the table (such as an
+image or paragraph) stays an ordinary non-scrolling figure. When you omit
+`<figcaption>`, give the focusable `<figure tabindex="0">` an accessible
+name with `aria-labelledby` (pointing to the table's `<caption>` or a card
+heading) or `aria-label`. Because `<figcaption>` sits inside the scrolling
+figure, it scrolls horizontally with the table; place the title in a card
+`<header>` or outside the figure if it must stay pinned. In print, a
+scrolling table figure opens to `overflow: visible`, breaks across pages
+like any table and lets cells wrap to fit paper.
+
+In class-enabled builds, you can also wrap a table in `.overflow-auto` with
+`tabindex="0"`, `role="region"` and an accessible name:
 
 ```html
 <div class="overflow-auto"
@@ -238,16 +263,17 @@ attribute is needed.
 `code` and `samp` can break anywhere, so a long token never widens a
 sentence. In a table, that lets a column shrink to a single character, and a
 narrow table would show an identifier as a column of fragments. So in a
-table that is the direct child of `.overflow-auto`, a cell that holds code
-is at least 8.5rem wide, about twelve characters of the code font per line.
+table that is the direct child of `.overflow-auto` or of a scrolling
+`<figure>`, a cell that holds code is at least 8.5rem wide (136px at 14px
+to 16px text), about twelve characters of the code font per line.
 The identifier breaks at its hyphens and slashes first, and the table
 starts to scroll sooner. A longer token without them still breaks inside,
-about every twelve characters. A row heading there is at least 10rem wide;
-a row heading that holds code keeps the larger of the two widths. A table
-without the wrapper does not change, so this rule never widens the page. A
-short value such as `<code>0</code>` gets the same column width; to remove
-the minimum width, add this to your application CSS:
-`.overflow-auto > table :is(td, th) { min-inline-size: 0; }`.
+about every twelve characters. A row heading there is at least 10rem wide
+(160px); a row heading that holds code keeps the larger of the two widths.
+A table without a scrolling wrapper does not change, so this rule never
+widens the page. A short value such as `<code>0</code>` gets the same
+column width; to remove the minimum width, override `min-inline-size: 0` on
+those cells in your application CSS.
 
 ## Form controls in cells
 

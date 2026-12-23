@@ -45,9 +45,10 @@ rows, and the pager.
   `"descending"`, which is what Cirth draws: one chevron on the sorted
   column, a pair on the others. Only one column is sorted at a time. A
   heading without a `.sort` link is not sortable and shows nothing.
-- **Pager.** A named `nav` of links, the current page with
+- **Pager.** A named [`nav.pagination`](/components/pagination) of links, the current page with
   `aria-current="page"`. A step that leads nowhere (Previous on the first
-  page) is left out rather than drawn as a link that does nothing.
+  page) is rendered as an `<a>` without `href` or left out rather than drawn
+  as a link that does nothing.
 - **Numbers and states.** `.numeric` aligns the duration column; the state
   is a [badge](/components/badge) with its word.
 

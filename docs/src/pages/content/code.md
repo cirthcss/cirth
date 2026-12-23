@@ -37,11 +37,15 @@ users can focus it and scroll it.
 
 ## What Cirth adds
 
-- All five elements use Cirth's code font and code color.
+- All five elements use Cirth's code font; `<code>`, `<samp>`, `<var>` and
+  `<pre>` use `--cirth-code-color`, while `<kbd>` uses
+  `--cirth-code-kbd-color` (`--cirth-ink-strong`).
 - Inline `<code>` and `<samp>` can break long tokens without widening the
   document.
-- `<kbd>` is displayed as a padded key cap using the dedicated keyboard
-  colors.
+- `<kbd>` is a key cap: the raised surface with the control's edge, light
+  in the light scheme and dark in the dark one, as tall as the line less
+  2px, so a line or a table row never grows. A key is at least square, and
+  a combination of nested `<kbd>` draws one cap per key, none around them.
 - `<var>` is italicized without a surrounding chip.
 - `<pre>` receives a recessed surface, border, horizontal scrolling, and a
   visible focus outline.

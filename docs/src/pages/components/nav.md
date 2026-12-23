@@ -40,7 +40,8 @@ the name can be "Breadcrumb", "Percorso di navigazione" or an
   react to the pointer. If the page should not link to itself, write the
   current item as text: `<li><span aria-current="page">Nav</span></li>`.
 - A trail that is too long for its width wraps. Each separator stays at the
-  end of its line, and the lines are about 40px apart.
+  end of its line, and the lines are 32px apart (44px wherever a coarse
+  pointer exists).
 - Inside a page header, the breadcrumb keeps this look; Cirth does not style
   it as the header's navbar.
 
@@ -215,5 +216,6 @@ stop keyboard users from activating a link with `aria-disabled`.
 
 ## Related
 
+- [Pagination](/components/pagination)
 - [Group](/components/group)
 - [Links](/content/link)

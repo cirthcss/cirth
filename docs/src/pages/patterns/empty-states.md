@@ -25,6 +25,20 @@ will appear here and how; a link in the footer starts it, laid out as a
 line of actions with no class. The card keeps the title, so the page has
 the same shape as when it fills up.
 
+### Centred empty state (application recipe)
+
+When an empty view fills a whole panel rather than a header-and-footer
+card, centre a decorative 24px icon (`aria-hidden="true"`), a short
+heading, one sentence of guidance and a single primary action inside a
+`.card` using a few lines of application CSS:
+
+{% demo "pattern-empty-centered" %}
+
+The `.empty-state` rules in the example are application CSS, not a Cirth
+class: Cirth provides the `.card`, typography, spacing tokens and `.button`,
+while your application chooses the centred layout and copy. Keep the icon
+decorative (`aria-hidden="true"`) and offer one clear next action.
+
 ## No results
 
 {% demo "pattern-empty-filtered", "still", "GET /deployments?state=rolled-back" %}
