@@ -52,7 +52,9 @@ Customization and Tokens.
     `--cirth-font-size-xs` to `-7xl`, the display, label and meta sizes,
     the heading ladder `--cirth-h1-font-size` to `--cirth-h5-font-size`,
     the table row (`--cirth-table-row-height`, as tall as its text needs),
-    and the display sizes Material and Metro set. Metro no longer sets
+    and the display sizes Material and Metro set, Material's heading ladder
+    (2026-12-20) and an avatar's initials (2026-12-20,
+    [application patterns](application-patterns.md)). Metro no longer sets
     `--cirth-font-size-3xl`, which no heading has read since the heading
     ladder ([metro preset](metro-preset.md), amended 2026-12-18).
   - **An object or a measure takes three stretches** (`metrics.base()`):
@@ -69,7 +71,10 @@ Customization and Tokens.
     inset and height, the label-to-field and help text distances, a
     checkbox's box and its hanging indent, the switch, a range's thumb and
     track, a notice's and the search field's icon, the column minimums of a
-    scrolling table and its selection cell's reach.
+    scrolling table and its selection cell's reach; and since 2026-12-20
+    ([application patterns](application-patterns.md)) the keycap's block
+    padding, the default avatar, and the pagination's squares, gap and side
+    padding.
 - Three inputs (amended 2026-12-20, maintainer). The base sets the text
   and what is bound to it, above. Two knobs set the spacing, each
   `metrics.base(16px)`, so the base moves them by default:

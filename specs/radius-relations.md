@@ -32,7 +32,7 @@ Two radii, one knob, assigned by kind:
 | --- | --- | --- |
 | Control | `--cirth-border-radius` | fields (search included), select, buttons, the dropdown summary and its list, segmented and group ends, nav link highlights, progress, meter, the range track |
 | Container | `--cirth-card-border-radius` = control × 1.5 | `article` and its bands, the dialog's article, popovers, block code |
-| Small mark | `min(control, --cirth-radius-sm)` | checkbox, `kbd` |
+| Small mark | `min(control, --cirth-radius-sm)`; a preset may set a checkbox's own, smaller corner through `--cirth-checkbox-border-radius` (amended 2026-12-20, [application presets](application-presets.md): Material's 2px) | checkbox, `kbd` |
 | Shape | its own | radio (circle), switch track and thumb (pill), range thumb (circle) |
 
 - **No box is rounder than the container radius.** For every element in the

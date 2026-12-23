@@ -322,7 +322,7 @@ Chromium 149; label contrast read on the painted pixels of the text box.
 - [ ] Dark scheme: each ring lighter than the surface it outlines; one 1px transition on every overlay edge; band to body contrast equal within 0.02 in cards and dialogs; marks and thumbs ≥ 3:1 on their fill in default, valid and invalid states (D12, D13, D14).
 - [ ] Badges, five families, on every republishing surface and on selected rows.
 - [ ] Forced colors keep borders and paint panels `Canvas`; more contrast makes them opaque; print drops shadows, gradients and filters; Metro turns everything off with tokens.
-- [ ] Foundations (depth and light), Presets and Upgrading updated; the DTCG changes listed.
+- [x] Foundations (depth and light), Presets and Upgrading updated; the DTCG changes listed (2026-12-23, Phase 4: `docs/src/pages/foundations/depth-and-motion.md`, `docs/src/pages/colors.md`, `docs/src/_data/foundations.js`, `docs/src/pages/presets.md` and `docs/src/pages/upgrading.md`).
 
 ## Migration
 

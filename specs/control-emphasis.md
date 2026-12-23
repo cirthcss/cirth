@@ -42,7 +42,7 @@ nothing.
 | Emphasis is luminance contrast against the surface: primary > secondary > outline > ghost, in every scheme and for every accent | Secondary fill: the ink at 9% over the surface it sits on (14% on hover) |
 | Variants differ in paint, never in geometry | Unchanged: 44px floor, one 1px edge |
 | Disabled is a state, not a transparency: a neutral fill, a quiet label, no border, no accent | Ink at 6% for the fill, ink at 50% for the label |
-| Focus is one ring, opaque, ≥ 3:1, separated from the control by a gap equal to its width | `outline: var(--cirth-outline-width) solid <focus colour>`, `outline-offset: var(--cirth-outline-width)`: 2px and 2px |
+| Focus is one ring, opaque, ≥ 3:1, separated from the control by a gap equal to its width | `outline: var(--cirth-outline-width) solid <focus colour>`, `outline-offset: var(--cirth-outline-width)`: 2px and 2px. Exception (amended 2026-12-20, [application presets](application-presets.md)): the dialog's close control, an icon in a target that reaches into the panel's padding, draws the ring inside its target (`outline-offset` minus the ring's width), so the scrolling panel never clips it |
 | The ring takes the colour of the state it belongs to | Accent text for primary; secondary text, contrast text, error and success inputs for their variants and fields |
 | A control's border and ring agree | The validation fix in `b86e7899` made this true for fields; this spec makes it the rule for every control |
 | A status border is the status input; a status text is the darker/lighter derivation; a status surface is a tint | Inputs as shipped; text and surface formulas unchanged |

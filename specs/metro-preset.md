@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: preset round on `design/technical-language-system` |
-| Status | Landed on `develop` |
+| Status | Landed on `develop`; **amended 2026-12-20** by [application presets](application-presets.md): the rows marked so below describe the source on the application core |
 | Baseline | `f1caa145` on `design/technical-language-system`, with `specs/default-palette.md` and `specs/material-preset.md` applied |
 | Breaking | No: a new export and a new file. Two tests relax "the container radius is larger than the control radius" to allow both at zero |
 
@@ -35,9 +35,10 @@ no request, no font, every build.
 | `--cirth-display-font-size` | `clamp(3rem, 1.5rem + 5vw, 4.5rem)` at the default base | | display scale up to 72px; a share of `--cirth-base-size` (amended 2026-12-18, [base size](base-size.md)) |
 | `--cirth-border-radius` | `var(--cirth-radius-none)` | | square |
 | `--cirth-spacing` | 20px at the default base (`var(--cirth-space-5)` until 2026-12-20, when the scale came to derive from the component knob, [base size](base-size.md)) | | 20px rhythm between blocks; derived steps 10, 20, 30, 30 and 40px since the application rhythm ([application layout](application-layout.md)); the space inside components stays the core's |
-| `--cirth-box-shadow` | `none` | | flat; the dialog, popover and dropdown shadows follow it |
+| `--cirth-box-shadow` | `none`; since 2026-12-10, on every scheme root, `0 0 0 transparent` for `--cirth-elevation-1` to `-4`, `--cirth-rim`, `--cirth-box-shadow`, `--cirth-card-box-shadow`, `--cirth-modal-box-shadow`, `--cirth-button-box-shadow`, `--cirth-button-hover-box-shadow` and `--cirth-switch-thumb-box-shadow` ([depth and light](depth-and-light.md); amended 2026-12-20) | | flat, a focused control still adds its halo |
+| `--cirth-floating-backdrop-filter`, `--cirth-floating-background-mix`, `--cirth-card-border-color` (amended 2026-12-20) | `none`, `100%`, the container edge | | opaque menus and popovers; a card's visible edge |
 | `--cirth-modal-overlay-backdrop-filter` | `none` | | |
-| `--cirth-transition` | `167ms cubic-bezier(0.1, 0.9, 0.2, 1)` | | quick ease-out transition |
+| `--cirth-transition` | `167ms cubic-bezier(0.1, 0.9, 0.2, 1)`; since 2026-12-10 not set: `--cirth-motion-state`, `-small-in`, `-large-in`, `-travel` and `-glide` at 167ms, `--cirth-ease-state` and `--cirth-ease-enter` on that curve, `--cirth-ease-spring` the entrance curve; the exits keep the core's ([motion system](motion-system.md); amended 2026-12-20) | | quick ease-out transition |
 
 On every theme root and `[data-theme]` element (`selectors.scheme-roots`,
 `specs/material-preset.md`): the fill is cobalt `#0050ef` in both schemes,
@@ -140,9 +141,9 @@ results retain their artifact and verdict and were not rerun for this edit.
 
 ## Open questions
 
-1. **Cobalt beside plain.** 0.079 ΔOklab apart: distinguishable, but both
-   are blue. Indigo would keep every preset in a hue of its own; the
-   maintainer's call.
+1. ~~**Cobalt beside plain.**~~ Closed 2026-12-20: Plain is removed
+   ([application presets](application-presets.md)), so cobalt is the only
+   blue preset.
 2. **The switch.** Resolved for this preset: retain Cirth's switch shape
    under [radius relations](radius-relations.md).
 3. **Stroke width.** Resolved: retain Cirth's shared structural border width.

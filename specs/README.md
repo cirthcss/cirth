@@ -181,19 +181,19 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Accent token roles](accent-token-roles.md) | Implemented |
 | [Accent text contrast](accent-text-contrast.md) | Released base; branch revision `392b87aca` |
 | [Application-first direction](application-first-direction.md) | Draft, 2026-12-04; framework of the eleven specs below, implements nothing by itself |
-| [Density and metrics](density-and-metrics.md) | Implemented in the working tree, 2026-12-09, uncommitted; D15 and D16 open; application-first spec 1 |
-| [Nested radii](nested-radii.md) | Implemented in the working tree, 2026-12-09, uncommitted; application-first spec 2 |
-| [Depth and light](depth-and-light.md) | Draft, 2026-12-06; application-first spec 3 |
-| [Motion system](motion-system.md) | Draft, 2026-12-06; application-first spec 4 |
-| [Application layout](application-layout.md) | Implemented in the working tree, 2026-12-11; application-first spec 5 |
-| [Editorial layer](editorial-layer.md) | Implemented in the working tree, 2026-12-18; application-first spec 6, a class in an opt-in stylesheet |
-| [Application presets](application-presets.md) | Draft, 2026-12-06; application-first spec 7 |
-| [Classless for applications](classless-applications.md) | Draft, 2026-12-06; application-first spec 8 |
-| [Navigation and links](navigation-and-links.md) | Implemented in the working tree, 2026-12-16; application-first spec 9 |
-| [Base size](base-size.md) | Implemented in the working tree, 2026-12-18; maintainer decision, under application-first specs 1 and 6 |
-| [Application patterns](application-patterns.md) | Draft, 2026-12-06; application-first spec 10; its styled select implemented in the working tree, 2026-12-12 |
+| [Density and metrics](density-and-metrics.md) | Branch implementation `3db785afa`, unreleased; application-first spec 1 |
+| [Nested radii](nested-radii.md) | Branch implementation `3db785afa`, unreleased; application-first spec 2 |
+| [Depth and light](depth-and-light.md) | Branch implementation `3db785afa`, unreleased; application-first spec 3 |
+| [Motion system](motion-system.md) | Branch implementation `3db785afa`, unreleased; application-first spec 4 |
+| [Application layout](application-layout.md) | Branch implementation `a8cb8ff8e`, unreleased; application-first spec 5 |
+| [Editorial layer](editorial-layer.md) | Branch implementation `a8cb8ff8e`, unreleased; application-first spec 6, a class in an opt-in stylesheet |
+| [Application presets](application-presets.md) | Implemented in the working tree, 2026-12-20, uncommitted; application-first spec 7: Plain removed, Material as close to its own design language as the existing tokens allow |
+| [Classless for applications](classless-applications.md) | Implemented in the working tree, 2026-12-20, uncommitted; application-first spec 8; the editorial layer combines with the classless builds; Modal and Table docs updated 2026-12-23 |
+| [Navigation and links](navigation-and-links.md) | Branch implementation `a8cb8ff8e`, unreleased; application-first spec 9 |
+| [Base size](base-size.md) | Branch implementation `a8cb8ff8e`, unreleased; maintainer decision, under application-first specs 1 and 6 |
+| [Application patterns](application-patterns.md) | Implemented in the working tree, 2026-12-20, uncommitted; application-first spec 10; component pages and empty-state recipe published 2026-12-23; live screen-reader verification of announcements remains open |
 | [Dropdown command rows](dropdown-command-rows.md) | Withdrawn 2026-12-12: the dropdown left the core |
-| [Dropdown removal](dropdown-removal.md) | Implemented in the working tree, 2026-12-12; maintainer decision |
+| [Dropdown removal](dropdown-removal.md) | Branch implementation `a8cb8ff8e`, unreleased; maintainer decision |
 | [Brotli sidecars](brotli-sidecars.md) | Withdrawn before shipping |
 | [Card collections and page intro](card-collections-and-page-intro.md) | Branch implementation `392b87aca` |
 | [Cascade layer](cascade-layer.md) | Released v0.16.0 |
@@ -212,8 +212,8 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Full-span grid item](grid-span-full.md) | Withdrawn; grid and row supersedes |
 | [Icon redesign](icon-redesign.md) | Implemented |
 | [Localizable breadcrumbs](localizable-breadcrumbs.md) | Branch implementation `392b87aca` |
-| [Material preset](material-preset.md) | Implemented |
-| [Metro preset](metro-preset.md) | Implemented |
+| [Material preset](material-preset.md) | Implemented; values amended 2026-12-20 by application presets |
+| [Metro preset](metro-preset.md) | Implemented; values amended 2026-12-20 by application presets |
 | [Natural-width actions](natural-width-actions.md) | Branch implementation `392b87aca` |
 | [Nav-link target size](nav-link-target-size.md) | Implemented |
 | [Neutral card container](neutral-card-container.md) | Branch implementation `392b87aca` |
