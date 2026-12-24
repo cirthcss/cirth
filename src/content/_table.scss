@@ -275,7 +275,7 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     --cirth-form-element-spacing-vertical: calc(
       (
           var(--cirth-table-row-height) - #{metrics.base(4px)} -
-            1lh - var(--cirth-border-width) * 2
+            1lh - var(--cirth-form-element-border-width) * 2
         ) /
         2
     );

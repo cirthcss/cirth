@@ -86,7 +86,7 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
   input:not([type="checkbox"], [type="radio"]),
   select {
     &:not(:nth-child(1 of #{$visible-group-item})) {
-      margin-inline-start: calc(var(--cirth-border-width) * -1);
+      margin-inline-start: calc(var(--cirth-form-element-border-width) * -1);
     }
   }
 
@@ -95,6 +95,10 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
   [type="reset"],
   [type="button"],
   :is(#{$button-like-selector}) {
+    // A joined button shares the group's own radius, matching the fields
+    // beside it and the group's focus outline (specs/material-fidelity.md).
+    --cirth-button-border-radius: var(--cirth-border-radius);
+
     width: auto;
   }
 

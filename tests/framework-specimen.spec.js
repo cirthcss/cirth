@@ -357,6 +357,8 @@ test("presets change the dialect, not the grammar", async ({ page }) => {
 					cardRadius: Number.parseFloat(
 						getComputedStyle(/** @type {Element} */ (card)).borderTopLeftRadius,
 					),
+					cardBorderWidth: getComputedStyle(/** @type {Element} */ (card))
+						.borderTopWidth,
 					controlRadius: Number.parseFloat(style.borderTopLeftRadius),
 					primary: getComputedStyle(document.documentElement)
 						.getPropertyValue("--cirth-primary")
@@ -386,10 +388,18 @@ test("presets change the dialect, not the grammar", async ({ page }) => {
 		}
 	}
 
-	// One stroke width across the whole lineup.
+	// Structural borders stay 1px across the lineup; interactive control
+	// stroke is 2px in metro (--cirth-form-element-border-width,
+	// specs/metro-fidelity.md) and 1px elsewhere.
 	expect(
-		new Set(values.map(({ borderBottomWidth }) => borderBottomWidth)).size,
+		new Set(values.map(({ cardBorderWidth }) => cardBorderWidth)).size,
 	).toBe(1);
+	for (const [index, value] of values.entries()) {
+		const name = specimens[index];
+		expect(value.borderBottomWidth, `${name} control stroke`).toBe(
+			name === "metro" ? "2px" : "1px",
+		);
+	}
 	// One distinct accent per specimen...
 	expect(new Set(values.map(({ primary }) => primary)).size).toBe(specimens.length);
 	// ...and at least two distinct geometries, which is what stops a preset

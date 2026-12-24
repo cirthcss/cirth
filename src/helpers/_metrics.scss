@@ -8,7 +8,7 @@
 // uses it; a root property would freeze them where it computed.
 $control-block-size: calc(
   1lh + var(--cirth-form-element-spacing-vertical) * 2 +
-    var(--cirth-border-width) * 2
+    var(--cirth-form-element-border-width) * 2
 );
 
 // The nested radius (specs/nested-radii.md): a child whose outer edge

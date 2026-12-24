@@ -74,14 +74,16 @@
       var(--cirth-font-family-sans);
     --cirth-font-family-display: var(--cirth-font-family);
 
-    // Headings semilight, as Windows Phone set its titles and large text;
-    // display light, as its huge text. Titles keep their semibold, the
-    // weight Windows Phone gave accent and contrast text. The headings keep
-    // the core's ladder and take their character from the weight; display
-    // runs up to 72px at the default base, the size of its first title
-    // style, and follows the base like the core's sizes (specs/base-size.md).
+    // Headings semilight on an expanded architectural ladder (32, 24, 18, 16
+    // and 14px at the default base, h6 stays the base); display light up to
+    // 72px; titles keep semibold (specs/base-size.md, specs/metro-fidelity.md).
     --cirth-heading-font-weight: 350;
     --cirth-display-font-weight: var(--cirth-font-weight-light);
+    --cirth-h1-font-size: #{metrics.text(32px)};
+    --cirth-h2-font-size: #{metrics.text(24px)};
+    --cirth-h3-font-size: #{metrics.text(18px)};
+    --cirth-h4-font-size: #{metrics.text(16px)};
+    --cirth-h5-font-size: #{metrics.text(14px)};
     --cirth-display-font-size: clamp(
       #{metrics.text(48px)},
       #{metrics.text(24px)} + 5vw,
@@ -90,26 +92,43 @@
 
     // Geometry and space
     // Square corners on everything Cirth draws as a box; the radio, the
-    // switch and the range thumb keep their shapes. The rhythm between
-    // blocks opens to 20px, one unit of the Windows 8 grid: 10, 20, 30, 30
-    // and 40px, and 10, 20, 40, 60 and 100px under the editorial layer. The
-    // space inside components stays the core's.
+    // switch and the range thumb keep their shapes. Interactive controls use
+    // a 2px frame while structural dividers (table rules, hr, card bands)
+    // stay 1px; vertical padding keeps controls at 36px on mouse (20 + 12 +
+    // 4) and 44px under any coarse pointer. The rhythm between blocks opens
+    // to 20px; the space inside components stays the core's.
     --cirth-border-radius: var(--cirth-radius-none);
+    --cirth-form-element-border-width: var(--cirth-border-width-2);
+    --cirth-form-element-spacing-vertical: calc(6em / 14);
     --cirth-spacing: #{metrics.base(20px)};
     --cirth-modal-overlay-backdrop-filter: none;
 
-    // Motion: the Windows animation library's curve, a sharp ease-out, at
-    // the 167ms it gave a press, for every state and every entrance, the
-    // glide and the travel included; the exits keep the theme's. No spring
-    // (specs/motion-system.md).
+    // Motion: sharp ease-out at 167ms for states and entrances, fast exits
+    // (120ms small, 167ms large) and zero press movement on a flat preset
+    // (specs/motion-system.md, specs/metro-fidelity.md).
     --cirth-motion-state: 167ms;
     --cirth-motion-small-in: var(--cirth-motion-state);
+    --cirth-motion-small-out: 120ms;
     --cirth-motion-large-in: var(--cirth-motion-state);
+    --cirth-motion-large-out: var(--cirth-motion-state);
     --cirth-motion-travel: var(--cirth-motion-state);
     --cirth-motion-glide: var(--cirth-motion-state);
     --cirth-ease-state: cubic-bezier(0.1, 0.9, 0.2, 1);
     --cirth-ease-enter: cubic-bezier(0.1, 0.9, 0.2, 1);
+    --cirth-ease-exit: cubic-bezier(0.7, 0, 1, 0.5);
     --cirth-ease-spring: var(--cirth-ease-enter);
+    --cirth-control-press-offset: 0px;
+  }
+
+  // Touch: 44px wherever any coarse pointer exists, restated because the
+  // vertical padding above loads after the core's pass.
+  @media (any-pointer: coarse) {
+    @include selectors.theme-roots {
+      --cirth-form-element-spacing-vertical: max(
+        calc(6em / 14),
+        calc((2.75rem - 1lh) / 2 - var(--cirth-form-element-border-width))
+      );
+    }
   }
 
   // Derived roles, restated wherever a scheme is applied, as material.scss
@@ -136,6 +155,20 @@
     --cirth-floating-backdrop-filter: none;
     --cirth-floating-background-mix: 100%;
     --cirth-card-border-color: var(--cirth-container-border-color);
+    --cirth-popover-border-color: var(--cirth-form-element-border-color);
+
+    // Flat bordered neutral buttons: visible against both canvas and raised
+    // cards without shadows, with a clean neutral wash on hover.
+    --cirth-button-secondary-background-color: transparent;
+    --cirth-button-secondary-hover-background-color: color-mix(
+      in oklab,
+      var(--cirth-ink) 8%,
+      transparent
+    );
+    --cirth-button-secondary-border-color: var(
+      --cirth-form-element-border-color
+    );
+    --cirth-button-secondary-color: var(--cirth-ink-strong);
 
     // The accent fills the same in both schemes, as it did on the phone,
     // and darkens the same on hover: the light scheme's own mix, which the

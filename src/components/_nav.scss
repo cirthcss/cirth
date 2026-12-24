@@ -396,25 +396,49 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
       // it: with the weight, it is what they leave. It keeps the entries'
       // radius for its hover wash, which a navbar's current entry drops.
       &[aria-current]:not([aria-current="false"]) {
-        --cirth-color: var(--cirth-primary-text);
+        --cirth-color: var(--cirth-nav-current-color);
 
-        border-radius: var(--cirth-border-radius);
+        border-radius: var(
+          --cirth-nav-current-border-radius,
+          var(--cirth-border-radius)
+        );
+        background-color: var(--cirth-nav-current-background-color);
         font-weight: var(--cirth-font-weight-semibold);
+
+        @media (forced-colors: active) {
+          border-radius: var(--cirth-border-radius);
+        }
+
+        &:hover {
+          background-color: color-mix(
+            in oklab,
+            var(--cirth-ink) 6%,
+            var(--cirth-nav-current-background-color)
+          );
+        }
 
         // A link that opens a new tab draws its arrow in this
         // pseudo-element: on the current entry the bar replaces it.
+        // Forced colours always preserve the 3px CanvasText bar even when
+        // a theme hides it on screen in favour of a filled pill.
         &::after {
           position: absolute;
           inset-block: 0.375rem;
           inset-inline-start: 0;
           margin: 0;
           padding: 0;
-          border-inline-start: $stacked-bar solid var(--cirth-primary-text);
-          border-start-end-radius: $stacked-bar;
-          border-end-end-radius: $stacked-bar;
+          border-inline-start: var(--cirth-nav-current-bar-width) solid
+            var(--cirth-primary-text);
+          border-start-end-radius: var(--cirth-nav-current-bar-width);
+          border-end-end-radius: var(--cirth-nav-current-bar-width);
           background: none;
           content: "";
           mask: none;
+
+          @media (forced-colors: active) {
+            border-inline-start-width: $stacked-bar;
+            border-inline-start-color: CanvasText;
+          }
         }
       }
     }
@@ -483,12 +507,22 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
   ):focus-visible {
   outline-offset: calc(var(--cirth-outline-width) * -1);
 
-  // The current entry's ring lies inside its bar, 2px apart, so the two
-  // stay distinct (R1, docs/application-first-fixes.md).
+  // The current entry's ring lies inside its bar when the bar is shown, and
+  // flush inside the pill when the bar is 0px (specs/material-fidelity.md).
+  // In forced colours the 3px bar returns and the offset stays within the
+  // vertical padding so the ring never intrudes into the line box.
   &[aria-current]:not([aria-current="false"]) {
     outline-offset: calc(
-      (var(--cirth-outline-width) + #{$stacked-bar} + 0.125rem) * -1
+      (
+          var(--cirth-outline-width) + var(--cirth-nav-current-bar-width) +
+            min(var(--cirth-nav-current-bar-width), 0.125rem)
+        ) *
+        -1
     );
+
+    @media (forced-colors: active) {
+      outline-offset: calc((var(--cirth-outline-width) + #{$stacked-bar}) * -1);
+    }
   }
 }
 

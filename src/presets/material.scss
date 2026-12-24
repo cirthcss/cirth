@@ -105,13 +105,24 @@ $level3:
     );
 
     // Shape
-    // One knob, as everywhere in Cirth: 8px is M3's small corner, the one
-    // M3 names for remapping a button that should not be a pill, and the
-    // container radius it derives lands on M3's medium, 12px, the card's.
-    --cirth-border-radius: var(--cirth-radius-lg);
-
-    // A checkbox's corner is M3's 2px, apart from the controls' 8px.
+    // Fields take 4px corners, cards 12px, checkboxes 2px, buttons full
+    // pills and modal dialog panels 28px with 24px insets
+    // (specs/material-fidelity.md).
+    --cirth-border-radius: var(--cirth-radius-sm);
+    --cirth-card-border-radius: 0.75rem;
+    --cirth-button-border-radius: var(--cirth-radius-pill);
     --cirth-checkbox-border-radius: 0.125rem;
+    --cirth-modal-border-radius: 1.75rem;
+    --cirth-modal-padding: var(--cirth-space-6);
+
+    // Stacked navigation active indicator: pill fill without the side bar on
+    // screen (forced-colors and prefers-contrast: more restore the 3px bar).
+    // 12px inline link padding gives the pill curved-end breathing room while
+    // keeping every stacked nav item on one text axis.
+    --cirth-nav-link-spacing-horizontal: var(--cirth-space-3);
+    --cirth-nav-current-background-color: light-dark(#e8def8, #4a4458);
+    --cirth-nav-current-border-radius: var(--cirth-radius-pill);
+    --cirth-nav-current-bar-width: 0px;
 
     // Density: M3's buttons are 40px. The vertical padding is 9px at 14px
     // of text, in em so it follows the control's own text: 20 + 9 + 9 + 2.
@@ -156,7 +167,7 @@ $level3:
     @include selectors.theme-roots {
       --cirth-form-element-spacing-vertical: max(
         calc(9em / 14),
-        calc((2.75rem - 1lh) / 2 - var(--cirth-border-width))
+        calc((2.75rem - 1lh) / 2 - var(--cirth-form-element-border-width))
       );
     }
   }
@@ -175,20 +186,13 @@ $level3:
     --cirth-modal-box-shadow: #{$level3};
     --cirth-card-box-shadow: 0 0 0 transparent;
 
-    // M3's own materials (specs/application-presets.md): buttons flat, at
-    // level 1 under the pointer, and at rest only a faint ring of the
-    // on-surface colour in light, imperceptible on a filled button, where a
-    // neutral button on a card would otherwise read as text; opaque menus
-    // and popovers with no outline in light, where the shadow carries them,
-    // and the cards' edge in dark, where a black shadow does not and a
-    // popover in a dialog shares the panel's level (the core's rule for the
-    // dark scheme; under more contrast both schemes, below); cards outlined
-    // in M3's outline-variant, the separator here. The surfaces stay Cirth's levels:
-    // the picker's hover is the card band's tone and a notice is the card's
-    // level, so a tinted menu or a band-less card would invert one and flatten
-    // the other. A transparent border, which forced colours still paint.
-    --cirth-button-box-shadow: 0 0 0 1px
-      light-dark(rgb(29 27 32 / 12%), transparent);
+    // Materials (specs/application-presets.md, specs/material-fidelity.md):
+    // buttons stay flat at rest and rise to level 1 under the pointer;
+    // neutral buttons paint the tonal secondary surface so they separate on
+    // both canvas and cards without a resting ring. Menus and popovers are
+    // opaque with no outline in light and the cards' edge in dark; cards are
+    // outlined in the separator edge on Cirth's raised level.
+    --cirth-button-box-shadow: 0 0 0 transparent;
     --cirth-button-hover-box-shadow: #{$level1};
     --cirth-floating-backdrop-filter: none;
     --cirth-floating-background-mix: 100%;
@@ -197,6 +201,17 @@ $level3:
       transparent,
       var(--cirth-card-border-color)
     );
+
+    // Tonal neutral buttons and active stacked-navigation label ink.
+    --cirth-button-secondary-background-color: light-dark(#e8def8, #4a4458);
+    --cirth-button-secondary-color: light-dark(#1d192b, #e8def8);
+    --cirth-button-secondary-hover-background-color: color-mix(
+      in srgb,
+      var(--cirth-button-secondary-color) 8%,
+      var(--cirth-button-secondary-background-color)
+    );
+    --cirth-button-secondary-border-color: transparent;
+    --cirth-nav-current-color: light-dark(#1d192b, #e8def8);
 
     // The filled button is the primary itself in both schemes, with M3's
     // on-primary as its label: white in light, a deep violet in dark. The
@@ -249,10 +264,19 @@ $level3:
       // lightness, rather than the tinted grey the theme's pass would hand
       // back.
       --cirth-link-visited-color: light-dark(#474747, #c7c7c7);
+      --cirth-nav-current-background-color: light-dark(#e8def8, #383244);
+      --cirth-nav-current-border-radius: var(--cirth-border-radius);
+      --cirth-nav-current-bar-width: 0.1875rem;
     }
 
     @include selectors.scheme-roots {
       --cirth-primary-on-surface: light-dark(#fff, #000);
+      --cirth-button-secondary-background-color: light-dark(#e8def8, #383244);
+      --cirth-button-secondary-color: light-dark(#000, #fff);
+      --cirth-button-secondary-border-color: var(
+        --cirth-form-element-border-color
+      );
+      --cirth-nav-current-color: light-dark(#000, #fff);
       --cirth-form-element-border-color: light-dark(#322f37, #f5eefa);
       --cirth-muted-border-color: light-dark(#49454f, #cac4d0);
       --cirth-form-element-invalid-border-color: var(--cirth-error);

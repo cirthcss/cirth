@@ -124,22 +124,38 @@ for (const build of builds) {
 				const control = radii.text;
 				const container = radii.card;
 
-				// The pair: the container is one and a half controls. A square
-				// preset (metro) zeroes the knob, and the pair is zero and zero:
-				// theme/_styles.scss derives every radius so that zeroing the
-				// knob zeroes them all, cards included.
+				// The pair: in default and metro the container is one and a half
+				// controls (zero and zero when square). Material decouples fields
+				// (4px), cards (12px), pill buttons and 28px dialogs through the
+				// dedicated core tokens (specs/material-fidelity.md).
 				expect(control).toBeGreaterThanOrEqual(0);
-				expect(container).toBeCloseTo(control * 1.5, 1);
+				if (theme === "material") {
+					expect(control).toBe(4);
+					expect(container).toBe(12);
+				} else {
+					expect(container).toBeCloseTo(control * 1.5, 1);
+				}
 
-				// Operated: the control radius, search included.
-				for (const id of ["search", "select", "button", "search-group", "group", "progress"]) {
+				// Operated fields and groups take the control radius, search included.
+				for (const id of ["search", "select", "search-group", "group", "progress"]) {
 					expect(radii[id], `${id} takes the control radius`).toBe(control);
+				}
+				if (theme === "material") {
+					expect(radii.button, "material standalone button is a pill").toBeGreaterThanOrEqual(100);
+				} else {
+					expect(radii.button, "button takes the control radius").toBe(control);
 				}
 				expect(groupedSearch).toEqual(groupedText);
 
-				// Holding content: the container radius, floating or not.
-				for (const id of ["dialog-article", "popover", "pre"]) {
+				// Holding content: popovers and code blocks take the container radius;
+				// dialogs take --cirth-modal-border-radius (container by default, 28px in material).
+				for (const id of ["popover", "pre"]) {
 					expect(radii[id], `${id} takes the container radius`).toBe(container);
+				}
+				if (theme === "material") {
+					expect(radii["dialog-article"], "material dialog takes 28px").toBe(28);
+				} else {
+					expect(radii["dialog-article"], "dialog takes the container radius").toBe(container);
 				}
 
 				// Small marks stay small: kbd takes the derived corner; a checkbox
@@ -149,9 +165,11 @@ for (const build of builds) {
 				expect(radii.checkbox, "checkbox stays a small mark").toBeLessThanOrEqual(Math.min(control, small));
 				if (theme !== "material") expect(radii.checkbox, "checkbox takes the derived corner").toBe(Math.min(control, small));
 
-				// No box is rounder than a container. The radio is a shape,
-				// not a box, and keeps its circle.
+				// No field, group, popover, code block or small mark is rounder
+				// than a card container. Standalone pill buttons and dialogs are
+				// explicitly decoupled when a preset overrides their own tokens.
 				for (const [id, value] of Object.entries(radii)) {
+					if (theme === "material" && (id === "button" || id === "dialog-article")) continue;
 					expect(value, `${id} is not rounder than a container`).toBeLessThanOrEqual(container);
 				}
 				expect(radio).toBe("50%");

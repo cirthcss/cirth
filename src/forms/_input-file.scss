@@ -30,8 +30,10 @@
 
   &:is(:hover, :active, :focus) {
     &::file-selector-button {
-      --cirth-background-color: var(--cirth-secondary-surface-active);
-      --cirth-border-color: var(--cirth-secondary-border-active);
+      --cirth-background-color: var(
+        --cirth-button-secondary-hover-background-color
+      );
+      --cirth-border-color: var(--cirth-button-secondary-border-color);
     }
   }
 

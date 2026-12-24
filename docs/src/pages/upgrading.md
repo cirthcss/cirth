@@ -212,11 +212,14 @@ outside a layer still wins over it.
 
 ### Material and Metro presets
 
-Material takes its own density, surfaces and motion on the application
-core: 40px controls (44px under a coarse pointer), headings 28/22/16/14/14px,
-2px checkbox corner, outlined cards in outline-variant, menus and popovers
-without an edge in light (restored in dark and under increased contrast), a
-faint button ring at rest in light, level 1 shadow on hover, no press
+Material takes its own density, shapes, surfaces and motion on the
+application core: 40px controls (44px under a coarse pointer), headings
+28/22/16/14/14px, 4px fields, 12px outlined cards, pill standalone buttons
+(joined `.group` buttons keep 4px), 28px dialogs with 24px padding, 2px
+checkbox corners, tonal neutral buttons (`#e8def8` / `#4a4458`) and active
+stacked-nav pills (side bar restored in forced colours and increased
+contrast), menus and popovers without an edge in light (restored in dark
+and under increased contrast), level 1 button shadow on hover, no press
 movement, emphasized motion curves and a deep red danger label (`#410e0b`)
 in dark. To restore an earlier value, set its token after the preset (and
 on `[data-theme]` elements for scheme tokens):
@@ -225,19 +228,26 @@ on `[data-theme]` elements for scheme tokens):
 | --- | --- | --- |
 | 36px controls with a mouse | `--cirth-form-element-spacing-vertical` | `0.5em`, inside `@media not all and (any-pointer: coarse)`, so touch keeps 44px |
 | Heading sizes | `--cirth-h1-font-size` to `--cirth-h5-font-size` | `calc(var(--cirth-base-size) * 26 / 14)`, then 22, 20, 18 and 16 in place of 26 |
+| Field, button and dialog corners | `--cirth-border-radius`, `--cirth-button-border-radius`, `--cirth-modal-border-radius`, `--cirth-modal-padding` | `var(--cirth-radius-lg)`, `var(--cirth-border-radius)`, `var(--cirth-card-border-radius)`, `var(--cirth-space-4)` |
 | Checkbox corner | `--cirth-checkbox-border-radius` | `min(var(--cirth-border-radius), var(--cirth-radius-sm))` |
+| Neutral button and active nav pill | `--cirth-button-secondary-background-color`, `-color`, `--cirth-nav-current-background-color`, `-border-radius`, `-bar-width` | Core raised surface / strong ink; `transparent`, `var(--cirth-border-radius)`, `0.1875rem` |
 | Card edge | `--cirth-card-border-color` | `var(--cirth-container-border-color)` |
 | Menu and popover edge | `--cirth-popover-border-color` | `var(--cirth-card-border-color)` |
-| Button ring and hover shadow | `--cirth-button-box-shadow`, `--cirth-button-hover-box-shadow` | `0 0 0 transparent` |
+| Button hover shadow | `--cirth-button-hover-box-shadow` | `0 0 0 transparent` |
 | Press movement | `--cirth-control-press-offset` | `0.5px` |
 | Entrances and exits | `--cirth-ease-enter`, `-exit`, `--cirth-motion-small-in`, `-small-out`, `-large-in`, `-large-out`, `-travel`, `-glide` | `cubic-bezier(0.16, 1, 0.3, 1)`, `cubic-bezier(0.5, 0, 0.75, 0)`, 220, 140, 320, 200, 420 and 280ms |
 | Dark danger label | `--cirth-danger-on-surface` | `var(--cirth-primary-on-surface)` |
 
-Metro no longer sets `--cirth-font-size-3xl` (set `--cirth-font-size-3xl: 2rem`
-after the preset if your CSS reads it) and no longer sets
-`--cirth-transition` directly (it sets the motion tokens, from which
-`--cirth-transition` still resolves). Both presets combine with the
-[editorial layer](/editorial): load Cirth, the preset, then
+Metro takes an expanded semilight heading ladder (32/24/18/16/14/14px),
+2px frames on interactive controls (`--cirth-form-element-border-width`)
+while keeping 1px table rules and card borders, flat bordered neutral
+buttons (`transparent` fill with `--cirth-form-element-border-color`),
+crisp popover borders, fast exits (120ms small, 167ms large) and `0px`
+press movement. It no longer sets `--cirth-font-size-3xl` (set
+`--cirth-font-size-3xl: 2rem` after the preset if your CSS reads it) and
+no longer sets `--cirth-transition` directly (it sets the motion tokens,
+from which `--cirth-transition` still resolves). Both presets combine with
+the [editorial layer](/editorial): load Cirth, the preset, then
 `cirth.editorial.css`. [Presets](/presets).
 
 ### Navigation and links

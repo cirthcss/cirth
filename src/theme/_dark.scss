@@ -145,6 +145,17 @@
   --cirth-range-active-border-color: var(--cirth-container-border-color);
 
   // Secondary and contrast
+  --cirth-button-secondary-background-color: oklch(
+    from var(--cirth-surface-raised) calc(l + 0.06) c h
+  );
+  --cirth-button-secondary-hover-background-color: color-mix(
+    in oklab,
+    var(--cirth-button-secondary-background-color),
+    var(--cirth-ink) 6%
+  );
+  --cirth-button-secondary-border-color: transparent;
+  --cirth-button-secondary-color: var(--cirth-ink-strong);
+  --cirth-nav-current-color: var(--cirth-primary-text);
   --cirth-secondary-underline-active: var(--cirth-secondary-active);
   --cirth-contrast-border: var(--cirth-contrast-surface);
   --cirth-contrast-border-active: var(--cirth-contrast-surface-active);

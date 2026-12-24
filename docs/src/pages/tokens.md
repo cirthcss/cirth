@@ -298,6 +298,8 @@ Round or square the corners and change border and focus-ring widths.
 | --- | --- | --- |
 | {{ "--cirth-border-radius" | tokenName("role") | safe }} | role | {{ "--cirth-border-radius" | tokenValue | safe }} |
 | {{ "--cirth-border-width" | tokenName("role") | safe }} | role | {{ "--cirth-border-width" | tokenValue | safe }} |
+| {{ "--cirth-button-border-radius" | tokenName("role") | safe }} | role | {{ "--cirth-button-border-radius" | tokenValue | safe }} |
+| {{ "--cirth-form-element-border-width" | tokenName("role") | safe }} | role | {{ "--cirth-form-element-border-width" | tokenValue | safe }} |
 | {{ "--cirth-outline-offset" | tokenName("role") | safe }} | role | {{ "--cirth-outline-offset" | tokenValue | safe }} |
 | {{ "--cirth-outline-width" | tokenName("role") | safe }} | role | {{ "--cirth-outline-width" | tokenValue | safe }} |
 | {{ "--cirth-border-width-0" | tokenName("scale") | safe }} | scale | {{ "--cirth-border-width-0" | tokenValue | safe }} |
@@ -419,9 +421,15 @@ Tune one component without moving the rest: card, modal, nav, popover, accordion
 | Token | Kind | Default, light · dark |
 | --- | --- | --- |
 | {{ "--cirth-group-box-shadow" | tokenName("role") | safe }} | role | {{ "--cirth-group-box-shadow" | tokenValue | safe }} |
+| {{ "--cirth-modal-border-radius" | tokenName("role") | safe }} | role | {{ "--cirth-modal-border-radius" | tokenValue | safe }} |
 | {{ "--cirth-modal-box-shadow" | tokenName("role") | safe }} | role | {{ "--cirth-modal-box-shadow" | tokenValue | safe }} |
 | {{ "--cirth-modal-max-width" | tokenName("role") | safe }} | role | {{ "--cirth-modal-max-width" | tokenValue | safe }} |
 | {{ "--cirth-modal-overlay-backdrop-filter" | tokenName("role") | safe }} | role | {{ "--cirth-modal-overlay-backdrop-filter" | tokenValue | safe }} |
+| {{ "--cirth-modal-padding" | tokenName("role") | safe }} | role | {{ "--cirth-modal-padding" | tokenValue | safe }} |
+| {{ "--cirth-nav-current-background-color" | tokenName("role") | safe }} | role | {{ "--cirth-nav-current-background-color" | tokenValue | safe }} |
+| {{ "--cirth-nav-current-bar-width" | tokenName("role") | safe }} | role | {{ "--cirth-nav-current-bar-width" | tokenValue | safe }} |
+| {{ "--cirth-nav-current-border-radius" | tokenName("role") | safe }} | role | {{ "--cirth-nav-current-border-radius" | tokenValue | safe }} |
+| {{ "--cirth-nav-current-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-nav-current-color" | tokenValue | safe }} |
 | {{ "--cirth-popover-border-color" | tokenName("role") | safe }} | role | {{ "--cirth-popover-border-color" | tokenValue | safe }} |
 | {{ "--cirth-popover-box-shadow" | tokenName("role") | safe }} | role | {{ "--cirth-popover-box-shadow" | tokenValue | safe }} |
 | {{ "--cirth-popover-color" | tokenName("role") | safe }} | role | {{ "--cirth-popover-color" | tokenValue | safe }} |
@@ -450,6 +458,10 @@ Icons, text selection, code and the remaining slots.
 | --- | --- | --- |
 | {{ "--cirth-button-box-shadow" | tokenName("derived") | safe }} | derived | {{ "--cirth-button-box-shadow" | tokenValue | safe }} |
 | {{ "--cirth-button-hover-box-shadow" | tokenName("derived") | safe }} | derived | {{ "--cirth-button-hover-box-shadow" | tokenValue | safe }} |
+| {{ "--cirth-button-secondary-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-button-secondary-background-color" | tokenValue | safe }} |
+| {{ "--cirth-button-secondary-border-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-button-secondary-border-color" | tokenValue | safe }} |
+| {{ "--cirth-button-secondary-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-button-secondary-color" | tokenValue | safe }} |
+| {{ "--cirth-button-secondary-hover-background-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-button-secondary-hover-background-color" | tokenValue | safe }} |
 | {{ "--cirth-h1-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-h1-color" | tokenValue | safe }} |
 | {{ "--cirth-h2-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-h2-color" | tokenValue | safe }} |
 | {{ "--cirth-h3-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-h3-color" | tokenValue | safe }} |

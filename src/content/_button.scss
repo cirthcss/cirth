@@ -60,10 +60,19 @@
   // any coarse pointer exists (helpers/_metrics.scss). Select and textarea
   // share it (forms/_basics.scss).
   min-block-size: metrics.$control-block-size;
-  padding: var(--cirth-form-element-spacing-vertical)
-    var(--cirth-form-element-spacing-horizontal);
-  border: var(--cirth-border-width) solid var(--cirth-border-color);
-  border-radius: var(--cirth-border-radius);
+  padding-block: var(--cirth-form-element-spacing-vertical);
+  padding-inline: calc(
+    var(--cirth-form-element-spacing-horizontal) +
+      max(
+        0px,
+        min(
+            var(--cirth-button-border-radius, var(--cirth-border-radius)),
+            0.5lh
+          ) - var(--cirth-radius-md)
+      )
+  );
+  border: var(--cirth-form-element-border-width) solid var(--cirth-border-color);
+  border-radius: var(--cirth-button-border-radius, var(--cirth-border-radius));
   outline: none;
   background-color: var(--cirth-background-color);
 
@@ -234,31 +243,21 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   #{$parent-selector} #{$close-command},
   #{$parent-selector} [type="reset"],
   #{$parent-selector} [type="file"]::file-selector-button {
-    // The neutral button: the raised level without an edge, one step
-    // lighter than a card in the dark scheme so it separates from one; its
-    // level carries the hover (specs/depth-and-light.md).
-    --cirth-background-color: light-dark(
-      var(--cirth-surface-raised),
-      oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
-    );
-    --cirth-border-color: transparent;
-    --cirth-color: var(--cirth-ink-strong);
+    // The neutral button: reads its surface, hover, border and label tokens
+    // so presets and custom themes can style neutral buttons cleanly
+    // (specs/material-fidelity.md, specs/metro-fidelity.md).
+    --cirth-background-color: var(--cirth-button-secondary-background-color);
+    --cirth-border-color: var(--cirth-button-secondary-border-color);
+    --cirth-color: var(--cirth-button-secondary-color);
 
     cursor: pointer;
 
-    // Under the pointer, a tonal step toward the ink as well as the level,
-    // so a flat preset, which turns the levels off, still shows it.
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: color-mix(
-        in oklab,
-        light-dark(
-          var(--cirth-surface-raised),
-          oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
-        ),
-        var(--cirth-ink) 6%
+      --cirth-background-color: var(
+        --cirth-button-secondary-hover-background-color
       );
-      --cirth-border-color: transparent;
-      --cirth-color: var(--cirth-ink-strong);
+      --cirth-border-color: var(--cirth-button-secondary-border-color);
+      --cirth-color: var(--cirth-button-secondary-color);
     }
   }
 
@@ -548,31 +547,18 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   #{$parent-selector} #{$close-command},
   #{$parent-selector} [type="reset"],
   #{$parent-selector} [type="file"]::file-selector-button {
-    // The neutral button: the raised level without an edge, one step
-    // lighter than a card in the dark scheme so it separates from one; its
-    // level carries the hover (specs/depth-and-light.md).
-    --cirth-background-color: light-dark(
-      var(--cirth-surface-raised),
-      oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
-    );
-    --cirth-border-color: transparent;
-    --cirth-color: var(--cirth-ink-strong);
+    --cirth-background-color: var(--cirth-button-secondary-background-color);
+    --cirth-border-color: var(--cirth-button-secondary-border-color);
+    --cirth-color: var(--cirth-button-secondary-color);
 
     cursor: pointer;
 
-    // Under the pointer, a tonal step toward the ink as well as the level,
-    // so a flat preset, which turns the levels off, still shows it.
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: color-mix(
-        in oklab,
-        light-dark(
-          var(--cirth-surface-raised),
-          oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)
-        ),
-        var(--cirth-ink) 6%
+      --cirth-background-color: var(
+        --cirth-button-secondary-hover-background-color
       );
-      --cirth-border-color: transparent;
-      --cirth-color: var(--cirth-ink-strong);
+      --cirth-border-color: var(--cirth-button-secondary-border-color);
+      --cirth-color: var(--cirth-button-secondary-color);
     }
   }
 

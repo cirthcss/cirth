@@ -191,7 +191,7 @@ $chosen-radius: metrics.nested-radius(
         position: absolute;
         z-index: -1;
         inset: $inset;
-        border: var(--cirth-border-width) solid transparent;
+        border: var(--cirth-form-element-border-width) solid transparent;
         border-radius: $chosen-radius;
 
         // Raised on the track on level 1; in the dark scheme 0.07 above the
@@ -440,7 +440,7 @@ $chosen-radius: metrics.nested-radius(
           calc(anchor(right) + #{$inset} * 2)
           calc(anchor(bottom) + #{$inset} * 2)
           calc(anchor(left) + #{$inset} * 2);
-        border: var(--cirth-border-width) solid
+        border: var(--cirth-form-element-border-width) solid
           var(--cirth-form-element-border-color);
         border-radius: $chosen-radius;
         background-color: light-dark(

@@ -28,11 +28,15 @@ const presets = { material: read("presets/material.css"), metro: read("presets/m
 const screen = `<main class="container">
 	<h1 id="h1">Deployments</h1><h2 id="h2">Recent</h2><h3 id="h3">Settings</h3><h4 id="h4">Group</h4><h5 id="h5">Item</h5><h6 id="h6">Detail</h6>
 	<p id="p1">First paragraph.</p><p id="p2">Second paragraph.</p>
-	<form><label>Name <input type="text" id="field"></label><label>Region <select id="select"><option>eu-central</option></select></label>
+	<aside><nav aria-label="Section"><ul><li><a id="nav-current" href="#h1" aria-current="page">Overview</a></li><li><a id="nav-other" href="#h2">Activity</a></li></ul></nav></aside>
+	<form onsubmit="return false"><label>Name <input type="text" id="field"></label><label>Region <select id="select"><option>eu-central</option></select></label>
 		<label><input type="checkbox" id="check"> Notify</label>
 		<p><button type="submit" id="button">Save</button> <button type="button" class="secondary" id="secondary">Discard</button> <button type="button" class="danger" id="danger">Delete</button></p>
+		<div class="group"><input type="text" id="group-input" aria-label="Filter"><button type="button" id="group-button">Apply</button></div>
 		<fieldset class="segmented"><legend>View</legend><label id="segment"><input type="radio" name="v" checked> List</label><label><input type="radio" name="v"> Grid</label></fieldset></form>
 	<section class="card" id="card"><header id="band"><h2>Card</h2></header><p>Body.</p></section>
+	<table id="table"><thead><tr><th scope="col">Name</th></tr></thead><tbody><tr><td id="cell">api</td></tr></tbody></table>
+	<dialog id="dialog" open><section class="card" id="dialog-panel"><header><h2>Confirm</h2></header><p>Body.</p></section></dialog>
 	<div popover id="popover"><p>Hint.</p></div>
 </main>`;
 
@@ -92,6 +96,26 @@ const measure = (page) => page.evaluate(() => {
 		secondary: height("secondary"),
 		segment: height("segment"),
 		secondaryRing: style("secondary").boxShadow,
+		secondaryBackground: painted(style("secondary").backgroundColor),
+		secondaryBorder: painted(style("secondary").borderTopColor),
+		secondaryBorderWidth: Number.parseFloat(style("secondary").borderTopWidth),
+		secondaryLabel: style("secondary").color,
+		fieldRadius: Number.parseFloat(style("field").borderTopLeftRadius),
+		fieldBorderWidth: Number.parseFloat(style("field").borderTopWidth),
+		fieldPadInline: Number.parseFloat(style("field").paddingInlineStart),
+		buttonRadius: Number.parseFloat(style("button").borderTopLeftRadius),
+		buttonPadInline: Number.parseFloat(style("button").paddingInlineStart),
+		groupButtonRadius: Number.parseFloat(style("group-button").borderTopRightRadius),
+		cardRadius: Number.parseFloat(style("card").borderTopLeftRadius),
+		cardBorderWidth: Number.parseFloat(style("card").borderTopWidth),
+		cellBorderWidth: Number.parseFloat(style("cell").borderBottomWidth),
+		dialogRadius: Number.parseFloat(style("dialog-panel").borderTopLeftRadius),
+		dialogPadding: Number.parseFloat(style("dialog-panel").paddingLeft),
+		navCurrentBg: painted(style("nav-current").backgroundColor),
+		navCurrentColor: painted(style("nav-current").color),
+		navCurrentRadius: Number.parseFloat(style("nav-current").borderTopLeftRadius),
+		navCurrentBarWidth: Number.parseFloat(getComputedStyle(el("nav-current"), "::after").borderInlineStartWidth),
+		controlBorderColor: painted(color("--cirth-form-element-border-color")),
 		headings: ["h1", "h2", "h3", "h4", "h5", "h6"].map((id) => Number.parseFloat(style(id).fontSize)),
 		text: Number.parseFloat(style("p1").fontSize),
 		paragraphGap: el("p2").getBoundingClientRect().top - el("p1").getBoundingClientRect().bottom,
@@ -166,12 +190,19 @@ test("Plain is removed: src/presets, dist/presets and the package exports list M
 });
 
 for (const scheme of ["light", "dark"]) {
-	test(`Material, ${scheme}: 40px controls, its heading ladder, a 2px checkbox corner, outlined cards on Cirth's levels, popovers without an edge, the core's spacing`, async ({ page }) => {
+	test(`Material, ${scheme}: 40px controls, pill buttons, 4px fields, 12px cards, 28px/24px dialog, tonal neutral button and active nav pill`, async ({ page }) => {
 		await setContent(page, doc({ preset: "material", scheme }));
 		const m = await measure(page);
 		for (const id of /** @type {const} */ (["field", "select", "button", "secondary", "segment"])) expect(m[id], `#${id}`).toBeCloseTo(40, 0);
 		expect(m.headings).toEqual([28, 22, 16, 14, 14, 14]);
 		expect(m.text).toBe(14);
+		expect(m.fieldRadius).toBe(4);
+		expect(m.cardRadius).toBe(12);
+		expect(m.buttonRadius).toBeGreaterThanOrEqual(100);
+		expect(m.buttonPadInline, "pill buttons add optical side clearance").toBeGreaterThan(m.fieldPadInline);
+		expect(m.groupButtonRadius, "joined group buttons share field radius").toBe(4);
+		expect(m.dialogRadius).toBe(28);
+		expect(m.dialogPadding).toBe(24);
 		expect(m.checkRadius).toBe(2);
 		expect(m.checkBoxRadius).toBe(4);
 		expect(m.cardBorder, "the card's edge is the separator edge").toBe(m.separator);
@@ -184,14 +215,28 @@ for (const scheme of ["light", "dark"]) {
 		// in dark, where a popover in a dialog shares the panel's level.
 		if (scheme === "light") expect(m.popoverBorder).toBe("transparent");
 		else expect(m.popoverBorder).toBe(m.cardBorderPainted);
-		// A neutral button keeps a faint ring at rest in light, none in dark.
-		if (scheme === "light") expect(m.secondaryRing).toMatch(/1px/);
-		else expect(m.secondaryRing).toMatch(/^(rgba\(0, 0, 0, 0\)|transparent) 0px 0px 0px 1px$|0px 0px 0px 1px (rgba\(0, 0, 0, 0\)|transparent)/);
+		// Tonal neutral button replaces the resting ring.
+		expect(m.secondaryBackground).toBe(scheme === "light" ? "rgb(232, 222, 248)" : "rgb(74, 68, 88)");
+		expect(m.secondaryRing).toMatch(/^(rgba\(0, 0, 0, 0\)|transparent) 0px 0px 0px 0px$|0px 0px 0px 0px (rgba\(0, 0, 0, 0\)|transparent)/);
+		// Active stacked-nav pill without the 3px side bar on screen.
+		expect(m.navCurrentBg).toBe(scheme === "light" ? "rgb(232, 222, 248)" : "rgb(74, 68, 88)");
+		expect(m.navCurrentRadius).toBeGreaterThanOrEqual(100);
+		expect(m.navCurrentBarWidth).toBe(0);
+		expect(await contrast(page, m.navCurrentBg, m.navCurrentColor)).toBeGreaterThanOrEqual(4.5);
 		expect(m.spacing).toBe(16);
 		expect(m.componentSpacing).toBe(16);
 		expect(m.paragraphGap).toBeCloseTo(16, 0);
 	});
 }
+
+test("Material, forced-colors: active stacked-nav restores its 3px side bar", async ({ browser }) => {
+	await inContext(browser, { forcedColors: "active" }, async (page) => {
+		await setContent(page, doc({ preset: "material" }));
+		test.skip(!(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)), "this engine does not emulate forced-colors");
+		const m = await measure(page);
+		expect(m.navCurrentBarWidth).toBe(3);
+	});
+});
 
 test("Material: no press movement, a shadow under the pointer, emphasized motion", async ({ page }) => {
 	await setContent(page, doc({ preset: "material" }));
@@ -215,9 +260,10 @@ test("Material, dark: the danger button takes a red of Material's error palette,
 // The fill as painted, under the press wash too: a pixel inside the
 // button's padding, read from a screenshot.
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
-	test(`Material, ${scheme}: the danger and primary labels hold 4.5:1 at rest, under the pointer and pressed`, async ({ page }) => {
+	test(`Material, ${scheme}: the danger, primary and secondary labels hold 4.5:1 at rest, under the pointer and pressed`, async ({ page }) => {
 		await setContent(page, doc({ preset: "material", scheme }));
-		for (const id of ["danger", "button"]) {
+		await page.locator("#dialog").evaluate((d) => /** @type {HTMLDialogElement} */ (d).close());
+		for (const id of ["danger", "button", "secondary"]) {
 			const button = page.locator(`#${id}`);
 			const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await button.boundingBox());
 			for (const state of ["rest", "hover", "pressed"]) {
@@ -225,7 +271,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 				if (state !== "rest") await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 				if (state === "pressed") await page.mouse.down();
 				await page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
-				const shot = await page.screenshot({ clip: { x: box.x + 3, y: box.y + box.height / 2, width: 1, height: 1 } });
+				const shot = await page.screenshot({ clip: { x: box.x + 12, y: box.y + box.height / 2, width: 1, height: 1 } });
 				const fill = await page.evaluate(async (b64) => {
 					const image = new Image();
 					image.src = `data:image/png;base64,${b64}`;
@@ -251,12 +297,17 @@ test("Material, light: the danger label stays white", async ({ page }) => {
 });
 
 for (const scheme of ["light", "dark"]) {
-	test(`Material, ${scheme}, more contrast: the danger label holds 7:1 and a popover has its edge back`, async ({ browser }) => {
+	test(`Material, ${scheme}, more contrast: the danger, secondary and active nav hold 7:1, popover and active nav bar return`, async ({ browser }) => {
 		await inContext(browser, { colorScheme: /** @type {"light" | "dark"} */ (scheme), contrast: "more" }, async (page) => {
 			await setContent(page, doc({ preset: "material", scheme }));
 			test.skip(!(await page.evaluate(() => matchMedia("(prefers-contrast: more)").matches)), "this engine does not emulate prefers-contrast");
 			const m = await measure(page);
 			expect(await contrast(page, m.dangerFill, m.dangerLabel)).toBeGreaterThanOrEqual(7);
+			expect(await contrast(page, m.secondaryBackground, m.secondaryLabel)).toBeGreaterThanOrEqual(7);
+			expect(m.secondaryBorder).toBe(m.controlBorderColor);
+			expect(await contrast(page, m.navCurrentBg, m.navCurrentColor)).toBeGreaterThanOrEqual(7);
+			expect(m.navCurrentBarWidth, "high contrast restores 3px nav bar").toBe(3);
+			expect(m.navCurrentRadius, "high contrast resets nav pill radius to 4px").toBe(4);
 			expect(m.popoverBorder).not.toBe("transparent");
 			expect(m.popoverBorder).toBe(m.cardBorderPainted);
 			expect(await contrast(page, m.popoverBorder, m.canvasPainted), "the popover's edge on the page").toBeGreaterThanOrEqual(3);
@@ -295,14 +346,95 @@ test("Material with the editorial layer on html: the layer's sizes, Material's c
 	expect(m.button).toBeCloseTo(24 + 2 * 16 * (9 / 14) + 2, 0);
 });
 
-test("Metro: a 20px rhythm, the core's space inside components, no 3xl step of its own, no press shadow, square corners", async ({ page }) => {
-	await setContent(page, doc({ preset: "metro" }));
-	const m = await measure(page);
-	expect(m.spacing).toBe(20);
-	expect(m.componentSpacing).toBe(16);
-	expect(m.paragraphGap).toBeCloseTo(20, 0);
-	expect(m.fontSize3xl).toBe(28);
-	expect(m.headings).toEqual([26, 22, 20, 18, 16, 14]);
-	for (const id of /** @type {const} */ (["field", "select", "button"])) expect(m[id], `#${id}`).toBeCloseTo(36, 0);
-	expect(m.motion[0]).toBe(167);
+for (const scheme of ["light", "dark"]) {
+	test(`Metro, ${scheme}: 20px rhythm, 32/24/18/16/14/14px ladder, 2px controls on 1px cards, bordered neutral buttons, fast exits and zero press drop`, async ({ page }) => {
+		await setContent(page, doc({ preset: "metro", scheme }));
+		const m = await measure(page);
+		expect(m.spacing).toBe(20);
+		expect(m.componentSpacing).toBe(16);
+		expect(m.paragraphGap).toBeCloseTo(20, 0);
+		expect(m.fontSize3xl).toBe(28);
+		expect(m.headings).toEqual([32, 24, 18, 16, 14, 14]);
+		for (const id of /** @type {const} */ (["field", "select", "button", "secondary"])) expect(m[id], `#${id}`).toBeCloseTo(36, 0);
+		expect(m.fieldBorderWidth).toBe(2);
+		expect(m.secondaryBorderWidth).toBe(2);
+		expect(m.cardBorderWidth).toBe(1);
+		expect(m.secondaryBackground).toBe("transparent");
+		expect(m.secondaryBorder).toBe(m.controlBorderColor);
+		expect(m.popoverBorder).toBe(m.controlBorderColor);
+		expect(m.fieldRadius).toBe(0);
+		expect(m.buttonRadius).toBe(0);
+		expect(m.buttonPadInline, "metro button keeps horizontal padding when radius is 0px").toBeGreaterThanOrEqual(10);
+		expect(m.cardRadius).toBe(0);
+		expect(m.dialogRadius).toBe(0);
+		expect(m.pressOffset).toBe(0);
+		expect(m.motion).toEqual([167, 167, 120, 167, 167, 167, 167]);
+	});
+}
+
+test("Metro, any coarse pointer: 2px controls reach 44px", async ({ browser }) => {
+	await inContext(browser, { viewport: { width: 390, height: 900 }, hasTouch: true }, async (page) => {
+		await setContent(page, doc({ preset: "metro" }));
+		test.skip(!(await page.evaluate(() => matchMedia("(any-pointer: coarse)").matches)), "this engine does not report a coarse pointer under touch emulation");
+		const m = await measure(page);
+		for (const id of /** @type {const} */ (["field", "select", "button", "secondary"])) expect(m[id], `#${id}`).toBeGreaterThanOrEqual(43.5);
+	});
+});
+
+test("Core and presets: modal radius does not leak to nested cards/pre, headerless close stays unclipped, data-theme nav re-resolves and border-width-0 stays valid", async ({ page }) => {
+	const html = `<html lang="en" data-theme="light"><head><style>${core}</style><style>${presets.material}</style></head><body>
+		<aside data-theme="dark" id="dark-aside" style="background: var(--cirth-canvas)">
+			<nav aria-label="Dark sidebar"><ul><li><a id="dark-nav-current" href="#a" aria-current="page">Dark item</a></li></ul></nav>
+		</aside>
+		<dialog open id="nested-dialog"><section class="card" id="nested-panel">
+			<button type="button" class="close" id="headerless-close" aria-label="Close"></button>
+			<article id="inner-card"><p>Inner card</p></article>
+			<pre id="inner-pre"><code>const x = 1;</code></pre>
+		</section></dialog>
+		<div id="zero-border" style="--cirth-form-element-border-width: var(--cirth-border-width-0)">
+			<button type="button" id="zero-btn">Borderless</button>
+		</div>
+	</body></html>`;
+	await setContent(page, html);
+	const res = await page.evaluate(() => {
+		const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+		const panelBox = el("nested-panel").getBoundingClientRect();
+		const closeBox = el("headerless-close").getBoundingClientRect();
+		const closeStyle = getComputedStyle(el("headerless-close"));
+		const zeroBtn = el("zero-btn");
+		return {
+			panelRadius: Number.parseFloat(getComputedStyle(el("nested-panel")).borderTopLeftRadius),
+			innerCardRadius: Number.parseFloat(getComputedStyle(el("inner-card")).borderTopLeftRadius),
+			innerPreRadius: Number.parseFloat(getComputedStyle(el("inner-pre")).borderTopLeftRadius),
+			closePadLeft: Number.parseFloat(closeStyle.paddingLeft),
+			closeTopInsidePanel: closeBox.top - panelBox.top,
+			darkNavBg: getComputedStyle(el("dark-nav-current")).backgroundColor,
+			darkNavColor: getComputedStyle(el("dark-nav-current")).color,
+			zeroBtnHeight: zeroBtn.getBoundingClientRect().height,
+			zeroBtnPadInline: Number.parseFloat(getComputedStyle(zeroBtn).paddingInlineStart),
+		};
+	});
+	expect(res.panelRadius).toBe(28);
+	expect(res.innerCardRadius, "nested card keeps 12px radius").toBe(12);
+	expect(res.innerPreRadius, "nested pre keeps 12px radius").toBe(12);
+	expect(res.closePadLeft, "headerless close button has 0 padding").toBe(0);
+	expect(res.closeTopInsidePanel, "headerless close button is not clipped above panel").toBeGreaterThanOrEqual(0);
+	expect(await contrast(page, res.darkNavBg, res.darkNavColor), "dark subtree nav current holds >= 4.5:1").toBeGreaterThanOrEqual(4.5);
+	expect(res.zeroBtnHeight, "border-width-0 does not cause IACVT").toBeGreaterThanOrEqual(34);
+	expect(res.zeroBtnPadInline).toBeGreaterThanOrEqual(10);
+});
+
+test("Default theme: forced-scheme dark subtree re-resolves --cirth-nav-current-color", async ({ page }) => {
+	const html = `<html lang="en" data-theme="light"><head><style>${core}</style></head><body>
+		<aside><nav aria-label="Light"><ul><li><a id="light-nav" href="#a" aria-current="page">Light</a></li></ul></nav></aside>
+		<aside data-theme="dark" id="dark-aside" style="background: var(--cirth-canvas)"><nav aria-label="Dark"><ul><li><a id="dark-nav" href="#b" aria-current="page">Dark</a></li></ul></nav></aside>
+	</body></html>`;
+	await setContent(page, html);
+	const colors = await page.evaluate(() => ({
+		lightColor: getComputedStyle(/** @type {Element} */ (document.getElementById("light-nav"))).color,
+		darkColor: getComputedStyle(/** @type {Element} */ (document.getElementById("dark-nav"))).color,
+		darkBg: getComputedStyle(/** @type {Element} */ (document.getElementById("dark-aside"))).backgroundColor,
+	}));
+	expect(colors.darkColor).not.toBe(colors.lightColor);
+	expect(await contrast(page, colors.darkBg, colors.darkColor)).toBeGreaterThanOrEqual(4.5);
 });

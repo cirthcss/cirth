@@ -47,9 +47,13 @@
     var(--cirth-radius-sm)
   );
 
-  // One stroke for every resting edge, on all four sides. Active navigation
-  // and selected rows use the stroke scale directly, as markers.
+  // One stroke for every resting edge, on all four sides. Interactive
+  // controls read --cirth-form-element-border-width (defaulting to the
+  // structural width) so a theme can thicken control frames without
+  // thickening table rules or dividers. Active navigation and selected rows
+  // use the stroke scale directly, as markers.
   --cirth-border-width: var(--cirth-border-width-1);
+  --cirth-form-element-border-width: var(--cirth-border-width);
   --cirth-outline-width: var(--cirth-border-width-2);
 
   // A pressed raised button lands the press offset below its rest; under
@@ -169,8 +173,14 @@
 
   // Modal (<dialog>): its maximum width derives from the base
   // (theme/_base.scss), as do the popover's and the nav and table rows.
+  // --cirth-modal-border-radius and --cirth-modal-padding are optional
+  // overrides read with fallbacks in components/_modal.scss, so subtree
+  // overrides of --cirth-card-border-radius, --cirth-block-spacing-vertical
+  // and --cirth-block-spacing-horizontal continue to apply.
   --cirth-modal-overlay-backdrop-filter: blur(0.375rem);
   --cirth-nav-breadcrumb-divider: ">";
+  --cirth-nav-current-background-color: transparent;
+  --cirth-nav-current-bar-width: 0.1875rem;
 
   // Icons use a 24 by 24 drawing area unless noted. Every rule that consumes one sets its
   // own background-size or mask-size.
@@ -200,7 +210,7 @@
 @media (any-pointer: coarse) {
   @include selectors.root {
     --cirth-form-element-spacing-vertical: calc(
-      (2.75rem - 1lh) / 2 - var(--cirth-border-width)
+      (2.75rem - 1lh) / 2 - var(--cirth-form-element-border-width)
     );
   }
 }

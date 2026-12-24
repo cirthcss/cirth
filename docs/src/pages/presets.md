@@ -97,11 +97,11 @@ carry it.
 | --- | --- | --- |
 | Colour | Accent `#6750a4` / `#d0bcff`; canvas `#fef7ff` / `#141218`; ink, muted and secondary text and the contrast surface from M3's roles; the error from M3's medium-contrast scheme in light, where the baseline red sat too close to Cirth's warning, and from its baseline in dark | [Color roles](https://m3.material.io/styles/color/roles) |
 | Typography | Roboto, then Roboto Flex, then the system stack; headings 28, 22, 16, 14 and 14px (headline-medium, title-large, title-medium, title-small), h1 and h2 at 400, h3 to h6 at 500; display from 36 to 57px | [Type scale](https://m3.material.io/styles/typography/type-scale-tokens) |
-| Radius | 8px controls, 12px cards and dialogs, a 2px checkbox | [Corner radius scale](https://m3.material.io/styles/shape/corner-radius-scale) |
-| Density | Buttons, fields, selects and segmented options 40px tall (44px wherever a coarse pointer exists, as in the core); table rows and the space between and inside components stay the core's | Common buttons |
+| Radius | 4px fields (`--cirth-border-radius`), 12px cards (`--cirth-card-border-radius`), pill standalone buttons (`--cirth-button-border-radius`, joined `.group` buttons keep 4px), 28px modal dialogs (`--cirth-modal-border-radius`) with 24px padding (`--cirth-modal-padding`), 2px checkboxes, pill active stacked-nav entries (`--cirth-nav-current-border-radius`) | [Corner radius scale](https://m3.material.io/styles/shape/corner-radius-scale) |
+| Density | Buttons, fields, selects and segmented options 40px tall (44px wherever a coarse pointer exists, as in the core); table rows and the space between and inside cards stay the core's (dialogs use 24px padding) | Common buttons |
 | Focus | A 3px ring, 2px outside the control, in M3's secondary colour | Focus indicator tokens |
-| Surfaces | Cards outlined in outline-variant; menus, popovers and select pickers opaque, without an outline in light (it returns under increased contrast) and with the cards' edge in dark, where a shadow does not separate them | [Color roles](https://m3.material.io/styles/color/roles) |
-| Elevation | Menus, popovers and select pickers at level 2, dialogs at level 3; cards flat; buttons flat, at level 1 under the pointer, with a faint on-surface ring at rest in the light scheme so a neutral button reads as one | [Applying elevation](https://m3.material.io/styles/elevation/applying-elevation) |
+| Surfaces | Cards outlined in outline-variant; tonal neutral buttons (`#e8def8` / `#4a4458`) and active stacked-nav pills (`12px` inline padding, side bar hidden on screen and restored in forced colours and increased contrast); menus, popovers and select pickers opaque, without an outline in light (it returns under increased contrast) and with the cards' edge in dark, where a shadow does not separate them | [Color roles](https://m3.material.io/styles/color/roles) |
+| Elevation | Menus, popovers and select pickers at level 2, dialogs at level 3; cards flat; buttons flat at rest (`0 0 0 transparent`), rising to level 1 under the pointer | [Applying elevation](https://m3.material.io/styles/elevation/applying-elevation) |
 | Motion | States in 200ms on M3's standard easing, `cubic-bezier(0.2, 0, 0, 1)`; entrances on the emphasized decelerate curve (300ms small, 500ms large and travel, 300ms glide, no spring overshoot), exits on the emphasized accelerate curve (150ms small, 200ms large); a pressed button does not move (`--cirth-control-press-offset: 0px`) | [Easing and duration](https://m3.material.io/styles/motion/easing-and-duration/tokens-specs) |
 | Derived tokens | The filled button is the accent in both schemes, with M3's on-primary as its label; hover is M3's state layer (the label at 8% over the fill); edges are M3's outline and outline-variant; the dialog backdrop is M3's scrim | [State layers](https://m3.material.io/foundations/interaction/states/state-layers) |
 
@@ -110,21 +110,14 @@ flow, table rows, the padding inside cards, cells and popovers (16px in a
 card, as M3's), and the icons, which are data URIs drawn in the default
 neutral colours.
 
-**What a preset cannot reproduce.** M3 draws pill buttons, 4px fields and
-28px dialogs. Cirth has one control radius, and containers derive theirs
-from it, so no box is rounder than the one it sits in; 8px is the corner M3
-itself names for a button that should not be a pill, and it puts cards on
-M3's 12px. A dialog's panel is a card, so it keeps a card's 12px corner and
-16px inset rather than M3's 24px. Fields share the buttons' 40px rather than
-M3's 56px; the neutral button and the chosen segment stay Cirth's raised
-surface rather than a tonal fill; menus stay on Cirth's overlay level
-rather than M3's container tone, because the select picker's hover and the
-notice read those levels; the current item of a navigation keeps Cirth's
-bar rather than M3's pill indicator. M3 Expressive defines physics springs
-without published CSS transition curves; the preset uses the easing curves
-M3 documents for transitions. Dynamic colour is computed at runtime from a
-source colour,
-and ripples and floating labels are components; none of them is a token.
+**What a preset cannot reproduce.** Fields share the buttons' 40px height
+rather than M3's 56px; the chosen segment stays on Cirth's raised surface;
+menus stay on Cirth's overlay level rather than M3's container tone,
+because the select picker's hover and the notice read those levels. M3
+Expressive defines physics springs without published CSS transition curves;
+the preset uses the easing curves M3 documents for transitions. Dynamic
+colour is computed at runtime from a source colour, and ripples and
+floating labels are components; none of them is a token.
 
 **Light and dark.** In dark, the filled button is M3's light violet with a
 deep violet label, as M3 draws it. The same label marks checkboxes, radios,
@@ -156,16 +149,15 @@ and [MSDN Magazine, December 2011](https://learn.microsoft.com/en-us/archive/msd
 | Area | What it sets | Metro source |
 | --- | --- | --- |
 | Colour | Cobalt `#0050ef`, filled the same in both schemes (hover mixed 91.7% toward black), with a light cobalt (`oklch(72% 0.14 262.6deg)`) for text in dark; a near white or near black page; achromatic neutrals, ink one step stronger | Windows Phone 8's accent palette; the dark and light backgrounds |
-| Typography | Segoe UI Variable, Segoe UI, Selawik, Open Sans, then the system stack; headings semilight (350) on the core's ladder, display light (300) up to 72px | Windows Phone's Segoe WP styles: titles semilight, huge text light, size 72 |
-| Radius | None: square corners on every box. The radio, the switch and the range thumb keep their shapes | |
-| Space | `--cirth-spacing` at 20px (`metrics.base(20px)`), so the flow steps are 10, 20, 30, 30 and 40px, and 10, 20, 40, 60 and 100px under the [editorial layer](/editorial). `--cirth-component-spacing` stays the core's (16px) so component interiors do not expand | The Windows 8 grid, in 20px units |
-| Surfaces and depth | Flat: elevation levels 1 to 4, `--cirth-rim` and all card, button, overlay and switch-thumb shadows set to `0 0 0 transparent` (keeping focus halos intact); floating panels opaque (`100%`, no blur); cards and panels outlined in `--cirth-container-border-color`; dialogs dim the page to black (37.5% light, 75% dark) with no blur | |
-| Motion | 167ms on `cubic-bezier(0.1, 0.9, 0.2, 1)` for state changes, small and large entrances, travel and glide (no spring overshoot); exits keep the core's durations | The Windows animation library's curve and press timing |
+| Typography | Segoe UI Variable, Segoe UI, Selawik, Open Sans, then the system stack; headings semilight (350) on an expanded 32, 24, 18, 16, 14 and 14px ladder, display light (300) up to 72px | Windows Phone's Segoe WP styles: titles semilight, huge text light, size 72 |
+| Radius and stroke | Square corners (`0px`) on every box (radios, switches and range thumbs keep their shapes); 2px frames on interactive controls (`--cirth-form-element-border-width`, buttons, fields, checkboxes, radios and chosen segments) while structural dividers (table rules, `hr`, card bands) stay 1px | Windows Phone framed controls |
+| Space | `--cirth-spacing` at 20px (`metrics.base(20px)`), so the flow steps are 10, 20, 30, 30 and 40px, and 10, 20, 40, 60 and 100px under the [editorial layer](/editorial). `--cirth-component-spacing` stays the core's (16px) so component interiors do not expand; vertical control padding adjusts to keep controls 36px on mouse (44px coarse) with the 2px stroke | The Windows 8 grid, in 20px units |
+| Surfaces and depth | Flat: elevation levels 1 to 4, `--cirth-rim` and all card, button, overlay and switch-thumb shadows set to `0 0 0 transparent` (keeping focus halos intact); floating panels opaque (`100%`, no blur); cards outlined in `--cirth-container-border-color`; popovers and bordered neutral buttons outlined in `--cirth-form-element-border-color` (`transparent` fill with an 8% ink wash on hover); dialogs dim the page to black (37.5% light, 75% dark) with no blur | |
+| Motion | 167ms on `cubic-bezier(0.1, 0.9, 0.2, 1)` for state changes, small and large entrances, travel and glide (no spring overshoot); fast exits (120ms small, 167ms large on `cubic-bezier(0.7, 0, 1, 0.5)`); zero press movement (`--cirth-control-press-offset: 0px`) | The Windows animation library's curve and press timing |
 
 **Left to the default:** the status colours, control heights (36px fine,
 44px coarse), table rows, component spacing (`--cirth-component-spacing`),
-the single hairline on every edge (Windows Phone drew 3px borders) and the
-title weight.
+the 1px structural dividers on tables and cards and the title weight.
 
 **What a preset cannot reproduce.** Live tiles, panoramas, pivots and the
 application bar are components and layouts. Metro's page transitions slid

@@ -48,10 +48,32 @@
 
   // The overlay level, painted by the card rule and rebound as the surface
   // the dialog's own fields sit on. The one card that floats takes the
-  // overlay shadow.
+  // overlay shadow. Modal radius applies directly without rebinding
+  // --cirth-card-border-radius, so nested cards, code blocks, popovers and
+  // select pickers keep their own card radius; modal padding binds the
+  // card's spacing tokens inside @layer cirth so unlayered consumer overrides
+  // of --cirth-block-spacing-vertical / -horizontal still win.
   > #{$card-selector} {
     --cirth-card-background-color: var(--cirth-modal-background-color);
     --cirth-card-box-shadow: var(--cirth-modal-box-shadow);
+    --cirth-block-spacing-vertical: var(
+      --cirth-modal-padding,
+      var(--cirth-space-4)
+    );
+    --cirth-block-spacing-horizontal: var(
+      --cirth-modal-padding,
+      var(--cirth-space-4)
+    );
+
+    $modal-band-radius: metrics.nested-radius(
+      var(--cirth-modal-border-radius, var(--cirth-card-border-radius)),
+      var(--cirth-border-width)
+    );
+
+    border-radius: var(
+      --cirth-modal-border-radius,
+      var(--cirth-card-border-radius)
+    );
 
     // On screen only: in print the bands flatten with every surface
     // (utilities/_print.scss).
@@ -92,6 +114,16 @@
     overflow: auto;
 
     > header {
+      margin-bottom: min(
+        var(--cirth-block-spacing-vertical),
+        var(--cirth-space-4)
+      );
+      padding-block-end: calc(
+        min(var(--cirth-block-spacing-vertical), var(--cirth-space-4)) * 0.75
+      );
+      border-top-right-radius: $modal-band-radius;
+      border-top-left-radius: $modal-band-radius;
+
       > * {
         margin-block: 0;
       }
@@ -107,9 +139,20 @@
           (var(--cirth-h2-font-size) * 22 / 15 - #{$button-block-size}) / 2
         );
         margin-inline-start: var(--cirth-spacing);
-        padding: 0;
         float: right;
       }
+    }
+
+    > footer {
+      margin-top: min(
+        var(--cirth-block-spacing-vertical),
+        var(--cirth-space-4)
+      );
+      padding-block-start: calc(
+        min(var(--cirth-block-spacing-vertical), var(--cirth-space-4)) * 0.75
+      );
+      border-bottom-right-radius: $modal-band-radius;
+      border-bottom-left-radius: $modal-band-radius;
     }
 
     // A line of actions (layout/_actions.scss) is a member of the footer
@@ -186,10 +229,11 @@
       display: block;
       width: calc(var(--cirth-font-size-md) + #{$close-offset} * 2);
       height: calc(var(--cirth-font-size-md) + #{$close-offset} * 2);
-      margin-top: calc(var(--cirth-spacing) * -1 - #{$close-offset});
+      margin-top: calc(#{$close-offset} * -1);
       margin-right: calc(#{$close-offset} * -1);
       margin-bottom: calc(var(--cirth-spacing) - #{$close-offset});
       margin-inline-start: auto;
+      padding: 0;
       border: none;
       background-color: transparent;
 

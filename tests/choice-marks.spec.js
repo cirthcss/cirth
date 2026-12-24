@@ -109,8 +109,8 @@ for (const preset of presets) {
 			expect(read.mark, `${selector} mark`).toBeCloseTo(16, 0);
 			// The band is part of the target and is not painted.
 			expect(read.bandColor, `${selector} band`).toBe("rgba(0, 0, 0, 0)");
-			// One edge, the width every resting edge has.
-			expect(read.ring, `${selector} edge`).toBe(1);
+			// One edge: 2px in metro (--cirth-form-element-border-width), 1px elsewhere.
+			expect(read.ring, `${selector} edge`).toBe(preset === "metro" ? 2 : 1);
 		}
 
 		// Checked: the accent with a dot in the label colour. The dot is the
@@ -134,7 +134,7 @@ for (const preset of presets) {
 		expect(disabledChecked.dot?.color).not.toBe(checked.label);
 		const disabled = await mark(page, "#disabled");
 		expect(disabled.bandColor).toBe("rgba(0, 0, 0, 0)");
-		expect(disabled.ring).toBe(1);
+		expect(disabled.ring).toBe(preset === "metro" ? 2 : 1);
 	});
 }
 

@@ -36,7 +36,7 @@ const markup = (/** @type {string} */ style) => `<main class="container" style="
 		<tr><td id="corner-start">checkout-api</td><td id="corner-end">Live</td></tr>
 		<tr><td id="last-start">billing-worker</td><td id="last-end">Failed</td></tr>
 	</tbody></table></article>
-	<dialog open><article><header id="dialog-band"><h2>Roll back?</h2></header><p>Nothing is deleted.</p><footer id="dialog-foot"><button type="button">Cancel</button></footer></article></dialog>
+	<dialog open><article id="dialog-card"><header id="dialog-band"><h2>Roll back?</h2></header><p>Nothing is deleted.</p><footer id="dialog-foot"><button type="button">Cancel</button></footer></article></dialog>
 	<fieldset class="segmented"><legend>Period</legend><label id="segment"><input type="radio" name="p" checked> Month</label><label id="middle"><input type="radio" name="p"> Quarter</label><label><input type="radio" name="p"> Year</label></fieldset>
 	<div class="group"><input id="group-field" aria-label="Search"><button id="group-button" type="button">Go</button></div>
 </main>`;
@@ -51,8 +51,9 @@ const measure = (page) => page.evaluate(() => {
 	};
 	return {
 		card: px(style("card").borderTopLeftRadius),
+		dialog: px(style("dialog-card").borderTopLeftRadius),
 		edge: px(style("card").borderTopWidth),
-		control: px(style("control").borderTopLeftRadius),
+		control: px(style("group-field").borderTopLeftRadius),
 		band: corners("band"),
 		foot: corners("foot"),
 		dialogBand: corners("dialog-band"),
@@ -77,12 +78,15 @@ for (const [theme, sheet, style] of themes) for (const colorScheme of /** @type 
 			const r = m.control;
 			const close = (/** @type {number} */ actual, /** @type {number} */ expected, /** @type {string} */ what) => expect(actual, what).toBeCloseTo(expected, 1);
 			const band = nested(R, m.edge, 0);
+			const dialogBand = nested(m.dialog, m.edge, 0);
 
 			// Card and dialog bands, a flush figure and a table card's corner
-			// cells: one edge inside the card's corner, no radius of their own;
-			// the corners they do not touch stay square.
-			for (const value of [m.band[0], m.band[1], m.dialogBand[0], m.dialogBand[1], m.media[0], m.media[1]]) close(value, band, "a top band or a flush figure");
-			for (const value of [m.foot[2], m.foot[3], m.dialogFoot[2], m.dialogFoot[3]]) close(value, band, "a bottom band");
+			// cells: one edge inside their panel's corner, no radius of their
+			// own; the corners they do not touch stay square.
+			for (const value of [m.band[0], m.band[1], m.media[0], m.media[1]]) close(value, band, "a top band or a flush figure");
+			for (const value of [m.dialogBand[0], m.dialogBand[1]]) close(value, dialogBand, "a dialog top band");
+			for (const value of [m.foot[2], m.foot[3]]) close(value, band, "a bottom band");
+			for (const value of [m.dialogFoot[2], m.dialogFoot[3]]) close(value, dialogBand, "a dialog bottom band");
 			close(m.cells.start[0], band, "the first cell of the first row");
 			close(m.cells.end[1], band, "the last cell of the first row");
 			close(m.cells.lastEnd[2], band, "the last cell of the last row");
