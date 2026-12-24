@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: technical-language refinement, `design/technical-language-system` |
-| Status | Landed on `develop`: every acceptance check passes (2026-10-23); the dropdown list's radius and the concentric corners revised by [nested radii](nested-radii.md), working tree of 2026-12-09 |
+| Status | Landed on `develop`: every acceptance check passes (2026-10-23); concentric corners revised by [nested radii](nested-radii.md); decoupled button and modal radii amended 2026-12-24 by [material fidelity](material-fidelity.md) |
 | Baseline | `cf4c9ae3` on `design/technical-language-system` |
 | Breaking | Yes: search fields lose the pill shape, and popovers take the container radius |
 
@@ -30,14 +30,19 @@ Two radii, one knob, assigned by kind:
 
 | Kind | Radius | Elements |
 | --- | --- | --- |
-| Control | `--cirth-border-radius` | fields (search included), select, buttons, the dropdown summary and its list, segmented and group ends, nav link highlights, progress, meter, the range track |
-| Container | `--cirth-card-border-radius` = control × 1.5 | `article` and its bands, the dialog's article, popovers, block code |
+| Control | `--cirth-border-radius`; standalone buttons read `--cirth-button-border-radius` (defaults to `--cirth-border-radius`; amended 2026-12-24, [material fidelity](material-fidelity.md): Material sets pill buttons while joined `.group` buttons keep `--cirth-border-radius`) | fields (search included), select, buttons, segmented and group ends, nav link highlights, progress, meter, the range track |
+| Container | `--cirth-card-border-radius` = control × 1.5 by default (a preset may set a distinct card radius ≥ control, as Material sets 12px over 4px fields); dialogs read `--cirth-modal-border-radius` (defaults to `--cirth-card-border-radius`; Material sets 28px) | `article` and its bands, the dialog's panel, popovers, block code |
 | Small mark | `min(control, --cirth-radius-sm)`; a preset may set a checkbox's own, smaller corner through `--cirth-checkbox-border-radius` (amended 2026-12-20, [application presets](application-presets.md): Material's 2px) | checkbox, `kbd` |
 | Shape | its own | radio (circle), switch track and thumb (pill), range thumb (circle) |
 
-- **No box is rounder than the container radius.** For every element in the
-  first three rows, radius ≤ `--cirth-card-border-radius`, in the default
-  theme and every shipped preset, in both schemes.
+- **No field or small mark is rounder than its container.** For fields,
+  groups, progress and small marks, radius ≤ `--cirth-card-border-radius`,
+  in the default theme and every shipped preset, in both schemes. In the
+  default theme and `metro`, `--cirth-button-border-radius` aliases
+  `--cirth-border-radius` and `--cirth-modal-border-radius` aliases
+  `--cirth-card-border-radius`, so the one-knob pair still holds across
+  every box; a preset or consumer may decouple standalone buttons or dialog
+  panels explicitly through those tokens.
 - **Search is a field.** `[type="search"]` and `[role="search"]` take the
   control radius. The magnifier icon, which every search field already
   carries, is what identifies it.

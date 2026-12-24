@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: preset round on `design/technical-language-system` |
-| Status | Landed on `develop`; **amended 2026-12-20** by [application presets](application-presets.md): the rows marked so below describe the source on the application core |
+| Status | Landed on `develop`; amended 2026-12-20 by [application presets](application-presets.md) and **amended 2026-12-24** by [metro fidelity](metro-fidelity.md) (32/24/18/16/14/14px headings, 2px control strokes on 1px cards/tables, bordered neutral buttons, crisp popover borders, fast exits and zero press drop) |
 | Baseline | `f1caa145` on `design/technical-language-system`, with `specs/default-palette.md` and `specs/material-preset.md` applied |
 | Breaking | No: a new export and a new file. Two tests relax "the container radius is larger than the control radius" to allow both at zero |
 

@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Issue | None yet: preset round on `design/technical-language-system` |
-| Status | Landed on `develop`; **amended 2026-12-20** by [application presets](application-presets.md), which owns the clauses marked so below: Material takes its own density, surfaces and motion on the application core, and Plain is removed |
+| Status | Landed on `develop`; amended 2026-12-20 by [application presets](application-presets.md) and **amended 2026-12-24** by [material fidelity](material-fidelity.md) (4px fields, 12px cards, pill buttons, 28px/24px dialogs, tonal neutral buttons and active stacked-nav pill) |
 | Baseline | `f1caa145` on `design/technical-language-system`, with `specs/default-palette.md` applied |
 | Breaking | 💥 Yes: `./presets/playroom` and `dist/presets/playroom*.css` are removed, with no alias |
 | Depends on | `specs/fill-labels.md` (the danger button's own label) |

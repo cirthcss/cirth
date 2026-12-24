@@ -212,8 +212,10 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Full-span grid item](grid-span-full.md) | Withdrawn; grid and row supersedes |
 | [Icon redesign](icon-redesign.md) | Implemented |
 | [Localizable breadcrumbs](localizable-breadcrumbs.md) | Branch implementation `392b87aca` |
-| [Material preset](material-preset.md) | Implemented; values amended 2026-12-20 by application presets |
-| [Metro preset](metro-preset.md) | Implemented; values amended 2026-12-20 by application presets |
+| [Material preset](material-preset.md) | Implemented; amended 2026-12-20 by application presets and 2026-12-24 by material fidelity |
+| [Material preset fidelity](material-fidelity.md) | Implemented in the working tree, 2026-12-24, uncommitted; dedicated fidelity pass and general core tokens for `material` |
+| [Metro preset](metro-preset.md) | Implemented; amended 2026-12-20 by application presets and 2026-12-24 by metro fidelity |
+| [Metro preset fidelity](metro-fidelity.md) | Implemented in the working tree, 2026-12-24, uncommitted; dedicated fidelity pass and 2px control frames for `metro` |
 | [Natural-width actions](natural-width-actions.md) | Branch implementation `392b87aca` |
 | [Nav-link target size](nav-link-target-size.md) | Implemented |
 | [Neutral card container](neutral-card-container.md) | Branch implementation `392b87aca` |
