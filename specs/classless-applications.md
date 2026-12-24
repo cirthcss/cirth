@@ -68,18 +68,23 @@ API cost: none in classes; the classless landmarks follow
 - A `figure` holding a table and at most a `figcaption`
   (`figure:has(> table):not(:has(> :not(table, figcaption)))`) is that
   table's scrolling region in every build: `overflow-x: auto`, positioned,
-  the focus ring on `:focus-visible` (the author adds `tabindex="0"`), its
-  cells on one line except those holding code, and the same column minimums
-  as `.overflow-auto` (`136px` on cells holding `code` or `samp`, `160px` on
-  `tbody th`). Inside an `article` or `.card` with no other body content it
+  the focus ring on `:focus-visible` (the author adds `tabindex="0"`),
+  column headers and row identifiers reading
+  `--cirth-table-head-white-space` (`nowrap` in core, `normal` in
+  `.editorial` and print, excluding cells holding `code` or `samp`), body
+  `td` cells wrapping normally, and the same column minimums as
+  `.overflow-auto` (`136px` on cells holding `code` or `samp`,
+  `--cirth-table-row-head-min-width` on `tbody th`, 160px in core and
+  120px in `.editorial`; amended 2026-12-24, maintainer, Proposal B1).
+  Inside an `article` or `.card` with no other body content it
   participates in the table-card layout (zero outer padding, aligned first
   column and `figcaption`, concentric corner cells when no caption or
   figcaption intervenes); in `@media print` it opens to `overflow: visible`,
-  `break-inside: auto` and wrapping cells (CSS, accessibility and UX
-  reviews, 2026-12-23). A caption scrolls with the table. A figure with
-  other content (including a direct unrendered child such as `script` or
-  `template`, a recorded limit) is not a scroller (added 2026-12-21,
-  maintainer).
+  `break-inside: auto` and `--cirth-table-head-white-space: normal` (CSS,
+  accessibility and UX reviews, 2026-12-23). A caption scrolls with the
+  table. A figure with other content (including a direct unrendered child
+  such as `script` or `template`, a recorded limit) is not a scroller
+  (added 2026-12-21, maintainer).
 - What only classes carry stays out: the gaps and column minimums of `.grid`
   and `.row` (`--cirth-grid-*`, `--cirth-row-min-column`) exist only in the
   builds with classes, and so do `.segmented`, `.skeleton`, `.avatar`,

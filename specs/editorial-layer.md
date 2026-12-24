@@ -56,6 +56,8 @@ Editorial layer page, Presets and Customization.
 | `--cirth-flow-group` / `-section` / `-chapter` | 1.5 / 1.5 / 2 × spacing | 2 / 3 / 5 × spacing (32 / 48 / 80px) |
 | `--cirth-container-max-width` | `100%` | 960px (60rem at the default) |
 | `--cirth-table-row-height` | 32px | 44px (confirmed by the maintainer 2026-12-18) |
+| `--cirth-table-head-white-space` | `nowrap` | `normal` (maintainer, 2026-12-24: column headers and row heads in scrolling tables wrap freely so editorial tables fit narrow mobile screens) |
+| `--cirth-table-row-head-min-width` | 160px (10rem) | 120px (7.5rem; maintainer, 2026-12-24: leaves 40px more width for prose columns on mobile; code cells stay at 136px) |
 | `font-size`, `line-height` | | on the element itself: `line-height` everywhere; `font-size` (the base) on any element but the root, which keeps `--cirth-font-size`, 100%, so rem keeps the reader's preference |
 
 Pixel values are at the default base. The layer's sizes of text keep their
@@ -142,6 +144,7 @@ density. The core now makes a control in a cell compact, 4px under the row
 | Controls follow the text under the layer. Rejected: a separate interface text token | Q3 of the framework (one text size) | One token for text; an editorial page has few controls |
 | Metro keeps the core's heading ladder and its weight | Maintainer, 2026-12-18 | Its 3xl step no longer reached h1 ([metro preset](metro-preset.md), amended) |
 | A region under a screen's title lowers its headings with a documented recipe, not a second class. Rejected: a modifier class with an intermediate ladder; an automatic rule for regions | Maintainer, 2026-12-19 | A region's `h2` (34px) outranks a screen's 26px `h1`, but the same class holds pages whose region contains the `h1` (an article, a documentation home), and CSS cannot tell the two apart; a class would be API for one context. The recipe sets `h2` and `h3` two steps down (24 and 20px; `tmp/captures/2026-12-19/region-headings.png`) |
+| Scrolling table headers and row-head floor differ between application core and `.editorial` via `--cirth-table-head-white-space` and `--cirth-table-row-head-min-width`; `tbody td` wraps in both | Maintainer, 2026-12-24 (Proposal B1) | Blanket `nowrap` on `td` clipped descriptive columns in web apps and prose reference tables in documentation; token-driven wrapping keeps application headers and identifiers wide without viewport breakpoints and lets 2 to 3 column editorial tables fit 390px screens with zero horizontal scroll |
 
 ## Acceptance
 

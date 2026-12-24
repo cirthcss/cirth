@@ -167,7 +167,20 @@ breadcrumb, whose separators stand between different destinations.
   under a row (28px). `table.compact` is removed: the row height is the
   one density knob. The selection label is as tall as the row and reaches
   30px past the container's inner edge, so 24px stand between the mark and
-  the record's name under any pointer (question 5).
+  the record's name under any pointer (question 5). **Amended 2026-12-24**
+  (maintainer, Proposal B1): blanket `white-space: nowrap` on `tbody td`
+  clipped descriptive cells in web apps and prose reference tables in the
+  documentation on desktop and created multi-screen horizontal strips on
+  mobile. Inside a scrolling wrapper (`.overflow-auto > table` and
+  `figure:has(> table)`), `white-space: var(--cirth-table-head-white-space)`
+  (`nowrap` in core; `normal` in `.editorial` and `@media print`) applies
+  only to column headers (`thead :is(th, td)`) and row identifiers
+  (`tbody > tr > th`, excluding cells holding `code` or `samp`). Body
+  `tbody td` cells wrap normally (`white-space: normal`), while `.numeric`,
+  `.selection`, `.badge` and `select` keep their own constraints. Row
+  identifiers read `--cirth-table-row-head-min-width` (`10rem` / 160px in
+  core, `7.5rem` / 120px in `.editorial`), and a row head holding code
+  takes `max(var(--cirth-table-row-head-min-width), 8.5rem)`.
 - Cards and dialogs: 16px inset.
 - Dialog close button: as tall as a control and centred on the title's
   line box (D8).
