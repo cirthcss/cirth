@@ -109,6 +109,7 @@ for (const [name, css, wrap] of builds) {
 		const m = await page.evaluate(() => {
 			const el = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 			const cell = /** @type {HTMLElement} */ (el("t").querySelector("td"));
+			const colHead = /** @type {HTMLElement} */ (el("t").querySelector("thead th"));
 			const rowHead = /** @type {HTMLElement} */ (el("t").querySelector("tbody th"));
 			const codeTd = /** @type {HTMLElement} */ (el("code-cell").closest("td"));
 			return {
@@ -119,7 +120,9 @@ for (const [name, css, wrap] of builds) {
 				capPadLeft: getComputedStyle(el("cap")).paddingLeft,
 				overflow: getComputedStyle(el("f")).overflowX,
 				scrolls: el("f").scrollWidth > el("f").clientWidth,
-				nowrap: getComputedStyle(cell).whiteSpace,
+				cellWrap: getComputedStyle(cell).whiteSpace,
+				colHeadWrap: getComputedStyle(colHead).whiteSpace,
+				rowHeadWrap: getComputedStyle(rowHead).whiteSpace,
 				codeWidth: codeTd.getBoundingClientRect().width,
 				rowHeadWidth: rowHead.getBoundingClientRect().width,
 			};
@@ -130,7 +133,9 @@ for (const [name, css, wrap] of builds) {
 		expect(m.capPadLeft).toBe("16px");
 		expect(m.overflow).toBe("auto");
 		expect(m.scrolls).toBe(true);
-		expect(m.nowrap).toBe("nowrap");
+		expect(m.cellWrap).toBe("normal");
+		expect(m.colHeadWrap).toBe("nowrap");
+		expect(m.rowHeadWrap).toBe("nowrap");
 		expect(m.codeWidth).toBeGreaterThanOrEqual(135.5);
 		expect(m.rowHeadWidth).toBeGreaterThanOrEqual(159.5);
 		// Keyboard operable: Tab reaches the figure, paints the focus ring, and ArrowRight scrolls it.
@@ -141,20 +146,23 @@ for (const [name, css, wrap] of builds) {
 		expect(ring).toBe("solid");
 		await page.keyboard.press("ArrowRight");
 		await expect.poll(() => page.locator("#f").evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-		// Print: the scrolling figure opens up, breaks across pages and lets cells wrap.
+		// Print: the scrolling figure opens up, breaks across pages and lets headers wrap.
 		await page.emulateMedia({ media: "print" });
 		const printed = await page.evaluate(() => {
 			const f = /** @type {HTMLElement} */ (document.getElementById("f"));
-			const cell = /** @type {HTMLElement} */ (f.querySelector("td"));
+			const colHead = /** @type {HTMLElement} */ (f.querySelector("thead th"));
+			const rowHead = /** @type {HTMLElement} */ (f.querySelector("tbody th"));
 			return {
 				overflow: getComputedStyle(f).overflowX,
 				breakInside: getComputedStyle(f).breakInside,
-				whiteSpace: getComputedStyle(cell).whiteSpace,
+				colHeadWrap: getComputedStyle(colHead).whiteSpace,
+				rowHeadWrap: getComputedStyle(rowHead).whiteSpace,
 			};
 		});
 		expect(printed.overflow).toBe("visible");
 		expect(printed.breakInside).toBe("auto");
-		expect(printed.whiteSpace).toBe("normal");
+		expect(printed.colHeadWrap).toBe("normal");
+		expect(printed.rowHeadWrap).toBe("normal");
 	});
 
 	test(`${name}: a figure with other content beside a table is not a scroller and keeps ordinary card padding`, async ({ page }) => {

@@ -177,12 +177,12 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
 }
 
 // A row head in a scrolling table, the row's identifier, keeps about
-// fifteen characters of the body face on a line (10rem with the cell's
-// padding) before it wraps, so a hyphenated name is not broken on a
+// fifteen characters of the body face on a line (10rem in core, 7.5rem in
+// .editorial) before it wraps, so a hyphenated name is not broken on a
 // phone; the table scrolls instead (specs/framed-data-tables.md,
-// revision 2026-11-12).
+// specs/density-and-metrics.md).
 #{$parent-selector} :is(#{$table-scroller}) > table :where(tbody th) {
-  min-inline-size: metrics.base(160px);
+  min-inline-size: var(--cirth-table-row-head-min-width);
 }
 
 // A row head that holds code matches both rules and keeps the larger
@@ -191,7 +191,23 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
   :is(#{$table-scroller})
   > table
   :where(tbody th):has(code, samp) {
-  min-inline-size: metrics.base(160px);
+  min-inline-size: max(
+    var(--cirth-table-row-head-min-width),
+    #{metrics.base(136px)}
+  );
+}
+
+// In a region that scrolls, column headers and row identifiers follow
+// --cirth-table-head-white-space (nowrap in application screens, normal in
+// .editorial and print), while body data cells wrap normally so descriptive
+// text never clips on wide screens or forces multi-screen panning on narrow
+// ones (specs/density-and-metrics.md, 2026-12-24). Cells holding code keep
+// the wrapping rules above (specs/table-code-cells.md).
+#{$parent-selector}
+  :is(#{$table-scroller})
+  > table
+  :where(thead :is(th, td), tbody > tr > th):not(:has(code, samp)) {
+  white-space: var(--cirth-table-head-white-space);
 }
 
 // Striped
@@ -545,15 +561,6 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
       inset: calc((2.75rem - 100%) / -2) calc(#{metrics.base(4px)} * -1);
       content: "";
     }
-  }
-}
-
-@if $enable-classes {
-  // In a region that scrolls, a cell keeps one line: the row keeps its
-  // height and the table scrolls instead. A cell holding code keeps the
-  // wrapping rules above (specs/table-code-cells.md).
-  #{$parent-selector} .overflow-auto > table :is(td, th):not(:has(code, samp)) {
-    white-space: nowrap;
   }
 }
 

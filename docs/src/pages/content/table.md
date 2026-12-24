@@ -221,8 +221,11 @@ the table is the ordinary one, and its headings scroll with the region.
 
 In every build, including the classless builds, a `<figure>` that holds a
 `<table>` and at most its `<figcaption>` becomes that table's horizontal
-scrolling region (`overflow-x: auto`), keeps non-code cells on one line,
-and draws Cirth's focus ring on `:focus-visible`. Add `tabindex="0"` to the
+scrolling region (`overflow-x: auto`), keeps column headers and row
+identifiers on one line by default (`--cirth-table-head-white-space: nowrap`,
+wrapping to `normal` in `.editorial` and print), lets body data cells wrap
+naturally so descriptive text does not clip, and draws Cirth's focus ring on
+`:focus-visible`. Add `tabindex="0"` to the
 `<figure>` so keyboard users can focus and scroll it:
 
 ```html
@@ -268,8 +271,10 @@ table that is the direct child of `.overflow-auto` or of a scrolling
 to 16px text), about twelve characters of the code font per line.
 The identifier breaks at its hyphens and slashes first, and the table
 starts to scroll sooner. A longer token without them still breaks inside,
-about every twelve characters. A row heading there is at least 10rem wide
-(160px); a row heading that holds code keeps the larger of the two widths.
+about every twelve characters. A row heading there is at least
+`--cirth-table-row-head-min-width` wide (10rem / 160px in core, 7.5rem /
+120px in the [editorial layer](/editorial)); a row heading that holds code
+keeps the larger of that minimum and 8.5rem (136px).
 A table without a scrolling wrapper does not change, so this rule never
 widens the page. A short value such as `<code>0</code>` gets the same
 column width; to remove the minimum width, override `min-inline-size: 0` on

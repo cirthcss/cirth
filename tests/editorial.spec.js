@@ -315,6 +315,37 @@ test("an article that takes the class keeps a card's inset, whatever the preset'
 	}
 });
 
+test("scrolling tables keep single-line headers and 160px row heads in core, wrap headers with a 120px floor in .editorial, and let body td wrap in both", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 900 });
+	const table = (/** @type {string} */ id) => `<div class="overflow-auto" id="${id}-scroll" tabindex="0" role="region" aria-label="${id}"><table>
+		<thead><tr><th id="${id}-ch">Area</th><th>What it sets</th><th>M3 source</th><th class="numeric">Rows</th></tr></thead>
+		<tbody>
+			<tr><th scope="row" id="${id}-rh">Colour</th><td id="${id}-td">Accent, canvas, ink, muted and secondary text and the contrast surface across light and dark schemes.</td><td>Color roles</td><td class="numeric" id="${id}-num">12 rows</td></tr>
+			<tr><th scope="row" id="${id}-code-rh"><code>--cirth-primary</code></th><td>The accent input token.</td><td>Primary</td><td class="numeric">1 row</td></tr>
+		</tbody>
+	</table></div>`;
+	const editorialProse = `<div class="overflow-auto" id="ed-prose-scroll" tabindex="0" role="region" aria-label="Reference"><table>
+		<thead><tr><th>Area</th><th>What it sets</th><th>M3 source</th></tr></thead>
+		<tbody><tr><td>Colour</td><td>Accent, canvas, ink, muted and secondary text across light and dark schemes.</td><td><a href="#">Color roles</a></td></tr></tbody>
+	</table></div>`;
+	await setContent(page, doc(`<style>${editorial}</style>`, `<div style="max-inline-size: 358px">${table("core")}<section class="editorial">${table("ed")}${editorialProse}</section></div>`));
+	const m = await page.evaluate(() => {
+		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+		const scroll = (/** @type {string} */ id) => {
+			const el = /** @type {HTMLElement} */ (document.getElementById(id));
+			return { scrollW: el.scrollWidth, clientW: el.clientWidth };
+		};
+		return {
+			core: { ch: s("core-ch").whiteSpace, rh: s("core-rh").whiteSpace, td: s("core-td").whiteSpace, num: s("core-num").whiteSpace, rhMin: Number.parseFloat(s("core-rh").minInlineSize), codeRhMin: Number.parseFloat(s("core-code-rh").minInlineSize) },
+			ed: { ch: s("ed-ch").whiteSpace, rh: s("ed-rh").whiteSpace, td: s("ed-td").whiteSpace, num: s("ed-num").whiteSpace, rhMin: Number.parseFloat(s("ed-rh").minInlineSize), codeRhMin: Number.parseFloat(s("ed-code-rh").minInlineSize) },
+			prose: scroll("ed-prose-scroll"),
+		};
+	});
+	expect(m.core).toEqual({ ch: "nowrap", rh: "nowrap", td: "normal", num: "nowrap", rhMin: 160, codeRhMin: 160 });
+	expect(m.ed).toEqual({ ch: "normal", rh: "normal", td: "normal", num: "nowrap", rhMin: 120, codeRhMin: 136 });
+	expect(m.prose.scrollW, "editorial 3-column prose table fits 358px without horizontal scroll").toBeLessThanOrEqual(m.prose.clientW);
+});
+
 test("the screen builds do not carry the class", async () => {
 	for (const file of ["cirth.css", "cirth.classless.css", "cirth.scoped.css", "cirth.classless.scoped.css"]) {
 		expect(read(file), file).not.toContain(".editorial");

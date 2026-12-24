@@ -45,6 +45,8 @@ $application: (
   "section": 1.5,
   "chapter": 2,
   "table-row": 32px,
+  "table-row-head-min": 160px,
+  "table-head-wrap": nowrap,
 );
 $editorial: (
   "label": 14px,
@@ -63,6 +65,8 @@ $editorial: (
   "section": 3,
   "chapter": 5,
   "table-row": 44px,
+  "table-row-head-min": 120px,
+  "table-head-wrap": normal,
 );
 
 // What is made of the two knobs alone (specs/base-size.md, three inputs):
@@ -218,6 +222,15 @@ $editorial: (
   --cirth-table-row-height: #{metrics.text(
       map.get($layer, "table-row"),
       $reference
+    )};
+
+  // Scrolling table headers and row identifiers: single-line and 160px wide
+  // in application screens; wrapping and 120px wide in .editorial so prose
+  // tables fit narrow mobile screens (specs/density-and-metrics.md,
+  // specs/editorial-layer.md).
+  --cirth-table-head-white-space: #{map.get($layer, "table-head-wrap")};
+  --cirth-table-row-head-min-width: #{metrics.base(
+      map.get($layer, "table-row-head-min")
     )};
 
   @media (any-pointer: coarse) {

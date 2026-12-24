@@ -284,14 +284,21 @@ the [editorial layer](/editorial): load Cirth, the preset, then
   from your tables. A cell with another rendered element beside its control
   keeps ordinary cell padding.
 - **Scrolling `<figure>` in every build:** a `<figure>` holding a `<table>`
-  and at most its `<figcaption>` now scrolls horizontally, keeps non-code
-  cells on one line, protects `code`/`samp` cells (`8.5rem`) and `tbody th`
-  (`10rem`), participates in the table-card layout inside `article`/`.card`,
-  and opens to `overflow: visible` in print. Add `tabindex="0"` to the
-  `<figure>` so keyboard users can scroll it.
+  and at most its `<figcaption>` now scrolls horizontally, keeps column
+  headers and row identifiers on one line by default
+  (`--cirth-table-head-white-space: nowrap`, wrapping to `normal` in
+  `.editorial` and print), lets body `td` cells wrap naturally, protects
+  `code`/`samp` cells (`8.5rem`) and `tbody th`
+  (`--cirth-table-row-head-min-width`: `10rem` in core, `7.5rem` in
+  `.editorial`), participates in the table-card layout inside
+  `article`/`.card`, and opens to `overflow: visible` in print. Add
+  `tabindex="0"` to the `<figure>` so keyboard users can scroll it.
 - **Code and row heads in scrolling tables:** inside `.overflow-auto > table`
-  or a scrolling `figure > table`, cells holding `code`/`samp` have a
-  `8.5rem` minimum width and `tbody th` has a `10rem` minimum width.
+  or a scrolling `figure > table`, cells holding `code`/`samp` have an
+  `8.5rem` minimum width, `tbody th` reads `--cirth-table-row-head-min-width`
+  (`10rem` in core, `7.5rem` in `.editorial`), column headers and row
+  identifiers read `--cirth-table-head-white-space`, and body `td` cells
+  wrap normally.
 - **Tables in cards:** an `article` or `.card` whose body is one table
   (directly, in a scrolling `<figure>`, or in `.overflow-auto`), with
   optional `header` and `footer`, removes outer card padding so rows reach

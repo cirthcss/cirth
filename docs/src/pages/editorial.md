@@ -65,6 +65,7 @@ element or on an element inside it, not on one above it.
 | Space between the top-level sections of `main` | 32px | 80px |
 | Width of a `.container` (in the classless builds, of the body's `header`, `main` and `footer`) | the screen | at most 960px |
 | Table rows | 32px | 44px |
+| Scrolling table headers and row-head floor | single-line (`nowrap`), 160px row head | wrapping (`normal`), 120px row head |
 | Display size, `--cirth-display-font-size`, which no element takes by default | 40 to 64px | 48 to 68px |
 
 Fields and buttons follow the text, so they are 42px tall instead of 36px;

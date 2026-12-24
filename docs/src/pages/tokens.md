@@ -438,6 +438,8 @@ Tune one component without moving the rest: card, modal, nav, popover, accordion
 | {{ "--cirth-print-border-color" | tokenName("role") | safe }} | role | {{ "--cirth-print-border-color" | tokenValue | safe }} |
 | {{ "--cirth-print-color" | tokenName("role") | safe }} | role | {{ "--cirth-print-color" | tokenValue | safe }} |
 | {{ "--cirth-print-muted-color" | tokenName("role") | safe }} | role | {{ "--cirth-print-muted-color" | tokenValue | safe }} |
+| {{ "--cirth-table-head-white-space" | tokenName("role") | safe }} | role | {{ "--cirth-table-head-white-space" | tokenValue | safe }} |
+| {{ "--cirth-table-row-head-min-width" | tokenName("role") | safe }} | role | {{ "--cirth-table-row-head-min-width" | tokenValue | safe }} |
 | {{ "--cirth-table-row-height" | tokenName("role") | safe }} | role | {{ "--cirth-table-row-height" | tokenValue | safe }} |
 | {{ "--cirth-table-row-stripped-background-color" | tokenName("role") | safe }} | role | {{ "--cirth-table-row-stripped-background-color" | tokenValue | safe }} |
 | {{ "--cirth-accordion-active-summary-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-accordion-active-summary-color" | tokenValue | safe }} |

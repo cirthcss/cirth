@@ -78,6 +78,7 @@ $print-root-selector: "body";
     --cirth-nav-current-color: var(--cirth-print-color);
     --cirth-nav-current-background-color: transparent;
     --cirth-button-secondary-background-color: transparent;
+    --cirth-table-head-white-space: normal;
     --cirth-button-secondary-color: var(--cirth-print-color);
     --cirth-button-secondary-border-color: var(--cirth-print-border-color);
     --cirth-secondary-text: var(--cirth-print-color);
@@ -277,15 +278,11 @@ $print-root-selector: "body";
   }
 
   // A figure that scrolls a table on screen prints whole and breaks across
-  // pages like any table, with its cells wrapping to fit paper
-  // (specs/classless-applications.md).
+  // pages like any table; headers wrap via --cirth-table-head-white-space
+  // above (specs/classless-applications.md).
   #{$parent-selector} figure:has(> table):not(:has(> :not(table, figcaption))) {
     overflow: visible;
     break-inside: auto;
-
-    > table :is(td, th):not(:has(code, samp)) {
-      white-space: normal;
-    }
   }
 
   #{$parent-selector} :is(blockquote, li, p) {
