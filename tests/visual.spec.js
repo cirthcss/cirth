@@ -291,6 +291,7 @@ const longPages = new Set([
 	"customization/index.html",
 	"framework-guides/index.html",
 	"tokens/index.html",
+	"upgrading/index.html",
 ]);
 
 const defaultTheme = themeVariants.find((theme) => theme.name === "default");
