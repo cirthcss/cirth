@@ -39,6 +39,10 @@
   border-radius: var(--cirth-border-radius);
   background-color: var(--cirth-progress-background-color);
 
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+  }
+
   &::-webkit-progress-bar {
     border-radius: var(--cirth-border-radius);
     background: none;

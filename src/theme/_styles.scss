@@ -62,8 +62,10 @@
   --cirth-control-press-offset: 0.5px;
 
   // Focus is one ring held off the control by a gap as wide as the ring
-  // (specs/control-emphasis.md).
+  // (specs/control-emphasis.md), with an outer halo controlled by
+  // --cirth-focus-halo-width (0px removes the halo while keeping the ring).
   --cirth-outline-offset: var(--cirth-outline-width);
+  --cirth-focus-halo-width: 0.375rem;
 
   // The page surface slot, which components rebind (a button paints its
   // fill through it). It copies an unresolved light-dark() pair, so it

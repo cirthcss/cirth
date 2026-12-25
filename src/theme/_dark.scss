@@ -141,7 +141,7 @@
   --cirth-switch-background-color: var(--cirth-form-element-border-color);
   --cirth-progress-border-color: var(--cirth-form-element-border-color);
   --cirth-progress-background-color: var(--cirth-surface-recessed);
-  --cirth-range-border-color: var(--cirth-muted-border-color);
+  --cirth-range-border-color: var(--cirth-surface-recessed);
   --cirth-range-active-border-color: var(--cirth-container-border-color);
 
   // Secondary and contrast
@@ -233,6 +233,13 @@
   // (content/_code.scss, specs/application-patterns.md).
   --cirth-code-kbd-background-color: var(--cirth-surface-raised);
   --cirth-code-kbd-color: var(--cirth-ink-strong);
+
+  // Fields and unchecked choice marks sit as subtle recessed wells deeper
+  // than both canvas and cards (specs/depth-and-light.md, Proposal C,
+  // 2026-12-24).
+  --cirth-form-element-background-color: var(--cirth-surface-recessed);
+  --cirth-form-element-box-shadow: inset 0 0.0938rem 0.1875rem
+    oklch(0% 0 0deg / 42%);
   --cirth-form-element-placeholder-color: var(--cirth-muted-color);
 
   // A field's focus ring, as in theme/_light.scss.
@@ -257,8 +264,8 @@
   // The thumb clears 3:1 (WCAG 1.4.11) on both tracks: 4.19:1 unchecked,
   // 7.86:1 checked.
   --cirth-switch-color: var(--cirth-primary-on-surface);
-  --cirth-range-thumb-border-color: var(--cirth-background-color);
-  --cirth-range-thumb-color: var(--cirth-secondary-text);
+  --cirth-range-thumb-border-color: var(--cirth-surface-raised);
+  --cirth-range-thumb-color: var(--cirth-ink-strong);
   --cirth-range-thumb-active-color: var(--cirth-primary-surface);
 
   // Accordion (<details>)

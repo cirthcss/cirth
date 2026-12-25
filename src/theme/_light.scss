@@ -143,12 +143,12 @@
   --cirth-popover-border-color: var(--cirth-card-border-color);
 
   // An unchecked switch track and the progress frame take the control edge
-  // (>= 3:1, WCAG 1.4.11); tracks are recessed, and a range's groove is a
-  // separator that strengthens to the container edge while dragged.
+  // (>= 3:1, WCAG 1.4.11); tracks are recessed, and a range's groove sits
+  // recessed with an inset container edge and inner shade (specs/depth-and-light.md).
   --cirth-switch-background-color: var(--cirth-form-element-border-color);
   --cirth-progress-border-color: var(--cirth-form-element-border-color);
   --cirth-progress-background-color: var(--cirth-surface-recessed);
-  --cirth-range-border-color: var(--cirth-muted-border-color);
+  --cirth-range-border-color: var(--cirth-surface-recessed);
   --cirth-range-active-border-color: var(--cirth-container-border-color);
 
   // Secondary and contrast
@@ -253,6 +253,12 @@
   // (content/_code.scss, specs/application-patterns.md).
   --cirth-code-kbd-background-color: var(--cirth-surface-raised);
   --cirth-code-kbd-color: var(--cirth-ink-strong);
+
+  // Fields and unchecked choice marks sit as subtle recessed wells on a
+  // crisp light surface (specs/depth-and-light.md, Proposal C, 2026-12-24).
+  --cirth-form-element-background-color: var(--cirth-surface-raised);
+  --cirth-form-element-box-shadow: inset 0 0.0938rem 0.125rem
+    oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 9%);
   --cirth-form-element-placeholder-color: var(--cirth-muted-color);
 
   // A field's focus ring is the opaque ring a button draws; a validation
@@ -274,8 +280,8 @@
   // it clears 3:1 (WCAG 1.4.11) on both tracks: 3.81:1 unchecked, 5.06:1
   // checked; re-check if either token changes.
   --cirth-switch-color: var(--cirth-primary-on-surface);
-  --cirth-range-thumb-border-color: var(--cirth-background-color);
-  --cirth-range-thumb-color: var(--cirth-secondary-text);
+  --cirth-range-thumb-border-color: var(--cirth-form-element-border-color);
+  --cirth-range-thumb-color: var(--cirth-surface-raised);
   --cirth-range-thumb-active-color: var(--cirth-primary-surface);
 
   // Accordion (<details>)

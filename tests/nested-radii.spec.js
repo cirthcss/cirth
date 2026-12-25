@@ -94,9 +94,16 @@ for (const [theme, sheet, style] of themes) for (const colorScheme of /** @type 
 			for (const value of [m.band[2], m.band[3], m.foot[0], m.foot[1], m.cells.start[3], m.cells.lastStart[0]]) close(value, 0, "a corner away from the card's");
 			expect(m.mediaClip, "a flush figure is clipped to the band's corners").toBe("clip");
 
-			// The segmented choice: two edges inside the track's corner, the
-			// same on every corner and every segment.
-			for (const value of m.chosen) close(value, nested(m.track, m.edge * 2, r), "the chosen surface");
+			// The segmented choice: with a positive inset (default) two edges inside
+			// the track's corner on every corner and segment; when flush ($inset = 0px,
+			// Material's divided pill and Metro's square track), outer end corners sit
+			// one edge inside the track and inner corners meet the dividers squarely.
+			if (theme === "material") {
+				close(m.chosen[0], nested(m.track, m.edge, 0), "first segment outer corner");
+				for (const value of m.chosen.slice(1)) close(value, 0, "inner divider corners");
+			} else {
+				for (const value of m.chosen) close(value, nested(m.track, m.edge * 2, r), "the chosen surface");
+			}
 
 			// A select's picker rows follow the same rule where the engine
 			// styles the picker (tests/select-picker.spec.js).

@@ -30,6 +30,10 @@
   border-radius: var(--cirth-border-radius);
   background: var(--cirth-meter-background-color);
 
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+  }
+
   // WebKit / Blink: the track paints on the element, so the bar is cleared.
   &::-webkit-meter-bar {
     background: none;

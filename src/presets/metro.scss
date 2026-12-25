@@ -30,10 +30,9 @@
     // cobalt itself reads 3.39:1 on black.
     --cirth-primary: light-dark(#0050ef, oklch(72% 0.14 262.6deg));
 
-    // Near white and near black, not white and black: the surface levels
-    // derive from the canvas, and the raised one needs room above it in
-    // light, the recessed one room below it in dark.
-    --cirth-canvas: light-dark(oklch(97% 0 0deg), oklch(14% 0 0deg));
+    // Stark white and black canvases; surface levels and control borders are
+    // stated explicitly per scheme below so contrast holds on both extremes.
+    --cirth-canvas: light-dark(#fff, #000);
 
     // Achromatic neutrals: the default's ink and secondary steps at chroma
     // 0, the ink one step stronger, since Metro's foreground was black or
@@ -74,14 +73,15 @@
       var(--cirth-font-family-sans);
     --cirth-font-family-display: var(--cirth-font-family);
 
-    // Headings semilight on an expanded architectural ladder (32, 24, 18, 16
-    // and 14px at the default base, h6 stays the base); display light up to
-    // 72px; titles keep semibold (specs/base-size.md, specs/metro-fidelity.md).
-    --cirth-heading-font-weight: 350;
+    // Headings light (300) on an architectural signage ladder (40, 28, 20,
+    // 16 and 14px at the default base, h6 stays the base); display light up
+    // to 72px; titles keep semibold (specs/base-size.md,
+    // specs/metro-fidelity.md).
+    --cirth-heading-font-weight: var(--cirth-font-weight-light);
     --cirth-display-font-weight: var(--cirth-font-weight-light);
-    --cirth-h1-font-size: #{metrics.text(32px)};
-    --cirth-h2-font-size: #{metrics.text(24px)};
-    --cirth-h3-font-size: #{metrics.text(18px)};
+    --cirth-h1-font-size: #{metrics.text(40px)};
+    --cirth-h2-font-size: #{metrics.text(28px)};
+    --cirth-h3-font-size: #{metrics.text(20px)};
     --cirth-h4-font-size: #{metrics.text(16px)};
     --cirth-h5-font-size: #{metrics.text(14px)};
     --cirth-display-font-size: clamp(
@@ -91,13 +91,23 @@
     );
 
     // Geometry and space
-    // Square corners on everything Cirth draws as a box; the radio, the
-    // switch and the range thumb keep their shapes. Interactive controls use
-    // a 2px frame while structural dividers (table rules, hr, card bands)
-    // stay 1px; vertical padding keeps controls at 36px on mouse (20 + 12 +
-    // 4) and 44px under any coarse pointer. The rhythm between blocks opens
-    // to 20px; the space inside components stays the core's.
+    // Square corners across every box, badge, switch, range bar and
+    // segmented choice; only radios stay circular so they remain distinct
+    // from checkboxes. Interactive controls use a 2px frame while structural
+    // dividers (table rules, hr, card bands) stay 1px; vertical padding
+    // keeps controls at 36px on mouse (20 + 12 + 4) and 44px under any
+    // coarse pointer. Focus draws a crisp outline with no translucent halo.
+    // The rhythm between blocks opens to 20px; component interiors stay core.
     --cirth-border-radius: var(--cirth-radius-none);
+    --cirth-badge-border-radius: var(--cirth-radius-none);
+    --cirth-switch-border-radius: var(--cirth-radius-none);
+    --cirth-switch-thumb-border-radius: var(--cirth-radius-none);
+    --cirth-switch-border-width: var(--cirth-border-width-2);
+    --cirth-range-thumb-border-radius: var(--cirth-radius-none);
+    --cirth-range-thumb-width: 0.625rem;
+    --cirth-segmented-border-radius: var(--cirth-radius-none);
+    --cirth-segmented-selected-inset: 0px;
+    --cirth-focus-halo-width: 0px;
     --cirth-form-element-border-width: var(--cirth-border-width-2);
     --cirth-form-element-spacing-vertical: calc(6em / 14);
     --cirth-spacing: #{metrics.base(20px)};
@@ -141,6 +151,21 @@
     // shadow, not none, turns a shadow off: a surface composes these, and a
     // focused control adds its halo to them (specs/depth-and-light.md).
     // Restated per scheme, so a forced-scheme subtree keeps them.
+    // Explicit flat surface levels and crisp ≥ 3:1 control borders on pure
+    // white and pure black canvases (specs/metro-fidelity.md).
+    --cirth-surface-raised: light-dark(#f3f3f3, #171717);
+    --cirth-surface-recessed: light-dark(#e6e6e6, #111);
+    --cirth-surface-overlay: light-dark(#fff, #1f1f1f);
+    --cirth-card-background-color: light-dark(#fff, #000);
+    --cirth-card-sectioning-background-color: light-dark(#f3f3f3, #141414);
+    --cirth-form-element-border-color: light-dark(
+      oklch(55% 0 0deg),
+      oklch(65% 0 0deg)
+    );
+    --cirth-muted-border-color: light-dark(
+      oklch(84% 0 0deg),
+      oklch(28% 0 0deg)
+    );
     --cirth-elevation-1: 0 0 0 transparent;
     --cirth-elevation-2: 0 0 0 transparent;
     --cirth-elevation-3: 0 0 0 transparent;
@@ -151,6 +176,36 @@
     --cirth-modal-box-shadow: 0 0 0 transparent;
     --cirth-button-box-shadow: 0 0 0 transparent;
     --cirth-button-hover-box-shadow: 0 0 0 transparent;
+    --cirth-form-element-background-color: light-dark(#fff, #000);
+    --cirth-form-element-box-shadow: 0 0 0 transparent;
+    --cirth-switch-background-color: var(--cirth-canvas);
+    --cirth-switch-border-color: var(--cirth-form-element-border-color);
+    --cirth-switch-unchecked-color: var(--cirth-ink-strong);
+
+    // Checked switch holds >= 3:1 against canvas, cards and dark overlay
+    // dialogs (#1f1f1f) while keeping >= 4.2:1 under the white thumb.
+    --cirth-switch-checked-background-color: light-dark(
+      #0050ef,
+      oklch(56% 0.19 262.6deg)
+    );
+    --cirth-range-border-color: light-dark(#d4d4d4, #333);
+    --cirth-range-active-border-color: var(--cirth-form-element-border-color);
+    --cirth-range-thumb-border-color: var(--cirth-primary);
+    --cirth-range-thumb-color: var(--cirth-primary);
+    --cirth-range-thumb-active-color: var(--cirth-primary);
+    --cirth-progress-background-color: light-dark(#e0e0e0, #333);
+    --cirth-progress-border-color: var(--cirth-form-element-border-color);
+    --cirth-progress-color: var(--cirth-primary);
+    --cirth-segmented-background-color: var(--cirth-canvas);
+    --cirth-segmented-border-color: var(--cirth-form-element-border-color);
+    --cirth-segmented-divider-color: var(--cirth-form-element-border-color);
+    --cirth-segmented-selected-background-color: var(--cirth-primary-surface);
+    --cirth-segmented-selected-color: var(--cirth-primary-on-surface);
+    --cirth-segmented-selected-border-color: light-dark(
+      var(--cirth-primary-surface),
+      var(--cirth-primary)
+    );
+    --cirth-segmented-selected-box-shadow: 0 0 0 transparent;
     --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
     --cirth-floating-backdrop-filter: none;
     --cirth-floating-background-mix: 100%;
@@ -208,10 +263,29 @@
     @include selectors.scheme-roots {
       --cirth-primary-surface: oklch(40% 0.2 262.6deg);
       --cirth-primary-surface-active: oklch(34% 0.17 262.6deg);
-      --cirth-switch-background-color: light-dark(
-        var(--cirth-form-element-border-color),
-        oklch(65.7% 0 0deg)
+      --cirth-primary-border: light-dark(
+        var(--cirth-primary-surface),
+        var(--cirth-form-element-border-color)
       );
+      --cirth-form-element-border-color: light-dark(
+        oklch(38% 0 0deg),
+        oklch(82% 0 0deg)
+      );
+      --cirth-muted-border-color: light-dark(
+        oklch(48% 0 0deg),
+        oklch(68% 0 0deg)
+      );
+      --cirth-switch-background-color: var(--cirth-canvas);
+      --cirth-switch-border-color: var(--cirth-form-element-border-color);
+      --cirth-switch-unchecked-color: var(--cirth-ink-strong);
+      --cirth-switch-checked-background-color: light-dark(
+        oklch(40% 0.2 262.6deg),
+        oklch(56% 0.19 262.6deg)
+      );
+      --cirth-segmented-selected-border-color: var(
+        --cirth-form-element-border-color
+      );
+      --cirth-progress-border-color: var(--cirth-form-element-border-color);
     }
   }
 }

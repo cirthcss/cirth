@@ -57,9 +57,9 @@ $-base: "var(--cirth-surface-base, var(--cirth-surface))";
     // does not open its line (specs/passive-badges.md).
     margin-block: calc(var(--cirth-border-width) * -1);
 
-    // The pill: no Cirth control is one, so a badge never reads as a
-    // button in any preset.
-    border-radius: var(--cirth-radius-pill);
+    // Pill by default, overridable via --cirth-badge-border-radius for
+    // square or chip-cornered themes.
+    border-radius: var(--cirth-badge-border-radius, var(--cirth-radius-pill));
     font-weight: var(--cirth-font-weight-medium);
     font-size: var(--cirth-meta-font-size);
 

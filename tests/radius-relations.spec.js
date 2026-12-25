@@ -147,14 +147,16 @@ for (const build of builds) {
 				}
 				expect(groupedSearch).toEqual(groupedText);
 
-				// Holding content: popovers and code blocks take the container radius;
-				// dialogs take --cirth-modal-border-radius (container by default, 28px in material).
-				for (const id of ["popover", "pre"]) {
-					expect(radii[id], `${id} takes the container radius`).toBe(container);
-				}
+				// Holding content: code blocks take the container radius; popovers
+				// take --cirth-popover-border-radius (container by default, 4px in
+				// material); dialogs take --cirth-modal-border-radius (container by
+				// default, 28px in material).
+				expect(radii.pre, "pre takes the container radius").toBe(container);
 				if (theme === "material") {
+					expect(radii.popover, "material popover takes 4px").toBe(4);
 					expect(radii["dialog-article"], "material dialog takes 28px").toBe(28);
 				} else {
+					expect(radii.popover, "popover takes the container radius").toBe(container);
 					expect(radii["dialog-article"], "dialog takes the container radius").toBe(container);
 				}
 

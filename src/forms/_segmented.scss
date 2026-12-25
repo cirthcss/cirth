@@ -62,9 +62,12 @@ $last: ":nth-last-child(1 of #{$segment})";
 }
 
 // The track's edge is the separator, a container's outline; the chosen
-// surface takes the control edge, which reads 3:1 on the track.
-$track-edge: var(--cirth-border-width) solid var(--cirth-muted-border-color);
-$track-radius: var(--cirth-border-radius);
+// surface takes the control edge, which reads 3:1 on the track. Optional
+// segmented-control tokens let themes choose flat, pill or square
+// segmented controls without altering the default recessed trough.
+$track-edge: var(--cirth-border-width) solid
+  var(--cirth-segmented-border-color, var(--cirth-muted-border-color));
+$track-radius: var(--cirth-segmented-border-radius, var(--cirth-border-radius));
 
 // An option that loses the choice fades on a curve that falls fast, from a
 // point already 32ms in, two frames: its first frame is under half. Its ink
@@ -72,16 +75,25 @@ $track-radius: var(--cirth-border-radius);
 $leaving-curve: cubic-bezier(0, 0.9, 0.3, 1);
 $leaving-start: -32ms;
 
-// The chosen surface sits one edge's width inside the track's edge, so
-// its outer edge stands two edges inside the track's corner: the nested
-// radius, 4px in a 6px track, square in a square one
-// (specs/nested-radii.md).
-$inset: var(--cirth-border-width);
+// The chosen surface sits $inset inside the track's border, so its outer
+// edge stands border + inset inside the track's corner (4px in a 6px track,
+// square in a square one, specs/nested-radii.md). When $inset is 0px (flush
+// divided tracks), inner corners meet the dividers squarely while outer
+// corners follow the track. In a narrow vertical column, pill tracks cap at
+// the card radius so stacked options stay concentric with cards instead of
+// curving into tall domes.
+$inset: var(--cirth-segmented-selected-inset, var(--cirth-border-width));
 $chosen-radius: metrics.nested-radius(
-  var(--cirth-border-radius),
-  calc(var(--cirth-border-width) + #{$inset}),
-  var(--cirth-border-radius)
+  $track-radius,
+  calc(var(--cirth-border-width) + #{$inset})
 );
+$inner-chosen-radius: min(#{$chosen-radius}, calc(#{$inset} * 9999));
+$column-track-radius: min(#{$track-radius}, var(--cirth-card-border-radius));
+$column-chosen-radius: metrics.nested-radius(
+  $column-track-radius,
+  calc(var(--cirth-border-width) + #{$inset})
+);
+$column-inner-radius: min(#{$column-chosen-radius}, calc(#{$inset} * 9999));
 
 @if $enable-classes {
   #{$parent-selector} fieldset.segmented {
@@ -115,6 +127,13 @@ $chosen-radius: metrics.nested-radius(
     // the one before it by an edge's width.
     > #{$segment} ~ label {
       margin-inline-start: calc(var(--cirth-border-width) * -1);
+
+      // No fallback: unset in the default theme so middle segments keep
+      // 0px inline borders (including under forced-colors: active); themes
+      // that set --cirth-segmented-divider-color get a 1px divider seam.
+      border-inline-start: var(--cirth-border-width)
+        solid
+        var(--cirth-segmented-divider-color);
     }
 
     // In a row each segment carries the track's block edges, and the two
@@ -136,7 +155,10 @@ $chosen-radius: metrics.nested-radius(
       // (specs/depth-and-light.md).
       --cirth-surface: var(--cirth-surface-recessed);
 
-      background-color: var(--cirth-surface-recessed);
+      background-color: var(
+        --cirth-segmented-background-color,
+        var(--cirth-surface-recessed)
+      );
       color: var(--cirth-muted-color);
       font-weight: var(--cirth-font-weight-medium);
       text-align: center;
@@ -155,12 +177,22 @@ $chosen-radius: metrics.nested-radius(
         border-inline-start: $track-edge;
         border-start-start-radius: $track-radius;
         border-end-start-radius: $track-radius;
+
+        &::before {
+          border-start-start-radius: $chosen-radius;
+          border-end-start-radius: $chosen-radius;
+        }
       }
 
       &#{$last} {
         border-inline-end: $track-edge;
         border-start-end-radius: $track-radius;
         border-end-end-radius: $track-radius;
+
+        &::before {
+          border-start-end-radius: $chosen-radius;
+          border-end-end-radius: $chosen-radius;
+        }
       }
 
       // The radio covers its segment, unseen: still a native radio in the
@@ -192,16 +224,22 @@ $chosen-radius: metrics.nested-radius(
         z-index: -1;
         inset: $inset;
         border: var(--cirth-form-element-border-width) solid transparent;
-        border-radius: $chosen-radius;
+        border-radius: $inner-chosen-radius;
 
         // Raised on the track on level 1; in the dark scheme 0.07 above the
         // raised level, so it separates from the track it sits in
         // (specs/depth-and-light.md).
-        background-color: light-dark(
-          var(--cirth-surface-raised),
-          oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+        background-color: var(
+          --cirth-segmented-selected-background-color,
+          light-dark(
+            var(--cirth-surface-raised),
+            oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+          )
         );
-        box-shadow: var(--cirth-elevation-1);
+        box-shadow: var(
+          --cirth-segmented-selected-box-shadow,
+          var(--cirth-elevation-1)
+        );
         content: "";
         opacity: 0;
 
@@ -218,12 +256,15 @@ $chosen-radius: metrics.nested-radius(
       // option it replaces moves. A transition takes the duration of the
       // state it ends in, so the arriving state has none.
       &:has(:checked) {
-        color: var(--cirth-ink-strong);
+        color: var(--cirth-segmented-selected-color, var(--cirth-ink-strong));
         transition-duration: 0s;
         transition-delay: 0s;
 
         &::before {
-          border-color: var(--cirth-form-element-border-color);
+          border-color: var(
+            --cirth-segmented-selected-border-color,
+            var(--cirth-form-element-border-color)
+          );
           opacity: 1;
           transition-duration: 0s;
           transition-delay: 0s;
@@ -346,13 +387,6 @@ $chosen-radius: metrics.nested-radius(
   // that many.
   @for $count from 2 through $segmented-counted {
     @container cirth-segmented (width < #{segmented-threshold($count)}) {
-      #{$parent-selector}
-        fieldset.segmented#{segmented-has($count)}
-        > #{$segment}
-        ~ label {
-        margin-block-start: calc(var(--cirth-border-width) * -1);
-      }
-
       #{$parent-selector} fieldset.segmented#{segmented-has($count)} > label {
         grid-column: 1;
         margin-inline-start: 0;
@@ -360,19 +394,41 @@ $chosen-radius: metrics.nested-radius(
         border-inline: $track-edge;
         border-radius: 0;
 
+        &::before {
+          border-radius: $column-inner-radius;
+        }
+
         &#{$first} {
           border-block-start: $track-edge;
-          border-radius: $track-radius $track-radius 0 0;
+          border-start-start-radius: $column-track-radius;
+          border-start-end-radius: $column-track-radius;
+
+          &::before {
+            border-start-start-radius: $column-chosen-radius;
+            border-start-end-radius: $column-chosen-radius;
+          }
         }
 
         &#{$last} {
           border-block-end: $track-edge;
-          border-radius: 0 0 $track-radius $track-radius;
-        }
+          border-end-start-radius: $column-track-radius;
+          border-end-end-radius: $column-track-radius;
 
-        &#{$first}#{$last} {
-          border-radius: $track-radius;
+          &::before {
+            border-end-start-radius: $column-chosen-radius;
+            border-end-end-radius: $column-chosen-radius;
+          }
         }
+      }
+
+      #{$parent-selector}
+        fieldset.segmented#{segmented-has($count)}
+        > #{$segment}
+        ~ label {
+        margin-block-start: calc(var(--cirth-border-width) * -1);
+        border-inline-start: $track-edge;
+        border-block-start: var(--cirth-border-width) solid
+          var(--cirth-segmented-divider-color);
       }
     }
   }
@@ -417,7 +473,10 @@ $chosen-radius: metrics.nested-radius(
           z-index: -2;
           inset: calc(var(--cirth-border-width) * -1);
           border-radius: inherit;
-          background-color: var(--cirth-surface-recessed);
+          background-color: var(
+            --cirth-segmented-background-color,
+            var(--cirth-surface-recessed)
+          );
           content: "";
           pointer-events: none;
         }
@@ -436,22 +495,41 @@ $chosen-radius: metrics.nested-radius(
 
         // Physical: top, right, bottom, left, each against the same side
         // of the checked option.
-        inset: calc(anchor(top) + #{$inset} * 2)
-          calc(anchor(right) + #{$inset} * 2)
-          calc(anchor(bottom) + #{$inset} * 2)
-          calc(anchor(left) + #{$inset} * 2);
+        inset: calc(anchor(top) + var(--cirth-border-width) + #{$inset})
+          calc(anchor(right) + var(--cirth-border-width) + #{$inset})
+          calc(anchor(bottom) + var(--cirth-border-width) + #{$inset})
+          calc(anchor(left) + var(--cirth-border-width) + #{$inset});
         border: var(--cirth-form-element-border-width) solid
-          var(--cirth-form-element-border-color);
-        border-radius: $chosen-radius;
-        background-color: light-dark(
-          var(--cirth-surface-raised),
-          oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+          var(
+            --cirth-segmented-selected-border-color,
+            var(--cirth-form-element-border-color)
+          );
+        border-radius: $inner-chosen-radius;
+        background-color: var(
+          --cirth-segmented-selected-background-color,
+          light-dark(
+            var(--cirth-surface-raised),
+            oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+          )
         );
-        box-shadow: var(--cirth-elevation-1);
+        box-shadow: var(
+          --cirth-segmented-selected-box-shadow,
+          var(--cirth-elevation-1)
+        );
         content: "";
         pointer-events: none;
         position-anchor: --cirth-chosen;
         z-index: -1;
+      }
+
+      &:has(> #{$first} > [type="radio"]:checked)::before {
+        border-start-start-radius: $chosen-radius;
+        border-end-start-radius: $chosen-radius;
+      }
+
+      &:has(> #{$last} > [type="radio"]:checked)::before {
+        border-start-end-radius: $chosen-radius;
+        border-end-end-radius: $chosen-radius;
       }
 
       &:not(:has(> label:not([hidden]) > [type="radio"]:checked))::before {
@@ -486,6 +564,26 @@ $chosen-radius: metrics.nested-radius(
 
         &:has(> label > [type="radio"]:checked:disabled)::before {
           border-color: GrayText;
+        }
+      }
+    }
+
+    @for $count from 2 through $segmented-counted {
+      @container cirth-segmented (width < #{segmented-threshold($count)}) {
+        #{$parent-selector} fieldset.segmented#{segmented-has($count)} {
+          &::before {
+            border-radius: $column-inner-radius;
+          }
+
+          &:has(> #{$first} > [type="radio"]:checked)::before {
+            border-start-start-radius: $column-chosen-radius;
+            border-start-end-radius: $column-chosen-radius;
+          }
+
+          &:has(> #{$last} > [type="radio"]:checked)::before {
+            border-end-start-radius: $column-chosen-radius;
+            border-end-end-radius: $column-chosen-radius;
+          }
         }
       }
     }

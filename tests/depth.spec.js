@@ -324,7 +324,11 @@ for (const [preset, sheet] of Object.entries(presetSheets)) for (const colorSche
 				const ring = rgba(style.outlineColor);
 				return { shadow: style.boxShadow, ringOnHalo: ratio(ring, over([...ring.slice(0, 3), 0.2], card)) };
 			});
-			expect(focus.shadow, "a focused button draws its halo").toMatch(/0px 0px 0px 6px/);
+			if (preset === "default") {
+				expect(focus.shadow, "a focused button draws its halo").toMatch(/0px 0px 0px 6px/);
+			} else {
+				expect(focus.shadow, `${preset} zeroes the outer focus halo`).toMatch(/0px 0px 0px 0px$/);
+			}
 			expect(focus.ringOnHalo, "the focus ring against its own halo").toBeGreaterThanOrEqual(3);
 
 			// Pressed: back to the resting level; a group's member flat and still.

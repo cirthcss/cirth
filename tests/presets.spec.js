@@ -31,10 +31,15 @@ const screen = `<main class="container">
 	<aside><nav aria-label="Section"><ul><li><a id="nav-current" href="#h1" aria-current="page">Overview</a></li><li><a id="nav-other" href="#h2">Activity</a></li></ul></nav></aside>
 	<form onsubmit="return false"><label>Name <input type="text" id="field"></label><label>Region <select id="select"><option>eu-central</option></select></label>
 		<label><input type="checkbox" id="check"> Notify</label>
-		<p><button type="submit" id="button">Save</button> <button type="button" class="secondary" id="secondary">Discard</button> <button type="button" class="danger" id="danger">Delete</button></p>
+		<label><input type="checkbox" role="switch" id="switch-off"> Alerts</label>
+		<label><input type="checkbox" role="switch" id="switch-on" checked> Live</label>
+		<label>Level <input type="range" id="range" value="50"></label>
+		<progress id="progress" value="60" max="100"></progress>
+		<span class="badge" id="badge">Active</span>
+		<p><button type="submit" id="button">Save</button> <button type="button" class="secondary" id="secondary">Discard</button> <button type="button" class="outline" id="outline">Export</button> <button type="button" class="danger" id="danger">Delete</button></p>
 		<div class="group"><input type="text" id="group-input" aria-label="Filter"><button type="button" id="group-button">Apply</button></div>
-		<fieldset class="segmented"><legend>View</legend><label id="segment"><input type="radio" name="v" checked> List</label><label><input type="radio" name="v"> Grid</label></fieldset></form>
-	<section class="card" id="card"><header id="band"><h2>Card</h2></header><p>Body.</p></section>
+		<fieldset class="segmented" id="segmented"><legend>View</legend><label id="segment"><input type="radio" name="v" checked> List</label><label id="segment-mid"><input type="radio" name="v"> Grid</label><label id="segment-last"><input type="radio" name="v"> Tree</label></fieldset></form>
+	<section class="card" id="card"><header id="band"><h2>Card</h2></header><p>Body.</p><label>Card field <input type="text" id="card-field"></label></section>
 	<table id="table"><thead><tr><th scope="col">Name</th></tr></thead><tbody><tr><td id="cell">api</td></tr></tbody></table>
 	<dialog id="dialog" open><section class="card" id="dialog-panel"><header><h2>Confirm</h2></header><p>Body.</p></section></dialog>
 	<div popover id="popover"><p>Hint.</p></div>
@@ -127,12 +132,41 @@ const measure = (page) => page.evaluate(() => {
 		cardBorderPainted: painted(style("card").borderTopColor),
 		separator: color("--cirth-muted-border-color"),
 		cardBackground: painted(style("card").backgroundColor),
+		cardFieldBackground: painted(style("card-field").backgroundColor),
+		rangeThumbActive: painted(color("--cirth-range-thumb-active-color")),
+		rangeTrack: painted(color("--cirth-range-border-color")),
+		rangeActiveBorder: painted(color("--cirth-range-active-border-color")),
+		primaryColor: painted(color("--cirth-primary")),
+		segmentedSelectedBorder: painted(color("--cirth-segmented-selected-border-color")),
 		raised: painted(color("--cirth-surface-raised")),
 		overlay: painted(color("--cirth-surface-overlay")),
 		canvasPainted: painted(color("--cirth-canvas")),
 		bandBackground: painted(style("band").backgroundColor),
 		popoverBackground: painted(style("popover").backgroundColor),
 		popoverBorder: painted(style("popover").borderTopColor),
+		popoverRadius: Number.parseFloat(style("popover").borderTopLeftRadius),
+		badgeRadius: Number.parseFloat(style("badge").borderTopLeftRadius),
+		outlineBorder: painted(style("outline").borderTopColor),
+		switchOffBg: painted(style("switch-off").backgroundColor),
+		switchOffBorder: painted(style("switch-off").borderTopColor),
+		switchOffBorderWidth: Number.parseFloat(style("switch-off").borderTopWidth),
+		switchOffRadius: Number.parseFloat(style("switch-off").borderTopLeftRadius),
+		switchOffThumbBg: painted(getComputedStyle(el("switch-off"), "::before").backgroundColor),
+		switchOffThumbRadius: Number.parseFloat(getComputedStyle(el("switch-off"), "::before").borderTopLeftRadius),
+		switchOnBg: painted(style("switch-on").backgroundColor),
+		segmentRadius: Number.parseFloat(style("segment").borderTopLeftRadius),
+		segmentMidBorderLeft: painted(style("segment-mid").borderLeftColor),
+		segmentChosenColor: painted(style("segment").color),
+		progressBg: painted(style("progress").backgroundColor),
+		progressBorder: painted(style("progress").borderTopColor),
+		dialogBackground: painted(style("dialog-panel").backgroundColor),
+		dialogBandBackground: painted(getComputedStyle(/** @type {Element} */ (el("dialog-panel").querySelector("header"))).backgroundColor),
+		cellHeight: height("cell"),
+		h1Weight: Number.parseFloat(style("h1").fontWeight),
+		focusHaloWidth: length("--cirth-focus-halo-width"),
+		choiceBorderWidth: length("--cirth-choice-border-width"),
+		rangeThumbRadius: length("--cirth-range-thumb-border-radius"),
+		rangeThumbWidth: length("--cirth-range-thumb-width"),
 		pressOffset: length("--cirth-control-press-offset"),
 		spacing: length("--cirth-spacing"),
 		componentSpacing: length("--cirth-component-spacing"),
@@ -190,13 +224,16 @@ test("Plain is removed: src/presets, dist/presets and the package exports list M
 });
 
 for (const scheme of ["light", "dark"]) {
-	test(`Material, ${scheme}: 40px controls, pill buttons, 4px fields, 12px cards, 28px/24px dialog, tonal neutral button and active nav pill`, async ({ page }) => {
+	test(`Material, ${scheme}: 40px controls and rows, M3 container surfaces, pill buttons/segmented, 4px fields/menus, 8px badges, 2px choice/switch strokes and zero focus halo`, async ({ page }) => {
 		await setContent(page, doc({ preset: "material", scheme }));
 		const m = await measure(page);
 		for (const id of /** @type {const} */ (["field", "select", "button", "secondary", "segment"])) expect(m[id], `#${id}`).toBeCloseTo(40, 0);
+		expect(m.cellHeight, "table rows follow 40px density").toBeGreaterThanOrEqual(39.5);
 		expect(m.headings).toEqual([28, 22, 16, 14, 14, 14]);
 		expect(m.text).toBe(14);
 		expect(m.fieldRadius).toBe(4);
+		expect(m.popoverRadius).toBe(4);
+		expect(m.badgeRadius).toBe(8);
 		expect(m.cardRadius).toBe(12);
 		expect(m.buttonRadius).toBeGreaterThanOrEqual(100);
 		expect(m.buttonPadInline, "pill buttons add optical side clearance").toBeGreaterThan(m.fieldPadInline);
@@ -205,12 +242,32 @@ for (const scheme of ["light", "dark"]) {
 		expect(m.dialogPadding).toBe(24);
 		expect(m.checkRadius).toBe(2);
 		expect(m.checkBoxRadius).toBe(4);
+		expect(m.choiceBorderWidth).toBe(2);
+		expect(m.focusHaloWidth).toBe(0);
+		expect(m.outlineBorder, "outlined primary button uses neutral outline stroke").toBe(m.controlBorderColor);
 		expect(m.cardBorder, "the card's edge is the separator edge").toBe(m.separator);
-		// The surfaces stay Cirth's levels, which the picker's hover (the band)
-		// and the notice (the card's level) read.
-		expect(m.cardBackground, "a card is the raised level").toBe(m.raised);
-		expect(m.bandBackground, "a card's band keeps its own tone").not.toBe(m.cardBackground);
-		expect(m.popoverBackground, "a popover is the overlay level").toBe(m.overlay);
+		// M3 container tone hierarchy with seamless opaque header/footer bands.
+		expect(m.cardBackground).toBe(scheme === "light" ? "rgb(247, 242, 250)" : "rgb(29, 27, 32)");
+		expect(m.bandBackground, "card bands are seamless opaque").toBe(m.cardBackground);
+		expect(m.popoverBackground).toBe(scheme === "light" ? "rgb(243, 237, 247)" : "rgb(33, 31, 38)");
+		expect(m.dialogBackground).toBe(scheme === "light" ? "rgb(236, 230, 240)" : "rgb(43, 41, 48)");
+		expect(m.dialogBandBackground, "dialog bands are seamless opaque").toBe(m.dialogBackground);
+		// Hollow M3 switch with 2px outline and >= 3:1 unchecked thumb/border.
+		expect(m.switchOffBorderWidth).toBe(2);
+		expect(m.switchOffBorder).toBe(m.controlBorderColor);
+		expect(m.switchOffThumbBg).toBe(m.controlBorderColor);
+		expect(await contrast(page, m.switchOffBg, m.switchOffThumbBg)).toBeGreaterThanOrEqual(3);
+		// Divided pill segmented buttons with >= 3:1 selected state border.
+		expect(m.segmentRadius).toBeGreaterThanOrEqual(100);
+		expect(m.segmentMidBorderLeft).toBe(m.controlBorderColor);
+		expect(m.segmentedSelectedBorder).toBe(m.primaryColor);
+		expect(await contrast(page, m.cardBackground, m.segmentedSelectedBorder)).toBeGreaterThanOrEqual(3);
+		// Outlined field inside a card reads the card's --cirth-surface, not the canvas.
+		expect(m.cardFieldBackground, "outlined field matches host card surface").toBe(m.cardBackground);
+		// Progress and range tracks keep >= 3:1 boundaries.
+		expect(m.progressBorder).toBe(m.controlBorderColor);
+		expect(m.rangeActiveBorder).toBe(m.controlBorderColor);
+		expect(await contrast(page, m.cardBackground, m.progressBorder)).toBeGreaterThanOrEqual(3);
 		// No edge in light, where the shadow carries a popover; the cards' edge
 		// in dark, where a popover in a dialog shares the panel's level.
 		if (scheme === "light") expect(m.popoverBorder).toBe("transparent");
@@ -265,6 +322,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 		await page.locator("#dialog").evaluate((d) => /** @type {HTMLDialogElement} */ (d).close());
 		for (const id of ["danger", "button", "secondary"]) {
 			const button = page.locator(`#${id}`);
+			await button.scrollIntoViewIfNeeded();
 			const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await button.boundingBox());
 			for (const state of ["rest", "hover", "pressed"]) {
 				await page.mouse.move(0, 0);
@@ -347,20 +405,41 @@ test("Material with the editorial layer on html: the layer's sizes, Material's c
 });
 
 for (const scheme of ["light", "dark"]) {
-	test(`Metro, ${scheme}: 20px rhythm, 32/24/18/16/14/14px ladder, 2px controls on 1px cards, bordered neutral buttons, fast exits and zero press drop`, async ({ page }) => {
+	test(`Metro, ${scheme}: stark canvas, light 40/28/20/16/14/14px ladder, square badges/switches/range/segmented, 2px controls on 1px cards, bordered neutral buttons and zero focus halo`, async ({ page }) => {
 		await setContent(page, doc({ preset: "metro", scheme }));
 		const m = await measure(page);
+		expect(m.canvasPainted).toBe(scheme === "light" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)");
 		expect(m.spacing).toBe(20);
 		expect(m.componentSpacing).toBe(16);
 		expect(m.paragraphGap).toBeCloseTo(20, 0);
 		expect(m.fontSize3xl).toBe(28);
-		expect(m.headings).toEqual([32, 24, 18, 16, 14, 14]);
+		expect(m.headings).toEqual([40, 28, 20, 16, 14, 14]);
+		expect(m.h1Weight).toBe(300);
 		for (const id of /** @type {const} */ (["field", "select", "button", "secondary"])) expect(m[id], `#${id}`).toBeCloseTo(36, 0);
 		expect(m.fieldBorderWidth).toBe(2);
 		expect(m.secondaryBorderWidth).toBe(2);
 		expect(m.cardBorderWidth).toBe(1);
+		expect(m.focusHaloWidth).toBe(0);
+		expect(m.badgeRadius).toBe(0);
+		expect(m.switchOffRadius).toBe(0);
+		expect(m.switchOffThumbRadius).toBe(0);
+		expect(m.switchOffBorderWidth).toBe(2);
+		expect(await contrast(page, m.canvasPainted, m.switchOnBg)).toBeGreaterThanOrEqual(3);
+		expect(await contrast(page, m.overlay, m.switchOnBg)).toBeGreaterThanOrEqual(3);
+		expect(await contrast(page, m.switchOnBg, "rgb(255, 255, 255)")).toBeGreaterThanOrEqual(3);
+		expect(await contrast(page, m.switchOffBg, m.switchOffBorder)).toBeGreaterThanOrEqual(3);
+		expect(await contrast(page, m.switchOffBg, m.switchOffThumbBg)).toBeGreaterThanOrEqual(3);
+		expect(m.rangeThumbRadius).toBe(0);
+		expect(m.rangeThumbWidth).toBe(10);
+		expect(await contrast(page, m.rangeTrack, m.rangeThumbActive), "active range thumb >= 3:1 on track").toBeGreaterThanOrEqual(3);
+		expect(m.progressBorder).toBe(m.controlBorderColor);
+		expect(m.segmentRadius).toBe(0);
+		expect(m.segmentMidBorderLeft).toBe(m.controlBorderColor);
+		expect(m.segmentChosenColor).toBe("rgb(255, 255, 255)");
+		expect(await contrast(page, m.canvasPainted, m.segmentedSelectedBorder)).toBeGreaterThanOrEqual(3);
 		expect(m.secondaryBackground).toBe("transparent");
 		expect(m.secondaryBorder).toBe(m.controlBorderColor);
+		expect(await contrast(page, m.canvasPainted, m.controlBorderColor)).toBeGreaterThanOrEqual(3);
 		expect(m.popoverBorder).toBe(m.controlBorderColor);
 		expect(m.fieldRadius).toBe(0);
 		expect(m.buttonRadius).toBe(0);

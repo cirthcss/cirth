@@ -83,9 +83,14 @@
       // card's level and the band the same; in the dark one a step below the
       // panel, 0.028 against a card's 0.03, because the same lightness step
       // weighs more on the lighter dark panel.
-      --cirth-card-sectioning-background-color: light-dark(
-        oklch(from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h),
-        oklch(from var(--cirth-modal-background-color) calc(l - 0.028) c h)
+      --cirth-card-sectioning-background-color: var(
+        --cirth-modal-sectioning-background-color,
+        light-dark(
+          oklch(
+            from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h
+          ),
+          oklch(from var(--cirth-modal-background-color) calc(l - 0.028) c h)
+        )
       );
     }
 

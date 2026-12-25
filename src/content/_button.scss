@@ -217,7 +217,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
   &:focus-visible:not(:is(#{$group-selector}, [role="search"]) > *) {
     box-shadow:
       var(--cirth-box-shadow),
-      0 0 0 0.375rem
+      0 0 0 var(--cirth-focus-halo-width)
         color-mix(in oklab, var(--cirth-primary-focus) 20%, transparent);
   }
 }
@@ -369,7 +369,10 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
     ).outline,
   #{$parent-selector} [type="reset"].outline {
     --cirth-color: var(--cirth-primary-text);
-    --cirth-border-color: var(--cirth-primary-text);
+    --cirth-border-color: var(
+      --cirth-button-outline-border-color,
+      var(--cirth-primary-text)
+    );
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-background-color: color-mix(
@@ -378,7 +381,10 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
         var(--cirth-form-element-background-color, var(--cirth-surface))
       );
       --cirth-color: var(--cirth-primary-active);
-      --cirth-border-color: var(--cirth-primary-active);
+      --cirth-border-color: var(
+        --cirth-button-outline-border-color,
+        var(--cirth-primary-active)
+      );
     }
   }
 

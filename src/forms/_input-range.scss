@@ -14,23 +14,41 @@ $border-thumb: var(--cirth-border-width-2);
   height: $height-track;
   border-radius: var(--cirth-border-radius);
   background-color: var(--cirth-range-border-color);
+  box-shadow:
+    var(--cirth-form-element-box-shadow),
+    inset 0 0 0 var(--cirth-border-width) var(--cirth-range-active-border-color);
   transition:
     background-color var(--cirth-transition),
     box-shadow var(--cirth-transition);
+
+  @media (forced-colors: active) {
+    border: var(--cirth-border-width) solid CanvasText;
+    box-shadow: none;
+  }
 }
 
 // Slider Thumb
 @mixin slider-thumb {
-  width: $height-thumb;
+  width: var(--cirth-range-thumb-width, #{$height-thumb});
   height: $height-thumb;
   margin-top: calc((#{$height-track} - #{$height-thumb}) / 2);
-  border: $border-thumb solid var(--cirth-range-thumb-border-color);
-  border-radius: 50%;
+  border: $border-thumb solid
+    var(--cirth-range-thumb-border-color, var(--cirth-surface));
+  border-radius: var(--cirth-range-thumb-border-radius, 50%);
   background-color: var(--cirth-range-thumb-color);
+  box-shadow: var(--cirth-switch-thumb-box-shadow);
   cursor: pointer;
   transition:
     background-color var(--cirth-transition),
+    border-color var(--cirth-transition),
+    box-shadow var(--cirth-transition),
     transform var(--cirth-transition);
+
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+    background-color: Canvas;
+    box-shadow: none;
+  }
 }
 
 /**
@@ -66,14 +84,18 @@ $border-thumb: var(--cirth-border-width-2);
 
   &:active,
   &:focus-within {
-    --cirth-range-border-color: var(--cirth-range-active-border-color);
+    --cirth-range-active-border-color: var(--cirth-form-element-border-color);
     --cirth-range-thumb-color: var(--cirth-range-thumb-active-color);
+    --cirth-range-thumb-border-color: var(--cirth-range-thumb-active-color);
   }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:active, :focus, :disabled) {
-      --cirth-range-border-color: var(--cirth-range-active-border-color);
-      --cirth-range-thumb-color: var(--cirth-secondary-active);
+      --cirth-range-active-border-color: color-mix(
+        in oklch,
+        var(--cirth-form-element-border-color) 65%,
+        var(--cirth-ink)
+      );
     }
   }
 
@@ -82,13 +104,16 @@ $border-thumb: var(--cirth-border-width-2);
     outline-offset: var(--cirth-outline-offset);
   }
 
-  // Disabled: the thumb takes the disabled ink and the groove stays a
-  // separator, as every other control's disabled state.
+  // Disabled: flat thumb in the disabled wash with disabled edge, and the
+  // groove drops to the separator.
   &:disabled,
   :where(fieldset[disabled]) & {
-    --cirth-range-thumb-color: var(--cirth-disabled-color);
-    --cirth-range-thumb-active-color: var(--cirth-disabled-color);
+    --cirth-range-thumb-color: var(--cirth-disabled-surface);
+    --cirth-range-thumb-active-color: var(--cirth-disabled-surface);
+    --cirth-range-thumb-border-color: var(--cirth-disabled-color);
     --cirth-range-border-color: var(--cirth-muted-border-color);
+    --cirth-range-active-border-color: var(--cirth-muted-border-color);
+    --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
 
     pointer-events: none;
   }

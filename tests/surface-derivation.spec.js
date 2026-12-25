@@ -125,14 +125,15 @@ for (const build of builds) {
 			).toBe(ladder.length);
 		}
 
-		// A field has no level of its own: it paints the surface it sits on,
-		// here the card, and focus does not change it. The old contract
-		// recessed the field below the canvas and raised it back to the
-		// canvas on focus, which encoded "field" twice.
+		// A field sits as a well: the raised surface in light (matching a card
+		// and separating on the canvas) and the recessed surface in dark
+		// (recessing below both canvas and cards), and focus does not change
+		// its fill (specs/depth-and-light.md, Proposal C, 2026-12-24).
 		for (const suffix of ["", "-forced"]) {
 			const sample = suffix ? forcedAfter : lightAfter;
-			expect(sample.field, `a field${suffix} takes the card's surface`).toBe(
-				sample.card,
+			const expected = suffix ? sample.code : sample.card;
+			expect(sample.field, `a field${suffix} takes its scheme well level`).toBe(
+				expected,
 			);
 			await page.locator(`#field${suffix}`).focus();
 			const focused = await page

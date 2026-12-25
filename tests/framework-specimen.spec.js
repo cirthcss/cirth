@@ -167,10 +167,10 @@ for (const specimen of specimens) {
 			await page.goto(`${origin}/specimen/${specimen}/`);
 
 			const evidence = await page.evaluate(() => {
-				/** @param {string} property */
-				const resolve = (property) => {
+				/** @param {string} property @param {string} [fallback] */
+				const resolve = (property, fallback) => {
 					const probe = document.createElement("span");
-					probe.style.backgroundColor = `var(${property})`;
+					probe.style.backgroundColor = fallback ? `var(${property}, var(${fallback}))` : `var(${property})`;
 					document.body.append(probe);
 					const value = getComputedStyle(probe).backgroundColor;
 					probe.remove();
@@ -205,6 +205,7 @@ for (const specimen of specimens) {
 					range: {
 						height: range.getBoundingClientRect().height,
 						thumb: resolve("--cirth-range-thumb-color"),
+						thumbBorder: resolve("--cirth-range-thumb-border-color", "--cirth-surface"),
 						track: resolve("--cirth-range-border-color"),
 					},
 					warningSurface: resolve("--cirth-warning-surface"),
@@ -219,8 +220,11 @@ for (const specimen of specimens) {
 			).toBeGreaterThanOrEqual(4.5);
 			expect(evidence.range.height).toBeGreaterThanOrEqual(controlHeight);
 			expect(
-				contrastRatio(evidence.range.thumb, evidence.range.track),
-				`${specimen} ${scheme}: range thumb against track`,
+				Math.max(
+					contrastRatio(evidence.range.thumb, evidence.range.track),
+					contrastRatio(evidence.range.thumbBorder, evidence.range.track),
+				),
+				`${specimen} ${scheme}: range thumb (fill or border) against track`,
 			).toBeGreaterThanOrEqual(3);
 
 			const pairs = [
@@ -291,6 +295,9 @@ for (const specimen of specimens) {
 						opacity: style.opacity,
 						pointerEvents: style.pointerEvents,
 						thumb: style.getPropertyValue("--cirth-range-thumb-color"),
+						thumbBorder: style.getPropertyValue(
+							"--cirth-range-thumb-border-color",
+						),
 						track: style.getPropertyValue("--cirth-range-border-color"),
 					};
 				});
@@ -314,9 +321,9 @@ for (const specimen of specimens) {
 			// (specs/control-emphasis.md): the thumb takes the disabled ink
 			// instead of fading the accent.
 			expect(Number.parseFloat(disabledRest.opacity)).toBe(1);
-			// The custom property holds the resolved relative colour, so its
-			// signature is the half-strength ink rather than the token name.
-			expect(disabledRest.thumb.trim()).toMatch(/l c h \/ 50%\)$/);
+			// The disabled thumb border holds the resolved relative colour, so
+			// its signature is the half-strength ink rather than the token name.
+			expect(disabledRest.thumbBorder.trim()).toMatch(/l c h \/ 50%\)$/);
 		});
 	}
 }

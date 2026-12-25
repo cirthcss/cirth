@@ -70,8 +70,11 @@ const mark = (page, selector) =>
 			return getComputedStyle(probe).color;
 		};
 		// Engines serialise the inset ring with its colour first and the
-		// keyword last: "oklch(…) 0px 0px 0px 1px inset".
-		const ring = /^(.*?)\s+0px 0px 0px ([\d.]+)px inset$/.exec(style.boxShadow);
+		// keyword last: "oklch(…) 0px 0px 0px 1px inset" (possibly followed by
+		// the field well inset shadow).
+		const ring = /^(.*?)\s+0px 0px 0px ([\d.]+)px inset(?:,|$)/.exec(
+			style.boxShadow,
+		);
 		const result = {
 			box: box.width,
 			band,
@@ -109,8 +112,9 @@ for (const preset of presets) {
 			expect(read.mark, `${selector} mark`).toBeCloseTo(16, 0);
 			// The band is part of the target and is not painted.
 			expect(read.bandColor, `${selector} band`).toBe("rgba(0, 0, 0, 0)");
-			// One edge: 2px in metro (--cirth-form-element-border-width), 1px elsewhere.
-			expect(read.ring, `${selector} edge`).toBe(preset === "metro" ? 2 : 1);
+			// One edge: 2px in material (--cirth-choice-border-width) and metro
+			// (--cirth-form-element-border-width), 1px in the default theme.
+			expect(read.ring, `${selector} edge`).toBe(preset === "default" ? 1 : 2);
 		}
 
 		// Checked: the accent with a dot in the label colour. The dot is the
@@ -134,7 +138,7 @@ for (const preset of presets) {
 		expect(disabledChecked.dot?.color).not.toBe(checked.label);
 		const disabled = await mark(page, "#disabled");
 		expect(disabled.bandColor).toBe("rgba(0, 0, 0, 0)");
-		expect(disabled.ring).toBe(preset === "metro" ? 2 : 1);
+		expect(disabled.ring).toBe(preset === "default" ? 1 : 2);
 	});
 }
 

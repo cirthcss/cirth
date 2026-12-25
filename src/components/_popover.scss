@@ -51,8 +51,11 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
     padding: var(--cirth-space-2) var(--cirth-space-3);
     border: var(--cirth-border-width) solid var(--cirth-popover-border-color);
 
-    // A container on the overlay level, so the container radius.
-    border-radius: var(--cirth-card-border-radius);
+    // A container on the overlay level, defaulting to the card radius.
+    border-radius: var(
+      --cirth-popover-border-radius,
+      var(--cirth-card-border-radius)
+    );
 
     // Translucent: the opaque colour its contents read as their surface,
     // at the floating share over what is beneath, blurred; opaque Canvas in

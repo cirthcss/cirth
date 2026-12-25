@@ -78,6 +78,7 @@ $print-root-selector: "body";
     --cirth-nav-current-color: var(--cirth-print-color);
     --cirth-nav-current-background-color: transparent;
     --cirth-button-secondary-background-color: transparent;
+    --cirth-form-element-box-shadow: 0 0 0 transparent;
     --cirth-table-head-white-space: normal;
     --cirth-button-secondary-color: var(--cirth-print-color);
     --cirth-button-secondary-border-color: var(--cirth-print-border-color);
@@ -90,6 +91,7 @@ $print-root-selector: "body";
     // Every hairline and field edge derives from these two.
     --cirth-muted-border-color: var(--cirth-print-border-color);
     --cirth-form-element-border-color: var(--cirth-print-border-color);
+    --cirth-progress-border-color: var(--cirth-print-border-color);
 
     // Surfaces flatten: no levels, rim, volume or glass, and a card keeps
     // an edge on paper.
@@ -113,6 +115,12 @@ $print-root-selector: "body";
     --cirth-card-background-color: transparent;
     --cirth-modal-background-color: transparent;
     --cirth-card-sectioning-background-color: transparent;
+    --cirth-modal-sectioning-background-color: transparent;
+    --cirth-segmented-background-color: transparent;
+    --cirth-segmented-selected-background-color: transparent;
+    --cirth-segmented-selected-color: var(--cirth-print-color);
+    --cirth-segmented-selected-border-color: var(--cirth-print-color);
+    --cirth-segmented-selected-box-shadow: none;
     --cirth-code-background-color: transparent;
     --cirth-code-kbd-background-color: transparent;
     --cirth-form-element-background-color: transparent;
