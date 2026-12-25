@@ -301,29 +301,28 @@ test("header keeps navigation, search, and automatic versioning distinct", async
 	expect(await type(searchTrigger)).toEqual(placeholder);
 	expect(placeholder.weight).toBe("400");
 
-	// The header's controls are quiet chrome with no edge: hover deepens the
-	// wash on the trigger exactly as it does on the field beside it, and
-	// leaves the edge and the size where they are. The text keeps every
-	// property of a placeholder but its ink, which steps up to the secondary
-	// ink: the placeholder ink on the deeper wash measured 4.21:1 in the
-	// dark scheme of the former playroom preset, under AA.
+	// The header's controls use Cirth's standard form field styling: hover
+	// strengthens the border toward the ink on both the search trigger and the
+	// select beside it, keeps the background and height unchanged, and lifts
+	// the trigger label to the field's text ink.
 	await version.hover();
 	const fieldHover = await box(version);
 	await searchTrigger.hover();
 	const searchHover = await box(searchTrigger);
-	expect(searchHover.background).not.toBe(searchRest.background);
+	expect(searchHover.background).toBe(searchRest.background);
 	expect(searchHover.background).toBe(fieldHover.background);
-	expect(searchHover.border).toBe(searchRest.border);
+	expect(searchHover.border).not.toBe(searchRest.border);
+	expect(searchHover.border).toBe(fieldHover.border);
 	expect(searchHover.height).toBe(searchRest.height);
-	const secondaryInk = await page.evaluate(() => {
+	const fieldInk = await page.evaluate(() => {
 		const probe = document.createElement("span");
-		probe.style.color = "var(--cirth-secondary-text)";
+		probe.style.color = "var(--cirth-form-element-color)";
 		document.body.append(probe);
 		const color = getComputedStyle(probe).color;
 		probe.remove();
 		return color;
 	});
-	expect(await type(searchTrigger)).toEqual({ ...placeholder, color: secondaryInk });
+	expect(await type(searchTrigger)).toEqual({ ...placeholder, color: fieldInk });
 
 	// Focus is the one ring every control draws, outside the box.
 	await page.mouse.move(0, 0);

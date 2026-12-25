@@ -127,7 +127,11 @@ $visited-exceptions: $visited-class-exceptions +
   padding-inline-start: 0.75em;
   background-color: currentcolor;
   content: "\2060" / "";
-  mask: var(--cirth-icon-external) no-repeat center / 0.75em 0.75em;
+
+  // 100% block mask-size keeps the centered 0.75em SVG square via
+  // preserveAspectRatio while covering the full inline box height, avoiding
+  // WebKit painting unmasked top and bottom strips of background-color.
+  mask: var(--cirth-icon-external) no-repeat center / 0.75em 100%;
 
   // A masked background vanishes when forced colours replace it: the
   // arrow takes the link's system colour itself.
