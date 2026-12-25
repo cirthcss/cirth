@@ -188,10 +188,12 @@ Using only the core tokens above and existing tokens, `material` sets:
   (12px, giving pill breathing room on one text axis),
   `--cirth-nav-current-background-color: light-dark(#e8def8, #4a4458)`,
   `--cirth-nav-current-color: light-dark(#1d192b, #e8def8)`,
-  `--cirth-nav-current-border-radius: var(--cirth-radius-pill)`,
-  `--cirth-nav-current-bar-width: 0px` on screen (`0.1875rem` bar and
-  `--cirth-border-radius` restored under `prefers-contrast: more` and
-  `forced-colors: active`).
+  `--cirth-nav-current-border-radius: var(--cirth-radius-pill)` (shared by
+  hovered and active stacked entries),
+  `--cirth-nav-current-bar-width: 0px` and `--cirth-nav-rail-width: 0px` on
+  screen (hiding both the active side bar and nested list guide rails; the
+  `0.1875rem` bar and `--cirth-border-radius` return under
+  `prefers-contrast: more` and `forced-colors: active`).
 - **Increased contrast (`prefers-contrast: more`):** every added tonal
   surface and label restates high-contrast values holding ≥ 7:1 text
   contrast and ≥ 3:1 control boundary contrast in both schemes.
