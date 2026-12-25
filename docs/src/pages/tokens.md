@@ -451,6 +451,7 @@ Tune one component without moving the rest: card, modal, nav, popover, accordion
 | {{ "--cirth-nav-current-bar-width" | tokenName("role") | safe }} | role | {{ "--cirth-nav-current-bar-width" | tokenValue | safe }} |
 | {{ "--cirth-nav-current-border-radius" | tokenName("role") | safe }} | role | {{ "--cirth-nav-current-border-radius" | tokenValue | safe }} |
 | {{ "--cirth-nav-current-color" | tokenName("derived") | safe }} | derived | {{ "--cirth-nav-current-color" | tokenValue | safe }} |
+| {{ "--cirth-nav-rail-width" | tokenName("role") | safe }} | role | {{ "--cirth-nav-rail-width" | tokenValue | safe }} |
 | {{ "--cirth-popover-border-color" | tokenName("role") | safe }} | role | {{ "--cirth-popover-border-color" | tokenValue | safe }} |
 | {{ "--cirth-popover-border-radius" | tokenName("role") | safe }} | role | {{ "--cirth-popover-border-radius" | tokenValue | safe }} |
 | {{ "--cirth-popover-box-shadow" | tokenName("role") | safe }} | role | {{ "--cirth-popover-box-shadow" | tokenValue | safe }} |

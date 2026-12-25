@@ -122,14 +122,16 @@ $level3:
     --cirth-modal-padding: var(--cirth-space-6);
     --cirth-table-row-height: #{metrics.text(40px)};
 
-    // Stacked navigation active indicator: pill fill without the side bar on
-    // screen (forced-colors and prefers-contrast: more restore the 3px bar).
-    // 12px inline link padding gives the pill curved-end breathing room while
-    // keeping every stacked nav item on one text axis.
+    // Stacked navigation active indicator: pill fill without the side bar or
+    // nested guide rail on screen (forced-colors and prefers-contrast: more
+    // restore the 3px bar). 12px inline link padding gives the pill
+    // curved-end breathing room while keeping every stacked nav item on one
+    // text axis.
     --cirth-nav-link-spacing-horizontal: var(--cirth-space-3);
     --cirth-nav-current-background-color: light-dark(#e8def8, #4a4458);
     --cirth-nav-current-border-radius: var(--cirth-radius-pill);
     --cirth-nav-current-bar-width: 0px;
+    --cirth-nav-rail-width: 0px;
 
     // Density: M3's buttons are 40px. The vertical padding is 9px at 14px
     // of text, in em so it follows the control's own text: 20 + 9 + 9 + 2.

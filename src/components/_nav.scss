@@ -369,7 +369,10 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
       position: relative;
       padding-block-end: var(--cirth-nav-link-spacing-vertical);
       border-block-end: 0;
-      border-radius: var(--cirth-border-radius);
+      border-radius: var(
+        --cirth-nav-current-border-radius,
+        var(--cirth-border-radius)
+      );
 
       &:hover {
         background-color: color-mix(
@@ -463,14 +466,15 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
     content: "";
   }
 
-  // A nested list draws a guide rail under its parent's label; its current
-  // entry's bar lies over the rail. :is(:first-of-type, *) weighs one
-  // class, so the indent outranks the list's own edge pull above.
+  // A nested list draws a guide rail under its parent's label unless a theme
+  // zeroes --cirth-nav-rail-width (as Material does beside filled pills);
+  // its current entry's bar lies over the rail. :is(:first-of-type, *) weighs
+  // one class, so the indent outranks the list's own edge pull above.
   li > :is(ol, ul):is(:first-of-type, *) {
     margin-block-start: $stacked-gap;
     margin-inline-start: var(--cirth-nav-link-spacing-horizontal);
-    border-inline-start: var(--cirth-border-width) solid
-      var(--cirth-muted-border-color);
+    border-inline-start: var(--cirth-nav-rail-width, var(--cirth-border-width))
+      solid var(--cirth-muted-border-color);
 
     // Forced colours would paint the rail and the bar in one colour: the
     // rail steps back, so the bar is the one full-contrast line.
@@ -479,7 +483,9 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
     }
 
     > li > #{$stacked-link}[aria-current]:not([aria-current="false"])::after {
-      inset-inline-start: calc(var(--cirth-border-width) * -1);
+      inset-inline-start: calc(
+        var(--cirth-nav-rail-width, var(--cirth-border-width)) * -1
+      );
     }
   }
 

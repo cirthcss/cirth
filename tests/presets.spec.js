@@ -28,7 +28,7 @@ const presets = { material: read("presets/material.css"), metro: read("presets/m
 const screen = `<main class="container">
 	<h1 id="h1">Deployments</h1><h2 id="h2">Recent</h2><h3 id="h3">Settings</h3><h4 id="h4">Group</h4><h5 id="h5">Item</h5><h6 id="h6">Detail</h6>
 	<p id="p1">First paragraph.</p><p id="p2">Second paragraph.</p>
-	<aside><nav aria-label="Section"><ul><li><a id="nav-current" href="#h1" aria-current="page">Overview</a></li><li><a id="nav-other" href="#h2">Activity</a></li></ul></nav></aside>
+	<aside><nav aria-label="Section"><ul><li><a id="nav-current" href="#h1" aria-current="page">Overview</a><ul id="nav-nested"><li><a id="nav-child" href="#h3">Sub-item</a></li></ul></li><li><a id="nav-other" href="#h2">Activity</a></li></ul></nav></aside>
 	<form onsubmit="return false"><label>Name <input type="text" id="field"></label><label>Region <select id="select"><option>eu-central</option></select></label>
 		<label><input type="checkbox" id="check"> Notify</label>
 		<label><input type="checkbox" role="switch" id="switch-off"> Alerts</label>
@@ -119,7 +119,9 @@ const measure = (page) => page.evaluate(() => {
 		navCurrentBg: painted(style("nav-current").backgroundColor),
 		navCurrentColor: painted(style("nav-current").color),
 		navCurrentRadius: Number.parseFloat(style("nav-current").borderTopLeftRadius),
+		navOtherRadius: Number.parseFloat(style("nav-other").borderTopLeftRadius),
 		navCurrentBarWidth: Number.parseFloat(getComputedStyle(el("nav-current"), "::after").borderInlineStartWidth),
+		navNestedRailWidth: Number.parseFloat(style("nav-nested").borderInlineStartWidth),
 		controlBorderColor: painted(color("--cirth-form-element-border-color")),
 		headings: ["h1", "h2", "h3", "h4", "h5", "h6"].map((id) => Number.parseFloat(style(id).fontSize)),
 		text: Number.parseFloat(style("p1").fontSize),
@@ -275,10 +277,12 @@ for (const scheme of ["light", "dark"]) {
 		// Tonal neutral button replaces the resting ring.
 		expect(m.secondaryBackground).toBe(scheme === "light" ? "rgb(232, 222, 248)" : "rgb(74, 68, 88)");
 		expect(m.secondaryRing).toMatch(/^(rgba\(0, 0, 0, 0\)|transparent) 0px 0px 0px 0px$|0px 0px 0px 0px (rgba\(0, 0, 0, 0\)|transparent)/);
-		// Active stacked-nav pill without the 3px side bar on screen.
+		// Active stacked-nav pill without the 3px side bar or nested guide rail on screen.
 		expect(m.navCurrentBg).toBe(scheme === "light" ? "rgb(232, 222, 248)" : "rgb(74, 68, 88)");
 		expect(m.navCurrentRadius).toBeGreaterThanOrEqual(100);
+		expect(m.navOtherRadius, "non-current stacked nav items share pill hover radius").toBeGreaterThanOrEqual(100);
 		expect(m.navCurrentBarWidth).toBe(0);
+		expect(m.navNestedRailWidth, "nested stacked nav drops guide rail in material").toBe(0);
 		expect(await contrast(page, m.navCurrentBg, m.navCurrentColor)).toBeGreaterThanOrEqual(4.5);
 		expect(m.spacing).toBe(16);
 		expect(m.componentSpacing).toBe(16);
