@@ -91,7 +91,22 @@ raise them.
   1.07:1 in cards).
 - Fields keep the control edge (≥ 3:1 on their surface) on the surface
   they sit on, with a faint inner shade at the top (`inset 0 1px 1px`,
-  5%). Checkbox and radio edges are drawn as an inset ring.
+  5%). Checkbox and radio edges are drawn as an inset ring. **Amended
+  2026-12-24** (maintainer, Proposal C): in the default theme, fields
+  (`input`, `select`, `textarea`) and unchecked checkboxes and radios take
+  their own well surface (`--cirth-form-element-background-color`:
+  `--cirth-surface-raised` in light, `--cirth-surface-recessed` in dark)
+  and a refined top inner shadow token (`--cirth-form-element-box-shadow`:
+  `inset 0 1.5px 2px` at 9% in the canvas hue in light; `inset 0 1.5px 3px`
+  black at 42% in dark; `0 0 0 transparent` in print and flat presets).
+  `[type="range"]` pairs a recessed groove track (`--cirth-surface-recessed`
+  with `--cirth-form-element-box-shadow` and an inset container edge) with
+  an elevated tactile thumb (`--cirth-surface-raised` with control-edge
+  border in light, `--cirth-ink-strong` with raised border in dark, and
+  `--cirth-switch-thumb-box-shadow`). Presets that stay flat (Material and
+  Metro) reset `--cirth-form-element-box-shadow` to `0 0 0 transparent` and
+  bind `--cirth-form-element-background-color` and range tokens per their
+  own specs.
 - **Floating panels.** `--cirth-dropdown-background-color` and
   `--cirth-popover-background-color` stay opaque and keep today's value
   (the overlay level: the raised level in the light scheme, 0.11 above the
@@ -177,11 +192,13 @@ inherits the row's base.
   levels, `--cirth-rim`, the shadow tokens and the switch thumb's shadow to
   a zero transparent shadow (`0 0 0 transparent`, never `none`, which
   invalidates a list composed with it, a focus halo included),
-  `--cirth-button-background-image` and `--cirth-floating-backdrop-filter`
-  to `none`, `--cirth-floating-background-mix` to 100%, and the card edge
-  to `--cirth-container-border-color`; it restates them per scheme, so a
-  forced-scheme subtree keeps them. A field's faint inner shade has no
-  token and stays.
+  `--cirth-floating-backdrop-filter` to `none`,
+  `--cirth-floating-background-mix` to 100%, `--cirth-form-element-box-shadow`
+  to `0 0 0 transparent` and the card edge to
+  `--cirth-container-border-color`; it restates them per scheme, so a
+  forced-scheme subtree keeps them. Setting
+  `--cirth-form-element-background-color: initial` restores fields that paint
+  their inherited `--cirth-surface` dynamically inside cards and dialogs.
 - **Translucency floor.** The default mix holds ink, muted and accent text
   at 4.5:1 over fully black and fully white content: 88% in the light
   scheme; in the dark scheme the panels are opaque (100%), because an

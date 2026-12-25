@@ -78,7 +78,16 @@ A field (`input`, `select`, `textarea`) paints
 `var(--cirth-form-element-background-color, var(--cirth-surface))`. The
 first is no longer declared by default, so a field is the colour of the card,
 modal or page it is in and its border alone marks it; a consumer who sets the
-token still gets a fill. `--cirth-form-element-active-background-color` is
+token still gets a fill. **Amended 2026-12-24** (maintainer, Proposal C,
+[depth-and-light](depth-and-light.md)): in the default theme
+`--cirth-form-element-background-color` binds to `--cirth-surface-raised`
+in light and `--cirth-surface-recessed` in dark, and pairs with
+`--cirth-form-element-box-shadow`, so fields and unchecked choice marks
+separate cleanly on both canvas and cards; presets or themes that keep
+fields on their parent surface bind
+`--cirth-form-element-background-color: initial` (so each control resolves
+its inherited `var(--cirth-surface)` fallback inside cards, popovers and
+dialogs). `--cirth-form-element-active-background-color` is
 removed: focus no longer changes the fill (see
 [control-emphasis](control-emphasis.md)).
 

@@ -63,6 +63,8 @@ benefit, compatibility, DTCG token export, test and documentation cost:
 | `--cirth-button-border-radius` | `var(--cirth-border-radius)` | Lets any consumer choose pill or sharp buttons independently of text inputs and cards without overriding 7 button selectors; zeroing `--cirth-border-radius` still zeroes buttons | 1 token in `_styles.scss`; requires checking joined `.group` inner corners (`0`), optical side padding when pill-shaped, and scoping the `radius-relations.md` container-vs-control test to `--cirth-border-radius` (fields) rather than pill buttons |
 | `--cirth-modal-border-radius`, `--cirth-modal-padding` | `var(--cirth-card-border-radius)`, `var(--cirth-space-4)` | Lets any consumer give dialogs distinct framing (rounder corners, roomier insets) without enlarging every card on the page; `dialog > section.card / article` already rebinds `--cirth-card-background-color` and `--cirth-card-box-shadow` | 2 tokens in `_styles.scss`, rebound inside `dialog > #{$card-selector}` in `_modal.scss`; bands (`header`/`footer`) keep concentric `$band-radius` derived from the dialog's card radius; D8 close-button alignment must still hold |
 | `--cirth-nav-current-background-color`, `--cirth-nav-current-color`, `--cirth-nav-current-border-radius` | `transparent`, `var(--cirth-primary-text)`, `var(--cirth-border-radius)` | Lets any consumer tint or shape the active entry of stacked navigation (`aside nav`, `details nav`) while keeping the accessible `::after` edge bar in forced colours | 3 tokens in `_styles.scss` / `_nav.scss`; must verify 4.5:1 label contrast on the active fill and keep `forced-colors: active` drawing the `CanvasText` bar clearly |
+| `--cirth-focus-halo-width`, `--cirth-button-outline-border-color`, `--cirth-choice-border-width`, `--cirth-badge-border-radius`, `--cirth-popover-border-radius`, `--cirth-modal-sectioning-background-color` (amended 2026-12-25) | `0.375rem`, unset (primary text/active fallback), unset (form-element border width fallback), unset (`--cirth-radius-pill` fallback), unset (`--cirth-card-border-radius` fallback), unset (derived light/dark band fallback) | Lets any theme disable outer focus halos, frame outlined buttons neutrally, thicken choice marks independently of text fields, set chip/square badges and menu corners, or make dialog bands seamless while keeping opaque `--cirth-surface` | Optional `var()` hooks plus 1 root token (`--cirth-focus-halo-width`); zero visual change in default theme; `select::picker` option hover decoupled onto `--cirth-secondary-surface` |
+| `--cirth-switch-border-width`, `-border-color`, `-border-radius`, `-thumb-border-radius`, `-unchecked-color`, `--cirth-range-thumb-width`, `-thumb-border-radius`, `--cirth-segmented-border-color`, `-border-radius`, `-divider-color`, `-background-color`, `-selected-inset`, `-selected-background-color`, `-selected-color`, `-selected-border-color`, `-selected-box-shadow` (amended 2026-12-25) | Unset on `:root` (components fall back to existing core geometry, surface and edge tokens; `--cirth-segmented-divider-color` has no fallback so default middle segments keep `0px` inline borders even under `forced-colors: active`) | Enables hollow or square switches, rectangular slider bars, and flat, divided-pill or square segmented controls across both `material` and `metro` and custom themes without adding preset selectors | Optional `var()` hooks in `_checkbox-radio-switch.scss`, `_input-range.scss` and `_segmented.scss`; reset in `_print.scss`; documented in `docs/src/pages/tokens.md`; zero visual change in default theme |
 
 ## Contract
 
@@ -113,6 +115,67 @@ Using only the core tokens above and existing tokens, `material` sets:
   curved ends). Fields keep a crisp smaller corner (`--cirth-border-radius`:
   either `var(--cirth-radius-sm)` 4px with explicit `--cirth-card-border-radius: 0.75rem`
   12px, or kept at `var(--cirth-radius-lg)` 8px; see Open question 1).
+- **Outlined fields and primary slider (amended 2026-12-24 and 2026-12-25,
+  maintainer):** fields reset `--cirth-form-element-background-color: initial`
+  (so each control resolves its container's `--cirth-surface` inside cards,
+  popovers and dialogs) with `--cirth-form-element-box-shadow: 0 0 0 transparent`
+  and take the primary accent as their focus ring
+  (`--cirth-form-element-focus-color: var(--cirth-primary)`). `[type="range"]`
+  uses the primary handle (`--cirth-range-thumb-color: var(--cirth-primary)`)
+  with `--cirth-range-thumb-border-color: initial` (dynamic `--cirth-surface`
+  cutout) on the tinted track (`light-dark(#e8def8, #4a4458)`) framed by
+  `--cirth-range-active-border-color: var(--cirth-form-element-border-color)`
+  (>= 3:1 extent contrast). Filled text fields (top-only corners, bottom-only
+  indicator bar and internal floating labels) stay recorded as limits outside
+  token-only presets.
+- **Deep `material` component pass (amended 2026-12-25, maintainer):**
+  uses the general core customization tokens above (default theme visually
+  identical) to tune every `material` component:
+  - `--cirth-focus-halo-width: 0px` removes the translucent outer focus halo,
+    leaving a crisp `3px` outline ring.
+  - Layered opaque container tones: cards on `light-dark(#f7f2fa, #1d1b20)`
+    with seamless opaque bands (`--cirth-card-sectioning-background-color:
+    var(--cirth-card-background-color)`); menus and popovers on
+    `light-dark(#f3edf7, #211f26)` with `4px` corners
+    (`--cirth-popover-border-radius: var(--cirth-radius-sm)`); dialogs on
+    `light-dark(#ece6f0, #2b2930)` with seamless bands
+    (`--cirth-modal-sectioning-background-color:
+    var(--cirth-modal-background-color)`). `select::picker` option hover
+    reads `--cirth-secondary-surface` so seamless card bands keep picker
+    hover visible.
+  - Outlined primary buttons read `--cirth-button-outline-border-color:
+    var(--cirth-form-element-border-color)` (neutral outline stroke with
+    primary violet label).
+  - Unchecked checkboxes and radios use `--cirth-choice-border-width:
+    var(--cirth-border-width-2)` (`2px`) while text fields keep `1px`.
+  - Switches use hollow unchecked geometry: `--cirth-switch-background-color:
+    light-dark(#e6e0e9, #36343b)`, `--cirth-switch-border-color:
+    var(--cirth-form-element-border-color)`, `--cirth-switch-border-width:
+    var(--cirth-border-width-2)`, `--cirth-switch-unchecked-color:
+    var(--cirth-form-element-border-color)`,
+    `--cirth-switch-checked-background-color: var(--cirth-primary)` (`#b69df8`
+    in dark `prefers-contrast: more` so `On` stays distinct from hollow `Off`),
+    and zero thumb shadow.
+  - Segmented controls use divided pill geometry:
+    `--cirth-segmented-border-radius: var(--cirth-radius-pill)`,
+    `--cirth-segmented-selected-inset: 0px`,
+    `--cirth-segmented-background-color: transparent`,
+    `--cirth-segmented-border-color: var(--cirth-form-element-border-color)`,
+    `--cirth-segmented-divider-color: var(--cirth-form-element-border-color)`,
+    `--cirth-segmented-selected-background-color: light-dark(#e8def8, #4a4458)`,
+    `--cirth-segmented-selected-color: light-dark(#1d192b, #e8def8)`,
+    `--cirth-segmented-selected-border-color: var(--cirth-primary)` (holding
+    >= 3:1 state boundary contrast on canvas, card and dialog),
+    `--cirth-segmented-selected-box-shadow: 0 0 0 transparent`. Stacked
+    vertical columns cap their end radii at `--cirth-card-border-radius` (`12px`).
+  - Linear `<progress>` (and `<meter>`) set `--cirth-progress-background-color:
+    light-dark(#e8def8, #4a4458)`, `--cirth-progress-border-color:
+    var(--cirth-form-element-border-color)` (holding >= 3:1 extent contrast,
+    with `CanvasText` forced in `forced-colors: active` and print border reset
+    in `_print.scss`) and `--cirth-progress-color: var(--cirth-primary)`.
+  - Badges use `--cirth-badge-border-radius: var(--cirth-radius-lg)` (`8px`
+    corners) and table rows use `--cirth-table-row-height: metrics.text(40px)`
+    matching `material`'s `40px` control density.
 - **Tonal neutral buttons:** `--cirth-button-secondary-background-color: light-dark(#e8def8, #4a4458)`,
   `--cirth-button-secondary-color: light-dark(#1d192b, #e8def8)`,
   `--cirth-button-secondary-hover-background-color` as an 8% label-colour state layer mix
@@ -142,10 +205,9 @@ Using only the core tokens above and existing tokens, `material` sets:
 - **56px tall text fields, floating labels, ink ripples or runtime dynamic
   palettes.** These require component markup, JavaScript or diverging field
   density that breaks compact form/table alignment.
-- **Per-component tinted container tone hierarchy** (such as distinct
-  surface-container-low/high/highest on cards vs menus without breaking
-  picker hover or neutral notices). Cirth's four-level surface derivation
-  remains the contract.
+- **Oversized 52x32px switch tracks with internal icons.** Switches keep
+  Cirth's compact inline track size while adopting hollow `2px` unchecked
+  geometry and primary/on-primary checked state.
 - **Re-baking embedded form data-URI icons** for `material` neutrals (still
   an open cost trade-off recorded in `specs/material-preset.md`).
 
@@ -161,6 +223,7 @@ Using only the core tokens above and existing tokens, `material` sets:
 | Proposed tonal neutral button `#1d192b` on `#e8def8` (light) and `#e8def8` on `#4a4458` (dark) hold ≥ 4.5:1 at rest, hover and pressed | `tests/presets.spec.js` pixel-painted contrast checks across rest, hover, pressed and `prefers-contrast: more` (`#383244` dark) | `dist/presets/material.min.css` `5999ab99…3490bbdffb13`, Chromium 149, Firefox 151, WebKit 26.5, 2026-12-24 | Verified |
 | Pill buttons (`--cirth-button-border-radius: var(--cirth-radius-pill)`) keep adequate label clearance and clean joined `.group` corners | `tests/presets.spec.js`, `tests/radius-relations.spec.js`, `tests/nested-radii.spec.js` and captures `tmp/captures/2026-12-24/material-fidelity/` (`overflow=0` at 390px touch and 320px) | Same artifact, three engines, 2026-12-24 | Verified |
 | Full check suite, `check:a11y`, three-engine targeted suites and review fixes (modal isolation, headerless close, `[data-theme]` nav, print reset, `prefers-contrast: more` 3px nav bar) | `lint`, `build`, `check:dist`, `check:tokens` (254/255 tokens, 735 colour comparisons within ΔOklab 0.002), `check:prefix`, `check:package`, `check:consumer`, `docs:build` (169 pages), `check:tooling`, `check:a11y` (0 violations), full `check:behavior` (4414 passed; remaining 24 fixed and re-verified green in three engines) | `dist/cirth.min.css` `5ef3dff0…7343dca`, `dist/presets/material.min.css` `5999ab99…bbdffb13`, isolated copy, 2026-12-24 | Verified |
+| Deep `material` component pass and CSS/a11y/UX review fixes (`--cirth-form-element-background-color: initial`, `--cirth-range-thumb-border-color: initial`, primary segmented selection stroke >= 3:1, framed range/progress tracks, `#b69df8` dark high-contrast checked switch, `12px` stacked segmented cap, `forced-colors` progress/meter borders) | `lint`, `build`, `check:dist`, `check:tokens` (258/259 tokens, 741 colour comparisons within ΔOklab 0.002), `check:prefix`, `check:package`, `check:consumer`, `check:tooling`, `docs:build` (169 pages), 15 targeted three-engine Playwright suites (880+ passed, 0 failed) and captures in `tmp/captures/2026-12-25/deep-presets/` | `dist/cirth.min.css` `d98690f7…ca09f5`, `dist/presets/material.min.css` `890c7fae…e136d`, Chromium 149, Firefox 151, WebKit 26.5, 2026-12-25 | Verified |
 
 ## Decisions
 
