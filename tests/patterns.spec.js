@@ -200,8 +200,9 @@ for (const htmlClass of ["", "editorial"]) {
 		expect(row.height).toBeCloseTo(row0.height, 1);
 		expect(big.width).toBe(40);
 		const s = await page.locator("#initials").evaluate((el) => { const c = getComputedStyle(el); return { size: Number.parseFloat(c.fontSize), radius: c.borderTopLeftRadius }; });
-		// A size of text: 10.8px at 14px of text, its ratio kept on 16px.
-		expect(s.size).toBeCloseTo(htmlClass ? (10.8 * 16) / 14 : 10.8, 1);
+		// Bound to the 24px circle's base geometry: 10.8px stays 45% of the circle
+		// in editorial too (A1-31).
+		expect(s.size).toBeCloseTo(10.8, 1);
 		expect(s.radius).toBe("50%");
 	});
 }

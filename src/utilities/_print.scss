@@ -45,7 +45,13 @@ $print-root-selector: "body";
     }
   }
 
-  #{$print-root-selector} {
+  $print-roots: '#{$parent-selector} :where([data-theme="dark"]), #{$parent-selector} :where([data-theme="light"]), #{$print-root-selector}';
+
+  @if $parent-selector != "" {
+    $print-roots: "#{$print-root-selector}#{$print-root-selector}, #{$print-roots}";
+  }
+
+  #{$print-roots} {
     background: none;
     color: var(--cirth-print-color);
     color-scheme: light;
@@ -86,6 +92,9 @@ $print-root-selector: "body";
     --cirth-secondary-underline: var(--cirth-print-color);
     --cirth-contrast-text: var(--cirth-print-color);
     --cirth-contrast-underline: var(--cirth-print-color);
+    --cirth-success-text: var(--cirth-print-color);
+    --cirth-warning-text: var(--cirth-print-color);
+    --cirth-error-text: var(--cirth-print-color);
     --cirth-link-visited-color: var(--cirth-print-color);
 
     // Every hairline and field edge derives from these two.
@@ -227,7 +236,7 @@ $print-root-selector: "body";
     content: " (" attr(href) ")";
     mask: none;
     color: var(--cirth-print-muted-color);
-    font-size: var(--cirth-font-size-sm);
+    font-size: var(--cirth-meta-font-size);
     word-break: break-all;
   }
 

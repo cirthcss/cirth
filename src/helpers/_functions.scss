@@ -42,7 +42,7 @@ $-linear-b: "clamp(0, b, 1)";
 $-luminance: "(0.2126 * #{$-linear-r} + 0.7152 * #{$-linear-g} + 0.0722 * #{$-linear-b})";
 
 @function luminance-at-most($origin, $max) {
-  $scale: "min(1, #{$max} / #{$-luminance})";
+  $scale: "min(1, #{$max} / max(#{$-luminance}, 0.0001))";
 
   @return string.unquote(
     "oklch(from color(from #{$origin} srgb-linear " +
@@ -52,7 +52,7 @@ $-luminance: "(0.2126 * #{$-linear-r} + 0.7152 * #{$-linear-g} + 0.0722 * #{$-li
 }
 
 @function luminance-at-least($origin, $min) {
-  $mix: "max(0, (#{$min} - #{$-luminance}) / (1 - #{$-luminance}))";
+  $mix: "max(0, (#{$min} - #{$-luminance}) / max(1 - #{$-luminance}, 0.0001))";
 
   @return string.unquote(
     "oklch(from color(from #{$origin} srgb-linear " +

@@ -1,4 +1,16 @@
 @use "../config" as *;
+@use "../helpers/functions";
+@use "../theme/colors" as *;
+
+// Input buttons cannot render ::before masks, so filled input buttons use
+// high-contrast white or dark spinners while secondary/reset/quiet/disabled
+// inputs read scheme-aware --cirth-icon-loading.
+@function loading-svg($color) {
+  @return url("data:image/svg+xml,%3Csvg fill='none' height='24' width='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' %3E%3Cstyle%3E g %7B animation: rotate 2s linear infinite; transform-origin: center center; %7D circle %7B stroke-dasharray: 75,100; stroke-dashoffset: -5; animation: dash 1.5s ease-in-out infinite; stroke-linecap: round; %7D @media (prefers-reduced-motion: reduce) %7B g, circle %7B animation: none; %7D %7D @keyframes rotate %7B 0%25 %7B transform: rotate(0deg); %7D 100%25 %7B transform: rotate(360deg); %7D %7D @keyframes dash %7B 0%25 %7B stroke-dasharray: 1,100; stroke-dashoffset: 0; %7D 50%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -17.5; %7D 100%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -62; %7D %7D %3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='#{functions.display-rgb($color)}' stroke-width='4' /%3E%3C/g%3E%3C/svg%3E");
+}
+
+$icon-loading-on-fill: loading-svg($white);
+$icon-loading-dark: loading-svg($neutral-900);
 
 /* cirth-component:start */
 
@@ -42,7 +54,7 @@
 
 // Input buttons render no pseudo-elements, so the spinner is a background
 // image at the line start (upstream #693); a mask would clip the whole
-// control. Its baked neutral stroke reads on both button variants.
+// control.
 
 #{$parent-selector} input:is([type="submit"], [type="button"], [type="reset"]) {
   &[aria-busy="true"] {
@@ -55,15 +67,55 @@
       var(--cirth-form-element-spacing-horizontal);
     background-size: 1em auto;
     background-repeat: no-repeat;
+
+    &:dir(rtl) {
+      background-position: center right
+        var(--cirth-form-element-spacing-horizontal);
+    }
   }
 }
 
-[dir="rtl"] {
+$filled-input-button: 'input:is([type="submit"], [type="button"]):not(:disabled)';
+
+@if $enable-classes {
+  $filled-input-button: 'input:is([type="submit"], [type="button"]):not(.secondary, .outline, .ghost, .contrast, :disabled)';
+}
+
+#{$parent-selector} #{$filled-input-button}[aria-busy="true"] {
+  background-image: $icon-loading-on-fill;
+}
+
+@if $enable-classes {
   #{$parent-selector}
-    input:is([type="submit"], [type="button"], [type="reset"]) {
-    &[aria-busy="true"] {
-      background-position: center right
-        var(--cirth-form-element-spacing-horizontal);
+    input:is([type="submit"], [type="button"]).contrast:not(
+      .outline,
+      .ghost,
+      :disabled
+    )[aria-busy="true"] {
+    background-image: $icon-loading-on-fill;
+
+    @media (prefers-color-scheme: dark) {
+      background-image: $icon-loading-dark;
+    }
+  }
+
+  @if $parent-selector == "" {
+    :where([data-theme="dark"])
+      input:is([type="submit"], [type="button"]).contrast:not(
+        .outline,
+        .ghost,
+        :disabled
+      )[aria-busy="true"] {
+      background-image: $icon-loading-dark;
+    }
+
+    :where([data-theme="light"])
+      input:is([type="submit"], [type="button"]).contrast:not(
+        .outline,
+        .ghost,
+        :disabled
+      )[aria-busy="true"] {
+      background-image: $icon-loading-on-fill;
     }
   }
 }

@@ -25,6 +25,7 @@
     // out per family rather than through a custom property of the notice's
     // own, so the component adds no token.
     --cirth-surface: var(--cirth-card-background-color);
+    --cirth-surface-base: initial;
 
     padding: var(--cirth-space-3) var(--cirth-space-4);
     border: var(--cirth-border-width) solid var(--cirth-muted-border-color);

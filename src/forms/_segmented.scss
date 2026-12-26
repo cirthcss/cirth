@@ -154,6 +154,7 @@ $column-inner-radius: min(#{$column-chosen-radius}, calc(#{$inset} * 9999));
       // The recessed track, republished as the surface its contents sit on
       // (specs/depth-and-light.md).
       --cirth-surface: var(--cirth-surface-recessed);
+      --cirth-surface-base: initial;
 
       background-color: var(
         --cirth-segmented-background-color,

@@ -210,15 +210,6 @@ $measure-items: "li:not(:has(> :is(#{$measure-row-control})))";
   margin-inline-start: 0;
 }
 
-// Rhythm between pairs, not inside them, and only in the flat dt/dd
-// sequence: a <div> around each pair exists so the author can lay the pairs
-// out (a `.grid` <dl>), and a margin there would misalign every cell after
-// the first.
-
-#{$parent-selector} dl > dd + dt {
-  margin-top: var(--cirth-flow-line);
-}
-
 // Highlighted text
 
 #{$parent-selector} mark {

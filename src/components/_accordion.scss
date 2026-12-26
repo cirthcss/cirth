@@ -55,7 +55,7 @@
       // chevron diverges under a custom theme (gh#82).
       background-color: currentColor;
       mask-image: var(--cirth-icon-chevron);
-      mask-position: right center;
+      mask-position: center;
       mask-size: 1em auto;
       mask-repeat: no-repeat;
 
@@ -65,6 +65,10 @@
 
       content: "";
       transition: transform var(--cirth-transition);
+    }
+
+    &:dir(rtl)::after {
+      float: left;
     }
 
     &:focus {
@@ -151,30 +155,21 @@ $surface-details: "details";
 // panel rendered for the length of the close. Dropdowns are excluded: their
 // menu is positioned, not in flow.
 @media (prefers-reduced-motion: no-preference) {
-  @supports selector(::details-content) {
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
     #{$parent-selector} #{$surface-details} {
       &::details-content {
         block-size: 0;
         overflow: hidden;
         transition:
           block-size var(--cirth-transition),
+          overflow var(--cirth-transition) allow-discrete,
           content-visibility var(--cirth-transition) allow-discrete;
         interpolate-size: allow-keywords;
       }
 
       &[open]::details-content {
         block-size: auto;
-      }
-    }
-  }
-}
-
-// RTL moves the floated marker to the other edge.
-[dir="rtl"] {
-  #{$parent-selector} details {
-    summary {
-      &::after {
-        float: left;
+        overflow: visible;
       }
     }
   }

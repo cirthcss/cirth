@@ -32,6 +32,11 @@
     background-position: center right var(--cirth-icon-position);
     background-size: var(--cirth-icon-width) auto;
     background-repeat: no-repeat;
+
+    &:dir(rtl) {
+      background-position: center left var(--cirth-icon-position);
+      text-align: right;
+    }
   }
 
   // Time
@@ -59,10 +64,17 @@
 #{$parent-selector} [type="month"],
 #{$parent-selector} [type="time"],
 #{$parent-selector} [type="week"] {
-  &::-webkit-calendar-picker-indicator {
-    width: var(--cirth-icon-width);
-    margin-inline: var(--cirth-icon-position) calc(var(--cirth-icon-width) * -1);
-    opacity: 0;
+  @media (forced-colors: none) {
+    &::-webkit-calendar-picker-indicator {
+      width: var(--cirth-icon-width);
+      margin-inline: var(--cirth-icon-position)
+        calc(var(--cirth-icon-width) * -1);
+      opacity: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    background-image: none;
   }
 }
 
@@ -72,33 +84,28 @@
 // -webkit-text-fill-color repaints the text; that needs an explicit colour,
 // because currentColor would resolve to the transparent one. The hidden
 // icon still opens the picker. Not a supported API (bugzil.la/1817839#c1).
-// Firefox is the engine without ::-webkit-calendar-picker-indicator.
-@supports not selector(::-webkit-calendar-picker-indicator) {
-  #{$parent-selector}
-    input:not(
-      [type="checkbox"],
-      [type="radio"],
-      [type="range"],
-      [type="file"]
-    ) {
-    &:is([type="date"], [type="datetime-local"]) {
-      color: transparent;
-      -webkit-text-fill-color: var(--cirth-form-element-color);
+// Firefox and WebKit both enter this @supports block, so :disabled must
+// explicitly take --cirth-disabled-color, and forced-colors skips the hack
+// so the native picker icon stays visible when background images are stripped.
+@media (forced-colors: none) {
+  @supports not selector(::-webkit-calendar-picker-indicator) {
+    #{$parent-selector}
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"]
+      ) {
+      &:is([type="date"], [type="datetime-local"]) {
+        color: transparent;
+        -webkit-text-fill-color: var(--cirth-form-element-color);
+
+        &:disabled {
+          -webkit-text-fill-color: var(--cirth-disabled-color);
+        }
+      }
     }
   }
-}
-
-[dir="rtl"]
-  #{$parent-selector}
-  :is(
-    [type="date"],
-    [type="datetime-local"],
-    [type="month"],
-    [type="time"],
-    [type="week"]
-  ) {
-  background-position: center left var(--cirth-icon-position);
-  text-align: right;
 }
 
 /* cirth-component:end */

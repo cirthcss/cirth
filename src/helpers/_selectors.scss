@@ -47,7 +47,8 @@
   :host,
   .cirth,
   :where([data-theme]),
-  .cirth [data-theme] {
+  .cirth [data-theme],
+  :host(:where([data-theme])) .cirth:where(:not([data-theme])) {
     @content;
   }
 }

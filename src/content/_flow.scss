@@ -61,7 +61,7 @@ $flow-card: "article";
 // Block containers: the document's body (a shadow host for a shadow tree's
 // top level, the scope's root in the scoped builds) and the elements whose
 // children stack, the containers among them.
-$block-container: "main, article, section, aside, form, fieldset, dialog";
+$block-container: "main, article, section, aside, form, fieldset, dialog, [popover]";
 
 @if $enable-classes {
   $block-container: "#{$block-container}, .card, .container, .container-fluid";

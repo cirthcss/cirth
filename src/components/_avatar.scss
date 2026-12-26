@@ -46,9 +46,10 @@
     );
     align-self: center;
 
-    // Initials: 45% of the default avatar, a size of text that keeps its
-    // ratio to the base; a larger avatar of initials sets its own.
-    font-size: #{metrics.text(10.8px)};
+    // Initials: 45% of the default avatar, scaled with the avatar's own
+    // base size rather than the reading text size so .editorial keeps the
+    // same proportion inside the 24px circle.
+    font-size: #{metrics.base(10.8px)};
 
     // Forced colours drop the fill, so a non-image avatar keeps its circle
     // as an edge; an avatar placeholder keeps its own GrayText outline.

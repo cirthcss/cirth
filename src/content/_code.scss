@@ -86,10 +86,13 @@ $kbd-pad: metrics.base(2px);
   // lit from above, adding no height.
   border: var(--cirth-border-width) solid var(--cirth-form-element-border-color);
   border-radius: var(--cirth-border-radius);
+  background-color: var(--cirth-code-kbd-background-color);
   box-shadow: inset 0 calc(var(--cirth-border-width) * -1) 0
     var(--cirth-form-element-border-color);
+  color: var(--cirth-code-kbd-color);
   line-height: 1;
   text-align: center;
+  vertical-align: baseline;
   overflow-wrap: anywhere;
 
   &:has(kbd) {
@@ -116,6 +119,7 @@ $kbd-pad: metrics.base(2px);
   // The recessed level, republished as the surface its contents sit on
   // (specs/depth-and-light.md).
   --cirth-surface: var(--cirth-code-background-color);
+  --cirth-surface-base: initial;
 
   display: block;
   border: var(--cirth-border-width) solid var(--cirth-container-border-color);
@@ -137,14 +141,6 @@ $kbd-pad: metrics.base(2px);
     background: none;
     line-height: var(--cirth-line-height);
   }
-}
-
-// kbd
-
-#{$parent-selector} kbd {
-  background-color: var(--cirth-code-kbd-background-color);
-  color: var(--cirth-code-kbd-color);
-  vertical-align: baseline;
 }
 
 // A variable in running text: the code face in italic, without a box
