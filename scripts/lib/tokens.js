@@ -52,6 +52,7 @@ const EXTENSION = "com.github.cirthcss";
 // stops emitting one of these, the export fails rather than quietly
 // exporting a scheme that is missing its overrides.
 const BASE_ROOT = ":root, :host";
+const SCHEME_ROOT = ":root, :host, :where([data-theme])";
 const LIGHT_ROOT =
   ':where([data-theme="light"]), :root:where(:not([data-theme="dark"])), ' +
   ':host(:where(:not([data-theme="dark"])))';
@@ -203,7 +204,8 @@ const readSchemes = (css, prefix = DEFAULT_PREFIX) => {
   themeContainer.each((node) => {
     if (node.type === "rule") {
       const selector = normalize(node.selector);
-      if (selector === BASE_ROOT) base.push(...customProperties(node, prefix));
+      if (selector === BASE_ROOT || selector === SCHEME_ROOT)
+        base.push(...customProperties(node, prefix));
       if (selector === LIGHT_ROOT)
         overrides.light = customProperties(node, prefix);
       if (selector === DARK_ROOT)

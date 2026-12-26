@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { transformCss } = require("./lib/component-exclusion");
+const { nestCss } = require("./lib/nest-css");
 const { runSync } = require("./lib/run-sync");
 
 // Presets (src/presets/) are plain custom-property overrides compiled into
@@ -81,11 +82,13 @@ const transformFolder = (foldername) => {
 		const temp = `${source}.tmp`;
 
 		// Component ownership is explicit in the compiled Sass. Parse each owned
-		// selector and append the zero-specificity `.no-cirth` subject guard before
+		// selector and append the zero-specificity `.no-cirth` subject guard, then
+		// compact contiguous shared prefixes with native CSS Nesting before
 		// Lightning CSS sees it; layout, theme, utility and print rules stay global.
 		const input = fs.readFileSync(source, "utf8");
 		const transformed = transformCss(input, source);
-		fs.writeFileSync(guarded, transformed.css);
+		const nested = nestCss(transformed.css, source);
+		fs.writeFileSync(guarded, nested);
 
 		try {
 			// Write to a temporary file first so the input is never overwritten

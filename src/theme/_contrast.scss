@@ -14,155 +14,98 @@
 // and focus rings turn opaque. (forced-colors, handled in the components,
 // hands the palette to the operating system instead.)
 
-// Tokens only, no geometry: control heights are built from
-// --cirth-border-width, so thicker borders would resize every control.
-
-// Each override lands where its token is owned and wins there on source
-// order: a light-dark() input from theme/_dual.scss is overridden at the
-// root as a pair (`root`), a derived token in the same scheme wiring
-// (`light`, `dark`). A scheme block's zero-weight selector would lose to
-// the root declaration of an input (specs/surface-and-edge-model.md).
-
-// Ratios are measured against the worst surface level of each scheme: the
-// recessed one in light, the overlay in dark.
+// Inputs live on selectors.root, derived light-dark() roles live once on
+// selectors.scheme-scope, and only the re-baked SVG data-URI icons stay
+// split between the light and dark scheme mixins.
 
 @mixin root {
-  // Text: 14.3:1 in light, 13.2:1 in dark, and the heading ramp collapses
-  // onto it. Set on --cirth-ink, so the --cirth-color slot and everything
-  // else reading the page's ink follow.
   --cirth-ink: light-dark(#{$neutral-900}, #{$neutral-50});
   --cirth-ink-strong: var(--cirth-ink);
-
-  // Secondary inks: 7.7:1 or better in light and 7.6:1 in dark, still
-  // subordinate.
   --cirth-muted-color: light-dark(#{$neutral-700}, #{$neutral-250});
   --cirth-secondary-text: light-dark(#{$neutral-700}, #{$neutral-250});
   --cirth-link-visited-color: light-dark(#{$neutral-750}, #{$neutral-250});
-
-  // Link accent: 8.5:1 in light and 8.3:1 in dark, with underlines at full
-  // strength instead of the 50%-alpha tint. In dark the step is 200, not
-  // 250: from 250 the text role reads 7.06:1, too close to 7:1 to hold.
   --cirth-primary: light-dark(#{$accent-700}, #{$accent-200});
   --cirth-secondary-underline: var(--cirth-secondary-text);
   --cirth-contrast-underline: var(--cirth-contrast-text);
 }
 
-@mixin light {
-  // Floating panels turn opaque, and cards, dialogs, menus and popovers
-  // draw the container edge again, which follows the stronger edges below:
-  // readability does not depend on a shadow or on what is beneath
-  // (specs/depth-and-light.md).
+@mixin scheme-derived {
+  // Opaque floating panels and visible container/secondary borders.
   --cirth-floating-background-mix: 100%;
   --cirth-floating-backdrop-filter: none;
   --cirth-card-border-color: var(--cirth-container-border-color);
   --cirth-button-secondary-border-color: var(--cirth-form-element-border-color);
 
-  // The baked form-control and validation icons (theme/_light.scss) are
-  // re-baked with the filled paths in stronger inks so they match the
-  // redesigned icons and hold AAA contrast.
+  // Stronger edges derived from --cirth-canvas.
+  --cirth-muted-border-color: light-dark(
+    oklch(from var(--cirth-canvas) calc(l - 0.35) c h),
+    oklch(from var(--cirth-canvas) calc(l + 0.34) c h)
+  );
+  --cirth-form-element-border-color: light-dark(
+    oklch(from var(--cirth-canvas) calc(l - 0.56) c h),
+    oklch(from var(--cirth-canvas) calc(l + 0.6) c h)
+  );
+  --cirth-switch-background-color: light-dark(
+    var(--cirth-form-element-border-color),
+    #{$neutral-400}
+  );
+  --cirth-form-element-invalid-border-color: light-dark(
+    #{$error-750},
+    #{$error-150}
+  );
+  --cirth-form-element-valid-border-color: light-dark(
+    #{$success-600},
+    #{$success-250}
+  );
+  --cirth-primary-active: light-dark(
+    #{functions.luminance-at-most(
+        "color-mix(in oklch, var(--cirth-primary) 78.1%, black)",
+        0.068
+      )},
+    #{functions.luminance-at-least(
+        "oklch(from var(--cirth-primary) calc(l * 1.1093) calc(c * 0.5544) h)",
+        0.4
+      )}
+  );
+  --cirth-primary-surface: light-dark(
+    var(--cirth-primary),
+    oklch(from var(--cirth-primary) 44% calc(c * 0.978) h)
+  );
+  --cirth-primary-surface-active: light-dark(
+    color-mix(in oklch, var(--cirth-primary) 91.7%, black),
+    oklch(from var(--cirth-primary) 39.7% calc(c * 0.88) h)
+  );
+  --cirth-primary-underline: var(--cirth-primary);
+  --cirth-meter-optimum-color: light-dark(#{$success-650}, #{$success-300});
+  --cirth-meter-suboptimum-color: light-dark(#{$warning-700}, #{$warning-250});
+  --cirth-meter-even-less-good-color: light-dark(#{$error-750}, #{$error-150});
+}
+
+@mixin light {
   --cirth-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-700)}' d='M17.134 9.09a1.27 1.27 0 0 1 1.767.035c.479.487.463 1.26-.035 1.728l-4.797 4.51a3.303 3.303 0 0 1-4.597-.09l-4.373-4.455a1.2 1.2 0 0 1 .036-1.727 1.27 1.27 0 0 1 1.766.035l4.374 4.454a.763.763 0 0 0 1.062.021z'/%3E%3C/svg%3E");
   --cirth-icon-date: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-700)}' d='M19.563 3.75h-.688V2.375C18.875 1.55 18.325 1 17.5 1s-1.375.55-1.375 1.375V3.75h-8.25V2.375C7.875 1.55 7.325 1 6.5 1s-1.375.55-1.375 1.375V3.75h-.687A3.404 3.404 0 0 0 1 7.188v12.375A3.404 3.404 0 0 0 4.438 23h15.125A3.404 3.404 0 0 0 23 19.563V7.188a3.404 3.404 0 0 0-3.437-3.438m0 16.75H4.438c-.825 0-.938-.175-.938-1V9.25h17V19.5c0 .825-.113 1-.937 1'/%3E%3C/svg%3E");
   --cirth-icon-time: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-700)}' fill-rule='evenodd' d='M12 0a12 12 0 1 1 0 24 12 12 0 0 1 0-24m0 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5' clip-rule='evenodd'/%3E%3Cpath fill='#{functions.display-rgb($neutral-700)}' d='M10.75 11.172V6.5a1.25 1.25 0 1 1 2.5 0v4.672c0 .199.08.39.22.53l2.914 2.914a1.25 1.25 0 0 1-1.768 1.768l-2.914-2.914a3.25 3.25 0 0 1-.952-2.298'/%3E%3C/svg%3E");
   --cirth-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-700)}' fill-rule='evenodd' d='M10.429 1a9.429 9.429 0 0 1 7.445 15.207l4.782 4.78a1.179 1.179 0 1 1-1.667 1.668l-4.78-4.782a9.38 9.38 0 0 1-5.78 1.985 9.429 9.429 0 0 1 0-18.858m0 2.357a7.071 7.071 0 1 0 0 14.143 7.071 7.071 0 0 0 0-14.143' clip-rule='evenodd'/%3E%3C/svg%3E");
   --cirth-icon-valid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($success-600)}' d='M20.04 5.2a1.25 1.25 0 0 1 1.92 1.6L11.854 18.92a3.25 3.25 0 0 1-5.036-.052l-4.795-6a1.25 1.25 0 0 1 1.954-1.56l4.794 5.999a.75.75 0 0 0 1.163.012z'/%3E%3C/svg%3E");
   --cirth-icon-invalid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($error-750)}' d='M12 8c.265 0 .52.119.707.33.188.21.293.372.293.67v5c0 .298-.105.46-.293.67A.95.95 0 0 1 12 15a.95.95 0 0 1-.707-.33c-.188-.21-.293-.372-.293-.67V9c0-.298.105-.46.293-.67A.95.95 0 0 1 12 8M12.707 16.293a1 1 0 1 0-1.414 1.414 1 1 0 0 0 1.414-1.414'/%3E%3Cpath fill='#{functions.display-rgb($error-750)}' fill-rule='evenodd' d='M11.958 1c1.531 0 3.063.808 3.918 2.423L22.43 15.82c1.605 3.036-.358 6.82-3.654 6.999-4.497.243-9.003.243-13.5 0-3.313-.18-5.312-3.924-3.717-6.982l6.47-12.39A4.57 4.57 0 0 1 9.67 1.65 4.27 4.27 0 0 1 11.958 1m0 2.357c-.399 0-1.39.12-1.965 1.223L3.524 16.97a2.4 2.4 0 0 0 .006 2.279c.385.73 1.065 1.172 1.862 1.215 4.42.24 8.847.24 13.267 0a2.1 2.1 0 0 0 1.055-.348c.318-.21.578-.502.757-.848.19-.352.288-.748.288-1.152s-.099-.8-.288-1.152L13.917 4.57a2.26 2.26 0 0 0-.818-.893 2.1 2.1 0 0 0-1.14-.319' clip-rule='evenodd'/%3E%3C/svg%3E");
-
-  // Edges: the same three roles, derived the same way, further from the
-  // canvas. The separator clears 3:1 on the canvas and the raised level and
-  // reads 2.94:1 on the recessed one; the control clears 7:1; the container
-  // follows its relation between them.
-  --cirth-muted-border-color: oklch(
-    from var(--cirth-canvas) calc(l - 0.35) c h
-  );
-  --cirth-form-element-border-color: oklch(
-    from var(--cirth-canvas) calc(l - 0.56) c h
-  );
-
-  // The invalid border is the error input at rest (theme/_light.scss), so
-  // this pass has to go darker than it, not lighter: 750 against 600.
-  --cirth-form-element-invalid-border-color: #{$error-750};
-  --cirth-form-element-valid-border-color: #{$success-600};
-
-  // Derived from the accent, so an author's accent keeps its hue here too.
-  // 78.1% toward black takes $accent-700 onto $accent-800; the luminance
-  // cap of theme/_light.scss holds for an author's lighter accent
-  // (specs/accent-text-contrast.md, revision 2026-11-12).
-  --cirth-primary-active: #{functions.luminance-at-most(
-      "color-mix(in oklch, var(--cirth-primary) 78.1%, black)",
-      0.068
-    )};
-  --cirth-primary-underline: var(--cirth-primary);
-
-  // A meter's three readings: 6.2:1, 7.9:1 and 9.9:1 against the track.
-  --cirth-meter-optimum-color: #{$success-650};
-  --cirth-meter-suboptimum-color: #{$warning-700};
-  --cirth-meter-even-less-good-color: #{$error-750};
 }
 
 @mixin dark {
-  // Floating panels turn opaque, and cards, dialogs, menus and popovers
-  // draw the container edge again, which follows the stronger edges below:
-  // readability does not depend on a shadow or on what is beneath
-  // (specs/depth-and-light.md).
-  --cirth-floating-background-mix: 100%;
-  --cirth-floating-backdrop-filter: none;
-  --cirth-card-border-color: var(--cirth-container-border-color);
-  --cirth-button-secondary-border-color: var(--cirth-form-element-border-color);
-
-  // Re-baked filled icons, as in the light mixin.
   --cirth-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-250)}' d='M17.134 9.09a1.27 1.27 0 0 1 1.767.035c.479.487.463 1.26-.035 1.728l-4.797 4.51a3.303 3.303 0 0 1-4.597-.09l-4.373-4.455a1.2 1.2 0 0 1 .036-1.727 1.27 1.27 0 0 1 1.766.035l4.374 4.454a.763.763 0 0 0 1.062.021z'/%3E%3C/svg%3E");
   --cirth-icon-date: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-250)}' d='M19.563 3.75h-.688V2.375C18.875 1.55 18.325 1 17.5 1s-1.375.55-1.375 1.375V3.75h-8.25V2.375C7.875 1.55 7.325 1 6.5 1s-1.375.55-1.375 1.375V3.75h-.687A3.404 3.404 0 0 0 1 7.188v12.375A3.404 3.404 0 0 0 4.438 23h15.125A3.404 3.404 0 0 0 23 19.563V7.188a3.404 3.404 0 0 0-3.437-3.438m0 16.75H4.438c-.825 0-.938-.175-.938-1V9.25h17V19.5c0 .825-.113 1-.937 1'/%3E%3C/svg%3E");
   --cirth-icon-time: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-250)}' fill-rule='evenodd' d='M12 0a12 12 0 1 1 0 24 12 12 0 0 1 0-24m0 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5' clip-rule='evenodd'/%3E%3Cpath fill='#{functions.display-rgb($neutral-250)}' d='M10.75 11.172V6.5a1.25 1.25 0 1 1 2.5 0v4.672c0 .199.08.39.22.53l2.914 2.914a1.25 1.25 0 0 1-1.768 1.768l-2.914-2.914a3.25 3.25 0 0 1-.952-2.298'/%3E%3C/svg%3E");
   --cirth-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-250)}' fill-rule='evenodd' d='M10.429 1a9.429 9.429 0 0 1 7.445 15.207l4.782 4.78a1.179 1.179 0 1 1-1.667 1.668l-4.78-4.782a9.38 9.38 0 0 1-5.78 1.985 9.429 9.429 0 0 1 0-18.858m0 2.357a7.071 7.071 0 1 0 0 14.143 7.071 7.071 0 0 0 0-14.143' clip-rule='evenodd'/%3E%3C/svg%3E");
   --cirth-icon-valid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($success-250)}' d='M20.04 5.2a1.25 1.25 0 0 1 1.92 1.6L11.854 18.92a3.25 3.25 0 0 1-5.036-.052l-4.795-6a1.25 1.25 0 0 1 1.954-1.56l4.794 5.999a.75.75 0 0 0 1.163.012z'/%3E%3C/svg%3E");
   --cirth-icon-invalid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($error-150)}' d='M12 8c.265 0 .52.119.707.33.188.21.293.372.293.67v5c0 .298-.105.46-.293.67A.95.95 0 0 1 12 15a.95.95 0 0 1-.707-.33c-.188-.21-.293-.372-.293-.67V9c0-.298.105-.46.293-.67A.95.95 0 0 1 12 8M12.707 16.293a1 1 0 1 0-1.414 1.414 1 1 0 0 0 1.414-1.414'/%3E%3Cpath fill='#{functions.display-rgb($error-150)}' fill-rule='evenodd' d='M11.958 1c1.531 0 3.063.808 3.918 2.423L22.43 15.82c1.605 3.036-.358 6.82-3.654 6.999-4.497.243-9.003.243-13.5 0-3.313-.18-5.312-3.924-3.717-6.982l6.47-12.39A4.57 4.57 0 0 1 9.67 1.65 4.27 4.27 0 0 1 11.958 1m0 2.357c-.399 0-1.39.12-1.965 1.223L3.524 16.97a2.4 2.4 0 0 0 .006 2.279c.385.73 1.065 1.172 1.862 1.215 4.42.24 8.847.24 13.267 0a2.1 2.1 0 0 0 1.055-.348c.318-.21.578-.502.757-.848.19-.352.288-.748.288-1.152s-.099-.8-.288-1.152L13.917 4.57a2.26 2.26 0 0 0-.818-.893 2.1 2.1 0 0 0-1.14-.319' clip-rule='evenodd'/%3E%3C/svg%3E");
-
-  // Edges, as in the light mixin: the separator at 2.5:1 or better on
-  // every level, the control at 7.0:1. The dark levels span 0.15 of
-  // lightness, so both sit further above the canvas than in light.
-  --cirth-muted-border-color: oklch(
-    from var(--cirth-canvas) calc(l + 0.34) c h
-  );
-  --cirth-form-element-border-color: oklch(
-    from var(--cirth-canvas) calc(l + 0.6) c h
-  );
-
-  // The unchecked switch track stops at 400: the thumb on it is
-  // --cirth-primary-on-surface (white), which still clears 3:1 there
-  // (WCAG 1.4.11).
-  --cirth-switch-background-color: #{$neutral-400};
-  --cirth-form-element-invalid-border-color: #{$error-150};
-  --cirth-form-element-valid-border-color: #{$success-250};
-
-  // Derived from the accent, so an author's accent keeps its hue here too;
-  // the luminance floor of theme/_dark.scss holds for an author's darker
-  // accent.
-  --cirth-primary-active: #{functions.luminance-at-least(
-      "oklch(from var(--cirth-primary) calc(l * 1.1093) calc(c * 0.5544) h)",
-      0.4
-    )};
-
-  // The accent lightens for text legibility, and the fill derives from it,
-  // which would leave the white label at 3.7:1. The fill takes a fixed
-  // lightness instead, keeping white above 7:1 (WCAG 1.4.6) for any hue:
-  // 8.4:1 resting and 9.9:1 on hover with the default accent.
-  --cirth-primary-surface: oklch(
-    from var(--cirth-primary) 44% calc(c * 0.978) h
-  );
-  --cirth-primary-surface-active: oklch(
-    from var(--cirth-primary) 39.7% calc(c * 0.88) h
-  );
-  --cirth-primary-underline: var(--cirth-primary);
-
-  // 9.4:1, 10.2:1 and 13.4:1 against the track.
-  --cirth-meter-optimum-color: #{$success-300};
-  --cirth-meter-suboptimum-color: #{$warning-250};
-  --cirth-meter-even-less-good-color: #{$error-150};
 }
 
 @media (prefers-contrast: more) {
   @include selectors.root {
     @include root;
+  }
+
+  @include selectors.scheme-scope {
+    @include scheme-derived;
   }
 
   @include schemes.apply(meta.get-mixin("light"), meta.get-mixin("dark"));

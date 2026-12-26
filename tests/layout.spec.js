@@ -464,5 +464,6 @@ test("grid and row are classes, so the classless builds have neither", () => {
 		const source = read(file);
 		expect(source, file).not.toMatch(/\.grid\b|\.row\b|full-line/);
 	}
-	expect(read("dist/cirth.scoped.css")).toContain(".cirth .row > .full-line");
+	const scoped = read("dist/cirth.scoped.css");
+	expect(scoped).toMatch(/\.row\b[\s\S]*?(?:>\s*\.full-line|&\s*>\s*\.full-line)/);
 });

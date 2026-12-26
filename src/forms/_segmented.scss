@@ -83,17 +83,17 @@ $leaving-start: -32ms;
 // the card radius so stacked options stay concentric with cards instead of
 // curving into tall domes.
 $inset: var(--cirth-segmented-selected-inset, var(--cirth-border-width));
-$chosen-radius: metrics.nested-radius(
-  $track-radius,
-  calc(var(--cirth-border-width) + #{$inset})
+$chosen-radius: max(
+  0px,
+  #{$track-radius} - var(--cirth-border-width) - #{$inset}
 );
-$inner-chosen-radius: min(#{$chosen-radius}, calc(#{$inset} * 9999));
+$inner-chosen-radius: min(#{$chosen-radius}, #{$inset} * 9999);
 $column-track-radius: min(#{$track-radius}, var(--cirth-card-border-radius));
-$column-chosen-radius: metrics.nested-radius(
-  $column-track-radius,
-  calc(var(--cirth-border-width) + #{$inset})
+$column-chosen-radius: max(
+  0px,
+  #{$column-track-radius} - var(--cirth-border-width) - #{$inset}
 );
-$column-inner-radius: min(#{$column-chosen-radius}, calc(#{$inset} * 9999));
+$column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
 
 @if $enable-classes {
   #{$parent-selector} fieldset.segmented {
@@ -380,59 +380,6 @@ $column-inner-radius: min(#{$column-chosen-radius}, calc(#{$inset} * 9999));
       }
     }
   }
-
-  // Narrower than its options need, the group is one column: every segment
-  // as wide as the widest, the track's inline edges on each, the first one
-  // with the top edge and corners, the last one with the bottom ones. n
-  // counts rendered options from 2; more than $segmented-counted count as
-  // that many.
-  @for $count from 2 through $segmented-counted {
-    @container cirth-segmented (width < #{segmented-threshold($count)}) {
-      #{$parent-selector} fieldset.segmented#{segmented-has($count)} > label {
-        grid-column: 1;
-        margin-inline-start: 0;
-        border-block: 0;
-        border-inline: $track-edge;
-        border-radius: 0;
-
-        &::before {
-          border-radius: $column-inner-radius;
-        }
-
-        &#{$first} {
-          border-block-start: $track-edge;
-          border-start-start-radius: $column-track-radius;
-          border-start-end-radius: $column-track-radius;
-
-          &::before {
-            border-start-start-radius: $column-chosen-radius;
-            border-start-end-radius: $column-chosen-radius;
-          }
-        }
-
-        &#{$last} {
-          border-block-end: $track-edge;
-          border-end-start-radius: $column-track-radius;
-          border-end-end-radius: $column-track-radius;
-
-          &::before {
-            border-end-start-radius: $column-chosen-radius;
-            border-end-end-radius: $column-chosen-radius;
-          }
-        }
-      }
-
-      #{$parent-selector}
-        fieldset.segmented#{segmented-has($count)}
-        > #{$segment}
-        ~ label {
-        margin-block-start: calc(var(--cirth-border-width) * -1);
-        border-inline-start: $track-edge;
-        border-block-start: var(--cirth-border-width) solid
-          var(--cirth-segmented-divider-color);
-      }
-    }
-  }
 }
 
 @if $enable-classes {
@@ -569,26 +516,6 @@ $column-inner-radius: min(#{$column-chosen-radius}, calc(#{$inset} * 9999));
       }
     }
 
-    @for $count from 2 through $segmented-counted {
-      @container cirth-segmented (width < #{segmented-threshold($count)}) {
-        #{$parent-selector} fieldset.segmented#{segmented-has($count)} {
-          &::before {
-            border-radius: $column-inner-radius;
-          }
-
-          &:has(> #{$first} > [type="radio"]:checked)::before {
-            border-start-start-radius: $column-chosen-radius;
-            border-start-end-radius: $column-chosen-radius;
-          }
-
-          &:has(> #{$last} > [type="radio"]:checked)::before {
-            border-end-start-radius: $column-chosen-radius;
-            border-end-end-radius: $column-chosen-radius;
-          }
-        }
-      }
-    }
-
     @media (prefers-reduced-motion: no-preference) {
       #{$parent-selector} fieldset.segmented::before {
         transition:
@@ -596,6 +523,64 @@ $column-inner-radius: min(#{$column-chosen-radius}, calc(#{$inset} * 9999));
           right var(--cirth-motion-glide) var(--cirth-ease-enter),
           bottom var(--cirth-motion-glide) var(--cirth-ease-enter),
           left var(--cirth-motion-glide) var(--cirth-ease-enter);
+      }
+    }
+  }
+
+  // Narrower than its options need, the group becomes one column. Placed
+  // after both the per-option surface and the anchored glider so column
+  // radii win in source order while emitting one @container block per count.
+  // The glider selectors (&::before) are no-ops when anchor-scope is absent
+  // (the pseudo-element has no content there), so sharing the radius rules
+  // avoids duplicating every @container block inside @supports.
+  @for $count from 2 through $segmented-counted {
+    @container cirth-segmented (width < #{segmented-threshold($count)}) {
+      #{$parent-selector} fieldset.segmented#{segmented-has($count)} {
+        > label {
+          grid-column: 1;
+          margin-inline-start: 0;
+          border-block: 0;
+          border-inline: $track-edge;
+          border-radius: 0;
+
+          &#{$first} {
+            border-block-start: $track-edge;
+            border-radius: $column-track-radius $column-track-radius 0 0;
+          }
+
+          &#{$last} {
+            border-block-end: $track-edge;
+            border-radius: 0 0 $column-track-radius $column-track-radius;
+          }
+        }
+
+        > #{$segment} ~ label {
+          margin-block-start: calc(var(--cirth-border-width) * -1);
+          border-inline-start: $track-edge;
+          border-block-start: var(--cirth-border-width) solid
+            var(--cirth-segmented-divider-color);
+        }
+
+        > label::before,
+        &::before {
+          border-radius: $column-inner-radius;
+        }
+
+        > label#{$first}::before,
+        &:has(> #{$first} > [type="radio"]:checked)::before {
+          border-start-start-radius: $column-chosen-radius;
+          border-start-end-radius: $column-chosen-radius;
+          border-end-start-radius: $column-inner-radius;
+          border-end-end-radius: $column-inner-radius;
+        }
+
+        > label#{$last}::before,
+        &:has(> #{$last} > [type="radio"]:checked)::before {
+          border-start-start-radius: $column-inner-radius;
+          border-start-end-radius: $column-inner-radius;
+          border-end-start-radius: $column-chosen-radius;
+          border-end-end-radius: $column-chosen-radius;
+        }
       }
     }
   }

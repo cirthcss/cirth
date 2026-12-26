@@ -84,8 +84,7 @@ $choice-pad-coarse: calc((2.75rem - 1lh) / 2);
   }
 }
 
-#{$parent-selector} [type="checkbox"],
-#{$parent-selector} [type="radio"] {
+#{$parent-selector} :is([type="checkbox"], [type="radio"]) {
   appearance: none;
 
   // The box is the mark's target without its label; the mark is drawn
@@ -124,10 +123,16 @@ $choice-pad-coarse: calc((2.75rem - 1lh) / 2);
     border-color: CanvasText;
   }
 
-  // Checked, the mark holds 3:1 on its surface by its fill, which is its
-  // edge too (above), and drops the empty-well inner shadow. Switches paint
-  // their track separately below, so they are excluded at zero extra weight.
-  &:where(:not([role="switch"])):is(:checked, :checked:active, :checked:focus) {
+  // Checked and indeterminate marks hold 3:1 on their surface by their fill,
+  // which is their edge too (above), and drop the empty-well inner shadow.
+  // Switches paint their track separately below, so they are excluded at
+  // zero extra weight.
+  &:where(:not([role="switch"])):is(
+      :checked,
+      :checked:active,
+      :checked:focus,
+      :indeterminate
+    ) {
     --cirth-background-color: #{$mark-fill};
     --cirth-border-color: var(--cirth-background-color);
 
@@ -191,17 +196,8 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
     mask-image: var(--cirth-icon-checkbox);
   }
 
-  &:indeterminate {
-    --cirth-background-color: #{$mark-fill};
-    --cirth-border-color: var(--cirth-background-color);
-
-    box-shadow: inset 0 0 0
-      var(--cirth-choice-border-width, var(--cirth-form-element-border-width))
-      var(--cirth-border-color);
-
-    &::before {
-      mask-image: var(--cirth-icon-minus);
-    }
+  &:indeterminate::before {
+    mask-image: var(--cirth-icon-minus);
   }
 }
 

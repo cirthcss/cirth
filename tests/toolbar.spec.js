@@ -202,14 +202,32 @@ test("toolbar: as a card band it keeps its own layout and the band's padding; a 
 });
 
 test("toolbar: its rules reach the bar and its direct groups only", () => {
+	/** @param {import("postcss").Rule} rule @returns {string[]} */
+	const resolveSelectors = (rule) => {
+		if (rule.parent && rule.parent.type === "rule") {
+			const parents = resolveSelectors(/** @type {import("postcss").Rule} */ (rule.parent));
+			return rule.selectors.flatMap((child) =>
+				parents.map((parent) =>
+					child.includes("&") ? child.replace(/&/g, parent) : `${parent} ${child}`,
+				),
+			);
+		}
+		return rule.selectors;
+	};
 	/** @type {string[]} */
 	const own = [];
 	/** @type {string[]} */
 	const others = [];
 	postcss.parse(css).walkRules((rule) => {
-		for (const selector of rule.selectors) {
+		const hasDecls = rule.some((node) => node.type === "decl");
+		if (!hasDecls) return;
+		for (const raw of resolveSelectors(rule)) {
+			const selector = raw
+				.replace(/:where\(:not\(\.no-cirth,\s*\.no-cirth \*\)\)/g, "")
+				.replace(/\s+/g, " ")
+				.trim();
 			if (!selector.includes(".toolbar")) continue;
-			(selector.trim().startsWith(".toolbar") ? own : others).push(selector.replace(/\s+/g, " ").trim());
+			(selector.startsWith(".toolbar") ? own : others).push(selector);
 		}
 	});
 	// The bar, its direct children, a search that holds a search field, and
@@ -225,7 +243,7 @@ test("toolbar: its rules reach the bar and its direct groups only", () => {
 		'.toolbar:has( > :is(search, [role="search"])) > :is(h1, h2, h3, h4, h5, h6, hgroup, search, [role="search"])',
 	]));
 	// Elsewhere the class only appears as a member of a selector list, such
-	// as the flow's blocks.
+	// as the flow's blocks or the search flex-parent exclusion.
 	for (const selector of others) expect(selector, selector).toMatch(/[(,]\s*\.toolbar\s*[,)]/);
 });
 

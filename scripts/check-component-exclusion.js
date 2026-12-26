@@ -10,6 +10,7 @@ const {
 	auditFinalCss,
 	transformCss,
 } = require("./lib/component-exclusion");
+const { nestCss } = require("./lib/nest-css");
 const { compileScssFolder } = require("./lib/compile-scss");
 
 const projectRoot = path.join(__dirname, "..");
@@ -109,6 +110,27 @@ assert.match(fixtureResult.css, /@keyframes fixture \{ from \{ opacity: 0 \} \}/
 assert.match(fixtureResult.css, /html \{ color: black \}/);
 assert.equal(auditFinalCss(fixtureResult.css, "selector-fixture.css"), 5);
 
+// Verify native CSS Nesting preserves the `.no-cirth` subject guard on both
+// same-subject refinements (inherited from parent) and child subjects, and
+// drops zero declarations when grouping sibling rules without an exact parent.
+const nestedFixture = `
+@layer cirth {
+	/* ${COMPONENT_START} */
+	.widget-panel { padding: 1rem }
+	.widget-panel:hover { color: red }
+	.widget-panel > header { font-weight: 600 }
+	.card-box > header { padding: 0.5rem }
+	.card-box > footer { padding: 0.75rem }
+	/* ${COMPONENT_END} */
+}
+`;
+const nestedGuarded = transformCss(nestedFixture, "nested-fixture.css");
+const nestedOutput = nestCss(nestedGuarded.css, "nested-fixture.css");
+assert.match(nestedOutput, /&:hover/);
+assert.match(nestedOutput, /padding:\s*0\.5rem/);
+assert.match(nestedOutput, /padding:\s*0\.75rem/);
+assert.equal(auditFinalCss(nestedOutput, "nested-fixture.css"), 5);
+
 if (!fs.existsSync(lightningcss)) {
 	throw new Error("check:exclusion: Lightning CSS is missing; run `npm install`.");
 }
@@ -174,7 +196,8 @@ try {
 			finalFolder,
 			filename.replace(/\.css$/, ".min.css"),
 		);
-		fs.writeFileSync(guarded, transformed.css);
+		const nested = nestCss(transformed.css, filename);
+		fs.writeFileSync(guarded, nested);
 		runLightning(["--browserslist", guarded, "-o", expanded]);
 		runLightning(["--browserslist", "--minify", expanded, "-o", minified]);
 

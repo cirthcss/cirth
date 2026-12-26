@@ -299,6 +299,75 @@ for (const { name, classless, scoped } of rootBuilds) {
 
 	if (scoped) {
 		walkStyleRules(root, (rule) => {
+			// Verify nested rules inside an already-scoped parent stay inside
+			// the `.cirth` subtree (must start with `&` and never use sibling
+			// combinators on a bare `.cirth` parent).
+			let ancestorScoped = false;
+			/** @type {import("postcss").Container | import("postcss").Document | undefined} */
+			let p = rule.parent;
+			for (; p; p = p.parent) {
+				if (
+					p.type === "rule" &&
+					/** @type {import("postcss").Rule} */ (p).selectors.every(
+						isScopedSelector,
+					)
+				) {
+					ancestorScoped = true;
+					break;
+				}
+			}
+			if (ancestorScoped) {
+				// Walk every enclosing rule up to and including the scoped
+				// ancestor: if any enclosing selector already stepped inside
+				// `.cirth` via a descendant/child combinator, sibling
+				// combinators on this nested rule stay inside `.cirth`.
+				let steppedInside = false;
+				/** @type {import("postcss").Container | import("postcss").Document | undefined} */
+				let cur = rule.parent;
+				for (; cur; cur = cur.parent) {
+					if (cur.type === "rule") {
+						const r = /** @type {import("postcss").Rule} */ (cur);
+						const allStepInside = r.selectors.every((ps) => {
+							let hasDesc = false;
+							selectorParser((nodes) => {
+								nodes.walkCombinators((c) => {
+									const v = c.value.trim();
+									if (v === "" || v === ">") hasDesc = true;
+								});
+							}).processSync(ps);
+							return hasDesc;
+						});
+						if (allStepInside) {
+							steppedInside = true;
+							break;
+						}
+					}
+					if (cur === p) break;
+				}
+				const parentAtScopeRoot = !steppedInside;
+				for (const selector of rule.selectors) {
+					let ok = true;
+					selectorParser((nodes) => {
+						for (const sel of nodes.nodes) {
+							const [first] = sel.nodes;
+							if (!first || first.type !== "nesting") {
+								ok = false;
+								continue;
+							}
+							if (parentAtScopeRoot) {
+								const firstComb = sel.nodes.find((n) => n.type === "combinator");
+								if (firstComb && ["+", "~"].includes(firstComb.value.trim())) {
+									ok = false;
+								}
+							}
+						}
+					}).processSync(selector);
+					if (!ok) {
+						fail(file, `nested rule escapes .${scopeClass} scope: \`${selector}\``);
+					}
+				}
+				return;
+			}
 			for (const selector of rule.selectors) {
 				if (!isScopedSelector(selector)) {
 					fail(file, `rule outside .${scopeClass} scope: \`${selector}\``);
@@ -397,6 +466,36 @@ const layerViolations = (root, className) => {
 	});
 	root.walkRules((rule) => {
 		if (isInsideKeyframes(rule)) return;
+		// Check whether a nested rule inherits `.className` from enclosing
+		// parent rules (native CSS Nesting), and whether any enclosing rule
+		// already stepped inside `.className` via a combinator.
+		let inheritedAtClass = false;
+		let ancestorHasCombinator = false;
+		/** @type {import("postcss").Container | import("postcss").Document | undefined} */
+		let anc = rule.parent;
+		for (; anc; anc = anc.parent) {
+			if (anc.type === "rule") {
+				selectorParser((parentSelectors) => {
+					for (const ps of parentSelectors.nodes) {
+						if (ps.nodes.some((n) => n.type === "combinator")) {
+							ancestorHasCombinator = true;
+						}
+					}
+					if (!inheritedAtClass) {
+						inheritedAtClass = parentSelectors.nodes.every((ps) => {
+							const [pf] = ps.nodes;
+							return (
+								(pf?.type === "class" && pf.value === className) ||
+								(pf?.type === "pseudo" &&
+									pf.value === ":where" &&
+									pf.nodes.length === 1 &&
+									pf.toString().replace(/\s/g, "") === `:where(.${className})`)
+							);
+						});
+					}
+				}).processSync(/** @type {import("postcss").Rule} */ (anc).selector);
+			}
+		}
 		selectorParser((selectors) => {
 			for (const selector of selectors.nodes) {
 				const text = selector.toString().trim();
@@ -406,7 +505,8 @@ const layerViolations = (root, className) => {
 					(first?.type === "pseudo" &&
 						first.value === ":where" &&
 						first.nodes.length === 1 &&
-						first.toString().replace(/\s/g, "") === `:where(.${className})`);
+						first.toString().replace(/\s/g, "") === `:where(.${className})`) ||
+					(inheritedAtClass && first?.type === "nesting");
 				if (!atClass) {
 					found.push(`selector does not start at .${className}: \`${text}\``);
 					continue;
@@ -424,7 +524,7 @@ const layerViolations = (root, className) => {
 					found.push(`\`${text}\` styles a pseudo-element.`);
 					continue;
 				}
-				const onClass = combinators.length === 0;
+				const onClass = combinators.length === 0 && !ancestorHasCombinator;
 				rule.each((node) => {
 					if (node.type !== "decl" || node.prop.startsWith("--")) return;
 					if (!onClass || !["font-size", "line-height"].includes(node.prop)) {
@@ -619,6 +719,39 @@ const isHiddenRule = (selector) => {
 // second, and a minifier is free to merge or reorder rules.
 const rootFiles = rootBuilds.flatMap(({ name }) => [`${name}.css`, `${name}.min.css`]);
 
+/**
+ * Effective Selectors Level 4 specificity of a selector inside a (possibly
+ * nested) PostCSS rule, adding the specificity of any nesting ancestor rule
+ * wherever `&` appears.
+ *
+ * @param {import("postcss").Rule} rule
+ * @param {import("postcss-selector-parser").Selector} selector
+ * @returns {Specificity}
+ */
+const effectiveSpecificityOf = (rule, selector) => {
+	const own = specificityOf(selector);
+	/** @type {Specificity} */
+	const total = [...own];
+	/** @type {import("postcss").Container | import("postcss").Document | undefined} */
+	let parent = rule.parent;
+	for (; parent; parent = parent.parent) {
+		if (parent.type !== "rule") continue;
+		const parentRule = /** @type {import("postcss").Rule} */ (parent);
+		/** @type {Specificity} */
+		let maxParent = [0, 0, 0];
+		selectorParser((list) => {
+			for (const s of list.nodes) {
+				const sp = specificityOf(s);
+				if (compareSpecificity(sp, maxParent) > 0) maxParent = sp;
+			}
+		}).processSync(parentRule.selector);
+		total[0] += maxParent[0];
+		total[1] += maxParent[1];
+		total[2] += maxParent[2];
+	}
+	return total;
+};
+
 for (const file of rootFiles) {
 	if (!fs.existsSync(path.join(distDir, file))) continue;
 	const root = parseDist(file);
@@ -639,7 +772,7 @@ for (const file of rootFiles) {
 				for (const selector of selectors.nodes) {
 					if (subjectIsPseudoElement(selector)) continue;
 					const text = selector.toString().replace(/\s+/g, "");
-					visibility.push({ specificity: specificityOf(selector), order, selector: selector.toString().trim(), value: visibilityDecl.value, untilFound: visibilityDecl.value === "hidden" && /\[hidden="?until-found"?i\]:not\(embed\)$/.test(text) });
+					visibility.push({ specificity: effectiveSpecificityOf(rule, selector), order, selector: selector.toString().trim(), value: visibilityDecl.value, untilFound: visibilityDecl.value === "hidden" && /\[hidden="?until-found"?i\]:not\(embed\)$/.test(text) });
 				}
 			}).processSync(rule.selector);
 		}
@@ -651,7 +784,7 @@ for (const file of rootFiles) {
 		selectorParser((selectors) => {
 			for (const selector of selectors.nodes) {
 				if (subjectIsPseudoElement(selector)) continue;
-				const entry = { specificity: specificityOf(selector), order, selector: selector.toString().trim() };
+				const entry = { specificity: effectiveSpecificityOf(rule, selector), order, selector: selector.toString().trim() };
 				if (decl.value === "none" && isHiddenRule(selector)) hidden.push(entry);
 				else if (decl.value !== "none") displays.push({ ...entry, display: decl.value });
 			}

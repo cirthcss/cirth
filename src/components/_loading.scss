@@ -6,7 +6,7 @@
 // high-contrast white or dark spinners while secondary/reset/quiet/disabled
 // inputs read scheme-aware --cirth-icon-loading.
 @function loading-svg($color) {
-  @return url("data:image/svg+xml,%3Csvg fill='none' height='24' width='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' %3E%3Cstyle%3E g %7B animation: rotate 2s linear infinite; transform-origin: center center; %7D circle %7B stroke-dasharray: 75,100; stroke-dashoffset: -5; animation: dash 1.5s ease-in-out infinite; stroke-linecap: round; %7D @media (prefers-reduced-motion: reduce) %7B g, circle %7B animation: none; %7D %7D @keyframes rotate %7B 0%25 %7B transform: rotate(0deg); %7D 100%25 %7B transform: rotate(360deg); %7D %7D @keyframes dash %7B 0%25 %7B stroke-dasharray: 1,100; stroke-dashoffset: 0; %7D 50%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -17.5; %7D 100%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -62; %7D %7D %3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='#{functions.display-rgb($color)}' stroke-width='4' /%3E%3C/g%3E%3C/svg%3E");
+  @return url("data:image/svg+xml,%3Csvg fill='none' height='24' width='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cstyle%3Eg%7Banimation:r 2s linear infinite;transform-origin:center%7Dcircle%7Bstroke-dasharray:75,100;stroke-dashoffset:-5;animation:d 1.5s ease-in-out infinite;stroke-linecap:round%7D@media(prefers-reduced-motion:reduce)%7Bg,circle%7Banimation:none%7D%7D@keyframes r%7Bto%7Btransform:rotate(360deg)%7D%7D@keyframes d%7B0%25%7Bstroke-dasharray:1,100;stroke-dashoffset:0%7D50%25%7Bstroke-dasharray:44.5,100;stroke-dashoffset:-17.5%7Dto%7Bstroke-dasharray:44.5,100;stroke-dashoffset:-62%7D%7D%3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='#{functions.display-rgb($color)}' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 $icon-loading-on-fill: loading-svg($white);
@@ -86,12 +86,9 @@ $filled-input-button: 'input:is([type="submit"], [type="button"]):not(:disabled)
 }
 
 @if $enable-classes {
-  #{$parent-selector}
-    input:is([type="submit"], [type="button"]).contrast:not(
-      .outline,
-      .ghost,
-      :disabled
-    )[aria-busy="true"] {
+  $contrast-busy-input: 'input:is([type="submit"], [type="button"]).contrast:not(.outline, .ghost, :disabled)[aria-busy="true"]';
+
+  #{$parent-selector} #{$contrast-busy-input} {
     background-image: $icon-loading-on-fill;
 
     @media (prefers-color-scheme: dark) {
@@ -99,22 +96,51 @@ $filled-input-button: 'input:is([type="submit"], [type="button"]):not(:disabled)
     }
   }
 
+  // Match forced data-theme subtrees and themed shadow hosts in both
+  // unscoped and scoped builds, preserving nested dark-in-light and
+  // light-in-dark precedence.
   @if $parent-selector == "" {
     :where([data-theme="dark"])
-      input:is([type="submit"], [type="button"]).contrast:not(
-        .outline,
-        .ghost,
-        :disabled
-      )[aria-busy="true"] {
+      #{$contrast-busy-input}:not(
+        :where([data-theme="dark"]) [data-theme="light"] *
+      ),
+    :host(:where([data-theme="dark"]))
+      #{$contrast-busy-input}:not([data-theme="light"] *) {
       background-image: $icon-loading-dark;
     }
 
     :where([data-theme="light"])
-      input:is([type="submit"], [type="button"]).contrast:not(
-        .outline,
-        .ghost,
-        :disabled
-      )[aria-busy="true"] {
+      #{$contrast-busy-input}:not(
+        :where([data-theme="light"]) [data-theme="dark"] *
+      ),
+    :host(:where([data-theme="light"]))
+      #{$contrast-busy-input}:not([data-theme="dark"] *) {
+      background-image: $icon-loading-on-fill;
+    }
+  } @else {
+    #{$parent-selector}:where([data-theme="dark"])
+      #{$contrast-busy-input}:not([data-theme="light"] *),
+    #{$parent-selector}
+      :where([data-theme="dark"])
+      #{$contrast-busy-input}:not(
+        :where([data-theme="dark"]) [data-theme="light"] *
+      ),
+    :host(:where([data-theme="dark"]))
+      #{$parent-selector}:where(:not([data-theme]))
+      #{$contrast-busy-input}:not([data-theme="light"] *) {
+      background-image: $icon-loading-dark;
+    }
+
+    #{$parent-selector}:where([data-theme="light"])
+      #{$contrast-busy-input}:not([data-theme="dark"] *),
+    #{$parent-selector}
+      :where([data-theme="light"])
+      #{$contrast-busy-input}:not(
+        :where([data-theme="light"]) [data-theme="dark"] *
+      ),
+    :host(:where([data-theme="light"]))
+      #{$parent-selector}:where(:not([data-theme]))
+      #{$contrast-busy-input}:not([data-theme="dark"] *) {
       background-image: $icon-loading-on-fill;
     }
   }

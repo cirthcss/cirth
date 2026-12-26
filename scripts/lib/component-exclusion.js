@@ -223,10 +223,51 @@ const transformCss = (css, filename = "<css>") => {
 };
 
 /**
+ * Whether a relative nested selector only refines the parent rule's subject
+ * (starts with `&` and has no top-level combinator).
+ *
+ * @param {import("postcss-selector-parser").Selector} selector
+ * @returns {boolean}
+ */
+const isSameSubjectNested = (selector) => {
+  const first = selector.nodes[0];
+  if (!first || first.type !== "nesting") {
+    return false;
+  }
+  return !selector.nodes.some((node) => node.type === "combinator");
+};
+
+/**
+ * Check whether an ancestor PostCSS rule carries a valid `.no-cirth` subject
+ * guard on every branch of its selector list.
+ *
+ * @param {import("postcss").Rule} rule
+ * @returns {boolean}
+ */
+const ancestorHasSubjectGuard = (rule) => {
+  /** @type {import("postcss").Container | import("postcss").Document | undefined} */
+  let parent = rule.parent;
+  for (; parent; parent = parent.parent) {
+    if (parent.type !== "rule") continue;
+    const parentRule = /** @type {import("postcss").Rule} */ (parent);
+    let allGuarded = true;
+    selectorParser((selectors) => {
+      for (const selector of selectors.nodes) {
+        if (!hasValidGuard(selector)) {
+          allGuarded = false;
+        }
+      }
+    }).processSync(parentRule.selector);
+    if (allGuarded) return true;
+  }
+  return false;
+};
+
+/**
  * Check the form of every `.no-cirth` occurrence after Lightning CSS has
- * regrouped or minified selectors. Source ownership is checked separately by
- * `transformRoot`; this makes sure the optimizer did not produce a malformed
- * or misplaced guard.
+ * regrouped or minified selectors (including native CSS Nesting). Source
+ * ownership is checked separately by `transformRoot`; this makes sure the
+ * optimizer did not produce a malformed or misplaced guard.
  *
  * @param {string} css
  * @param {string} [filename]
@@ -239,6 +280,7 @@ const auditFinalCss = (css, filename = "<css>") => {
     if (isInsideKeyframes(rule)) {
       return;
     }
+    const inheritedGuard = ancestorHasSubjectGuard(rule);
     selectorParser((selectors) => {
       for (const selector of selectors.nodes) {
         /** @type {import("postcss-selector-parser").ClassName[]} */
@@ -250,6 +292,9 @@ const auditFinalCss = (css, filename = "<css>") => {
         });
 
         if (exclusionClasses.length === 0) {
+          if (inheritedGuard && isSameSubjectNested(selector)) {
+            guardedBranches += 1;
+          }
           continue;
         }
         if (exclusionClasses.length !== 2 || !hasValidGuard(selector)) {

@@ -23,6 +23,26 @@
   }
 }
 
+// The theme root plus any descendant that forces a scheme via data-theme,
+// emitted once per build so derived light-dark() tokens re-evaluate inside
+// forced-scheme subtrees without triplicating declarations across light,
+// auto-dark and forced-dark blocks.
+@mixin scheme-scope {
+  @if $parent-selector == "" {
+    :root,
+    :host,
+    :where([data-theme]) {
+      @content;
+    }
+  } @else {
+    #{$parent-selector},
+    #{$parent-selector} :where([data-theme]),
+    :host(:where([data-theme])) #{$parent-selector}:where(:not([data-theme])) {
+      @content;
+    }
+  }
+}
+
 // Every element a build declares the theme on, for a stylesheet compiled
 // once for all builds (a preset): the root or a shadow host unscoped, the
 // `.cirth` wrapper scoped. The wrapper redeclares every token, so :root
