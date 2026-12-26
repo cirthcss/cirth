@@ -41,12 +41,12 @@
 
 /* cirth-component:start */
 
+$attr-button: ':is([type="submit"], [type="reset"], [type="button"], #{$button-like-selector})';
+$any-button: 'button, [type="submit"], [type="reset"], [type="button"], #{$button-like-selector}';
+
 #{$parent-selector} button,
-#{$parent-selector} [type="submit"],
-#{$parent-selector} [type="reset"],
-#{$parent-selector} [type="button"],
-#{$parent-selector} [type="file"]::file-selector-button,
-#{$parent-selector} :is(#{$button-like-selector}) {
+#{$parent-selector} #{$attr-button},
+#{$parent-selector} [type="file"]::file-selector-button {
   --cirth-background-color: var(--cirth-primary-surface);
   --cirth-border-color: var(--cirth-primary-border);
   --cirth-color: var(--cirth-primary-on-surface);
@@ -146,17 +146,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
   #{$parent-selector}
     button:not([disabled], [aria-disabled="true"], #{$no-move}),
   #{$parent-selector}
-    [type="submit"]:not([disabled], [aria-disabled="true"], #{$no-move}),
-  #{$parent-selector}
-    [type="reset"]:not([disabled], [aria-disabled="true"], #{$no-move}),
-  #{$parent-selector}
-    [type="button"]:not([disabled], [aria-disabled="true"], #{$no-move}),
-  #{$parent-selector}
-    :is(#{$button-like-selector}):not(
-      [disabled],
-      [aria-disabled="true"],
-      #{$no-move}
-    ) {
+    #{$attr-button}:not([disabled], [aria-disabled="true"], #{$no-move}) {
     transition:
       background-color var(--cirth-transition),
       border-color var(--cirth-transition),
@@ -181,10 +171,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
 // The current page or view, on the elements only: a pseudo-element cannot
 // carry an attribute, so ::file-selector-button stays out of this list.
 #{$parent-selector} button,
-#{$parent-selector} [type="submit"],
-#{$parent-selector} [type="reset"],
-#{$parent-selector} [type="button"],
-#{$parent-selector} :is(#{$button-like-selector}) {
+#{$parent-selector} #{$attr-button} {
   &:is([aria-current]:not([aria-current="false"])) {
     @extend %button-active;
   }
@@ -207,10 +194,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
 // does not support :focus-visible on it and would drop the whole rule; the
 // file control gets its ring from the host input (forms/_input-file.scss).
 #{$parent-selector} button,
-#{$parent-selector} [type="submit"],
-#{$parent-selector} [type="reset"],
-#{$parent-selector} [type="button"],
-#{$parent-selector} :is(#{$button-like-selector}) {
+#{$parent-selector} #{$attr-button} {
   &:focus-visible {
     outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
     outline-offset: var(--cirth-outline-offset);
@@ -234,7 +218,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
 // button in every build, the native attribute its only opt-in, so a
 // confirmation written without classes keeps one emphasis
 // (specs/classless-applications.md).
-$close-command: 'button:is([command="close"], [command="request-close"])';
+$close-command: 'button:is([command="close"], [command="request-close"], [command="hide-popover"])';
 
 @if $enable-classes {
   // Secondary
@@ -343,40 +327,12 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   // transparent so it composites over whatever it sits on, outline toward
   // the surface it paints, in oklab so the hue does not drift. Ghost keeps a
   // transparent border, so every variant has the same geometry.
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).outline,
-  #{$parent-selector} [type="reset"].outline {
+  // Outline (primary)
+  #{$parent-selector} :is(#{$any-button}).outline {
     --cirth-background-color: var(
       --cirth-form-element-background-color,
       var(--cirth-surface)
     );
-  }
-
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).ghost,
-  #{$parent-selector} [type="reset"].ghost {
-    --cirth-background-color: transparent;
-  }
-
-  // Outline (primary)
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).outline,
-  #{$parent-selector} [type="reset"].outline {
     --cirth-color: var(--cirth-primary-text);
     --cirth-border-color: var(
       --cirth-button-outline-border-color,
@@ -398,14 +354,7 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   }
 
   // Outline (secondary)
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).outline.secondary,
-  #{$parent-selector} [type="reset"].outline.secondary {
+  #{$parent-selector} :is(#{$any-button}).outline.secondary {
     --cirth-color: var(--cirth-secondary-text);
     --cirth-border-color: var(--cirth-secondary-text);
 
@@ -421,14 +370,7 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   }
 
   // Outline (contrast)
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).outline.contrast,
-  #{$parent-selector} [type="reset"].outline.contrast {
+  #{$parent-selector} :is(#{$any-button}).outline.contrast {
     --cirth-color: var(--cirth-contrast-text);
     --cirth-border-color: var(--cirth-contrast-text);
 
@@ -444,14 +386,8 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   }
 
   // Ghost (primary)
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).ghost,
-  #{$parent-selector} [type="reset"].ghost {
+  #{$parent-selector} :is(#{$any-button}).ghost {
+    --cirth-background-color: transparent;
     --cirth-color: var(--cirth-primary-text);
     --cirth-border-color: transparent;
 
@@ -467,14 +403,7 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   }
 
   // Ghost (secondary)
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).ghost.secondary,
-  #{$parent-selector} [type="reset"].ghost.secondary {
+  #{$parent-selector} :is(#{$any-button}).ghost.secondary {
     --cirth-color: var(--cirth-secondary-text);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
@@ -488,14 +417,7 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   }
 
   // Ghost (contrast)
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).ghost.contrast,
-  #{$parent-selector} [type="reset"].ghost.contrast {
+  #{$parent-selector} :is(#{$any-button}).ghost.contrast {
     --cirth-color: var(--cirth-contrast-text);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
@@ -555,14 +477,7 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   // Forced colours strip transparent borders and hover washes: ghost
   // buttons restore a ButtonText frame so their boundaries stay visible.
   @media (forced-colors: active) {
-    #{$parent-selector}
-      :is(
-        button,
-        [type="submit"],
-        [type="button"],
-        [type="reset"],
-        #{$button-like-selector}
-      ).ghost {
+    #{$parent-selector} :is(#{$any-button}).ghost {
       &,
       &:is(
         [aria-current]:not([aria-current="false"]),
@@ -608,14 +523,7 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
 // under the pointer, or pressed; pressed keeps the wash
 // (specs/depth-and-light.md).
 @if $enable-classes {
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="reset"],
-      [type="button"],
-      #{$button-like-selector}
-    ):is(.outline, .ghost) {
+  #{$parent-selector} :is(#{$any-button}):is(.outline, .ghost) {
     &,
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-box-shadow: 0 0 0 transparent;
@@ -628,13 +536,7 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
 // (specs/depth-and-light.md). Pressed keeps the wash.
 #{$parent-selector}
   :is(#{$group-selector}, [role="search"])
-  > :is(
-    button,
-    [type="submit"],
-    [type="reset"],
-    [type="button"],
-    #{$button-like-selector}
-  ) {
+  > :is(#{$any-button}) {
   &,
   &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
     --cirth-box-shadow: 0 0 0 transparent;
@@ -643,16 +545,105 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
 
 // The neutral button in a group takes the field's edge, so the joint is one
 // line between two controls of the same kind.
-$group-neutral: "[type='reset'], :where(button):is([command='close'], [command='request-close'])";
+$group-neutral: "[type='reset'], :where(button):is([command='close'], [command='request-close'], [command='hide-popover'])";
 
 @if $enable-classes {
-  $group-neutral: ".secondary, [type='reset'], :where(button:not(.danger, .contrast, .outline, .ghost)):is([command='close'], [command='request-close'])";
+  $group-neutral: ".secondary, [type='reset'], :where(button:not(.danger, .contrast, .outline, .ghost)):is([command='close'], [command='request-close'], [command='hide-popover'])";
 }
 
 #{$parent-selector} #{$group-selector} > :is(#{$group-neutral}) {
   &,
   &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
     --cirth-border-color: var(--cirth-form-element-border-color);
+  }
+}
+
+// Toggle buttons (aria-pressed="true"): unmistakable active pressed state
+// across primary, secondary, quiet, contrast and danger variants, preserving
+// pressed styling on hover/focus and Highlight framing under forced colours
+// (specs/native-html-coverage-b2.md).
+$pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pressed="true"]:not(:disabled, [aria-disabled="true"])';
+
+#{$parent-selector} #{$pressed-button} {
+  &,
+  &:is(:hover, :active, :focus) {
+    --cirth-background-color: var(--cirth-primary-surface-active);
+    --cirth-border-color: var(--cirth-primary-border-active);
+    --cirth-color: var(--cirth-primary-on-surface);
+
+    box-shadow: inset 0 0 0 var(--cirth-border-width-2)
+      color-mix(in oklab, var(--cirth-primary-on-surface) 35%, transparent);
+    font-weight: var(--cirth-font-weight-semibold);
+  }
+
+  @media (forced-colors: active) {
+    &,
+    &:is(:hover, :active, :focus) {
+      border-color: Highlight;
+      background-color: Highlight;
+      box-shadow: none;
+      color: HighlightText;
+    }
+  }
+}
+
+@if $enable-classes {
+  // Neutral and quiet variants switch to the filled primary surface when
+  // toggled on; the hover/focus rule weighs (0, 5, 0) after compound quiet
+  // hover/focus rules so pressed state never flashes back to unpressed.
+  #{$parent-selector} #{$pressed-button}:is(.secondary, .outline, .ghost) {
+    --cirth-background-color: var(--cirth-primary-surface);
+    --cirth-border-color: var(--cirth-primary-border);
+    --cirth-color: var(--cirth-primary-on-surface);
+
+    box-shadow: inset
+      0
+      0
+      0
+      var(--cirth-border-width-2)
+      color-mix(in oklab, var(--cirth-primary-on-surface) 25%, transparent);
+
+    &:is(:hover, :active, :focus) {
+      --cirth-background-color: var(--cirth-primary-surface-active);
+      --cirth-border-color: var(--cirth-primary-border-active);
+      --cirth-color: var(--cirth-primary-on-surface);
+    }
+  }
+
+  // Filled .contrast and .danger toggles keep their own semantic hue while
+  // pressed instead of switching to the primary accent.
+  #{$parent-selector} #{$pressed-button}.contrast:not(.outline, .ghost) {
+    &,
+    &:is(:hover, :active, :focus) {
+      --cirth-background-color: var(--cirth-contrast-surface-active);
+      --cirth-border-color: var(--cirth-contrast-border-active);
+      --cirth-color: var(--cirth-contrast-on-surface);
+
+      box-shadow: inset
+        0
+        0
+        0
+        var(--cirth-border-width-2)
+        color-mix(in oklab, var(--cirth-contrast-on-surface) 35%, transparent);
+    }
+  }
+
+  #{$parent-selector} #{$pressed-button}.danger:not(.outline, .ghost) {
+    &,
+    &:is(:hover, :active, :focus) {
+      --cirth-background-color: oklch(
+        from var(--cirth-primary-surface) calc(l - 0.09) c 25deg
+      );
+      --cirth-border-color: var(--cirth-background-color);
+      --cirth-color: var(--cirth-danger-on-surface);
+
+      box-shadow: inset
+        0
+        0
+        0
+        var(--cirth-border-width-2)
+        color-mix(in oklab, var(--cirth-danger-on-surface) 35%, transparent);
+    }
   }
 }
 

@@ -74,6 +74,50 @@ $filter-grows: "> :is(#{$filter-field}):not([type='search']), > label:has(> :is(
 // A segmented choice in the row is as wide as its options and stays a row
 // (forms/_segmented.scss), so it shares a line with the fields.
 
+// Establish inline-size containment on block-level filter bars so narrow
+// cards and sidebars wrap their filter form by container width, while
+// leaving flex-row items (such as .toolbar > search) uncontained so they
+// keep their intrinsic content width.
+$search-flex-parents: if(
+  sass($enable-classes): "nav, .toolbar, .actions, .row"; else: "nav"
+);
+
+#{$parent-selector}
+  :is(search, [role="search"]):has(> form):not(
+    :is(#{$search-flex-parents}) > *
+  ) {
+  container: cirth-search / inline-size;
+}
+
+@mixin filter-form-narrow {
+  #{$filter-search} {
+    flex-basis: 100%;
+  }
+
+  #{$filter-grows} {
+    flex: 1 1 auto;
+  }
+
+  // Four or more segmented options exceed narrow widths as a single row:
+  // restore inline-size containment so the control collapses cleanly into a
+  // column when needed (WCAG 1.4.10).
+  @if $enable-classes {
+    > fieldset.segmented:has(> :nth-child(4 of label:not([hidden]))) {
+      flex: 1 1 100%;
+      container-type: inline-size;
+    }
+  }
+}
+
+@mixin filter-form-xs {
+  @if $enable-classes {
+    > fieldset.segmented {
+      flex: 1 1 100%;
+      container-type: inline-size;
+    }
+  }
+}
+
 #{$parent-selector} :is(search, [role="search"]) > form {
   display: flex;
   flex-wrap: wrap;
@@ -119,33 +163,20 @@ $filter-grows: "> :is(#{$filter-field}):not([type='search']), > label:has(> :is(
     }
   }
 
+  @container cirth-search (width < 48rem) {
+    @include filter-form-narrow;
+  }
+
   @media (width < 48rem) {
-    #{$filter-search} {
-      flex-basis: 100%;
-    }
+    @include filter-form-narrow;
+  }
 
-    #{$filter-grows} {
-      flex: 1 1 auto;
-    }
-
-    // Four or more segmented options exceed narrow viewports as a single
-    // row: restore inline-size containment so the control collapses cleanly
-    // into a column when needed (WCAG 1.4.10).
-    @if $enable-classes {
-      > fieldset.segmented:has(> :nth-child(4 of label:not([hidden]))) {
-        flex: 1 1 100%;
-        container-type: inline-size;
-      }
-    }
+  @container cirth-search (width < 22rem) {
+    @include filter-form-xs;
   }
 
   @media (width < 24rem) {
-    @if $enable-classes {
-      > fieldset.segmented {
-        flex: 1 1 100%;
-        container-type: inline-size;
-      }
-    }
+    @include filter-form-xs;
   }
 }
 

@@ -121,8 +121,13 @@
   }
 }
 
-#{$parent-selector} thead :is(th, td) {
+#{$parent-selector} thead > tr:last-child > :is(th, td) {
   border-bottom-color: var(--cirth-container-border-color);
+}
+
+#{$parent-selector} tfoot > tr:first-child > :is(th, td) {
+  border-top: var(--cirth-border-width) solid
+    var(--cirth-container-border-color);
 }
 
 #{$parent-selector} tbody th {
@@ -153,6 +158,19 @@
 
 $table-row: "tr:not([hidden])";
 $table-last-row: "#{$table-row}:not(:has(~ #{$table-row}))";
+
+// Under border-collapse: collapse, the upper cell's bottom border wins
+// ties with tfoot's top border (CSS 2.1 §17.6.2.1), so colour the final
+// rendered tbody row above a visible tfoot with --cirth-container-border-color.
+#{$parent-selector}
+  :where(
+    table:has(> tfoot:not([hidden]) > #{$table-row})
+      > tbody:not([hidden]):not(:has(~ tbody:not([hidden]) > #{$table-row}))
+      > #{$table-last-row}
+  )
+  > :is(th, td) {
+  border-bottom-color: var(--cirth-container-border-color);
+}
 
 #{$parent-selector}
   :where(
@@ -270,11 +288,17 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
 // Name each control, e.g. with aria-labelledby pointing at its headers
 // (specs/native-defaults-and-api-reduction.md).
 
-$cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea, button';
-$cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
+$cell-control: 'input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea, button, #{$button-like-selector}';
+$cell-quiet: "input, select, textarea, button, #{$button-like-selector}, #{$unrendered-selector}";
 
 @if $enable-classes {
-  $cell-quiet: "#{$cell-quiet}, .sr-only";
+  $cell-quiet: "#{$cell-quiet}, .actions, .sr-only";
+}
+
+$cell-compact-child: $cell-control;
+
+@if $enable-classes {
+  $cell-compact-child: "#{$cell-control}, .actions";
 }
 
 // A row of controls keeps the rows' height: the cell's block inset is what
@@ -282,7 +306,7 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
 // the control is a 44px target in a 45px row and the inset is 0
 // (specs/density-and-metrics.md, question 6).
 #{$parent-selector}
-  :is(th, td):has(> :is(#{$cell-control}):where(:not([hidden]))):where(
+  :is(th, td):has(> :is(#{$cell-compact-child}):where(:not([hidden]))):where(
     :not(:has(> :not(#{$cell-quiet})))
   ) {
   padding: calc((#{metrics.base(4px)} - var(--cirth-border-width)) / 2)
@@ -293,7 +317,7 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
   }
 }
 
-#{$parent-selector} :is(th, td) > :is(#{$cell-control}) {
+#{$parent-selector} :is(th, td) > :is(#{$cell-compact-child}) {
   margin: 0;
 }
 
@@ -314,6 +338,23 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
           2
       )
     );
+  }
+
+  @if $enable-classes {
+    #{$parent-selector} :is(th, td) > .actions {
+      --cirth-form-element-spacing-vertical: max(
+        0px,
+        calc(
+          (
+              var(--cirth-table-row-height) -
+                #{metrics.base(4px)} -
+                1lh - var(--cirth-form-element-border-width) *
+                2
+            ) /
+            2
+        )
+      );
+    }
   }
 }
 
@@ -377,16 +418,17 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
     margin: 0;
 
     // The head band's height, 4px under a row; a control's 44px under a
-    // coarse pointer.
-    padding: calc(
-        (
-            var(--cirth-table-row-height) -
-              #{metrics.base(4px)} -
-              1lh - var(--cirth-border-width)
-          ) /
-          2
-      )
-      var(--cirth-space-3);
+    // coarse pointer. Reserve extra inline-end room so the sort chevrons
+    // never collide with right-aligned .numeric labels or Metro spacing.
+    padding-block: calc(
+      (
+          var(--cirth-table-row-height) -
+            #{metrics.base(4px)} -
+            1lh - var(--cirth-border-width)
+        ) /
+        2
+    );
+    padding-inline: var(--cirth-space-3) calc(var(--cirth-space-3) + 1.125em);
 
     @media (any-pointer: coarse) {
       min-block-size: metrics.$control-block-size;
@@ -430,11 +472,13 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
 
     // Two chevrons in the inline-end padding, one up and one down. Physical
     // borders: the marks point along the block axis and must not mirror.
+    // Anchored to --cirth-space-3 (12px) rather than --cirth-spacing so Metro
+    // keeps the chevron cleanly inside the inline-end padding.
     &::before,
     &::after {
       position: absolute;
       inset-block-start: 50%;
-      inset-inline-end: calc(var(--cirth-spacing) * 0.5 - 0.4375em / 2);
+      inset-inline-end: calc(var(--cirth-space-3) * 0.5 - 0.4375em / 2);
       box-sizing: border-box;
       inline-size: 0.4375em;
       block-size: 0.4375em;
@@ -453,6 +497,12 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
       border-bottom-width: var(--cirth-border-width-2);
       transform: translateY(-10%) rotate(45deg);
     }
+  }
+
+  // On .numeric columns, align the heading's inline-end edge with the
+  // numbers below it while the chevron stays centred inside the 12px padding.
+  #{$parent-selector} #{$sort-heading}.numeric > :is(a, button).sort {
+    padding-inline-end: var(--cirth-space-3);
   }
 
   // Sorted: one chevron, centred.

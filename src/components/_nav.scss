@@ -50,6 +50,13 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
     padding: 0;
     list-style: none;
 
+    // Standalone horizontal navs wrap on narrow viewports (WCAG 1.4.10)
+    // with enough vertical padding so wrapped coarse-pointer rows stay
+    // clear of each other.
+    @media (width < 48rem) {
+      flex-wrap: wrap;
+    }
+
     &:first-of-type {
       margin-inline-start: calc(
         var(--cirth-nav-element-spacing-horizontal) * -1
@@ -494,7 +501,7 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
   // zeroes --cirth-nav-rail-width (as Material does beside filled pills);
   // its current entry's bar lies over the rail. :is(:first-of-type, *) weighs
   // one class, so the indent outranks the list's own edge pull above.
-  li > :is(ol, ul):is(:first-of-type, *) {
+  :is(li, details) > :is(ol, ul):is(:first-of-type, *) {
     margin-block-start: $stacked-gap;
     margin-inline-start: var(--cirth-nav-link-spacing-horizontal);
     border-inline-start: var(--cirth-nav-rail-width, var(--cirth-border-width))
@@ -522,6 +529,44 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
 
     > :where(a, [role="link"]) {
       margin-block-end: 0;
+    }
+  }
+
+  // Collapsible groups inside sidebar navigation avoid double vertical
+  // padding on their host <li>, match sidebar link hover/radius, and drop
+  // the standalone disclosure divider rule.
+  li:has(> details) {
+    padding-block: 0;
+  }
+
+  details {
+    border-block-end: 0;
+
+    &[open] {
+      padding-block-end: 0;
+
+      > summary {
+        margin-block-end: $stacked-gap;
+      }
+    }
+
+    > summary:not([role]) {
+      padding: var(--cirth-nav-link-spacing-vertical)
+        var(--cirth-nav-link-spacing-horizontal);
+      border-radius: var(
+        --cirth-nav-current-border-radius,
+        var(--cirth-border-radius)
+      );
+      color: inherit;
+
+      &:hover {
+        background-color: color-mix(
+          in oklab,
+          var(--cirth-ink) 6%,
+          var(--cirth-surface)
+        );
+        color: inherit;
+      }
     }
   }
 }

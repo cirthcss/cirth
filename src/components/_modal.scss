@@ -15,21 +15,17 @@
 // motion blocks at the end of this file (specs/motion-system.md).
 
 #{$parent-selector} dialog {
-  display: flex;
   opacity: 0;
-  z-index: var(--cirth-z-index-modal);
-  position: fixed;
-  inset: 0;
-  align-items: center;
-  justify-content: center;
-  width: inherit;
-  min-width: 100%;
-  height: inherit;
-  min-height: 100%;
+  position: static;
+  inset: auto;
+  width: fit-content;
+  min-width: 0;
+  max-width: min(100%, var(--cirth-modal-max-width));
+  height: auto;
+  min-height: 0;
   padding: 0;
   border: 0;
-  backdrop-filter: var(--cirth-modal-overlay-backdrop-filter);
-  background-color: var(--cirth-modal-overlay-background-color);
+  background-color: transparent;
   color: var(--cirth-color);
 
   &[open] {
@@ -40,10 +36,87 @@
     }
   }
 
-  // The user agent's backdrop would paint its own grey at once beneath the
-  // dim the dialog fades in (D5): the dialog is its own backdrop.
-  &::backdrop {
-    background-color: transparent;
+  // Non-modal <dialog open> renders in normal document flow without a
+  // viewport-blocking overlay and uses card elevation rather than overlay
+  // elevation-4.
+  &[open]:not(:modal) {
+    &:has(> #{$card-selector}) {
+      width: min(100%, var(--cirth-modal-max-width));
+
+      > #{$card-selector} {
+        box-shadow: var(--cirth-card-box-shadow);
+      }
+    }
+
+    &:not(:has(> #{$card-selector})) {
+      --cirth-surface: var(--cirth-modal-background-color);
+      --cirth-surface-base: initial;
+
+      padding: var(--cirth-modal-padding, var(--cirth-block-spacing-vertical))
+        var(--cirth-modal-padding, var(--cirth-block-spacing-horizontal));
+      border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+      border-radius: var(
+        --cirth-modal-border-radius,
+        var(--cirth-card-border-radius)
+      );
+      background: var(--cirth-modal-background-color);
+      box-shadow: var(--cirth-card-box-shadow);
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+  }
+
+  // Modal dialog: sized to its panel in the top layer so clicks outside the
+  // panel land on ::backdrop and preserve native closedby="any" light-dismiss
+  // (specs/dialog-non-modal-and-scroll.md). Bare modal dialogs without an
+  // inner card/article paint the modal panel directly so text never sits
+  // directly on the dark ::backdrop.
+  &:modal {
+    display: block;
+    z-index: var(--cirth-z-index-modal);
+    position: fixed;
+    inset: 0;
+    width: min(
+      calc(100% - var(--cirth-spacing) * 2),
+      var(--cirth-modal-max-width)
+    );
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - var(--cirth-spacing) * 2);
+    margin: auto;
+    overflow: visible;
+
+    &:not(:has(> #{$card-selector})) {
+      --cirth-surface: var(--cirth-modal-background-color);
+      --cirth-surface-base: initial;
+
+      padding: var(--cirth-modal-padding, var(--cirth-block-spacing-vertical))
+        var(--cirth-modal-padding, var(--cirth-block-spacing-horizontal));
+      border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+      border-radius: var(
+        --cirth-modal-border-radius,
+        var(--cirth-card-border-radius)
+      );
+      background: var(--cirth-modal-background-color);
+      box-shadow: var(--cirth-modal-box-shadow);
+      overflow: auto;
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    &::backdrop {
+      backdrop-filter: var(--cirth-modal-overlay-backdrop-filter);
+      background-color: var(--cirth-modal-overlay-background-color);
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
   }
 
   // The overlay level, applied directly on the modal panel without rebinding
@@ -115,24 +188,35 @@
       (#{$button-block-size} - var(--cirth-font-size-md)) / 2
     );
 
-    width: min(
-      calc(100% - var(--cirth-spacing) * 2),
-      var(--cirth-modal-max-width)
-    );
+    width: 100%;
 
     // dvh follows mobile Safari's collapsing URL bar, so the footer stays
-    // reachable (upstream #514).
+    // reachable (upstream #514). scroll-padding keeps keyboard-focused
+    // controls clear of sticky header and footer bands (WCAG 2.4.11).
     max-height: calc(100dvh - var(--cirth-spacing) * 2);
-    margin: var(--cirth-spacing);
+    margin: 0;
     overflow: auto;
+    scroll-padding-block: 4.5rem;
 
     > header {
+      @media (height >= 22rem) {
+        position: sticky;
+        z-index: 2;
+        inset-block-start: calc(#{$modal-pad-v} * -1);
+      }
+
       margin-top: calc(#{$modal-pad-v} * -1);
       margin-bottom: min(#{$modal-pad-v}, var(--cirth-space-4));
       padding-block: calc(#{$modal-pad-v} * 0.75)
         calc(min(#{$modal-pad-v}, var(--cirth-space-4)) * 0.75);
+      border-bottom: var(--cirth-border-width) solid
+        var(--cirth-muted-border-color);
       border-top-right-radius: $modal-band-radius;
       border-top-left-radius: $modal-band-radius;
+
+      @media (forced-colors: active) {
+        border-bottom-color: CanvasText;
+      }
 
       > * {
         margin-block: 0;
@@ -158,12 +242,24 @@
     }
 
     > footer {
+      @media (height >= 22rem) {
+        position: sticky;
+        z-index: 2;
+        inset-block-end: calc(#{$modal-pad-v} * -1);
+      }
+
       margin-top: min(#{$modal-pad-v}, var(--cirth-space-4));
       margin-bottom: calc(#{$modal-pad-v} * -1);
       padding-block: calc(min(#{$modal-pad-v}, var(--cirth-space-4)) * 0.75)
         calc(#{$modal-pad-v} * 0.75);
+      border-top: var(--cirth-border-width) solid
+        var(--cirth-muted-border-color);
       border-bottom-right-radius: $modal-band-radius;
       border-bottom-left-radius: $modal-band-radius;
+
+      @media (forced-colors: active) {
+        border-top-color: CanvasText;
+      }
     }
 
     // A line of actions (layout/_actions.scss) is a member of the footer
@@ -309,8 +405,7 @@
 
   // Closed state. While it leaves, it takes no click: the page beneath is
   // already live.
-  &:not([open]),
-  &[open="false"] {
+  &:not([open]) {
     display: none;
     pointer-events: none;
   }
@@ -333,6 +428,14 @@
       display var(--cirth-motion-large-out) allow-discrete,
       overlay var(--cirth-motion-large-out) allow-discrete;
 
+    &::backdrop {
+      opacity: 0;
+      transition:
+        opacity var(--cirth-motion-large-out) var(--cirth-ease-exit),
+        display var(--cirth-motion-large-out) allow-discrete,
+        overlay var(--cirth-motion-large-out) allow-discrete;
+    }
+
     > #{$card-selector} {
       opacity: 0;
       transition:
@@ -351,6 +454,18 @@
         opacity var(--cirth-motion-large-in) var(--cirth-ease-enter),
         display var(--cirth-motion-large-in) allow-discrete,
         overlay var(--cirth-motion-large-in) allow-discrete;
+
+      &::backdrop {
+        opacity: 1;
+        transition:
+          opacity var(--cirth-motion-large-in) var(--cirth-ease-enter),
+          display var(--cirth-motion-large-in) allow-discrete,
+          overlay var(--cirth-motion-large-in) allow-discrete;
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
 
       > #{$card-selector} {
         opacity: 1;

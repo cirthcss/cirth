@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 @use "../helpers/tint";
 
 /* cirth-component:start */
@@ -95,8 +96,171 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
     }
   }
 
+  // Tight 4px popover padding when the popover is a <menu> or wraps only one.
+  &:popover-open:is(menu, :has(> menu:only-child)) {
+    padding: metrics.base(4px);
+  }
+
+  // When the popover itself is a <menu>, switch its display slot to flex so
+  // the (0, 2, 0) :popover-open rule at the end of this file keeps [hidden]
+  // winning over display (specs/native-hidden-state.md).
+  &:popover-open:is(menu) {
+    --cirth-popover-display: flex;
+  }
+
   &:not(:popover-open) {
     opacity: 0;
+  }
+}
+
+// Native <menu> command lists inside [popover] (specs/popover-menu.md):
+// zero list bullets, full-width start-aligned command rows and subtle dividers.
+$menu-inset: metrics.base(4px);
+$menu-row-radius: metrics.nested-radius(
+  var(--cirth-popover-border-radius, var(--cirth-card-border-radius)),
+  calc(#{$menu-inset} + var(--cirth-border-width)),
+  var(--cirth-border-radius)
+);
+$popover-menu-open: ":is(menu:is(#{$popover-selector}):not(dialog):popover-open, :is(#{$popover-selector}):not(dialog):popover-open > menu)";
+
+// Keep display: flex at zero weight past $parent-selector so the native
+// [hidden] attribute always hides a menu or command item cleanly.
+#{$parent-selector}
+  :where(:is(#{$popover-selector}):not(dialog):popover-open > menu),
+#{$parent-selector}
+  :where(#{$popover-menu-open})
+  > :where(li)
+  > :where(
+    button,
+    [type="submit"],
+    [type="button"],
+    [type="reset"],
+    a[href],
+    #{$button-like-selector}
+  ) {
+  display: flex;
+}
+
+#{$parent-selector} :is(#{$popover-selector}):not(dialog):popover-open > menu {
+  margin: 0;
+  padding: 0;
+}
+
+#{$parent-selector} #{$popover-menu-open} {
+  flex-direction: column;
+  gap: 0.125rem;
+  list-style: none;
+
+  > li {
+    margin: 0;
+    padding: 0;
+
+    > :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      [type="reset"],
+      a[href],
+      #{$button-like-selector}
+    ) {
+      --cirth-background-color: transparent;
+      --cirth-border-color: transparent;
+      --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-color: var(--cirth-popover-color);
+
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--cirth-space-2);
+      width: 100%;
+      min-block-size: metrics.base(32px);
+      margin: 0;
+      padding: var(--cirth-nav-link-spacing-vertical) var(--cirth-space-3);
+      border: var(--cirth-border-width) solid transparent;
+      border-radius: $menu-row-radius;
+      background-color: transparent;
+      background-image: none;
+      box-shadow: none;
+      color: var(--cirth-popover-color);
+      font-weight: var(--cirth-font-weight);
+      text-align: start;
+      text-decoration: none;
+      translate: none;
+
+      @media (any-pointer: coarse) {
+        min-block-size: 2.75rem;
+      }
+
+      &:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+        background-color: var(--cirth-secondary-surface);
+        border-color: transparent;
+        color: var(--cirth-popover-color);
+      }
+
+      &:active:not(:disabled, [aria-disabled="true"]) {
+        background-color: var(--cirth-secondary-surface-active);
+        border-color: transparent;
+        color: var(--cirth-popover-color);
+      }
+
+      &:focus-visible {
+        outline-offset: calc(var(--cirth-outline-width) * -1);
+      }
+    }
+
+    @if $enable-classes {
+      > :is(
+          button,
+          [type="submit"],
+          [type="button"],
+          [type="reset"],
+          a[href],
+          #{$button-like-selector}
+        ).danger:not(:disabled, [aria-disabled="true"]) {
+        background-color: transparent;
+        border-color: transparent;
+        color: var(--cirth-error-text);
+
+        &:is(:hover, :active, :focus-visible) {
+          background-color: var(--cirth-error-surface);
+          color: var(--cirth-error-text);
+        }
+      }
+    }
+
+    // Disabled and forced-colors states come after .danger so disabled
+    // destructive items stay dimmed and forced-colors hover borders always
+    // frame enabled commands.
+    > :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      [type="reset"],
+      a[href],
+      #{$button-like-selector}
+    ) {
+      &:is(:disabled, [aria-disabled="true"]) {
+        background-color: transparent;
+        color: var(--cirth-disabled-color);
+      }
+
+      @media (forced-colors: active) {
+        &:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+          border-color: Highlight;
+        }
+
+        &:is(:disabled, [aria-disabled="true"]) {
+          color: GrayText;
+        }
+      }
+    }
+  }
+
+  > hr,
+  > li > hr {
+    margin-block: var(--cirth-space-1);
+    border: 0;
+    border-block-start: var(--cirth-border-width) solid
+      var(--cirth-muted-border-color);
   }
 }
 

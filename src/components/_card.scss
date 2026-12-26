@@ -267,12 +267,38 @@ $table-card-table: "&:is(table), > table";
 
   > :is(#{$table-card-body}) {
     #{$table-card-table} {
-      :is(th, td):first-child#{$table-card-not-selection} {
-        padding-inline-start: var(--cirth-block-spacing-horizontal);
-      }
+      @if $enable-classes {
+        :is(th, td):first-child#{$table-card-not-selection}:not(
+            :has(> :is(a, button).sort)
+          ) {
+          padding-inline-start: var(--cirth-block-spacing-horizontal);
+        }
 
-      :is(th, td):last-child {
-        padding-inline-end: var(--cirth-block-spacing-horizontal);
+        thead > tr > th:first-child > :is(a, button).sort {
+          padding-inline-start: var(--cirth-block-spacing-horizontal);
+        }
+
+        :is(th, td):last-child:not(:has(> :is(a, button).sort)) {
+          padding-inline-end: var(--cirth-block-spacing-horizontal);
+        }
+
+        thead > tr > th:last-child:not(.numeric) > :is(a, button).sort {
+          padding-inline-end: calc(
+            var(--cirth-block-spacing-horizontal) + 1.125em
+          );
+        }
+
+        thead > tr > th:last-child.numeric > :is(a, button).sort {
+          padding-inline-end: var(--cirth-block-spacing-horizontal);
+        }
+      } @else {
+        :is(th, td):first-child#{$table-card-not-selection} {
+          padding-inline-start: var(--cirth-block-spacing-horizontal);
+        }
+
+        :is(th, td):last-child {
+          padding-inline-end: var(--cirth-block-spacing-horizontal);
+        }
       }
     }
   }

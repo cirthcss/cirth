@@ -80,14 +80,7 @@
   margin-block: 0;
 }
 
-#{$parent-selector} address,
-#{$parent-selector} blockquote,
-#{$parent-selector} dl,
-#{$parent-selector} ol,
-#{$parent-selector} p,
-#{$parent-selector} pre,
-#{$parent-selector} table,
-#{$parent-selector} ul {
+#{$parent-selector} :is(address, blockquote, dl, ol, p, pre, table, ul) {
   color: var(--cirth-color);
   font-style: normal;
 }
@@ -123,14 +116,13 @@ $measure-items: "li:not(:has(> :is(#{$measure-row-control})))";
   text-wrap: pretty;
 }
 
+#{$parent-selector} :is(output, time) {
+  font-variant-numeric: tabular-nums;
+}
+
 // Headings
 
-#{$parent-selector} h1,
-#{$parent-selector} h2,
-#{$parent-selector} h3,
-#{$parent-selector} h4,
-#{$parent-selector} h5,
-#{$parent-selector} h6 {
+#{$parent-selector} :is(h1, h2, h3, h4, h5, h6) {
   color: var(--cirth-color);
   font-weight: var(--cirth-font-weight);
   font-size: var(--cirth-font-size);

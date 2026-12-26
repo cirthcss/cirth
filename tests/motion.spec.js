@@ -69,10 +69,10 @@ const find = (list, property, target) => {
 test.describe("motion allowed", () => {
 	test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-	test("a dialog dims in, its panel rises on the spring, and its own backdrop is transparent (D5)", async ({ page }) => {
+	test("a modal dialog paints its dim on ::backdrop and its panel rises on the spring", async ({ page }) => {
 		await setContent(page, `<style>${css}</style>${markup}`);
-		expect(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.getElementById("dialog")), "::backdrop").backgroundColor)).toBe("rgba(0, 0, 0, 0)");
 		const opened = await running(page, "#dialog", () => { /** @type {HTMLDialogElement} */ (document.getElementById("dialog")).showModal(); });
+		expect(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.getElementById("dialog")), "::backdrop").backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
 		expect(find(opened, "opacity", "dialog")).toEqual({ property: "opacity", duration: 320, easing: enter });
 		expect(find(opened, "opacity", "article")).toEqual({ property: "opacity", duration: 220, easing: enter });
 		for (const property of ["translate", "scale"]) expect(find(opened, property, "article")).toEqual({ property, duration: 420, easing: "spring" });

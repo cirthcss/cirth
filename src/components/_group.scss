@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -21,8 +22,15 @@ $visible-group-item: ':not([hidden], input[type="hidden"], small)';
 // (forms/_input-search.scss), not a joined row: zero weight, so the role
 // keeps its own.
 
-#{$parent-selector} [role="search"]:where(:not(:has(> form))),
-#{$parent-selector} #{$group-selector} {
+$group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form))), #{$parent-selector} #{$group-selector}';
+
+@if $enable-classes {
+  // Both selectors share (0, 1, 0) specificity, so :is() preserves weight
+  // while avoiding duplicating every descendant rule in the classes build.
+  $group-container: '#{$parent-selector} :is([role="search"]:where(:not(:has(> form))), #{$group-selector})';
+}
+
+#{$group-container} {
   display: inline-flex;
   position: relative;
   flex-wrap: wrap;
@@ -76,25 +84,86 @@ $visible-group-item: ':not([hidden], input[type="hidden"], small)';
       z-index: 3;
       outline-offset: calc(var(--cirth-outline-width) * -1);
     }
-  }
 
-  button,
-  [type="submit"],
-  [type="reset"],
-  [type="button"],
-  #{$button-like-selector},
-  input:not([type="checkbox"], [type="radio"]),
-  select {
-    &:not(:nth-child(1 of #{$visible-group-item})) {
-      margin-inline-start: calc(var(--cirth-form-element-border-width) * -1);
+    // Filled buttons sit on dark/accent fills where an inset outline drops
+    // below 3:1 contrast (WCAG 1.4.11 / 2.4.7). Elevated at z-index: 3, an
+    // outset focus ring stays visible against the surrounding surface.
+    &:is(
+        button,
+        [type="submit"],
+        [type="reset"],
+        [type="button"],
+        #{$button-like-selector}
+      ):is(:focus, :focus-visible) {
+      outline-offset: var(--cirth-outline-offset);
     }
   }
 
+  // Static text add-ons (prefixes, suffixes, units, computed outputs) share
+  // the field's height, border and outer corners at natural content width
+  // (specs/group-addons.md). Keep display: inline-flex inside :where() so
+  // native [hidden] (0, 2, 0) always wins, while flex: 0 0 auto and border
+  // styles sit at full weight so they outweigh > $visible-group-item.
+  $addon-match: if(
+    sass($enable-classes): ":is(span, output):not([hidden], .sr-only)";
+      else: ":is(span, output):not([hidden])"
+  );
+
+  > :where(#{$addon-match}) {
+    display: inline-flex;
+  }
+
+  > #{$addon-match} {
+    --cirth-surface: light-dark(
+      var(--cirth-surface-recessed),
+      oklch(from var(--cirth-surface-recessed) calc(l + 0.04) c h)
+    );
+    --cirth-surface-base: initial;
+
+    flex: 0 0 auto;
+    align-items: center;
+    min-block-size: metrics.$control-block-size;
+    padding-inline: var(--cirth-form-element-spacing-horizontal);
+    border: var(--cirth-form-element-border-width) solid
+      var(--cirth-form-element-border-color);
+    border-radius: var(--cirth-border-radius);
+    background-color: var(--cirth-surface);
+    color: var(--cirth-muted-color);
+    font-size: var(--cirth-font-size-md);
+    line-height: var(--cirth-line-height);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:not(:nth-child(1 of #{$visible-group-item})) {
+      margin-inline-start: calc(var(--cirth-form-element-border-width) * -1);
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
+  :is(button, select):not(:nth-child(1 of #{$visible-group-item})),
+  :is(
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    #{$button-like-selector}
+  ):not(:nth-child(1 of #{$visible-group-item})),
+  input:not([type="checkbox"], [type="radio"]):not(
+      :nth-child(1 of #{$visible-group-item})
+    ) {
+    margin-inline-start: calc(var(--cirth-form-element-border-width) * -1);
+  }
+
   button,
-  [type="submit"],
-  [type="reset"],
-  [type="button"],
-  :is(#{$button-like-selector}) {
+  :is(
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    #{$button-like-selector}
+  ) {
     // A joined button shares the group's own radius, matching the fields
     // beside it and the group's focus outline (specs/material-fidelity.md).
     --cirth-button-border-radius: var(--cirth-border-radius);

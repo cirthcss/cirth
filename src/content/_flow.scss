@@ -26,14 +26,14 @@
 // parent (specs/application-layout.md).
 
 $flow-field: "input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='image'], [type='hidden']), select, textarea";
-$flow-block: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup, form, fieldset, label, article, section, aside, progress, meter, search, [role='search'], #{$flow-field}";
+$flow-block: "p, ul, ol, dl, menu, pre, table, blockquote, figure, hr, address, details, hgroup, form, fieldset, label, output, article, section, aside, progress, meter, search, [role='search'], #{$flow-field}";
 
 // Text: what a relation may end on in any parent.
-$flow-text: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup";
+$flow-text: "p, ul, ol, dl, menu, pre, table, blockquote, figure, hr, address, details, hgroup";
 
 @if $enable-classes {
   $flow-block: "#{$flow-block}, .grid, .row, .actions, .toolbar, .group, .notice, .overflow-auto, .card";
-  $flow-text: "p, ul, ol, dl, pre, table, blockquote, figure, hr, address, details, hgroup, .notice, .overflow-auto";
+  $flow-text: "p, ul, ol, dl, menu, pre, table, blockquote, figure, hr, address, details, hgroup, .notice, .overflow-auto";
 } @else {
   $flow-block: "#{$flow-block}, [role='group']:not(fieldset)";
 }
@@ -74,12 +74,14 @@ $in-block: if(
 );
 $in-other: "#{$parent-selector} :where(:not(body, #{$block-container}))";
 
-// Element: a block after any block among its siblings; `~`, so a script,
-// template or hidden input between two paragraphs keeps their space. In a
-// block container a div is a block for whatever follows it and next to a
-// block, and two divs are not apart: a run of field wrappers stays tight
-// (specs/application-layout.md, question 2).
+// Element, group, heading and section steps inside block containers, kept
+// contiguous so native CSS Nesting folds the shared container selector once.
 #{$in-block} {
+  // Element: a block after any block among its siblings; `~`, so a script,
+  // template or hidden input between two paragraphs keeps their space. In a
+  // block container a div is a block for whatever follows it and next to a
+  // block, and two divs are not apart: a run of field wrappers stays tight
+  // (specs/application-layout.md, question 2).
   > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div})
     ~ :where(#{$flow-block}),
   > :where(#{$flow-block}) + :where(#{$flow-div}) {
@@ -91,32 +93,15 @@ $in-other: "#{$parent-selector} :where(:not(body, #{$block-container}))";
   > :where(#{$flow-block}, #{$flow-div}) + :where(#{$flow-button}) {
     margin-block-start: var(--cirth-flow-element);
   }
-}
 
-#{$in-other} {
-  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(#{$flow-text}) {
-    margin-block-start: var(--cirth-flow-element);
-  }
-}
-
-// Group: a fieldset, and whatever follows one.
-#{$in-block} {
+  // Group: a fieldset, and whatever follows one.
   > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(fieldset),
   > :where(fieldset) + :where(#{$flow-block}, #{$flow-div}, #{$flow-button}) {
     margin-block-start: var(--cirth-flow-group);
   }
-}
 
-#{$in-other} {
-  > :where(fieldset) + :where(#{$flow-text}) {
-    margin-block-start: var(--cirth-flow-group);
-  }
-}
-
-// A heading opens more than it closes: a section before h1 and h2, a group
-// before the four below them. Text, so in any parent; in a block container
-// after a div too.
-#{$in-block} {
+  // A heading opens more than it closes: a section before h1 and h2, a group
+  // before the four below them.
   > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(h1, h2) {
     margin-block-start: var(--cirth-flow-section);
   }
@@ -125,21 +110,9 @@ $in-other: "#{$parent-selector} :where(:not(body, #{$block-container}))";
     ~ :where(h3, h4, h5, h6) {
     margin-block-start: var(--cirth-flow-group);
   }
-}
 
-#{$in-other} {
-  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(h1, h2) {
-    margin-block-start: var(--cirth-flow-section);
-  }
-
-  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(h3, h4, h5, h6) {
-    margin-block-start: var(--cirth-flow-group);
-  }
-}
-
-// A section opens a new subject wherever it starts; the top-level ones of a
-// page are its chapters.
-#{$in-block} {
+  // A section opens a new subject wherever it starts; the top-level ones of a
+  // page are its chapters (below).
   > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(section) {
     margin-block-start: var(--cirth-flow-section);
   }
@@ -181,15 +154,32 @@ $flow-overlay: "dialog, [popover]";
 }
 
 // Line: what binds a thing to what belongs to it. Last, so a heading after
-// a heading takes the line. Outside a block container a heading binds the
-// text after it, and not a control beside it in a row.
+// a heading takes the line.
 #{$in-block} {
   > :where(#{$flow-heading}) + :where(*) {
     margin-block-start: var(--cirth-flow-line);
   }
 }
 
+// Outside a block container ($in-other is disjoint from $in-block), only
+// relations that end on text apply, kept contiguous for native nesting.
 #{$in-other} {
+  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(#{$flow-text}) {
+    margin-block-start: var(--cirth-flow-element);
+  }
+
+  > :where(fieldset) + :where(#{$flow-text}) {
+    margin-block-start: var(--cirth-flow-group);
+  }
+
+  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(h1, h2) {
+    margin-block-start: var(--cirth-flow-section);
+  }
+
+  > :where(#{$flow-block}, #{$flow-heading}) ~ :where(h3, h4, h5, h6) {
+    margin-block-start: var(--cirth-flow-group);
+  }
+
   > :where(#{$flow-heading}) + :where(#{$flow-text}, #{$flow-heading}) {
     margin-block-start: var(--cirth-flow-line);
   }
@@ -199,6 +189,24 @@ $flow-overlay: "dialog, [popover]";
 #{$parent-selector} :where(dd) + :where(dt),
 #{$parent-selector} :where(blockquote) > :where(footer) {
   margin-block-start: var(--cirth-flow-line);
+}
+
+// Separate grouped <dl><div> items via the trailing <dd>'s bottom margin
+// rather than a top margin on <div>, so author-gridded <dl style="display: grid">
+// keeps every first-row cell aligned on its top edge.
+$dl-stacked: if(sass($enable-classes): "dl:not(.grid, .row)"; else: "dl");
+
+#{$parent-selector}
+  :where(#{$dl-stacked})
+  > :where(div):not(:last-child)
+  > :where(dd):last-child {
+  margin-block-end: var(--cirth-flow-line);
+}
+
+// Stacked disclosures separate themselves with their own bottom rules, so
+// consecutive <details> sit flush rather than adding a flow gap between rules.
+#{$parent-selector} :where(details) + :where(details) {
+  margin-block-start: 0;
 }
 
 // Options are one control: their labels carry the padding that makes each

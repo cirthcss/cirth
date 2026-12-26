@@ -358,9 +358,16 @@ html {
    panel becomes a grid: the field row cannot scroll away and the
    results row scrolls inside itself. dvh follows the mobile chrome. */
 @media (width < 48rem), (height <= 30rem) {
-  .docs-search-dialog {
+  .docs-search-dialog,
+  .docs-search-dialog:modal {
+    display: flex;
     align-items: stretch;
     justify-content: stretch;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
   }
 
   /* Named rows: with no query the results row is display: none, and the
@@ -550,8 +557,16 @@ html {
 /* Drawer */
 
 /* Drawer: the compact menu, a <dialog> anchored to the inline end. */
-.docs-drawer {
+.docs-drawer,
+.docs-drawer:modal {
+  display: flex;
   justify-content: flex-end;
+  width: min(22rem, calc(100vw - var(--cirth-space-10)));
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  margin-inline-start: auto;
 }
 
 /* Slides in from the edge rather than the library's top. Scroll lock comes
@@ -572,7 +587,7 @@ html {
   display: grid;
   /* The last row takes the slack, so the controls follow the links. */
   grid-template-rows: auto auto auto minmax(0, 1fr);
-  width: min(22rem, calc(100vw - var(--cirth-space-10)));
+  width: 100%;
   max-height: none;
   block-size: 100dvh;
   margin: 0;

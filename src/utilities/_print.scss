@@ -268,18 +268,26 @@ $print-root-selector: "body";
     }
   }
 
-  // An open dialog prints where it sits in the flow instead of covering
-  // the first page.
+  // An open dialog (modal or non-modal) prints where it sits in the flow
+  // instead of covering the first page, and sticky bands unstick for print.
 
-  #{$parent-selector} dialog {
+  #{$parent-selector} dialog,
+  #{$parent-selector} dialog:modal {
     position: static;
+    width: auto;
     min-width: 0;
+    max-width: none;
     min-height: 0;
+    max-height: none;
     backdrop-filter: none;
 
     > #{$card-selector} {
       max-height: none;
       overflow: visible;
+
+      > :is(header, footer) {
+        position: static;
+      }
     }
   }
 

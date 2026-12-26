@@ -3,7 +3,7 @@
 
 // Helper
 
-$helper-previous-tags: "input, select, textarea, fieldset, label";
+$helper-previous-tags: "input, select, textarea, fieldset, label, legend";
 
 /**
    * Basics form elements
@@ -678,6 +678,10 @@ $picker-row-radius: metrics.nested-radius(
   }
 }
 
+#{$parent-selector} input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
 // Textarea
 
 #{$parent-selector} textarea {
@@ -736,6 +740,18 @@ $picker-row-radius: metrics.nested-radius(
       color: var(--cirth-del-color);
     }
   }
+}
+
+#{$parent-selector} :where(legend) + small {
+  margin-block-end: var(--cirth-flow-line);
+}
+
+#{$parent-selector} label:has(:is(#{$valid-explicit})) + small {
+  color: var(--cirth-ins-color);
+}
+
+#{$parent-selector} label:has(:is(#{$invalid-any})) + small {
+  color: var(--cirth-del-color);
 }
 
 // A field sits 6px under the text of its label, inside the label or after

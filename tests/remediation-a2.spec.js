@@ -208,7 +208,7 @@ test("A1-22: surface-base resets on nested cards, dialog isolates nested cards, 
 				<article id="card-in-notice"><span class="badge" id="badge-in-nested-card">OK</span></article>
 			</div>
 			<article id="plain-card"><span class="badge" id="badge-in-plain-card">OK</span></article>
-			<dialog open id="dlg">
+			<dialog id="dlg">
 				<article id="dlg-panel">
 					<article id="card-in-dlg"><p>Nested card</p></article>
 				</article>
@@ -217,6 +217,7 @@ test("A1-22: surface-base resets on nested cards, dialog isolates nested cards, 
 		</main>`,
 	);
 	const m = await page.evaluate(() => {
+		/** @type {HTMLDialogElement} */ (document.getElementById("dlg")).showModal();
 		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
 		const surf = (/** @type {string} */ id) => {
 			const p = document.createElement("i");
