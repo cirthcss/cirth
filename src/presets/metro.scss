@@ -141,151 +141,171 @@
     }
   }
 
-  // Derived roles, restated wherever a scheme is applied, as material.scss
-  // does and for the same reason (helpers/_selectors.scss).
-  @include selectors.scheme-roots {
-    // Flat: no shadow, rim, volume or glass anywhere, the overlays and cards
-    // included, and the switch's thumb. A floating surface is told apart by
-    // its level and its edge, the container edge restored on cards and
-    // panels, and a dialog by the dimmed page behind it. A zero transparent
-    // shadow, not none, turns a shadow off: a surface composes these, and a
-    // focused control adds its halo to them (specs/depth-and-light.md).
-    // Restated per scheme, so a forced-scheme subtree keeps them.
-    // Explicit flat surface levels and crisp ≥ 3:1 control borders on pure
-    // white and pure black canvases (specs/metro-fidelity.md).
-    --cirth-surface-raised: light-dark(#f3f3f3, #171717);
-    --cirth-surface-recessed: light-dark(#e6e6e6, #111);
-    --cirth-surface-overlay: light-dark(#fff, #1f1f1f);
-    --cirth-card-background-color: light-dark(#fff, #000);
-    --cirth-card-sectioning-background-color: light-dark(#f3f3f3, #141414);
-    --cirth-form-element-border-color: light-dark(
-      oklch(55% 0 0deg),
-      oklch(65% 0 0deg)
-    );
-    --cirth-muted-border-color: light-dark(
-      oklch(84% 0 0deg),
-      oklch(28% 0 0deg)
-    );
-    --cirth-elevation-1: 0 0 0 transparent;
-    --cirth-elevation-2: 0 0 0 transparent;
-    --cirth-elevation-3: 0 0 0 transparent;
-    --cirth-elevation-4: 0 0 0 transparent;
-    --cirth-rim: 0 0 0 transparent;
-    --cirth-box-shadow: 0 0 0 transparent;
-    --cirth-card-box-shadow: 0 0 0 transparent;
-    --cirth-modal-box-shadow: 0 0 0 transparent;
-    --cirth-button-box-shadow: 0 0 0 transparent;
-    --cirth-button-hover-box-shadow: 0 0 0 transparent;
-    --cirth-form-element-background-color: light-dark(#fff, #000);
-    --cirth-form-element-box-shadow: 0 0 0 transparent;
-    --cirth-switch-background-color: var(--cirth-canvas);
-    --cirth-switch-border-color: var(--cirth-form-element-border-color);
-    --cirth-switch-unchecked-color: var(--cirth-ink-strong);
-
-    // Checked switch holds >= 3:1 against canvas, cards and dark overlay
-    // dialogs (#1f1f1f) while keeping >= 4.2:1 under the white thumb.
-    --cirth-switch-checked-background-color: light-dark(
-      #0050ef,
-      oklch(56% 0.19 262.6deg)
-    );
-    --cirth-range-border-color: light-dark(#d4d4d4, #333);
-    --cirth-range-active-border-color: var(--cirth-form-element-border-color);
-    --cirth-range-thumb-border-color: var(--cirth-primary);
-    --cirth-range-thumb-color: var(--cirth-primary);
-    --cirth-range-thumb-active-color: var(--cirth-primary);
-    --cirth-progress-background-color: light-dark(#e0e0e0, #333);
-    --cirth-progress-border-color: var(--cirth-form-element-border-color);
-    --cirth-progress-color: var(--cirth-primary);
-    --cirth-segmented-background-color: var(--cirth-canvas);
-    --cirth-segmented-border-color: var(--cirth-form-element-border-color);
-    --cirth-segmented-divider-color: var(--cirth-form-element-border-color);
-    --cirth-segmented-selected-background-color: var(--cirth-primary-surface);
-    --cirth-segmented-selected-color: var(--cirth-primary-on-surface);
-    --cirth-segmented-selected-border-color: light-dark(
-      var(--cirth-primary-surface),
-      var(--cirth-primary)
-    );
-    --cirth-segmented-selected-box-shadow: 0 0 0 transparent;
-    --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
-    --cirth-floating-backdrop-filter: none;
-    --cirth-floating-background-mix: 100%;
-    --cirth-card-border-color: var(--cirth-container-border-color);
-    --cirth-popover-border-color: var(--cirth-form-element-border-color);
-
-    // Flat bordered neutral buttons: visible against both canvas and raised
-    // cards without shadows, with a clean neutral wash on hover.
-    --cirth-button-secondary-background-color: transparent;
-    --cirth-button-secondary-hover-background-color: color-mix(
-      in oklab,
-      var(--cirth-ink) 8%,
-      transparent
-    );
-    --cirth-button-secondary-border-color: var(
-      --cirth-form-element-border-color
-    );
-    --cirth-button-secondary-color: var(--cirth-ink-strong);
-
-    // The accent fills the same in both schemes, as it did on the phone,
-    // and darkens the same on hover: the light scheme's own mix, which the
-    // dark one would otherwise take from the light cobalt above.
-    --cirth-primary-surface: #0050ef;
-    --cirth-primary-surface-active: color-mix(in oklch, #0050ef 91.7%, black);
-
-    // The page dims to black, without the default's tint.
-    --cirth-modal-overlay-background-color: light-dark(
-      rgb(0 0 0 / 37.5%),
-      rgb(0 0 0 / 75%)
-    );
-  }
-
-  // Increased contrast (prefers-contrast: more)
-  // Restated because this file loads after the theme's own pass and would
-  // otherwise hand the base accent back. Cobalt stays cobalt:
-  // deeper as text and fill in light, lighter as text in dark, where the
-  // fill keeps a deep cobalt so that white stays above 7:1 on it.
-  @media (prefers-contrast: more) {
-    @include selectors.theme-roots {
-      --cirth-primary: light-dark(
-        oklch(40% 0.2 262.6deg),
-        oklch(84% 0.08 262.6deg)
-      );
-      --cirth-muted-color: light-dark(oklch(39.7% 0 0deg), oklch(78.7% 0 0deg));
-      --cirth-secondary-text: light-dark(
-        oklch(39.7% 0 0deg),
-        oklch(78.7% 0 0deg)
-      );
-      --cirth-link-visited-color: light-dark(
-        oklch(35.3% 0 0deg),
-        oklch(78.7% 0 0deg)
-      );
-    }
-
+  // Derived roles, restated wherever a scheme is applied (excluded from print
+  // so @media print in cirth.css flattens [data-theme] subtrees cleanly).
+  @media not print {
     @include selectors.scheme-roots {
-      --cirth-primary-surface: oklch(40% 0.2 262.6deg);
-      --cirth-primary-surface-active: oklch(34% 0.17 262.6deg);
-      --cirth-primary-border: light-dark(
-        var(--cirth-primary-surface),
-        var(--cirth-form-element-border-color)
-      );
+      // Flat: no shadow, rim, volume or glass anywhere, the overlays and cards
+      // included, and the switch's thumb. A floating surface is told apart by
+      // its level and its edge, the container edge restored on cards and
+      // panels, and a dialog by the dimmed page behind it. A zero transparent
+      // shadow, not none, turns a shadow off: a surface composes these, and a
+      // focused control adds its halo to them (specs/depth-and-light.md).
+      // Restated per scheme, so a forced-scheme subtree keeps them.
+      // Explicit flat surface levels and crisp ≥ 3:1 control borders on pure
+      // white and pure black canvases (specs/metro-fidelity.md).
+      --cirth-surface-raised: light-dark(#f3f3f3, #171717);
+      --cirth-surface-recessed: light-dark(#e6e6e6, #111);
+      --cirth-surface-overlay: light-dark(#fff, #1f1f1f);
+      --cirth-card-background-color: light-dark(#fff, #000);
+      --cirth-card-sectioning-background-color: light-dark(#f3f3f3, #141414);
       --cirth-form-element-border-color: light-dark(
-        oklch(38% 0 0deg),
-        oklch(82% 0 0deg)
+        oklch(55% 0 0deg),
+        oklch(65% 0 0deg)
       );
       --cirth-muted-border-color: light-dark(
-        oklch(48% 0 0deg),
-        oklch(68% 0 0deg)
+        oklch(84% 0 0deg),
+        oklch(28% 0 0deg)
       );
+      --cirth-elevation-1: 0 0 0 transparent;
+      --cirth-elevation-2: 0 0 0 transparent;
+      --cirth-elevation-3: 0 0 0 transparent;
+      --cirth-elevation-4: 0 0 0 transparent;
+      --cirth-rim: 0 0 0 transparent;
+      --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-card-box-shadow: 0 0 0 transparent;
+      --cirth-modal-box-shadow: 0 0 0 transparent;
+      --cirth-button-box-shadow: 0 0 0 transparent;
+      --cirth-button-hover-box-shadow: 0 0 0 transparent;
+      --cirth-form-element-background-color: light-dark(#fff, #000);
+      --cirth-form-element-box-shadow: 0 0 0 transparent;
       --cirth-switch-background-color: var(--cirth-canvas);
       --cirth-switch-border-color: var(--cirth-form-element-border-color);
       --cirth-switch-unchecked-color: var(--cirth-ink-strong);
+
+      // Checked switch holds >= 3:1 against canvas, cards and dark overlay
+      // dialogs (#1f1f1f) while keeping >= 4.2:1 under the white thumb.
       --cirth-switch-checked-background-color: light-dark(
-        oklch(40% 0.2 262.6deg),
+        #0050ef,
         oklch(56% 0.19 262.6deg)
       );
-      --cirth-segmented-selected-border-color: var(
+      --cirth-range-border-color: light-dark(#d4d4d4, #333);
+      --cirth-range-active-border-color: var(--cirth-form-element-border-color);
+      --cirth-range-thumb-border-color: var(--cirth-primary);
+      --cirth-range-thumb-color: var(--cirth-primary);
+      --cirth-range-thumb-active-color: var(--cirth-primary);
+      --cirth-progress-background-color: light-dark(#e0e0e0, #333);
+      --cirth-progress-border-color: var(--cirth-form-element-border-color);
+      --cirth-progress-color: var(--cirth-primary);
+      --cirth-segmented-background-color: var(--cirth-canvas);
+      --cirth-segmented-border-color: var(--cirth-form-element-border-color);
+      --cirth-segmented-divider-color: var(--cirth-form-element-border-color);
+      --cirth-segmented-selected-background-color: var(--cirth-primary-surface);
+      --cirth-segmented-selected-color: var(--cirth-primary-on-surface);
+      --cirth-segmented-selected-border-color: light-dark(
+        var(--cirth-primary-surface),
+        var(--cirth-primary)
+      );
+      --cirth-segmented-selected-box-shadow: 0 0 0 transparent;
+      --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
+      --cirth-floating-backdrop-filter: none;
+      --cirth-floating-background-mix: 100%;
+      --cirth-card-border-color: var(--cirth-container-border-color);
+      --cirth-popover-border-color: var(--cirth-form-element-border-color);
+
+      // Flat bordered neutral buttons: visible against both canvas and raised
+      // cards without shadows, with a clean neutral wash on hover.
+      --cirth-button-secondary-background-color: transparent;
+      --cirth-button-secondary-hover-background-color: color-mix(
+        in oklab,
+        var(--cirth-ink) 8%,
+        transparent
+      );
+      --cirth-button-secondary-border-color: var(
         --cirth-form-element-border-color
       );
-      --cirth-progress-border-color: var(--cirth-form-element-border-color);
+      --cirth-button-secondary-color: var(--cirth-ink-strong);
+
+      // The accent fills the same in both schemes, as it did on the phone,
+      // and darkens the same on hover: the light scheme's own mix, which the
+      // dark one would otherwise take from the light cobalt above. In dark
+      // mode the border takes the bright cobalt primary so a filled button
+      // keeps a >= 3:1 boundary on dark overlay dialogs.
+      --cirth-primary-surface: #0050ef;
+      --cirth-primary-surface-active: color-mix(in oklch, #0050ef 91.7%, black);
+      --cirth-primary-border: light-dark(
+        var(--cirth-primary-surface),
+        var(--cirth-primary)
+      );
+      --cirth-primary-border-active: light-dark(
+        var(--cirth-primary-surface-active),
+        var(--cirth-primary)
+      );
+
+      // The page dims to black, without the default's tint.
+      --cirth-modal-overlay-background-color: light-dark(
+        rgb(0 0 0 / 37.5%),
+        rgb(0 0 0 / 75%)
+      );
+    }
+
+    // Increased contrast (prefers-contrast: more)
+    // Restated because this file loads after the theme's own pass and would
+    // otherwise hand the base accent back. Cobalt stays cobalt:
+    // deeper as text and fill in light, lighter as text in dark, where the
+    // fill keeps a deep cobalt so that white stays above 7:1 on it.
+    @media (prefers-contrast: more) {
+      @include selectors.theme-roots {
+        --cirth-primary: light-dark(
+          oklch(40% 0.2 262.6deg),
+          oklch(84% 0.08 262.6deg)
+        );
+        --cirth-muted-color: light-dark(
+          oklch(39.7% 0 0deg),
+          oklch(78.7% 0 0deg)
+        );
+        --cirth-secondary-text: light-dark(
+          oklch(39.7% 0 0deg),
+          oklch(78.7% 0 0deg)
+        );
+        --cirth-secondary-underline: var(--cirth-secondary-text);
+        --cirth-link-visited-color: light-dark(
+          oklch(35.3% 0 0deg),
+          oklch(78.7% 0 0deg)
+        );
+      }
+
+      @include selectors.scheme-roots {
+        --cirth-primary-surface: oklch(40% 0.2 262.6deg);
+        --cirth-primary-surface-active: oklch(34% 0.17 262.6deg);
+        --cirth-primary-border: light-dark(
+          var(--cirth-primary-surface),
+          var(--cirth-form-element-border-color)
+        );
+        --cirth-primary-border-active: light-dark(
+          var(--cirth-primary-surface-active),
+          var(--cirth-form-element-border-color)
+        );
+        --cirth-form-element-border-color: light-dark(
+          oklch(38% 0 0deg),
+          oklch(82% 0 0deg)
+        );
+        --cirth-muted-border-color: light-dark(
+          oklch(48% 0 0deg),
+          oklch(68% 0 0deg)
+        );
+        --cirth-switch-background-color: var(--cirth-canvas);
+        --cirth-switch-border-color: var(--cirth-form-element-border-color);
+        --cirth-switch-unchecked-color: var(--cirth-ink-strong);
+        --cirth-switch-checked-background-color: light-dark(
+          oklch(40% 0.2 262.6deg),
+          oklch(56% 0.19 262.6deg)
+        );
+        --cirth-segmented-selected-border-color: var(
+          --cirth-form-element-border-color
+        );
+        --cirth-progress-border-color: var(--cirth-form-element-border-color);
+      }
     }
   }
 }

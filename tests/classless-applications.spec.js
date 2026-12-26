@@ -78,20 +78,28 @@ for (const [name, css, wrap] of builds) {
 				expect(m.outlineBg).not.toBe(m.confirm);
 				expect(m.grpDangerEdge).not.toBe(m.fieldEdge);
 			}
-			// Keyboard focus inside the group uses the secondary focus ring.
+			// Keyboard focus inside the group draws the focused child's secondary ring (A1-12).
 			await page.locator("#grp input").focus();
 			await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
 			const focusCheck = await page.evaluate(() => {
 				const grp = /** @type {Element} */ (document.getElementById("grp"));
+				const active = /** @type {Element} */ (document.activeElement);
 				const probe = document.createElement("i");
 				grp.append(probe);
 				probe.style.color = "var(--cirth-secondary-focus)";
 				const secondaryFocus = getComputedStyle(probe).color;
 				probe.remove();
-				return { active: document.activeElement?.id ?? "", grpOutline: getComputedStyle(grp).outlineColor, secondaryFocus };
+				const activeStyle = getComputedStyle(active);
+				return {
+					active: active?.id ?? "",
+					outlineStyle: activeStyle.outlineStyle,
+					outlineColor: activeStyle.outlineColor,
+					secondaryFocus,
+				};
 			});
 			expect(focusCheck.active).toBe("grp-close");
-			expect(focusCheck.grpOutline).toBe(focusCheck.secondaryFocus);
+			expect(focusCheck.outlineStyle).toBe("solid");
+			expect(focusCheck.outlineColor).toBe(focusCheck.secondaryFocus);
 		});
 	}
 }

@@ -21,38 +21,32 @@
     background-size: metrics.base(16px) auto;
     background-repeat: no-repeat;
 
-    &[aria-invalid] {
+    &:dir(rtl) {
+      background-position: center right
+        var(--cirth-form-element-spacing-horizontal);
+    }
+
+    &:is([aria-invalid], :user-invalid) {
       padding-inline-start: calc(
         var(--cirth-form-element-spacing-horizontal) + #{metrics.base(24px)}
       );
       background-position:
         center left var(--cirth-form-element-spacing-horizontal),
         center right #{metrics.base(12px)};
+
+      &:dir(rtl) {
+        background-position:
+          center right var(--cirth-form-element-spacing-horizontal),
+          center left #{metrics.base(12px)};
+      }
     }
 
     &[aria-invalid="false"] {
       background-image: var(--cirth-icon-search), var(--cirth-icon-valid);
     }
 
-    &[aria-invalid="true"] {
+    &:is([aria-invalid="true"], :user-invalid:not([aria-invalid])) {
       background-image: var(--cirth-icon-search), var(--cirth-icon-invalid);
-    }
-  }
-}
-
-[dir="rtl"] {
-  #{$parent-selector} :where(input) {
-    &:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
-      &[type="search"] {
-        background-position: center right
-          var(--cirth-form-element-spacing-horizontal);
-
-        &[aria-invalid] {
-          background-position:
-            center right var(--cirth-form-element-spacing-horizontal),
-            center left #{metrics.base(12px)};
-        }
-      }
     }
   }
 }
@@ -132,6 +126,25 @@ $filter-grows: "> :is(#{$filter-field}):not([type='search']), > label:has(> :is(
 
     #{$filter-grows} {
       flex: 1 1 auto;
+    }
+
+    // Four or more segmented options exceed narrow viewports as a single
+    // row: restore inline-size containment so the control collapses cleanly
+    // into a column when needed (WCAG 1.4.10).
+    @if $enable-classes {
+      > fieldset.segmented:has(> :nth-child(4 of label:not([hidden]))) {
+        flex: 1 1 100%;
+        container-type: inline-size;
+      }
+    }
+  }
+
+  @media (width < 24rem) {
+    @if $enable-classes {
+      > fieldset.segmented {
+        flex: 1 1 100%;
+        container-type: inline-size;
+      }
     }
   }
 }

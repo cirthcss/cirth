@@ -71,6 +71,8 @@ module.exports = defineConfig({
 		"signal-separation.spec.js",
 		"print.spec.js",
 		"radius-relations.spec.js",
+		"remediation-a1.spec.js",
+		"remediation-a2.spec.js",
 		"segmented.spec.js",
 		"select-picker.spec.js",
 		"shadow-host-theme.spec.js",

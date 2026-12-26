@@ -18,6 +18,7 @@ $band-radius: metrics.nested-radius(
 #{$parent-selector} #{$card-selector} {
   // The raised level, rebound as the surface its contents sit on.
   --cirth-surface: var(--cirth-card-background-color);
+  --cirth-surface-base: initial;
 
   padding: var(--cirth-block-spacing-vertical)
     var(--cirth-block-spacing-horizontal);
@@ -25,6 +26,10 @@ $band-radius: metrics.nested-radius(
   border-radius: var(--cirth-card-border-radius);
   background: var(--cirth-card-background-color);
   box-shadow: var(--cirth-card-box-shadow);
+
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+  }
 
   // A heading in a header or footer band is not document flow: it sits on
   // the band's padding, or a line under an eyebrow before it, instead of
@@ -47,6 +52,7 @@ $band-radius: metrics.nested-radius(
   > header,
   > footer {
     --cirth-surface: var(--cirth-card-sectioning-background-color);
+    --cirth-surface-base: initial;
 
     margin-inline: calc(var(--cirth-block-spacing-horizontal) * -1);
 
@@ -95,6 +101,10 @@ $band-radius: metrics.nested-radius(
     border-top: var(--cirth-border-width) solid var(--cirth-card-border-color);
     border-bottom-right-radius: $band-radius;
     border-bottom-left-radius: $band-radius;
+
+    @media (forced-colors: active) {
+      border-top-color: CanvasText;
+    }
   }
 }
 

@@ -46,52 +46,60 @@
     background-color: transparent;
   }
 
-  // The overlay level, painted by the card rule and rebound as the surface
-  // the dialog's own fields sit on. The one card that floats takes the
-  // overlay shadow. Modal radius applies directly without rebinding
-  // --cirth-card-border-radius, so nested cards, code blocks, popovers and
-  // select pickers keep their own card radius; modal padding binds the
-  // card's spacing tokens inside @layer cirth so unlayered consumer overrides
-  // of --cirth-block-spacing-vertical / -horizontal still win.
+  // The overlay level, applied directly on the modal panel without rebinding
+  // card background, card shadow or block-spacing tokens, so nested cards
+  // inside a dialog keep their own card surface, elevation-1 shadow and padding.
   > #{$card-selector} {
-    --cirth-card-background-color: var(--cirth-modal-background-color);
-    --cirth-card-box-shadow: var(--cirth-modal-box-shadow);
-    --cirth-block-spacing-vertical: var(
-      --cirth-modal-padding,
-      var(--cirth-space-4)
-    );
-    --cirth-block-spacing-horizontal: var(
-      --cirth-modal-padding,
-      var(--cirth-space-4)
-    );
+    --cirth-surface: var(--cirth-modal-background-color);
+    --cirth-surface-base: initial;
 
+    $modal-pad-v: var(
+      --cirth-modal-padding,
+      var(--cirth-block-spacing-vertical)
+    );
+    $modal-pad-h: var(
+      --cirth-modal-padding,
+      var(--cirth-block-spacing-horizontal)
+    );
     $modal-band-radius: metrics.nested-radius(
       var(--cirth-modal-border-radius, var(--cirth-card-border-radius)),
       var(--cirth-border-width)
     );
 
+    padding: #{$modal-pad-v} #{$modal-pad-h};
     border-radius: var(
       --cirth-modal-border-radius,
       var(--cirth-card-border-radius)
     );
+    background: var(--cirth-modal-background-color);
+    box-shadow: var(--cirth-modal-box-shadow);
 
     // On screen only: in print the bands flatten with every surface
     // (utilities/_print.scss).
-    @media screen {
-      // Its bands read against this panel as a card's against the card (D14,
-      // specs/depth-and-light.md): in the light scheme the panel is the
-      // card's level and the band the same; in the dark one a step below the
-      // panel, 0.028 against a card's 0.03, because the same lightness step
-      // weighs more on the lighter dark panel.
-      --cirth-card-sectioning-background-color: var(
-        --cirth-modal-sectioning-background-color,
-        light-dark(
-          oklch(
-            from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h
-          ),
-          oklch(from var(--cirth-modal-background-color) calc(l - 0.028) c h)
-        )
-      );
+    > header,
+    > footer {
+      margin-inline: calc(#{$modal-pad-h} * -1);
+      padding-inline: #{$modal-pad-h};
+
+      @media screen {
+        // Its bands read against this panel as a card's against the card (D14,
+        // specs/depth-and-light.md): in the light scheme the panel is the
+        // card's level and the band the same; in the dark one a step below the
+        // panel, 0.028 against a card's 0.03, because the same lightness step
+        // weighs more on the lighter dark panel.
+        --cirth-surface: var(
+          --cirth-modal-sectioning-background-color,
+          light-dark(
+            oklch(
+              from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h
+            ),
+            oklch(from var(--cirth-modal-background-color) calc(l - 0.028) c h)
+          )
+        );
+        --cirth-surface-base: initial;
+
+        background-color: var(--cirth-surface);
+      }
     }
 
     $close-selector: ":is(a, button)[rel=prev]";
@@ -119,13 +127,10 @@
     overflow: auto;
 
     > header {
-      margin-bottom: min(
-        var(--cirth-block-spacing-vertical),
-        var(--cirth-space-4)
-      );
-      padding-block-end: calc(
-        min(var(--cirth-block-spacing-vertical), var(--cirth-space-4)) * 0.75
-      );
+      margin-top: calc(#{$modal-pad-v} * -1);
+      margin-bottom: min(#{$modal-pad-v}, var(--cirth-space-4));
+      padding-block: calc(#{$modal-pad-v} * 0.75)
+        calc(min(#{$modal-pad-v}, var(--cirth-space-4)) * 0.75);
       border-top-right-radius: $modal-band-radius;
       border-top-left-radius: $modal-band-radius;
 
@@ -136,26 +141,27 @@
       #{$close-selector} {
         // The offset taken back out, so the enlarged target grows around
         // the icon instead of pushing it down and inward.
-        // Centred on the title's line box (an h2, 15 on 22px,
+        // Centred on the title's line box (an h2, 22 on 28px,
         // theme/_styles.scss), not on a line of control text (D8,
         // specs/density-and-metrics.md).
         margin: calc(#{$close-offset} * -1);
         margin-block: calc(
-          (var(--cirth-h2-font-size) * 22 / 15 - #{$button-block-size}) / 2
+          (var(--cirth-h2-font-size) * 28 / 22 - #{$button-block-size}) / 2
         );
         margin-inline-start: var(--cirth-spacing);
         float: right;
+
+        &:dir(rtl) {
+          float: left;
+        }
       }
     }
 
     > footer {
-      margin-top: min(
-        var(--cirth-block-spacing-vertical),
-        var(--cirth-space-4)
-      );
-      padding-block-start: calc(
-        min(var(--cirth-block-spacing-vertical), var(--cirth-space-4)) * 0.75
-      );
+      margin-top: min(#{$modal-pad-v}, var(--cirth-space-4));
+      margin-bottom: calc(#{$modal-pad-v} * -1);
+      padding-block: calc(min(#{$modal-pad-v}, var(--cirth-space-4)) * 0.75)
+        calc(#{$modal-pad-v} * 0.75);
       border-bottom-right-radius: $modal-band-radius;
       border-bottom-left-radius: $modal-band-radius;
     }
@@ -235,19 +241,22 @@
       width: calc(var(--cirth-font-size-md) + #{$close-offset} * 2);
       height: calc(var(--cirth-font-size-md) + #{$close-offset} * 2);
       margin-top: calc(#{$close-offset} * -1);
-      margin-right: calc(#{$close-offset} * -1);
       margin-bottom: calc(var(--cirth-spacing) - #{$close-offset});
-      margin-inline-start: auto;
+      margin-inline: auto calc(#{$close-offset} * -1);
       padding: 0;
       border: none;
       background-color: transparent;
 
-      // An icon, not a raised button: no shadow and no movement; pressed,
-      // no wash either (below; specs/depth-and-light.md).
+      // An icon, not a raised button: no shadow, no outset focus halo (which
+      // would clip against the scrolling card edge) and no movement; pressed,
+      // no wash either (below; specs/depth-and-light.md). Full opacity at
+      // rest so the muted ink clears WCAG 1.4.11 (>= 3:1) on every theme.
       --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-focus-halo-width: 0px;
 
-      opacity: 0.5;
-      transition: opacity var(--cirth-transition);
+      @media (forced-colors: active) {
+        border: var(--cirth-border-width) solid ButtonText;
+      }
 
       // The glyph is masked over the muted ink: currentColor would be the
       // button label's white, and the control drops the fill.
@@ -261,9 +270,10 @@
         mask-position: center;
         mask-size: auto var(--cirth-font-size-md);
         mask-repeat: no-repeat;
+        transition: background-color var(--cirth-transition);
 
         @media (forced-colors: active) {
-          background-color: CanvasText;
+          background-color: ButtonText;
         }
       }
 
@@ -276,7 +286,14 @@
         --cirth-box-shadow: 0 0 0 transparent;
 
         background-image: none;
-        opacity: 1;
+
+        &::before {
+          background-color: var(--cirth-ink-strong);
+
+          @media (forced-colors: active) {
+            background-color: ButtonText;
+          }
+        }
       }
 
       // The target reaches into the panel's padding at its inline end, and
@@ -361,22 +378,6 @@
       opacity var(--cirth-motion-state),
       display var(--cirth-motion-state) allow-discrete,
       overlay var(--cirth-motion-state) allow-discrete;
-  }
-}
-
-// Float has no logical values within the Browserslist floor, so the close
-// control is mirrored.
-[dir="rtl"] {
-  #{$parent-selector} dialog > #{$card-selector} > header {
-    :is(a, button)[rel="prev"] {
-      float: left;
-    }
-
-    @if $enable-classes {
-      .close {
-        float: left;
-      }
-    }
   }
 }
 

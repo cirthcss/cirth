@@ -37,11 +37,44 @@
     }
   }
 
+  &:is([aria-invalid="true"], :user-invalid:not([aria-invalid])) {
+    &::file-selector-button {
+      --cirth-border-color: var(--cirth-form-element-invalid-border-color);
+    }
+  }
+
+  &[aria-invalid="false"] {
+    &::file-selector-button {
+      --cirth-border-color: var(--cirth-form-element-valid-border-color);
+    }
+  }
+
   // The ring goes around the input, the target, in its button's secondary
-  // colour.
+  // colour, or the validation focus colour when validated.
   &:focus-visible {
     outline: var(--cirth-outline-width) solid var(--cirth-secondary-focus);
     outline-offset: var(--cirth-outline-offset);
+
+    &:is([aria-invalid], :user-invalid) {
+      outline-color: var(--cirth-form-element-focus-color);
+    }
+  }
+
+  &:disabled {
+    color: var(--cirth-disabled-color);
+    pointer-events: none;
+
+    &::file-selector-button {
+      border-color: var(--cirth-muted-border-color);
+      background-color: var(--cirth-disabled-surface);
+      box-shadow: 0 0 0 transparent;
+      color: var(--cirth-disabled-color);
+
+      @media (forced-colors: active) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
   }
 }
 

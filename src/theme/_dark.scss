@@ -153,7 +153,7 @@
     var(--cirth-button-secondary-background-color),
     var(--cirth-ink) 6%
   );
-  --cirth-button-secondary-border-color: transparent;
+  --cirth-button-secondary-border-color: var(--cirth-form-element-border-color);
   --cirth-button-secondary-color: var(--cirth-ink-strong);
   --cirth-nav-current-color: var(--cirth-primary-text);
   --cirth-secondary-underline-active: var(--cirth-secondary-active);
@@ -266,7 +266,7 @@
   --cirth-switch-color: var(--cirth-primary-on-surface);
   --cirth-range-thumb-border-color: var(--cirth-surface-raised);
   --cirth-range-thumb-color: var(--cirth-ink-strong);
-  --cirth-range-thumb-active-color: var(--cirth-primary-surface);
+  --cirth-range-thumb-active-color: var(--cirth-primary-text);
 
   // Accordion (<details>)
   --cirth-accordion-active-summary-color: var(--cirth-primary-active);
@@ -299,20 +299,7 @@
   --cirth-icon-valid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($success-250)}' d='M20.04 5.2a1.25 1.25 0 0 1 1.92 1.6L11.854 18.92a3.25 3.25 0 0 1-5.036-.052l-4.795-6a1.25 1.25 0 0 1 1.954-1.56l4.794 5.999a.75.75 0 0 0 1.163.012z'/%3E%3C/svg%3E");
   --cirth-icon-invalid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($error-250)}' d='M12 8c.265 0 .52.119.707.33.188.21.293.372.293.67v5c0 .298-.105.46-.293.67A.95.95 0 0 1 12 15a.95.95 0 0 1-.707-.33c-.188-.21-.293-.372-.293-.67V9c0-.298.105-.46.293-.67A.95.95 0 0 1 12 8M12.707 16.293a1 1 0 1 0-1.414 1.414 1 1 0 0 0 1.414-1.414'/%3E%3Cpath fill='#{functions.display-rgb($error-250)}' fill-rule='evenodd' d='M11.958 1c1.531 0 3.063.808 3.918 2.423L22.43 15.82c1.605 3.036-.358 6.82-3.654 6.999-4.497.243-9.003.243-13.5 0-3.313-.18-5.312-3.924-3.717-6.982l6.47-12.39A4.57 4.57 0 0 1 9.67 1.65 4.27 4.27 0 0 1 11.958 1m0 2.357c-.399 0-1.39.12-1.965 1.223L3.524 16.97a2.4 2.4 0 0 0 .006 2.279c.385.73 1.065 1.172 1.862 1.215 4.42.24 8.847.24 13.267 0a2.1 2.1 0 0 0 1.055-.348c.318-.21.578-.502.757-.848.19-.352.288-.748.288-1.152s-.099-.8-.288-1.152L13.917 4.57a2.26 2.26 0 0 0-.818-.893 2.1 2.1 0 0 0-1.14-.319' clip-rule='evenodd'/%3E%3C/svg%3E");
 
-  // The spinner on a .contrast button is drawn black.
-  @if $enable-classes {
-    [aria-busy="true"]:not(input, select, textarea) {
-      &.contrast:is(
-          button,
-          [type="submit"],
-          [type="button"],
-          [type="reset"],
-          #{$button-like-selector}
-        ):not(.outline) {
-        &::before {
-          filter: brightness(0);
-        }
-      }
-    }
-  }
+  // Loading icon baked in light ink for dark surfaces (also used as alpha
+  // mask on ::before spinners; pauses under prefers-reduced-motion).
+  --cirth-icon-loading: url("data:image/svg+xml,%3Csvg fill='none' height='24' width='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' %3E%3Cstyle%3E g %7B animation: rotate 2s linear infinite; transform-origin: center center; %7D circle %7B stroke-dasharray: 75,100; stroke-dashoffset: -5; animation: dash 1.5s ease-in-out infinite; stroke-linecap: round; %7D @media (prefers-reduced-motion: reduce) %7B g, circle %7B animation: none; %7D %7D @keyframes rotate %7B 0%25 %7B transform: rotate(0deg); %7D 100%25 %7B transform: rotate(360deg); %7D %7D @keyframes dash %7B 0%25 %7B stroke-dasharray: 1,100; stroke-dashoffset: 0; %7D 50%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -17.5; %7D 100%25 %7B stroke-dasharray: 44.5,100; stroke-dashoffset: -62; %7D %7D %3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='#{functions.display-rgb($neutral-200)}' stroke-width='4' /%3E%3C/g%3E%3C/svg%3E");
 }

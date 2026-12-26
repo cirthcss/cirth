@@ -178,10 +178,10 @@ $helper-previous-tags: "input, select, textarea, fieldset, label";
 // form's edges. A filter form is a row of controls, and a form that holds
 // a table or cards is as wide as they are: neither takes the measure. Zero
 // weight, so any width wins (specs/application-layout.md, question 4).
-$measure-wide-form: ":is(search, [role='search']) > *, :has(table, article)";
+$measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, article)";
 
 @if $enable-classes {
-  $measure-wide-form: ":is(search, [role='search']) > *, :has(table, article, .card)";
+  $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, article, .card)";
 }
 
 #{$parent-selector} :where(form):where(:not(#{$measure-wide-form})) {
@@ -312,10 +312,9 @@ $measure-wide-form: ":is(search, [role='search']) > *, :has(table, article)";
     [type="button"],
     [type="reset"],
     [type="range"],
-    [type="file"],
-    [readonly]
+    [type="file"]
   ),
-#{$parent-selector} :where(select, textarea):not([readonly]) {
+#{$parent-selector} :where(select, textarea) {
   &:focus-visible {
     outline: var(--cirth-outline-width) solid
       var(--cirth-form-element-focus-color);
@@ -335,14 +334,10 @@ $measure-wide-form: ":is(search, [role='search']) > *, :has(table, article)";
     [type="range"],
     [type="file"],
     [type="checkbox"],
-    [type="radio"],
-    [readonly]
+    [type="radio"]
   ):not(:is(#{$group-selector}, [role="search"]) > *),
 #{$parent-selector}
-  :where(select, textarea):not(
-    [readonly],
-    :is(#{$group-selector}, [role="search"]) > *
-  ) {
+  :where(select, textarea):not(:is(#{$group-selector}, [role="search"]) > *) {
   &:focus-visible {
     box-shadow:
       var(--cirth-box-shadow),
@@ -368,7 +363,8 @@ $measure-wide-form: ":is(search, [role='search']) > *, :has(table, article)";
     [type="submit"],
     [type="button"],
     [type="reset"],
-    [type="range"]
+    [type="range"],
+    [type="file"]
   ):disabled,
 #{$parent-selector} select:disabled,
 #{$parent-selector} textarea:disabled {
@@ -377,10 +373,25 @@ $measure-wide-form: ":is(search, [role='search']) > *, :has(table, article)";
   color: var(--cirth-disabled-color);
   opacity: 1;
   pointer-events: none;
+
+  @media (forced-colors: active) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+#{$parent-selector} label:has(:is(input, select, textarea):disabled),
+#{$parent-selector} label[aria-disabled="true"],
+#{$parent-selector} fieldset[disabled] > legend:not(:has(:enabled)) {
+  color: var(--cirth-disabled-color);
+  cursor: default;
+
+  @media (forced-colors: active) {
+    color: GrayText;
+  }
 }
 
 #{$parent-selector} label[aria-disabled="true"] {
-  color: var(--cirth-disabled-color);
   pointer-events: none;
 }
 
@@ -397,7 +408,7 @@ $invalid-native: ':user-invalid:not([aria-invalid], [type="range"]):not(select:f
 $invalid-any: "#{$invalid-explicit}, #{$invalid-native}";
 $validation-any: "[aria-invalid], #{$invalid-native}";
 
-#{$parent-selector} :where(input, select, textarea) {
+#{$parent-selector} :is(input, select, textarea) {
   &:not(
     [type="checkbox"],
     [type="radio"],
@@ -406,9 +417,15 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
     [type="month"],
     [type="time"],
     [type="week"],
-    [type="range"]
+    [type="range"],
+    [type="file"],
+    [type="color"],
+    [type="submit"],
+    [type="button"],
+    [type="reset"],
+    select
   ) {
-    &:is(#{$validation-any}) {
+    &:where(#{$validation-any}) {
       padding-inline: var(--cirth-form-element-spacing-horizontal)
         calc(
           var(--cirth-form-element-spacing-horizontal) + #{metrics.base(24px)}
@@ -416,13 +433,17 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
       background-position: center right #{metrics.base(12px)};
       background-size: var(--cirth-font-size-md) auto;
       background-repeat: no-repeat;
+
+      &:dir(rtl) {
+        background-position: center left #{metrics.base(12px)};
+      }
     }
 
-    &:is(#{$valid-explicit}):not(select) {
+    &:where(#{$valid-explicit}) {
       background-image: var(--cirth-icon-valid);
     }
 
-    &:is(#{$invalid-any}):not(select) {
+    &:where(#{$invalid-any}) {
       background-image: var(--cirth-icon-invalid);
     }
   }
@@ -441,22 +462,6 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
     --cirth-form-element-focus-color: var(
       --cirth-form-element-invalid-focus-color
     );
-  }
-}
-
-[dir="rtl"] {
-  #{$parent-selector} :where(input, select, textarea) {
-    &:not([type="checkbox"], [type="radio"]) {
-      &:is(#{$validation-any}) {
-        background-position: center left #{metrics.base(12px)};
-      }
-    }
-  }
-
-  #{$parent-selector} textarea {
-    &:is(#{$validation-any}) {
-      background-position: top left #{metrics.base(12px)};
-    }
   }
 }
 
@@ -481,6 +486,10 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
     background-position: center right #{metrics.base(12px)};
     background-size: var(--cirth-font-size-md) auto;
     background-repeat: no-repeat;
+
+    &:dir(rtl) {
+      background-position: center left #{metrics.base(12px)};
+    }
   }
 
   &[multiple] {
@@ -489,14 +498,6 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
         background: var(--cirth-form-element-selected-background-color);
         color: var(--cirth-form-element-color);
       }
-    }
-  }
-}
-
-[dir="rtl"] {
-  #{$parent-selector} select {
-    &:not([multiple], [size]) {
-      background-position: center left #{metrics.base(12px)};
     }
   }
 }
@@ -536,6 +537,7 @@ $picker-row-radius: metrics.nested-radius(
 
       &::picker(select) {
         --cirth-surface: var(--cirth-popover-background-color);
+        --cirth-surface-base: initial;
 
         appearance: base-select;
         min-inline-size: anchor-size(inline);
@@ -560,6 +562,7 @@ $picker-row-radius: metrics.nested-radius(
         color: var(--cirth-popover-color);
 
         @media (forced-colors: active) {
+          border-color: CanvasText;
           background-color: Canvas;
           backdrop-filter: none;
         }
@@ -699,6 +702,10 @@ $picker-row-radius: metrics.nested-radius(
 
     background-position: top right #{metrics.base(12px)};
     background-size: var(--cirth-font-size-md) var(--cirth-icon-height);
+
+    &:dir(rtl) {
+      background-position: top left #{metrics.base(12px)};
+    }
   }
 }
 

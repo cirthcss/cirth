@@ -37,6 +37,7 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
 
   // The overlay level, rebound as the surface its contents sit on.
   --cirth-surface: var(--cirth-popover-background-color);
+  --cirth-surface-base: initial;
 
   display: none;
 
@@ -46,6 +47,8 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
     inset: 0;
     margin: auto;
     max-width: var(--cirth-popover-max-width);
+    max-block-size: calc(100dvh - var(--cirth-spacing) * 2);
+    overflow: auto;
 
     // A menu whose items carry their own padding sets this to 0.
     padding: var(--cirth-space-2) var(--cirth-space-3);
@@ -68,6 +71,7 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
     backdrop-filter: var(--cirth-floating-backdrop-filter);
 
     @media (forced-colors: active) {
+      border-color: CanvasText;
       background-color: Canvas;
       backdrop-filter: none;
     }

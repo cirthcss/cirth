@@ -69,6 +69,22 @@
   &:-moz-meter-sub-sub-optimum::-moz-meter-bar {
     background: var(--cirth-meter-even-less-good-color);
   }
+
+  // Forced colours strip author fills, so the bar takes the system
+  // highlight colour over the track's Canvas.
+  @media (forced-colors: active) {
+    border-color: CanvasText;
+    background: Canvas;
+
+    &::-webkit-meter-optimum-value,
+    &::-webkit-meter-suboptimum-value,
+    &::-webkit-meter-even-less-good-value,
+    &::-moz-meter-bar,
+    &:-moz-meter-sub-optimum::-moz-meter-bar,
+    &:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+      background: Highlight;
+    }
+  }
 }
 
 /* cirth-component:end */

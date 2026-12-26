@@ -95,7 +95,8 @@
   letter-spacing: 0.01em;
 }
 
-// Column heads are a band 4px under a row, 28px at application density.
+// Column heads are a band 4px under a row, 28px at application density,
+// and reach the 44px touch target floor wherever any coarse pointer exists.
 // Zero weight on the group, so a control cell's padding still wins.
 #{$parent-selector} :where(thead) :is(th, td) {
   padding-block: calc(
@@ -105,6 +106,19 @@
       ) /
       2
   );
+
+  @media (any-pointer: coarse) {
+    padding-block: calc(
+      (
+          max(
+              var(--cirth-table-row-height),
+              2.75rem + var(--cirth-border-width)
+            ) -
+            1lh - var(--cirth-border-width)
+        ) /
+        2
+    );
+  }
 }
 
 #{$parent-selector} thead :is(th, td) {
@@ -220,16 +234,14 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
         background-color: var(--cirth-table-row-stripped-background-color);
       }
 
-      // A badge on a stripe mixes into the stripe: the cells record the
-      // stripe over their surface as the surface beneath, the stripe's
-      // colour made opaque (an omitted alpha would keep the token's) at
-      // its default share, 3.75% (theme/_light.scss). A selected
+      // A badge or control on a stripe mixes into the stripe: the row records
+      // the stripe over its inherited surface, and its cells republish it as
+      // --cirth-surface without creating a custom-property cycle. A selected
       // row keeps the base its tint recorded (specs/depth-and-light.md).
       tbody
         tr:nth-child(odd):not(
           :has(> td.selection > label > [type="checkbox"]:checked)
-        )
-        > :is(th, td) {
+        ) {
         --cirth-surface-base: color-mix(
           in srgb,
           rgb(
@@ -238,6 +250,10 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
             3.75%,
           var(--cirth-surface)
         );
+
+        > :is(th, td) {
+          --cirth-surface: var(--cirth-surface-base);
+        }
       }
     }
   }
@@ -288,12 +304,15 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
 // its 44px target.
 @media not all and (any-pointer: coarse) {
   #{$parent-selector} :is(th, td) > :is(#{$cell-control}):not(textarea) {
-    --cirth-form-element-spacing-vertical: calc(
-      (
-          var(--cirth-table-row-height) - #{metrics.base(4px)} -
-            1lh - var(--cirth-form-element-border-width) * 2
-        ) /
-        2
+    --cirth-form-element-spacing-vertical: max(
+      0px,
+      calc(
+        (
+            var(--cirth-table-row-height) - #{metrics.base(4px)} -
+              1lh - var(--cirth-form-element-border-width) * 2
+          ) /
+          2
+      )
     );
   }
 }
@@ -403,6 +422,10 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
       background-color: transparent;
       color: var(--cirth-disabled-color);
       text-decoration: none;
+
+      @media (forced-colors: active) {
+        color: GrayText;
+      }
     }
 
     // Two chevrons in the inline-end padding, one up and one down. Physical
@@ -515,12 +538,21 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
   }
 
   // In the column heads the select-all label fills the head band, 4px
-  // under a row.
+  // under a row, and keeps the 44px touch target under any coarse pointer.
   #{$parent-selector} thead > tr > :is(th, td).selection > label {
     min-block-size: calc(
       var(--cirth-table-row-height) -
         #{metrics.base(4px)} - var(--cirth-border-width)
     );
+
+    @media (any-pointer: coarse) {
+      min-block-size: calc(
+        max(
+            var(--cirth-table-row-height),
+            2.75rem + var(--cirth-border-width)
+          ) - var(--cirth-border-width)
+      );
+    }
   }
 
   // The tint: an eighth of the accent over the surface the row sits on.
@@ -543,6 +575,7 @@ $cell-quiet: "input, select, textarea, button, #{$unrendered-selector}";
 
     > :is(th, td) {
       --cirth-surface: var(--cirth-background-color);
+      --cirth-form-element-background-color: var(--cirth-background-color);
 
       background-color: var(--cirth-background-color);
     }

@@ -41,6 +41,7 @@
 
   @media (forced-colors: active) {
     border-color: CanvasText;
+    background-color: Canvas;
   }
 
   &::-webkit-progress-bar {
@@ -51,15 +52,49 @@
   &[value]::-webkit-progress-value {
     background-color: var(--cirth-progress-color);
     transition: inline-size var(--cirth-transition);
+
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
   }
 
   &::-moz-progress-bar {
     background-color: var(--cirth-progress-color);
+
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
   }
 
-  // Indeterminate state
-  @media (prefers-reduced-motion: no-preference) {
-    &:indeterminate {
+  // Indeterminate state: a centred static indicator stays visible under
+  // prefers-reduced-motion: reduce; motion adds the sliding pass only when
+  // motion is allowed.
+  &:indeterminate {
+    background: var(--cirth-progress-background-color)
+      linear-gradient(
+        to right,
+        transparent 35%,
+        var(--cirth-progress-color) 35% 65%,
+        transparent 65%
+      );
+
+    &::-moz-progress-bar {
+      background-color: transparent;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas
+        linear-gradient(
+          to right,
+          transparent 35%,
+          Highlight 35% 65%,
+          transparent 65%
+        );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
       background: var(--cirth-progress-background-color)
         linear-gradient(
           to right,
@@ -69,21 +104,14 @@
         top left / 150% 150% no-repeat;
       animation: progress-indeterminate 1s linear infinite;
 
-      &[value]::-webkit-progress-value {
-        background-color: transparent;
+      &:dir(rtl) {
+        animation-direction: reverse;
       }
 
-      &::-moz-progress-bar {
-        background-color: transparent;
+      @media (forced-colors: active) {
+        background: Canvas linear-gradient(to right, Highlight 30%, Canvas 30%)
+          top left / 150% 150% no-repeat;
       }
-    }
-  }
-}
-
-[dir="rtl"] {
-  @media (prefers-reduced-motion: no-preference) {
-    #{$parent-selector} progress:indeterminate {
-      animation-direction: reverse;
     }
   }
 }

@@ -2,12 +2,12 @@
 
 /* cirth-component:start */
 
-$visible-group-item: ':not([hidden], input[type="hidden"])';
+$visible-group-item: ':not([hidden], input[type="hidden"], small)';
 
 // A visually hidden label, such as the one that names a search field, is not
 // a member of the row either: the field after it starts the group.
 @if $enable-classes {
-  $visible-group-item: ':not([hidden], input[type="hidden"], .sr-only)';
+  $visible-group-item: ':not([hidden], input[type="hidden"], .sr-only, small)';
 }
 
 /**
@@ -45,6 +45,8 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
   select:not([hidden]) {
     position: relative;
     flex: 1 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     margin-block: 0;
 
     // Fields are width: 100%, which as a basis would claim a whole wrapped
@@ -66,16 +68,14 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
       border-end-end-radius: 0;
     }
 
-    &:focus {
+    &:hover {
       z-index: 2;
     }
-  }
 
-  // A trailing helper makes the control before it the visual row end, so
-  // that control keeps its end radii.
-  > :has(+ small:last-child) {
-    border-start-end-radius: var(--cirth-border-radius);
-    border-end-end-radius: var(--cirth-border-radius);
+    &:is(:focus, :focus-visible) {
+      z-index: 3;
+      outline-offset: calc(var(--cirth-outline-width) * -1);
+    }
   }
 
   button,
@@ -102,50 +102,10 @@ $visible-group-item: ':not([hidden], input[type="hidden"])';
     width: auto;
   }
 
-  // Focus: one ring around the whole row, in the colour of the focused
-  // member; a member's own ring would overlap its neighbours.
-  &:has(:focus-visible) {
-    outline: var(--cirth-outline-width) solid var(--cirth-primary-focus);
-    outline-offset: var(--cirth-outline-offset);
-  }
-
-  &:has(
-    :is(
-      [type="reset"],
-      button:is([command="close"], [command="request-close"])
-    ):focus-visible
-  ) {
-    outline-color: var(--cirth-secondary-focus);
-  }
-
-  @if $enable-classes {
-    &:has(.secondary:focus-visible) {
-      outline-color: var(--cirth-secondary-focus);
-    }
-
-    &:has(.contrast:focus-visible) {
-      outline-color: var(--cirth-contrast-focus);
-    }
-  }
-
-  &:has([aria-invalid="false"]:focus-visible) {
-    outline-color: var(--cirth-form-element-valid-focus-color);
-  }
-
-  &:has([aria-invalid="true"]:focus-visible) {
-    outline-color: var(--cirth-form-element-invalid-focus-color);
-  }
-
-  :is(
-    button,
-    input,
-    select,
-    textarea,
-    #{$button-like-selector},
-    [type]
-  ):focus-visible {
-    outline: none;
-  }
+  // Focus stays on the active member itself (lifted to z-index: 3 above)
+  // so keyboard focus inside a multi-control group remains unambiguous
+  // (WCAG 2.4.7) and inherits each member's semantic focus colour
+  // (.secondary, .contrast, .danger, :user-invalid, [aria-invalid]).
 }
 
 /* cirth-component:end */

@@ -182,164 +182,169 @@ $level3:
     }
   }
 
-  // Derived roles, restated wherever a scheme is applied
-  // Each of these is a token the build derives per scheme. M3 derives them
-  // differently, so they are set here on purpose, and on every
-  // [data-theme] element too, or a forced-scheme subtree would fall back
-  // to the build's formula (helpers/_selectors.scss).
-  @include selectors.scheme-roots {
-    // Elevation where M3 elevates: menus and popovers at level 2, dialogs
-    // at level 3. Cards stay flat; M3 separates them with tone and an
-    // outline, which the surface levels and the container edge already do.
-    // Restated per scheme, so a forced-scheme subtree keeps them.
-    --cirth-box-shadow: #{$level2};
-    --cirth-modal-box-shadow: #{$level3};
-    --cirth-card-box-shadow: 0 0 0 transparent;
-
-    // Surfaces and materials (specs/application-presets.md,
-    // specs/material-fidelity.md): cards sit on surface-container-low,
-    // menus and popovers on surface-container, dialogs on
-    // surface-container-high, with seamless opaque header/footer bands.
-    // Buttons stay flat at rest and rise to level 1 under the pointer;
-    // neutral buttons paint the tonal secondary surface and outlined
-    // primary buttons frame themselves with the neutral outline role.
-    --cirth-card-background-color: light-dark(#f7f2fa, #1d1b20);
-    --cirth-card-sectioning-background-color: var(
-      --cirth-card-background-color
-    );
-    --cirth-popover-background-color: light-dark(#f3edf7, #211f26);
-    --cirth-modal-background-color: light-dark(#ece6f0, #2b2930);
-    --cirth-modal-sectioning-background-color: var(
-      --cirth-modal-background-color
-    );
-    --cirth-button-box-shadow: 0 0 0 transparent;
-    --cirth-button-hover-box-shadow: #{$level1};
-    --cirth-button-outline-border-color: var(--cirth-form-element-border-color);
-    --cirth-form-element-background-color: initial;
-    --cirth-form-element-box-shadow: 0 0 0 transparent;
-    --cirth-form-element-focus-color: var(--cirth-primary);
-    --cirth-switch-background-color: light-dark(#e6e0e9, #36343b);
-    --cirth-switch-border-color: var(--cirth-form-element-border-color);
-    --cirth-switch-unchecked-color: var(--cirth-form-element-border-color);
-    --cirth-switch-checked-background-color: var(--cirth-primary);
-    --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
-    --cirth-range-border-color: light-dark(#e8def8, #4a4458);
-    --cirth-range-active-border-color: var(--cirth-form-element-border-color);
-    --cirth-range-thumb-border-color: initial;
-    --cirth-range-thumb-color: var(--cirth-primary);
-    --cirth-progress-background-color: light-dark(#e8def8, #4a4458);
-    --cirth-progress-border-color: var(--cirth-form-element-border-color);
-    --cirth-progress-color: var(--cirth-primary);
-    --cirth-segmented-background-color: transparent;
-    --cirth-segmented-border-color: var(--cirth-form-element-border-color);
-    --cirth-segmented-divider-color: var(--cirth-form-element-border-color);
-    --cirth-segmented-selected-background-color: light-dark(#e8def8, #4a4458);
-    --cirth-segmented-selected-color: light-dark(#1d192b, #e8def8);
-    --cirth-segmented-selected-border-color: var(--cirth-primary);
-    --cirth-segmented-selected-box-shadow: 0 0 0 transparent;
-    --cirth-floating-backdrop-filter: none;
-    --cirth-floating-background-mix: 100%;
-    --cirth-card-border-color: var(--cirth-muted-border-color);
-    --cirth-popover-border-color: light-dark(
-      transparent,
-      var(--cirth-card-border-color)
-    );
-
-    // Tonal neutral buttons and active stacked-navigation label ink.
-    --cirth-button-secondary-background-color: light-dark(#e8def8, #4a4458);
-    --cirth-button-secondary-color: light-dark(#1d192b, #e8def8);
-    --cirth-button-secondary-hover-background-color: color-mix(
-      in srgb,
-      var(--cirth-button-secondary-color) 8%,
-      var(--cirth-button-secondary-background-color)
-    );
-    --cirth-button-secondary-border-color: transparent;
-    --cirth-nav-current-color: light-dark(#1d192b, #e8def8);
-
-    // The filled button is the primary itself in both schemes, with M3's
-    // on-primary as its label: white in light, a deep violet in dark. The
-    // label also marks the checkbox, the radio, the switch thumb, the
-    // selected segment and, through its alias, the danger button.
-    --cirth-primary-surface: var(--cirth-primary);
-    --cirth-primary-on-surface: light-dark(#fff, #381e72);
-
-    // The danger fill takes the primary's lightness, light in dark; its
-    // label is a deep red of M3's error palette there (error10) rather than
-    // the violet the core's alias would hand it: 8.2:1 at rest and 5.6:1
-    // pressed, where on-error (#601410) fell to 4.49:1 under the wash.
-    --cirth-danger-on-surface: light-dark(#fff, #410e0b);
-
-    // Hover is M3's state layer: the label colour at 8% over the fill,
-    // which lightens in light and darkens in dark. Pressed adds Cirth's own
-    // wash on top (content/_button.scss).
-    --cirth-primary-surface-active: color-mix(
-      in srgb,
-      var(--cirth-primary-on-surface) 8%,
-      var(--cirth-primary-surface)
-    );
-
-    // M3 draws focus in the secondary colour.
-    --cirth-primary-focus: var(--cirth-secondary-text);
-
-    // Outline for the control edge, outline-variant for the separator; the
-    // container edge sits between them by its own relation.
-    --cirth-form-element-border-color: light-dark(#79747e, #938f99);
-    --cirth-muted-border-color: light-dark(#cac4d0, #49454f);
-
-    // M3's scrim: black at 32%.
-    --cirth-modal-overlay-background-color: rgb(0 0 0 / 32%);
-  }
-
-  // Increased contrast (prefers-contrast: more)
-  // M3 publishes a high-contrast scheme, and this is it, restated because
-  // this file loads after the theme's own pass and would otherwise hand the
-  // base values back. The error keeps
-  // its base value in dark, where the danger fill is a deeper mix of it
-  // and M3's paler high-contrast error would leave white under 7:1.
-  @media (prefers-contrast: more) {
-    @include selectors.theme-roots {
-      --cirth-primary: light-dark(#381e72, #f6edff);
-      --cirth-ink: light-dark(#000, #fff);
-      --cirth-secondary-text: light-dark(#332d41, #f6edff);
-      --cirth-error: light-dark(#601410, #f2b8b5);
-
-      // Visited: M3's on-surface-variant drained to grey, at its own
-      // lightness, rather than the tinted grey the theme's pass would hand
-      // back.
-      --cirth-link-visited-color: light-dark(#474747, #c7c7c7);
-      --cirth-nav-current-background-color: light-dark(#e8def8, #383244);
-      --cirth-nav-current-border-radius: var(--cirth-border-radius);
-      --cirth-nav-current-bar-width: 0.1875rem;
-    }
-
+  // Derived roles, restated wherever a scheme is applied (excluded from print
+  // so @media print in cirth.css flattens [data-theme] subtrees cleanly).
+  @media not print {
     @include selectors.scheme-roots {
-      --cirth-primary-on-surface: light-dark(#fff, #000);
-      --cirth-button-secondary-background-color: light-dark(#e8def8, #383244);
-      --cirth-button-secondary-color: light-dark(#000, #fff);
-      --cirth-button-secondary-border-color: var(
+      // Elevation where M3 elevates: menus and popovers at level 2, dialogs
+      // at level 3. Cards stay flat; M3 separates them with tone and an
+      // outline, which the surface levels and the container edge already do.
+      // Restated per scheme, so a forced-scheme subtree keeps them.
+      --cirth-box-shadow: #{$level2};
+      --cirth-modal-box-shadow: #{$level3};
+      --cirth-card-box-shadow: 0 0 0 transparent;
+
+      // Surfaces and materials (specs/application-presets.md,
+      // specs/material-fidelity.md): cards sit on surface-container-low,
+      // menus and popovers on surface-container, dialogs on
+      // surface-container-high, with seamless opaque header/footer bands.
+      // Buttons stay flat at rest and rise to level 1 under the pointer;
+      // neutral buttons paint the tonal secondary surface and outlined
+      // primary buttons frame themselves with the neutral outline role.
+      --cirth-card-background-color: light-dark(#f7f2fa, #1d1b20);
+      --cirth-card-sectioning-background-color: var(
+        --cirth-card-background-color
+      );
+      --cirth-popover-background-color: light-dark(#f3edf7, #211f26);
+      --cirth-modal-background-color: light-dark(#ece6f0, #2b2930);
+      --cirth-modal-sectioning-background-color: var(
+        --cirth-modal-background-color
+      );
+      --cirth-button-box-shadow: 0 0 0 transparent;
+      --cirth-button-hover-box-shadow: #{$level1};
+      --cirth-button-outline-border-color: var(
         --cirth-form-element-border-color
       );
-      --cirth-nav-current-color: light-dark(#000, #fff);
-      --cirth-form-element-border-color: light-dark(#322f37, #f5eefa);
-      --cirth-muted-border-color: light-dark(#49454f, #cac4d0);
-      --cirth-form-element-invalid-border-color: var(--cirth-error);
-      --cirth-switch-background-color: light-dark(#fff, #141218);
+      --cirth-form-element-background-color: initial;
+      --cirth-form-element-box-shadow: 0 0 0 transparent;
+      --cirth-form-element-focus-color: var(--cirth-primary);
+      --cirth-switch-background-color: light-dark(#e6e0e9, #36343b);
       --cirth-switch-border-color: var(--cirth-form-element-border-color);
       --cirth-switch-unchecked-color: var(--cirth-form-element-border-color);
-
-      // In dark increased contrast, a saturated violet track (#b69df8) holds
-      // >= 6.3:1 against dark surfaces and >= 9.4:1 against the black thumb,
-      // avoiding the mirror-image ambiguity of near-white track + black thumb
-      // beside the dark hollow unchecked switch.
-      --cirth-switch-checked-background-color: light-dark(#381e72, #b69df8);
-      --cirth-segmented-selected-background-color: light-dark(#e8def8, #383244);
-      --cirth-segmented-selected-color: light-dark(#000, #fff);
-      --cirth-segmented-selected-border-color: var(--cirth-primary);
+      --cirth-switch-checked-background-color: var(--cirth-primary);
+      --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
+      --cirth-range-border-color: light-dark(#e8def8, #4a4458);
+      --cirth-range-active-border-color: var(--cirth-form-element-border-color);
+      --cirth-range-thumb-border-color: initial;
+      --cirth-range-thumb-color: var(--cirth-primary);
+      --cirth-progress-background-color: light-dark(#e8def8, #4a4458);
       --cirth-progress-border-color: var(--cirth-form-element-border-color);
+      --cirth-progress-color: var(--cirth-primary);
+      --cirth-segmented-background-color: transparent;
+      --cirth-segmented-border-color: var(--cirth-form-element-border-color);
+      --cirth-segmented-divider-color: var(--cirth-form-element-border-color);
+      --cirth-segmented-selected-background-color: light-dark(#e8def8, #4a4458);
+      --cirth-segmented-selected-color: light-dark(#1d192b, #e8def8);
+      --cirth-segmented-selected-border-color: var(--cirth-primary);
+      --cirth-segmented-selected-box-shadow: 0 0 0 transparent;
+      --cirth-floating-backdrop-filter: none;
+      --cirth-floating-background-mix: 100%;
+      --cirth-card-border-color: var(--cirth-muted-border-color);
+      --cirth-popover-border-color: light-dark(
+        transparent,
+        var(--cirth-card-border-color)
+      );
 
-      // The core gives menus and popovers their edge back here, so their
-      // reading does not rest on a shadow (specs/depth-and-light.md).
-      --cirth-popover-border-color: var(--cirth-card-border-color);
+      // Tonal neutral buttons and active stacked-navigation label ink.
+      --cirth-button-secondary-background-color: light-dark(#e8def8, #4a4458);
+      --cirth-button-secondary-color: light-dark(#1d192b, #e8def8);
+      --cirth-button-secondary-hover-background-color: color-mix(
+        in srgb,
+        var(--cirth-button-secondary-color) 8%,
+        var(--cirth-button-secondary-background-color)
+      );
+      --cirth-button-secondary-border-color: transparent;
+      --cirth-nav-current-color: light-dark(#1d192b, #e8def8);
+
+      // The filled button is the primary itself in both schemes, with M3's
+      // on-primary as its label: white in light, a deep violet in dark. The
+      // label also marks the checkbox, the radio, the switch thumb, the
+      // selected segment and, through its alias, the danger button.
+      --cirth-primary-surface: var(--cirth-primary);
+      --cirth-primary-on-surface: light-dark(#fff, #381e72);
+
+      // The danger fill takes the primary's lightness, light in dark; its
+      // label is a deep red of M3's error palette there (error10) rather than
+      // the violet the core's alias would hand it: 8.2:1 at rest and 5.6:1
+      // pressed, where on-error (#601410) fell to 4.49:1 under the wash.
+      --cirth-danger-on-surface: light-dark(#fff, #410e0b);
+
+      // Hover is M3's state layer: the label colour at 8% over the fill,
+      // which lightens in light and darkens in dark. Pressed adds Cirth's own
+      // wash on top (content/_button.scss).
+      --cirth-primary-surface-active: color-mix(
+        in srgb,
+        var(--cirth-primary-on-surface) 8%,
+        var(--cirth-primary-surface)
+      );
+
+      // M3 draws focus in the secondary colour.
+      --cirth-primary-focus: var(--cirth-secondary-text);
+
+      // Outline for the control edge, outline-variant for the separator; the
+      // container edge sits between them by its own relation.
+      --cirth-form-element-border-color: light-dark(#79747e, #938f99);
+      --cirth-muted-border-color: light-dark(#cac4d0, #49454f);
+
+      // M3's scrim: black at 32%.
+      --cirth-modal-overlay-background-color: rgb(0 0 0 / 32%);
+    }
+
+    // Increased contrast (prefers-contrast: more)
+    // M3 publishes a high-contrast scheme, and this is it, restated because
+    // this file loads after the theme's own pass and would otherwise hand the
+    // base values back. The error keeps
+    // its base value in dark, where the danger fill is a deeper mix of it
+    // and M3's paler high-contrast error would leave white under 7:1.
+    @media (prefers-contrast: more) {
+      @include selectors.theme-roots {
+        --cirth-primary: light-dark(#381e72, #f6edff);
+        --cirth-ink: light-dark(#000, #fff);
+        --cirth-secondary-text: light-dark(#332d41, #f6edff);
+        --cirth-secondary-underline: var(--cirth-secondary-text);
+        --cirth-error: light-dark(#601410, #f2b8b5);
+
+        // Visited: M3's on-surface-variant drained to grey, at its own
+        // lightness, rather than the tinted grey the theme's pass would hand
+        // back.
+        --cirth-link-visited-color: light-dark(#474747, #c7c7c7);
+        --cirth-nav-current-background-color: light-dark(#e8def8, #383244);
+        --cirth-nav-current-border-radius: var(--cirth-border-radius);
+        --cirth-nav-current-bar-width: 0.1875rem;
+      }
+
+      @include selectors.scheme-roots {
+        --cirth-primary-on-surface: light-dark(#fff, #000);
+        --cirth-button-secondary-background-color: light-dark(#e8def8, #383244);
+        --cirth-button-secondary-color: light-dark(#000, #fff);
+        --cirth-button-secondary-border-color: var(
+          --cirth-form-element-border-color
+        );
+        --cirth-nav-current-color: light-dark(#000, #fff);
+        --cirth-form-element-border-color: light-dark(#322f37, #f5eefa);
+        --cirth-muted-border-color: light-dark(#49454f, #cac4d0);
+        --cirth-form-element-invalid-border-color: var(--cirth-error);
+        --cirth-switch-background-color: light-dark(#fff, #141218);
+        --cirth-switch-border-color: var(--cirth-form-element-border-color);
+        --cirth-switch-unchecked-color: var(--cirth-form-element-border-color);
+
+        // In dark increased contrast, a saturated violet track (#b69df8) holds
+        // >= 6.3:1 against dark surfaces and >= 9.4:1 against the black thumb,
+        // avoiding the mirror-image ambiguity of near-white track + black thumb
+        // beside the dark hollow unchecked switch.
+        --cirth-switch-checked-background-color: light-dark(#381e72, #b69df8);
+        --cirth-segmented-selected-background-color: light-dark(
+          #e8def8,
+          #383244
+        );
+        --cirth-segmented-selected-color: light-dark(#000, #fff);
+        --cirth-segmented-selected-border-color: var(--cirth-primary);
+        --cirth-progress-border-color: var(--cirth-form-element-border-color);
+
+        // The core gives menus and popovers their edge back here, so their
+        // reading does not rest on a shadow (specs/depth-and-light.md).
+        --cirth-popover-border-color: var(--cirth-card-border-color);
+      }
     }
   }
 }

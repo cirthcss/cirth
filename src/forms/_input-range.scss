@@ -106,8 +106,7 @@ $border-thumb: var(--cirth-border-width-2);
 
   // Disabled: flat thumb in the disabled wash with disabled edge, and the
   // groove drops to the separator.
-  &:disabled,
-  :where(fieldset[disabled]) & {
+  &:disabled {
     --cirth-range-thumb-color: var(--cirth-disabled-surface);
     --cirth-range-thumb-active-color: var(--cirth-disabled-surface);
     --cirth-range-thumb-border-color: var(--cirth-disabled-color);
@@ -116,16 +115,31 @@ $border-thumb: var(--cirth-border-width-2);
     --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
 
     pointer-events: none;
+
+    @media (forced-colors: active) {
+      &::-webkit-slider-runnable-track,
+      &::-moz-range-track {
+        border-color: GrayText;
+      }
+
+      &::-webkit-slider-thumb,
+      &::-moz-range-thumb {
+        border-color: GrayText;
+        background-color: Canvas;
+      }
+    }
   }
 
-  &:active {
-    // Slider Thumb
-    &::-webkit-slider-thumb {
-      transform: scale(1.25);
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      // Slider Thumb
+      &::-webkit-slider-thumb {
+        transform: scale(1.25);
+      }
 
-    &::-moz-range-thumb {
-      transform: scale(1.25);
+      &::-moz-range-thumb {
+        transform: scale(1.25);
+      }
     }
   }
 }

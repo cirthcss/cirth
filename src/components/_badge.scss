@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/functions";
 
 /**
    * Badge (.badge, classes build only)
@@ -40,14 +41,18 @@ $-base: "var(--cirth-surface-base, var(--cirth-surface))";
 
     // 12px text on a 16px line and 1px of padding: a 20px pill. The side
     // padding adds half the space the line leaves above the capitals and
-    // the area the round end cuts away, r × (1 − π/4) with r half the
-    // height (specs/density-and-metrics.md): 6.9px at 12px.
+    // the area the corner curve cuts away, r × (1 − π/4) with r capped at
+    // half the height (specs/density-and-metrics.md): 6.9px on a pill,
+    // dropping to 0 extra on square badges (Metro).
     padding: 0.0625rem
       calc(
         0.0625rem +
           (1lh - 1cap) *
           0.5 +
-          (0.5lh + 0.0625rem + var(--cirth-border-width)) *
+          min(
+            var(--cirth-badge-border-radius, var(--cirth-radius-pill)),
+            0.5lh + 0.0625rem + var(--cirth-border-width)
+          ) *
           (1 - pi / 4)
       );
     border: var(--cirth-border-width) solid;
@@ -75,8 +80,17 @@ $-base: "var(--cirth-surface-base, var(--cirth-surface))";
     vertical-align: baseline;
 
     // Primary, the default; secondary below; then the status families, on
-    // the text roles the theme checks.
-    @include family(var(--cirth-primary), var(--cirth-primary-text));
+    // the text roles the theme checks. The 13% primary chip tint shifts
+    // recessed and dialog surfaces slightly, so light text luminance is
+    // capped at 0.1 and dark text luminance is floored at 0.34 to hold
+    // >= 4.5:1 across themes and custom accents.
+    @include family(
+      var(--cirth-primary),
+      light-dark(
+        #{functions.luminance-at-most("var(--cirth-primary-text)", 0.1)},
+        #{functions.luminance-at-least("var(--cirth-primary-text)", 0.34)}
+      )
+    );
 
     // The quietest chip: the ink at 6% and the separator edge, for metadata
     // that repeats, not a status.
@@ -105,7 +119,13 @@ $-base: "var(--cirth-surface-base, var(--cirth-surface))";
 // In a table that scrolls, a state is one line and the table scrolls;
 // outside a scroll wrapper nothing changes, so no page widens.
 @if $enable-classes {
-  #{$parent-selector} .overflow-auto > table .badge {
+  #{$parent-selector}
+    :is(
+      .overflow-auto,
+      figure:has(> table):not(:has(> :not(table, figcaption)))
+    )
+    > table
+    .badge {
     white-space: nowrap;
   }
 }

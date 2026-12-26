@@ -267,6 +267,12 @@ $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, secti
   flex-wrap: wrap;
   align-items: center;
 
+  @media (width < 48rem) {
+    :is(ol, ul) {
+      flex-wrap: wrap;
+    }
+  }
+
   // Chrome carries position by contrast, not by the accent, which belongs
   // to actions: muted at rest, halfway to full ink on hover and focus, full
   // ink and a heavier weight when current, faded toward transparent when
@@ -359,6 +365,21 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
       margin-block-start: $stacked-gap;
     }
 
+    // Carry the resolved current-entry surface without a custom-property
+    // cycle on the link itself: opaque when the theme paints a pill fill
+    // (Material), or the inherited --cirth-surface when transparent.
+    &:has(> #{$stacked-link}[aria-current]:not([aria-current="false"])) {
+      --cirth-background-color: oklab(
+        from
+          color-mix(
+            in oklab,
+            var(--cirth-nav-current-background-color) 99.9%,
+            var(--cirth-surface) 0.1%
+          )
+          l a b / 100%
+      );
+    }
+
     // A card link keeps the card's box and edge. An entry has no edge of
     // its own: the current one's bar is its ::after, and a transparent
     // edge would show on every entry in forced colours.
@@ -400,6 +421,9 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
       // radius for its hover wash, which a navbar's current entry drops.
       &[aria-current]:not([aria-current="false"]) {
         --cirth-color: var(--cirth-nav-current-color);
+        --cirth-background-color: inherit;
+        --cirth-surface: var(--cirth-background-color);
+        --cirth-surface-base: initial;
 
         border-radius: var(
           --cirth-nav-current-border-radius,

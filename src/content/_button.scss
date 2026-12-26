@@ -110,7 +110,7 @@
 // deeper one of hover, which :active also matches. Not the quiet variants or a member of
 // a group, which stay flat (below); the exemptions name them here too,
 // because this weighs more than they do (specs/depth-and-light.md).
-$pressed-exempt: "[disabled], :is(#{$group-selector}, [role='search']) > *";
+$pressed-exempt: "[disabled], [aria-disabled='true'], :is(#{$group-selector}, [role='search']) > *";
 
 @if $enable-classes {
   $pressed-exempt: "#{$pressed-exempt}, .outline, .ghost";
@@ -143,10 +143,14 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #{$parent-selector} button:not([disabled], #{$no-move}),
-  #{$parent-selector} [type="submit"]:not([disabled], #{$no-move}),
-  #{$parent-selector} [type="reset"]:not([disabled], #{$no-move}),
-  #{$parent-selector} [type="button"]:not([disabled], #{$no-move}),
+  #{$parent-selector}
+    button:not([disabled], [aria-disabled="true"], #{$no-move}),
+  #{$parent-selector}
+    [type="submit"]:not([disabled], [aria-disabled="true"], #{$no-move}),
+  #{$parent-selector}
+    [type="reset"]:not([disabled], [aria-disabled="true"], #{$no-move}),
+  #{$parent-selector}
+    [type="button"]:not([disabled], [aria-disabled="true"], #{$no-move}),
   #{$parent-selector}
     :is(#{$button-like-selector}):not(
       [disabled],
@@ -213,7 +217,8 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
   }
 
   // Around the ring, a halo of the accent at 20% reaches 6px from the edge;
-  // a member of a group leaves both to the group (specs/depth-and-light.md).
+  // a member of a group omits the halo so its inset ring stays inside its box
+  // (specs/depth-and-light.md, amended 2026-12-26).
   &:focus-visible:not(:is(#{$group-selector}, [role="search"]) > *) {
     box-shadow:
       var(--cirth-box-shadow),
@@ -258,6 +263,10 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
       );
       --cirth-border-color: var(--cirth-button-secondary-border-color);
       --cirth-color: var(--cirth-button-secondary-color);
+    }
+
+    @media (forced-colors: active) {
+      --cirth-button-secondary-border-color: ButtonText;
     }
   }
 
@@ -467,7 +476,6 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
     ).ghost.secondary,
   #{$parent-selector} [type="reset"].ghost.secondary {
     --cirth-color: var(--cirth-secondary-text);
-    --cirth-border-color: transparent;
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-background-color: color-mix(
@@ -476,7 +484,6 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
         transparent
       );
       --cirth-color: var(--cirth-secondary-active);
-      --cirth-border-color: transparent;
     }
   }
 
@@ -490,7 +497,6 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
     ).ghost.contrast,
   #{$parent-selector} [type="reset"].ghost.contrast {
     --cirth-color: var(--cirth-contrast-text);
-    --cirth-border-color: transparent;
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-background-color: color-mix(
@@ -499,7 +505,6 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
         transparent
       );
       --cirth-color: var(--cirth-contrast-active);
-      --cirth-border-color: transparent;
     }
   }
 
@@ -536,7 +541,6 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
     ).ghost.danger {
     --cirth-background-color: transparent;
     --cirth-color: var(--cirth-error-text);
-    --cirth-border-color: transparent;
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-background-color: color-mix(
@@ -545,7 +549,29 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
         transparent
       );
       --cirth-color: var(--cirth-error-text);
-      --cirth-border-color: transparent;
+    }
+  }
+
+  // Forced colours strip transparent borders and hover washes: ghost
+  // buttons restore a ButtonText frame so their boundaries stay visible.
+  @media (forced-colors: active) {
+    #{$parent-selector}
+      :is(
+        button,
+        [type="submit"],
+        [type="button"],
+        [type="reset"],
+        #{$button-like-selector}
+      ).ghost {
+      &,
+      &:is(
+        [aria-current]:not([aria-current="false"]),
+        :hover,
+        :active,
+        :focus
+      ) {
+        --cirth-border-color: ButtonText;
+      }
     }
   }
 } @else {
@@ -566,6 +592,10 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
       --cirth-border-color: var(--cirth-button-secondary-border-color);
       --cirth-color: var(--cirth-button-secondary-color);
     }
+
+    @media (forced-colors: active) {
+      --cirth-button-secondary-border-color: ButtonText;
+    }
   }
 
   #{$parent-selector} #{$close-command}:focus-visible,
@@ -574,8 +604,9 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
   }
 }
 
-// The quiet variants sit on the surface they paint: no shadow, at rest or
-// under the pointer; pressed keeps the wash (specs/depth-and-light.md).
+// The quiet variants sit on the surface they paint: no shadow, at rest,
+// under the pointer, or pressed; pressed keeps the wash
+// (specs/depth-and-light.md).
 @if $enable-classes {
   #{$parent-selector}
     :is(
@@ -584,8 +615,11 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
       [type="reset"],
       [type="button"],
       #{$button-like-selector}
-    ):is(.outline, .ghost):not(:active) {
-    --cirth-box-shadow: 0 0 0 transparent;
+    ):is(.outline, .ghost) {
+    &,
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      --cirth-box-shadow: 0 0 0 transparent;
+    }
   }
 }
 
@@ -601,7 +635,10 @@ $close-command: 'button:is([command="close"], [command="request-close"])';
     [type="button"],
     #{$button-like-selector}
   ) {
-  --cirth-box-shadow: 0 0 0 transparent;
+  &,
+  &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+    --cirth-box-shadow: 0 0 0 transparent;
+  }
 }
 
 // The neutral button in a group takes the field's edge, so the joint is one
@@ -636,6 +673,14 @@ $group-neutral: "[type='reset'], :where(button):is([command='close'], [command='
     [role="button"]
   )[disabled],
 #{$parent-selector}
+  :is(
+    button,
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    #{$button-like-selector}
+  )[aria-disabled="true"],
+#{$parent-selector}
   :where(fieldset[disabled])
   :is(
     button,
@@ -644,14 +689,56 @@ $group-neutral: "[type='reset'], :where(button):is([command='close'], [command='
     [type="reset"],
     [role="button"]
   ) {
+  // Flat: a disabled control is not raised (specs/depth-and-light.md).
+  // Resetting --cirth-box-shadow ensures focusable aria-disabled buttons do
+  // not pick up --cirth-button-hover-box-shadow on :focus-visible.
+  --cirth-box-shadow: 0 0 0 transparent;
+
   border-color: transparent;
   background-color: var(--cirth-disabled-surface);
   background-image: none;
-
-  // Flat: a disabled control is not raised (specs/depth-and-light.md).
   box-shadow: 0 0 0 transparent;
   color: var(--cirth-disabled-color);
+
+  &:focus-visible {
+    --cirth-box-shadow: 0 0 0 transparent;
+  }
+
+  @media (forced-colors: active) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
+#{$parent-selector}
+  :where(
+    button,
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    [role="button"]
+  )[disabled],
+#{$parent-selector}
+  :where(fieldset[disabled])
+  :is(
+    button,
+    [type="submit"],
+    [type="button"],
+    [type="reset"],
+    [role="button"]
+  ) {
   pointer-events: none;
+}
+
+#{$parent-selector}
+  :is(
+    button,
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    #{$button-like-selector}
+  )[aria-disabled="true"] {
+  cursor: not-allowed;
 }
 
 // The submit control of a form the reader has left invalid is drained of
