@@ -19,7 +19,8 @@ application must decide how to interpret its absence.
 ## The mark
 
 Cirth redraws checkboxes and radios and keeps their native behavior. The
-24px input box is the pointer target, with a smaller visible mark inside it.
+20px input box frames a 16px visible mark, inside a 24px label target (44px
+wherever any coarse pointer exists).
 A label that begins with a checkbox or radio has a hanging indent, so
 wrapped text lines up with the first word, not with the mark.
 
@@ -45,8 +46,8 @@ indent.
   announces the state as on or off; the form control is still a checkbox.
   The thumb slides with the theme's transition (`--cirth-transition`) only
   when the reader has not asked for reduced motion; otherwise it is at its
-  end at once. Its side follows the `dir` attribute (`dir="rtl"` puts "on"
-  at the left), not a `direction` set only in CSS.
+  end at once. Its side follows the element's text direction (`:dir(rtl)`
+  puts "on" at the left).
 - In forced colours mode (such as a Windows contrast theme), the switch
   keeps system colours: off is an outlined track with a filled thumb at the
   start, on is a filled track with its thumb at the end, and a disabled
@@ -97,7 +98,8 @@ legend and labelled radios:
 
 Cirth draws the options as one recessed track, below the legend, and the
 chosen option as a raised surface with an edge, in the strong text colour.
-Each option is at least 44px tall, so the track stands as tall as a button
+Each option is at least 36px tall (44px wherever any coarse pointer exists),
+so the track stands as tall as a button
 or a field beside it; an option whose label wraps is taller. The radios are
 still there: each one covers its option and is transparent (`opacity: 0`),
 so a click anywhere on the option chooses it and a screen magnifier follows
@@ -118,9 +120,13 @@ wider edge in the system's selection colour, and on paper it keeps its
 edge. The classless builds do not include `.segmented`; there the fieldset
 is an ordinary radio group.
 
-A new choice is shown at once. The option it replaces loses its edge at
-once and its surface fades with the theme's transition, unless the reader
-has asked for reduced motion. Each option fades on its own.
+In browsers that support CSS anchor positioning (`anchor-scope: all`), a
+single raised glider slides from the previous choice to the newly checked
+option over `--cirth-motion-glide` (280ms) with `--cirth-ease-enter` when
+motion is allowed (animated in Chromium and WebKit, positioned directly in
+Firefox). Elsewhere, each option fades its own surface over
+`--cirth-transition`. Under `prefers-reduced-motion: reduce`, the chosen
+option updates immediately without travel.
 
 A segmented group is one row or one column; it never wraps onto several
 lines. It stays a row, its track rounded at both ends, while it has at
@@ -196,7 +202,8 @@ overflows.
 | `--cirth-switch-color` | Switch thumb |
 | `--cirth-surface-recessed`, `--cirth-muted-border-color` | Segmented track and its edge |
 | `--cirth-surface-raised`, `--cirth-form-element-border-color` | Chosen segmented option and its edge |
-| `--cirth-transition` | The switch thumb's slide and a segmented option's fade |
+| `--cirth-transition` | The switch thumb's slide and the non-glider segmented fade |
+| `--cirth-motion-glide`, `--cirth-ease-enter` | The anchored segmented glider duration and curve |
 
 ## Common mistakes
 

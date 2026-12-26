@@ -10,11 +10,11 @@
   </nav>
 </header>
 <main class="container">
-  <nav aria-label="breadcrumb">
-    <ul>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
       <li><a href="/examples/crud/">Projects</a></li>
       <li><a href="/examples/crud/edit/" aria-current="page">Atlas website</a></li>
-    </ul>
+    </ol>
   </nav>
   <header>
     <h1>Atlas website</h1>
@@ -43,16 +43,16 @@
         Description
         <textarea name="description" rows="3">The public site for the Atlas product, rebuilt on the new design system.</textarea>
       </label>
-      <p class="row">
+      <div class="actions">
         <button type="submit">Save changes</button>
-        <a href="/examples/crud/" role="button" class="secondary">Cancel</a>
-      </p>
+        <a href="/examples/crud/" class="button secondary">Cancel</a>
+      </div>
     </form>
   </article>
   <section aria-labelledby="delete-title">
     <h2 id="delete-title">Delete this project</h2>
     <p>Deleting removes the project and its history for everyone on it.</p>
-    <p><a href="/examples/crud/confirm-delete/" role="button" class="danger">Delete project</a></p>
+    <p><a href="/examples/crud/confirm-delete/" class="button danger">Delete project</a></p>
   </section>
 </main>
 <footer class="container">

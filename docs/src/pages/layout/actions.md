@@ -24,9 +24,9 @@ Emphasis comes from the [button](/content/button) variants.
   as a dialog footer's.
 - Direct children keep their own width and lose their margins. A long label
   wraps inside its button rather than leaving the line.
-- A direct link that is not a button is as tall as a button (2.75rem, 44px at
-  the default text size) and centred with them, so a quiet "Cancel" link is
-  still an ordinary target.
+- A direct link that is not a button is as tall as a button (36px at the
+  default text size, 44px wherever any coarse pointer exists) and centred
+  with them, so a quiet "Cancel" link is still an ordinary target.
 - The order is the document's: the first action in the markup is read
   first, reached first with Tab and drawn at the start of the line, also in
   right-to-left text. Cirth reverses nothing.

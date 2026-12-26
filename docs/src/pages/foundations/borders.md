@@ -12,8 +12,11 @@ One radius and one border width shape every edge. `--cirth-border-radius`
 is the radius of controls; a container's radius is 1.5 times that, so it is
 rounder than the controls inside it, and small inline marks (a checkbox, inline code) have a maximum
 radius so they never look like circles. `--cirth-border-width` is the width
-of the border at rest on all four sides; markers such as the current entry
-of a stacked nav use the border-width scale directly. Border **colours** are
+of structural borders at rest; interactive controls read
+`--cirth-form-element-border-width` (which defaults to
+`--cirth-border-width` so themes can thicken control edges independently),
+and markers such as the current entry of a stacked nav use the border-width
+scale directly. Border **colours** are
 roles of their own, described under [Edges](/colors#edges).
 
 ## Corners, strokes and the focus ring
@@ -33,11 +36,12 @@ switches keep the shapes that show what they are.
 
 ```css
 :root {
-  --cirth-border-radius: 0;
+  --cirth-border-radius: 0px;
 }
 ```
 
-Keep the focus ring at least 2px wide. A thinner ring, or a ring in a colour
+Write `0px` (with a unit) so derived `calc()` and `min()` corner formulas
+stay valid. Keep the focus ring at least 2px wide. A thinner ring, or a ring in a colour
 chosen only for its look, can have less than the 3:1 contrast that a focus
 indicator needs. The default ring uses the accent's text role, which keeps
 that contrast on every surface level.

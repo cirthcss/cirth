@@ -60,18 +60,22 @@ self-contained. This is a declared limit.
 
 ## Behavior
 
-Cirth gives the card a raised surface, a border, a radius, padding and a
-shadow. The padding is `--cirth-space-6` (24px) on all sides by default.
+Cirth gives the card a raised surface, a radius, padding and a shadow; its
+border (`--cirth-card-border-color`) is transparent by default and restored
+in flat presets, increased contrast and forced colours. The padding is
+`--cirth-space-4` (16px) on all sides by default.
 Cirth also sets `--cirth-surface` to the card's background, so a field
-inside the card uses the card's surface unless the field's own background
-token is set.
+inside the card uses the card's surface unless `--cirth-form-element-background-color`
+is set.
 
 A band reaches across the card's padding and uses
 `--cirth-card-sectioning-background-color`. A header band joins its title
-to the body without a dividing line. A footer band has a border above it,
-before the closing information or actions. Both bands keep the body's
-horizontal padding and have 8px less vertical padding: 16px by default, and
-never less than zero. Headings in a band have less space above them. The
+to the body without a dividing line. A footer band has a top border slot
+(`--cirth-card-border-color`, visible in bordered presets, increased
+contrast and forced colours) above the closing information or actions. Both
+bands keep the body's horizontal padding and use three quarters of its
+vertical padding: 12px by default. Headings in a band have less space above
+them. The
 spacing between other elements and the card's shadow do not change.
 
 In a [grid](#cards-in-a-grid), the cards of a row have the same height, and
@@ -97,10 +101,10 @@ edge takes the stronger colour of a control's edge; while it is pressed,
 its surface takes one step of the text colour, darker in the light scheme
 and lighter in the dark one. Keyboard focus draws the ring that every
 control draws. When the reader has not asked for reduced motion, the press
-also moves the card down by one pixel. In forced colours mode the edge
-takes the system's link colour, under the pointer as well; the browser
-removes the press shade there, and the one-pixel movement remains when
-motion is allowed.
+also moves the card down by 0.5px (`--cirth-control-press-offset`). In
+forced colours mode the edge takes the system's link colour, under the
+pointer as well; the browser removes the press shade there, and the 0.5px
+movement remains when motion is allowed.
 
 At rest a card link looks like any other card, so say in its content that
 it leads somewhere: a destination as its heading, and a phrase such as
@@ -309,10 +313,10 @@ the card's spacing tokens to zero:
 
 ```html
 <article style="
-  --cirth-block-spacing-horizontal: 0;
-  --cirth-block-spacing-vertical: 0;
+  --cirth-block-spacing-horizontal: 0px;
+  --cirth-block-spacing-vertical: 0px;
   --cirth-card-sectioning-background-color: transparent;
-  --cirth-card-box-shadow: none;
+  --cirth-card-box-shadow: 0 0 0 transparent;
 ">
   <header style="padding: var(--cirth-space-3)">Source</header>
   <pre><code>const ready = true;</code></pre>

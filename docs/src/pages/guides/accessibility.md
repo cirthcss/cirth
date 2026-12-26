@@ -21,7 +21,7 @@ them does not by itself make a complete interface accessible.
 <tbody>
 <tr><th scope="row">Contrast</th><td>WCAG 2.2 AA in both schemes and every shipped preset</td></tr>
 <tr><th scope="row">Focus</th><td>Always visible, including under forced colors</td></tr>
-<tr><th scope="row">Targets</th><td>44px buttons and controls, 40px inside a nav bar</td></tr>
+<tr><th scope="row">Targets</th><td>36px buttons and controls with a mouse (44px touch), 32px rows and nav items (44px touch)</td></tr>
 <tr><th scope="row">Preferences</th><td>Increased contrast, forced colors, reduced motion</td></tr>
 </tbody>
 </table>
@@ -58,7 +58,9 @@ A few interaction hints are applied by attribute rather than by class:
 
 - `[aria-controls]` gets `cursor: pointer`, a hint that the element toggles
   something else.
-- `[aria-disabled="true"]` and `[disabled]` get `cursor: not-allowed`.
+- `[aria-disabled="true"]` and `[disabled]` get `cursor: not-allowed`, and
+  buttons with `aria-disabled="true"` also take the neutral disabled surface
+  and label while staying focusable.
 - `[hidden]` keeps an element from rendering, and its controls out of the Tab
   order, whatever display a component, control or layout class of Cirth
   gives it. Cirth leaves `hidden="until-found"` to the browser
@@ -69,8 +71,9 @@ A few interaction hints are applied by attribute rather than by class:
   belongs to tabs, options and grid cells, and a link does not support it
   ([Navigation](/components/nav#accessibility)).
 - `[dir="rtl"]` sets `direction: rtl`. Components that draw icons or
-  directional spacing (breadcrumbs, form icons) mirror under it;
-  each component page notes its own behaviour.
+  directional spacing (breadcrumbs, switches, form icons, accordions) follow
+  `:dir(rtl)` so mixed-direction subtrees mirror accurately; each component
+  page notes its own behaviour.
 
 For text that only assistive technology should read, use the
 [screen-reader only](/utilities/sr-only) utility, or with a classless build
@@ -88,8 +91,8 @@ uses it for clarity instead of subtle differences:
   code and visited links stay less prominent without becoming faint.
 - **Thin lines become clearly visible.** Table lines, card and blockquote
   borders, `<hr>`, accordion dividers and field borders go well past the 3:1
-  minimum for non-text elements. In the dark scheme, a card border that is
-  normally barely visible becomes a clear line.
+  minimum for non-text elements. Card borders, which are transparent by
+  default in both schemes, become a clear line.
 - **Link underlines lose their tint.**
 - **State-bearing fills strengthen**: the unchecked switch track, the
   progress track, and the valid and invalid field borders.
@@ -134,6 +137,10 @@ choices visible there:
   filled thumb at the start, on a filled track with its thumb at the end,
   disabled the same in the system's grey
   ([Checkbox, radio and switch](/forms/checkbox-radio-switch#states)).
+- Cards, dialogs, popovers, select pickers and neutral or ghost buttons
+  restore explicit `CanvasText` or `ButtonText` borders (`GrayText` when
+  disabled), and `<progress>` and `<meter>` draw `Highlight` bars so their
+  fill stays visible.
 - A card that is one link takes the system's link colour on its edge, so it
   stays apart from a passive card
   ([Card](/components/card#a-card-that-is-one-link)).
@@ -158,23 +165,29 @@ Under `prefers-reduced-motion: reduce`, every element except one with
   `--cirth-transition` itself pointed at that duration;
 - `scroll-behavior: auto` and `background-attachment: initial`.
 
-The [loading](/components/loading) spinner keeps moving on purpose: it shows
-that something is busy, and stopping it would hide that.
+Cirth keeps three targeted behaviours clear under `reduce`:
+
+- **Loading spinners** (`[aria-busy="true"]`) pause their embedded SVG
+  rotation and remain visible as a static indicator.
+- **Dialogs, popovers and styled select pickers** drop all travel and scale
+  movement and keep a short opacity fade (`--cirth-motion-state`, 150ms) so
+  overlays do not flash abruptly.
+- **Indeterminate progress bars** (`<progress>` without `value`) stop their
+  sweep animation and draw a static centred bar, so the busy state stays
+  visible without motion.
 
 Cirth declares movement that only accompanies a change of state under
 `prefers-reduced-motion: no-preference`: the press of a button or of a card
-link, and the slide of a switch's thumb. Under `reduce`, the new state
-appears at once: the thumb is at its end and the chosen option is shown.
+link, the slide of a switch's thumb, the segmented glider, accordion height
+transitions and the range thumb's active scale. Under `reduce`, the new
+state appears at once without travel.
 
-Changing the token is what reaches inside native controls. A selector list
-covers elements and their `::before` and `::after`, but not the engine
-pseudo-elements a control is built from, such as the range thumb, and a list
-naming one engine's pseudo-element is discarded whole by the other. Those
-parts inherit the custom property, so anything built from
-`--cirth-transition` follows the preference: Cirth's own
-[progress](/components/progress) sweep, [popover](/components/popover)
-fade, [modal](/components/modal) animation and [range](/forms/input-range)
-thumb, and any transition you write with the token.
+Changing `--cirth-transition` is what reaches inside native controls whose
+engine pseudo-elements (such as the range thumb) cannot be listed in one
+universal selector across browsers. Any transition you write with
+`--cirth-transition` follows the preference automatically; transitions
+written directly against `--cirth-motion-*` tokens must be wrapped in
+`@media (prefers-reduced-motion: no-preference)`.
 
 ## Print
 

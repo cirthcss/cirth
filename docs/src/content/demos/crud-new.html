@@ -10,11 +10,11 @@
   </nav>
 </header>
 <main class="container">
-  <nav aria-label="breadcrumb">
-    <ul>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
       <li><a href="/examples/crud/">Projects</a></li>
       <li><a href="/examples/crud/new/" aria-current="page">New project</a></li>
-    </ul>
+    </ol>
   </nav>
   <header>
     <h1>New project</h1>
@@ -43,10 +43,10 @@
         Description
         <textarea name="description" rows="3">Review the new components before they ship.</textarea>
       </label>
-      <p class="row">
+      <div class="actions">
         <button type="submit">Create project</button>
-        <a href="/examples/crud/" role="button" class="secondary">Cancel</a>
-      </p>
+        <a href="/examples/crud/" class="button secondary">Cancel</a>
+      </div>
     </form>
   </article>
 </main>

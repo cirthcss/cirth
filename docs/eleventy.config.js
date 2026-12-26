@@ -289,19 +289,31 @@ module.exports = (eleventyConfig) => {
 	// The default value, light · dark when the schemes differ, with a live
 	// swatch for a colour: the swatch paints the token itself, so it shows
 	// the scheme and preset chosen in the header.
-	eleventyConfig.addFilter("tokenValue", (/** @type {string} */ token) => {
+	eleventyConfig.addFilter("tokenValue", (/** @type {string} */ token, /** @type {string} */ kind = "") => {
 		const entry = tokens.lookup(token);
 		if (!entry.measured) return "";
 		if (!entry.light || !entry.dark || (!entry.light.value && !entry.light.css && !entry.light.alias)) {
-			return entry.declared ? "" : "<small>Set per element</small>";
+			if (entry.declared) return "";
+			return kind === "role" ? "<small>Unset (uses component fallback)</small>" : "<small>Set per element</small>";
 		}
 		/** @param {{ value: string | null, css: string | null }} side */
-		const text = (side) => side.value ?? (side.css && side.css.length <= 48 ? side.css : side.css ? "a calc() expression" : "");
-		const light = text(entry.light);
-		const dark = text(entry.dark);
+		const format = (side) => {
+			if (side.value) return { html: `<code>${escapeHtml(side.value)}</code>`, raw: side.value };
+			if (!side.css) return { html: "", raw: "" };
+			if (side.css.length <= 64) return { html: `<code>${escapeHtml(side.css)}</code>`, raw: side.css };
+			let label = "Computed CSS value";
+			if (/^url\(["']?data:image\/svg\+xml/i.test(side.css)) label = "SVG data URI";
+			else if (/^url\(/i.test(side.css)) label = "URL value";
+			else if (/^linear\(/i.test(side.css)) label = "linear() easing";
+			else if (token.includes("font-family")) label = "Font stack";
+			else if (/\b(?:calc|min|max|clamp)\(/i.test(side.css)) label = "calc() expression";
+			return { html: `<small>${escapeHtml(label)}</small>`, raw: label };
+		};
+		const light = format(entry.light);
+		const dark = format(entry.dark);
 		const isColor = /^#/.test(entry.light.value ?? "");
 		const swatch = isColor ? `<span class="docs-token-swatch" style="background: var(${escapeHtml(token)})" aria-hidden="true"></span>` : "";
-		const values = light === dark ? `<code>${escapeHtml(light)}</code>` : `<code>${escapeHtml(light)}</code> · <code>${escapeHtml(dark)}</code>`;
+		const values = light.raw === dark.raw ? light.html : `${light.html} · ${dark.html}`;
 		const follows = entry.light.alias ? `<small class="docs-token-readers">Follows <code>--cirth-${escapeHtml(entry.light.alias)}</code></small>` : "";
 		return `${swatch}${values}${follows}`;
 	});

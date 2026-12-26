@@ -154,7 +154,7 @@ narrow screen a label of more than 40% of the form wraps.
 
 | Token | What it sets |
 | --- | --- |
-| `--cirth-form-element-background-color` | Optional field fill; otherwise the field uses its current surface |
+| `--cirth-form-element-background-color` | Field fill (raised in light, recessed in dark by default; set to `initial` to inherit the current `--cirth-surface`) |
 | `--cirth-form-element-border-color` | Field edge |
 | `--cirth-form-element-color` | Entered text |
 | `--cirth-form-element-placeholder-color` | Placeholder text |

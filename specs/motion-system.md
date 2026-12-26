@@ -75,7 +75,8 @@ duration) sampled at 25 points; the points are generated, not copied.
 | Fields and choice marks | fill, edge and halo `state` | same |
 | Segmented | the chosen surface glides to the new option over `glide` with the entrance easing (not the spring, which would leave the track) | same |
 | Table rows | hover fill `state` | same |
-| Accordion | content height through `::details-content`, as today | same |
+| Accordion | content height through `::details-content`, gated on `@supports (interpolate-size: allow-keywords) and selector(::details-content)` so engines without keyword interpolation never clip open focus rings or shadows (`A1-09`, amended 2026-12-26) | same |
+| Indeterminate progress and range thumb | **Amended 2026-12-26** (`A1-08`, `A1-30`): `progress:indeterminate` draws a static centered bar when `prefers-reduced-motion: reduce` is active (only the travel animation sits inside `no-preference`); `input[type="range"]` thumb `scale(1.25)` on active drag is gated on `prefers-reduced-motion: no-preference` | same |
 
 The segmented glider is one surface anchored to the checked option:
 `anchor-name` on the checked label, `anchor-scope` on each group so that
@@ -147,8 +148,9 @@ On top of it:
   transitions, at a weight above the universal rule. A panel appears and
   leaves in 150ms without moving; the dialog's panel has no fade of its
   own there, so it never leaves before the dim.
-- The `aria-busy` spinner keeps turning, as today: a busy indicator that
-  stops reads as a hang.
+- **Amended 2026-12-26** (`A1-14`): the `aria-busy` SVG spinner includes
+  `@media (prefers-reduced-motion: reduce) { g, circle { animation: none; } }`
+  so it pauses into a visible static busy indicator under reduced motion.
 
 `check:dist` extends its invariant to the new names and to literal times,
 in any letter case. A transition or animation outside `no-preference` may
@@ -249,7 +251,7 @@ of `2b04d6433` (identical at `dd2799b1f`) plus the target CSS.
 | The theme's `:focus-visible { transition-duration: 0ms }` is removed: the ring is instant because no transition names `outline`, and the halo takes the state duration as the contract says | Bisection, 2026-12-10: it stopped every focused element's transitions, the dialog's exit among them | It contradicted the Focus pattern and broke exits |
 | The glider sits two edges inside the checked option on every side, the nested radius at the track's ends; one pixel narrower than the per-option surface in the middle options | Implementation, 2026-12-10 | An anchor gives the option's border box; two edges reproduce the measured end geometry |
 | A popover, centred without an anchor, enters from 0.25rem above, as a menu does | Implementation, 2026-12-10 | No anchor side to move from; the same short travel as the menu |
-| Material travels on M3's standard curve instead of the spring | Implementation, 2026-12-10 | Its expressive springs have no CSS form |
+| Material travels on `--cirth-ease-enter` (`cubic-bezier(0.05, 0.7, 0.1, 1)`) instead of the spring | Implementation, 2026-12-10 (amended 2026-12-20 in `application-presets.md`) | Keeps Material's emphasized deceleration curve without overshoot |
 | `check:dist` counts `--cirth-motion-*` tokens and literal times other than zero, ignores what a `url()` carries, and inside `reduce` accepts the overlay fade and the utility's stop (an animation of at most 1ms) | Implementation, 2026-12-10 | The contract's invariant, with the utility's own stop as its only exception |
 | One token per value the patterns use, except loop periods. Rejected: literal values for transitions, which presets and `check:dist` cannot reach | CSS review, 2026-12-06 | Metro removes the spring and the long travel with tokens alone; a loop's period is not a transition |
 | Each segmented option paints its own piece of the track under the glider, unanchored. Rejected: one anchored fill from the first option to the last | Measurement, 2026-12-10 | A second anchored box stopped the glide in WebKit; an option's own opaque fill had covered the glider |

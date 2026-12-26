@@ -44,8 +44,9 @@ and [`<summary>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/El
 
 Cirth replaces the browser's marker with a chevron in the current text
 colour, which turns when the disclosure opens. Each disclosure has a
-dividing line, a `summary` at least 2.75rem tall (44px at the default text
-size), a focus ring outside it and space below its revealed content.
+dividing line, a `summary` at least 36px tall at the default text size (44px
+wherever any coarse pointer exists), a focus ring outside it and space below
+its revealed content.
 
 In browsers that support `::details-content` and animating to an automatic
 size, Cirth adds a sliding transition. Without it, opening and closing still

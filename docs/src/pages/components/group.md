@@ -45,9 +45,10 @@ Hidden elements and hidden inputs do not change which visible child gets the
 outer corners. A direct `small` becomes full-width help text below the row.
 Connect it to the relevant field with `aria-describedby`.
 
-When a child receives keyboard focus, Cirth draws one ring around the whole
-group. Its colour follows the focused control's primary, secondary, contrast
-or validation state.
+When a child receives keyboard focus, Cirth raises that control above its
+neighbours (`z-index: 3`) and draws its own focus ring in its primary,
+secondary, contrast, danger or validation focus colour, so keyboard
+navigation always identifies which control in the group has focus.
 
 ## Accessibility
 

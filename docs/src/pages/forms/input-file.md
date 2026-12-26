@@ -22,12 +22,14 @@ text, because picker interfaces differ across platforms.
 The browser provides the picker, the text that names the selected files and
 the privacy protections around local paths. Cirth draws no field box around
 the input and styles `::file-selector-button` as a secondary button. The
-whole input keeps the height of other controls, 2.75rem (44px at the default
-text size).
+whole input keeps the height of other controls (36px at the default text
+size, 44px wherever any coarse pointer exists).
 
 Hover and active states use the secondary control colours. Keyboard focus
 draws `--cirth-secondary-focus` around the complete file input, not just the
-internal button.
+internal button. Invalid (`aria-invalid="true"` or `:user-invalid`) and
+valid (`aria-invalid="false"`) states colour the selector button's border
+and the input's focus ring without adding an icon inside the control.
 
 ## Accessibility
 
@@ -41,7 +43,7 @@ internal button.
 
 | Token | What it sets |
 | --- | --- |
-| `--cirth-secondary-surface-active`, `--cirth-secondary-border-active` | Selector button on hover or press |
+| `--cirth-button-secondary-background-color`, `--cirth-button-secondary-hover-background-color`, `--cirth-button-secondary-border-color`, `--cirth-button-secondary-color` | Selector button surface, border and text |
 | `--cirth-secondary-focus` | Input focus ring |
 | `--cirth-form-element-spacing-vertical`, `--cirth-form-element-spacing-horizontal` | Internal spacing |
 

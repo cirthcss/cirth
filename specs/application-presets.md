@@ -94,7 +94,13 @@ Under `prefers-contrast: more`, Material keeps its high-contrast scheme
 (as [material preset](material-preset.md)); the danger label needs no
 restatement.
 
-Not promised (amended 2026-12-20): pill-shaped buttons (Cirth has one
+Not promised (amended 2026-12-20; **superseded for Material by
+[material fidelity](material-fidelity.md), 2026-12-24**): pill-shaped
+buttons, 4px fields, tonal neutral buttons, 28px/24px dialogs and tonal
+active stacked-nav pills were subsequently implemented through dedicated
+core tokens in `specs/material-fidelity.md`; Metro high-contrast active
+borders and opaque secondary underlines were amended on 2026-12-26
+(`A1-29`). The rest of this section records the 2026-12-20 baseline: pill-shaped buttons (Cirth has one
 control radius, which fields share, and no box is rounder than a container,
 [radius relations](radius-relations.md)); a dialog's larger radius and
 inset, and a dialog without an outline (a dialog's panel is a card: 12px,

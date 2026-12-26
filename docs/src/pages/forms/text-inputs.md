@@ -57,7 +57,8 @@ password instead of filling in a saved one. The full list of tokens is on
 ## Sizing
 
 Text inputs fill the width of their container. A single-line input is at
-least 2.75rem tall (44px at the default text size). Add a `size` attribute
+least 36px tall at the default text size (44px wherever any coarse pointer
+exists). Add a `size` attribute
 to give a field a width based on the number of characters you expect,
 instead of the full width. `size` does not limit how many characters the
 field accepts; use `maxlength` for that limit.
@@ -80,8 +81,10 @@ number steps, autofill and constraint validation. Cirth replaces the
 browser's default appearance and adds the field's background, border,
 radius, padding, focus ring and state colours.
 
-Cirth keeps the text in fields at 16px or larger, because iOS browsers can
-zoom the page when a person selects a field with smaller text.
+Under a coarse pointer (`any-pointer: coarse`), Cirth keeps the text in
+fields at 16px or larger, because iOS browsers can zoom the page when a
+person selects a field with smaller text. With a fine pointer, fields use
+the 14px default text size.
 
 ## Accessibility
 
@@ -98,7 +101,7 @@ zoom the page when a person selects a field with smaller text.
 
 | Token | What it sets |
 | --- | --- |
-| `--cirth-form-element-background-color` | Optional field fill |
+| `--cirth-form-element-background-color` | Field fill (raised in light, recessed in dark by default; set to `initial` to inherit `--cirth-surface`) |
 | `--cirth-form-element-border-color` | Border at rest |
 | `--cirth-form-element-color` | Entered text |
 | `--cirth-form-element-placeholder-color` | Placeholder text |

@@ -17,7 +17,7 @@ derived values, component slots, roles and scale steps apart.
 
 Container padding and flow are independent. An `article` sets both
 `--cirth-block-spacing-horizontal` and `--cirth-block-spacing-vertical` to
-`--cirth-space-6` (24px). Its direct bands use the same tokens, including how
+`--cirth-space-4` (16px). Its direct bands use the same tokens, including how
 far they reach across the padding to the card's edge. Change the padding
 tokens on the article to change its inner spacing; change `--cirth-spacing`
 to change the space between blocks.
@@ -43,16 +43,17 @@ they follow the kinds described above:
 
 * A token that is another token (`var(--cirth-primary)`) is exported as an
   alias, `{primary}`, so the relationship survives.
-* A derived colour, a `color-mix()` or a relative colour, is exported as
-  the value it resolves to in that scheme. DTCG cannot express the
-  relationship, so the CSS it came from is kept under
-  `$extensions["com.github.cirthcss"].css`. A tool that reads the value
-  gets the right colour today, but it does not follow a new accent the
-  way the stylesheet does.
-* A value no DTCG type can hold (a `calc()`, an `em` length, an icon
-  `url()`) is not exported as a token. It is listed, with its CSS and the
-  reason, under `$extensions["com.github.cirthcss"].unrepresented` in the
-  same file.
+* A derived colour, a `color-mix()`, a relative colour, a numeric `calc()` or
+  a composite shadow layer list is exported as the value it resolves to in
+  that scheme. DTCG cannot express the live CSS relationship, so the CSS it
+  came from is kept under `$extensions["com.github.cirthcss"].css`. A tool
+  that reads the value gets the right output today, but it does not follow a
+  new accent the way the stylesheet does. Both scheme files export the same
+  set of token keys.
+* A value no DTCG type can hold (an `em` or viewport-dependent `calc()`, a
+  `linear()` easing, an icon `url()`) is not exported as a token. It is
+  listed, with its CSS and the reason, under
+  `$extensions["com.github.cirthcss"].unrepresented` in the same file.
 
 The export describes the default theme only: not the presets, and not the
 `prefers-contrast: more` adjustments.
@@ -78,10 +79,11 @@ roles with their samples and an example override, start from
 {% if tokenValuesMeasured %}
 The third column is each token's default in the light and dark schemes,
 read from the [JSON export](#tokens-outside-css) of the build this site
-loads; a value the export cannot type is printed as the CSS it is written
-in. A swatch paints the token itself, so it shows the scheme and preset
-chosen in the header. **Read by** lists the parts of the library that use
-the token.
+loads; a short value the export cannot type is printed as the CSS it is
+written in, while longer unrepresented expressions (such as SVG data URIs
+or `linear()` easings) are summarized by kind. A swatch paints the token
+itself, so it shows the scheme and preset chosen in the header. **Read by**
+lists the parts of the library that use the token.
 {% else %}
 This build of the site ran without `dist/tokens/`, so the default values
 are not shown.
@@ -477,7 +479,7 @@ Tune one component without moving the rest: card, modal, nav, popover, accordion
 
 ### Everything else
 
-Icons, text selection, code and the remaining slots.
+Button surfaces, shadows and borders, and per-level heading colours.
 
 | Token | Kind | Default, light · dark |
 | --- | --- | --- |

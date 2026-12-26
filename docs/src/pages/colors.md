@@ -104,9 +104,11 @@ vocabulary.
 `--cirth-secondary-text` and `--cirth-contrast-text` start the other two
 colour groups, which have the same roles. A neutral button (`.secondary`,
 `[type="reset"]`, or a dialog close command) paints the raised surface
-level without an edge in light and one step lighter than a card in dark,
-with a 6% ink wash on hover, so it stays quieter than the primary action
-beside it. The contrast group is the fill with the most contrast.
+level in light and one step lighter than a card in dark, with a visible
+control border (`--cirth-form-element-border-color`) and a 6% ink wash on
+hover, so it reads clearly on cards and dialogs while staying quieter than
+the primary action beside it. The contrast group is the fill with the most
+contrast.
 `.secondary` and `.contrast` on a button or a link choose its colour group;
 `.outline` and `.ghost` keep the group and remove the fill. See
 [Button](/content/button).
@@ -171,13 +173,16 @@ own hue, and no level is a wash of the accent.
 `--cirth-surface` is the opaque level that the current element is on: the
 canvas at the root, and a new value in every container that paints a level
 (a card, its bands, a code block, a dialog, a popover, a notice, a select's
-picker, a selected row). A field paints `--cirth-surface`, so it takes the
-level of the element that holds it. State tints (such as a notice, a
-selected row or a striped row) also record the untinted surface beneath
-them in `--cirth-surface-base`, so a `.badge` mixes into that base and
-keeps its hue and 4.5:1 contrast. If you paint a container of your own, set
-`--cirth-surface` on it to the same colour, and the fields and badges
-inside follow.
+picker, a selected row). In the default theme, fields paint
+`--cirth-form-element-background-color` (the raised level in light and the
+recessed level in dark); setting `--cirth-form-element-background-color:
+initial` makes fields fall back to `--cirth-surface` so they take the level
+of the element that holds them. State tints (such as a notice, a selected
+row or a striped row) also record the untinted surface beneath them in
+`--cirth-surface-base`, so a `.badge` mixes into that base and keeps its
+hue and 4.5:1 contrast. If you paint a container of your own, set
+`--cirth-surface` on it to the same colour, and badges (and fields with
+`initial` background) inside follow.
 
 Component tokens alias a level: `--cirth-card-background-color` is the
 raised level, `--cirth-code-background-color` the recessed one, and the

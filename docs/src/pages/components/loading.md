@@ -25,12 +25,17 @@ and a system colour in forced-colours mode (except on button-like inputs,
 where it is an image with a fixed colour).
 
 Button-like `input` elements cannot show pseudo-elements, so they get the
-spinner as a background image. Other `input` types, `select`, `textarea`,
-`html` and `form` get no spinner.
+spinner as a background image (scheme-aware `--cirth-icon-loading` on
+secondary, reset, quiet and disabled inputs, and high-contrast filled
+variants on primary and contrast inputs). Prefer `<button type="submit"
+aria-busy="true">` whenever you can: a native `<button>` masks the spinner
+over `currentColor`, so contrast follows `--cirth-primary-on-surface` in
+every preset and adapts automatically to `forced-colors: active`. Other
+`input` types, `select`, `textarea`, `html` and `form` get no spinner.
 
-The spinner continues to move under a reduced-motion preference because its
-motion communicates an active process. Other Cirth transitions around it are
-reduced normally.
+Under `prefers-reduced-motion: reduce`, the embedded SVG spinner pauses its
+rotation and remains visible as a static busy indicator, and other Cirth
+transitions around it are reduced normally.
 
 When a busy container holds [`.skeleton`](/components/skeleton)
 placeholders (`[aria-busy="true"]:has(.skeleton)`), Cirth suppresses the

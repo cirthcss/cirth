@@ -76,8 +76,10 @@ a button's background, border and text (`--cirth-background-color`,
 Use `.danger` for a destructive action that must look different from the
 primary action beside it. It uses the error colours. Its label must still
 name the action, because colour alone must not carry the meaning. The label
-colour is `--cirth-danger-on-surface`, white by default, and does not depend
-on the primary button's label colour. Like the other colour modifiers,
+colour is `--cirth-danger-on-surface`, which aliases
+`--cirth-primary-on-surface` (white by default) and can be overridden
+independently when a light primary fill needs dark text while danger stays
+white. Like the other colour modifiers,
 `.danger` is available only in class-enabled builds: the classless builds do
 not guess a button's purpose from its text.
 
@@ -86,16 +88,18 @@ not guess a button's purpose from its text.
 `.outline` and `.ghost` are the two quiet styles. They differ in one thing:
 whether the button has an opaque background.
 
-`.outline` has one. It paints `--cirth-canvas`, the page background, so what
-is behind the button does not show through, and it draws a border. `.ghost`
-has no background and no border. It suits an icon button in a header or a
-toolbar, where a border would add one more line.
+`.outline` has one. It paints the field surface
+(`--cirth-form-element-background-color`, falling back to
+`--cirth-surface`), so what is behind the button does not show through, and
+it draws a border. `.ghost` has no background and no border. It suits an
+icon button in a header or a toolbar, where a border would add one more
+line.
 
 On `:hover`, both tint their background with their colour group instead of
 becoming filled, so they stay quiet. `.ghost` mixes the tint toward
 `transparent`, so it shows over whatever is behind it (a card, a header, a
 popover). `.outline` is already opaque, so it mixes the tint toward the
-canvas it paints.
+surface it paints (and `.outline.danger` uses `--cirth-error-surface`).
 
 A ghost button keeps a transparent border, so changing from one variant to
 the other never moves the layout.
@@ -112,10 +116,12 @@ to them.
   matching `-focus` token of the button's colour group), at
   `--cirth-outline-offset` from the edge, so it never merges with a fill of
   the same colour.
-* `[disabled]` gives every variant the same neutral state: the
-  `--cirth-disabled-surface` wash and the `--cirth-disabled-color` label,
-  with no opacity and no accent. It also disables pointer events. A link
-  drawn as a button has no disabled state.
+* `[disabled]` and `[aria-disabled="true"]` give every variant the same
+  neutral state: the `--cirth-disabled-surface` wash and the
+  `--cirth-disabled-color` label, with no opacity and no accent. `[disabled]`
+  also removes pointer events; `[aria-disabled="true"]` keeps the control
+  focusable with `cursor: not-allowed` so your application can explain why
+  the action is unavailable.
 * After the reader leaves a field invalid (`:user-invalid`), the form's
   submit button (`[type="submit"]`, or a `button` without `type`, which
   submits by default) loses its colour (`filter: grayscale(1)`). It stays

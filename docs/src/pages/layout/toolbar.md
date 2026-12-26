@@ -50,17 +50,17 @@ the forms and their labels look and work as they do anywhere else.
 - A group lays out its own content with what Cirth already has:
   [`.actions`](/layout/actions) for a line of separate buttons and links, a
   [`.group`](/components/group) for a field joined to its button, or a
-  form's normal flow, with its visible label above its field. Cirth does not
-  turn a form in a toolbar into a horizontal filter bar; a filter with
-  several fields on one line needs your application's own layout.
+  `<search>` filter form (`<search><form>` lays out its search field,
+  selects, segmented choices and submit button horizontally and wraps below
+  `48rem`).
 - A single group stays at the start. The class does not lay out more than
   two groups: nest them in two.
 
 ## Behavior
 
-- A row that wraps, with the free space between the two groups, and a gap
-  of half of `--cirth-spacing` in both directions
-  (`calc(var(--cirth-spacing) * 0.5)`, 8px by default).
+- A row that wraps, with the free space between the two groups, an inline
+  gap of `--cirth-spacing` (16px by default) and a wrapped row gap of half
+  of `--cirth-spacing` (`calc(var(--cirth-spacing) * 0.5)`, 8px by default).
 - Groups have no margin, keep their own width and shrink only to fit their
   line. Cirth never stretches controls to equal widths.
 - The toolbar does not narrow, clip or resize anything inside a group. A

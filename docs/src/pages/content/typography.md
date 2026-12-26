@@ -56,22 +56,24 @@ gives each role's tokens and values.
 
 | Role | Elements | Size | Weight | Ink |
 | --- | --- | --- | --- | --- |
-| Heading | `h1`, `h2` | 28px, 24px | 600 | strong |
+| Heading | `h1`, `h2` | 26px, 22px | 600 | strong |
 | Title | `h3` to `h6` | 20px, 18px, 16px, 14px | 600 | strong for `h3` and `h4`, body for `h5` and `h6` |
-| Body | running text, table cells, `dd`, the label of a checkbox or radio | 16px | 400 | body |
-| Label | a field's `label` | 14px | 500 | body |
-| Control text | buttons, `summary`, `dt` | 16px | 500 | body |
-| Group | a fieldset's `legend` | 16px | 600 | strong |
-| Meta | `thead` and `tfoot` cells, `figcaption`, a quotation's `footer`, help text after a field | 13px | 500 | muted |
+| Body | running text, table cells, `dd`, the label of a checkbox or radio | 14px | 400 | body |
+| Label | a field's `label` | 13px | 500 | body |
+| Control text | buttons, `summary`, `dt` | 14px | 500 | body |
+| Group | a fieldset's `legend` | 13px | 600 | strong |
+| Meta | `thead` and `tfoot` cells, `figcaption`, a quotation's `footer`, help text after a field | 12px | 500 | muted |
 | Code | `code`, `kbd`, `samp`, `var`, `pre` | 0.875em | 400 | body |
 
+These are the application-density defaults (based on a 14px body). The
+opt-in [editorial layer](/editorial) restores a 16px body and reading scale.
 Headings keep these sizes at every viewport width. A hero that needs a
 larger, fluid size uses `--cirth-display-font-size` and
 `--cirth-display-font-weight`, which no element takes by default.
 
 Tracking changes with the size through one token, `--cirth-tracking-optical`:
-none at the body size, slightly wider below it and slightly tighter above
-it. Set the token to `0` to turn this correction off.
+none at 1rem (16px), slightly wider below it and slightly tighter above it.
+Set the token to `0` to turn this correction off.
 
 ## Heading groups
 

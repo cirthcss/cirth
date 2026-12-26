@@ -63,7 +63,7 @@ theme).
 | `--cirth-elevation-4` | Dialogs | ring 6%; `0 8px 16px -4px` 10%; `0 32px 64px -16px` 32% | ring white 17%; `0 32px 64px -16px` black 80% |
 | `--cirth-rim` | The lit top edge of a floating surface | `inset 0 1px 0` white 60% | `inset 0 1px 0` white 6% |
 | `--cirth-floating-backdrop-filter` | The blur behind menus and popovers | `blur(20px) saturate(1.6)` | same |
-| `--cirth-floating-background-mix` | How much of the panel's color covers what is beneath | 88% (82% in the draft; raised by measurement) | 96% |
+| `--cirth-floating-background-mix` | How much of the panel's color covers what is beneath | 88% (82% in the draft; raised by measurement) | 100% (opaque; amended from 96% so accent text clears 4.5:1) |
 | `--cirth-surface-base` | The surface beneath a state tint | set by the tint (see Badges) | same |
 
 The levels carry no rim. The rim is composed into the untinted surfaces
@@ -140,12 +140,14 @@ raise them.
   neutral button takes the field's edge and overlaps the field's edge by
   one border width, so the joint is one line. Buttons in dropdown rows
   follow [dropdown command rows](dropdown-command-rows.md).
-- The neutral button (`.secondary`, reset) is the raised level without an
-  edge outside a group; in the dark scheme one step lighter than the
-  raised level (lightness + 0.06), so it separates from a card. The danger
-  button takes the brand fill's lightness and chroma at the error hue
-  (`oklch(from var(--cirth-primary-surface) l c 25)`), 0.05 darker on
-  hover.
+- The neutral button (`.secondary`, reset) is the raised level in light
+  and one step lighter than the raised level in dark (lightness + 0.06), so
+  it separates from a card. **Amended 2026-12-26** (`A1-29`): neutral
+  buttons carry `--cirth-form-element-border-color` at rest in the default
+  theme and under `prefers-contrast: more` so they keep a visible boundary
+  on cards and dialogs. The danger button takes the brand fill's chroma at
+  the error hue (`oklch(from var(--cirth-primary-surface) calc(l - 0.04) c 25)`),
+  `calc(l - 0.09)` on hover.
 - A button's label holds 4.5:1 at the worst painted pixel of its text box.
 - A mark or a switch thumb holds 3:1 against the fill it sits on, in every
   state (default, valid, invalid) and both schemes: in the dark scheme,
@@ -167,8 +169,10 @@ raise them.
 ### Focus
 
 The ring stays the library's outline (2px, 2px away) and arrives at once;
-a halo of the accent at 20% reaches 6px from the edge. Inside a `.group`
-the ring is on the group and the halo is omitted.
+a halo of the accent at 20% reaches 6px from the edge. **Amended
+2026-12-26** (`A1-12`): inside a `.group`, each focused child raises to
+`z-index: 3` and draws its own semantic focus ring (including `.danger` and
+`:user-invalid`) so keyboard Tab order remains unambiguous (WCAG 2.4.7).
 
 ### Badges
 
@@ -180,12 +184,14 @@ status color at 38%, its text the status text role (≥ 4.5:1). The base is
 carries it, to the `--cirth-surface` that element inherits. A selected row
 sets it on the `tr`, whose cells then rebind `--cirth-surface` to the tint
 (as `src/content/_table.scss` does today), so a badge in the row keeps its
-hue (green mixed into the accent tint turns grey). Containers do not set
-it. Measured for all five families on every surface that republishes
-`--cirth-surface`.
-
-Not promised: a surface nested inside a tinted row (a card in a cell)
-inherits the row's base.
+hue (green mixed into the accent tint turns grey). **Amended 2026-12-26**
+(`A1-22`): every container that republishes `--cirth-surface` (cards,
+bands, modals, popovers, notices, segmented tracks, code blocks, select
+pickers, stacked-nav current links) resets `--cirth-surface-base: initial`,
+so nested surfaces never inherit an outer row's tint base; `dialog >
+.card / article` applies modal surface and shadow directly without
+rebinding `--cirth-card-*` tokens onto nested cards. Measured for all five
+families on every surface that republishes `--cirth-surface`.
 
 ### Opting out, forced colors, contrast, print
 

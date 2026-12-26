@@ -10,22 +10,22 @@
   </nav>
 </header>
 <main class="container">
-  <nav aria-label="breadcrumb">
-    <ul>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
       <li><a href="/examples/crud/">Projects</a></li>
       <li><a href="/examples/crud/edit/">Atlas website</a></li>
       <li><a href="/examples/crud/confirm-delete/" aria-current="page">Delete</a></li>
-    </ul>
+    </ol>
   </nav>
   <header>
     <h1>Delete Atlas website?</h1>
     <p>This removes the project and its history for everyone on it. It cannot be undone.</p>
   </header>
   <form action="/examples/crud/deleted/">
-    <p class="row">
+    <div class="actions">
       <button type="submit" class="danger">Delete project</button>
-      <a href="/examples/crud/edit/" role="button" class="secondary">Keep the project</a>
-    </p>
+      <a href="/examples/crud/edit/" class="button secondary">Keep the project</a>
+    </div>
   </form>
 </main>
 <footer class="container">

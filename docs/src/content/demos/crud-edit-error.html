@@ -10,24 +10,22 @@
   </nav>
 </header>
 <main class="container">
-  <nav aria-label="breadcrumb">
-    <ul>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
       <li><a href="/examples/crud/">Projects</a></li>
       <li><a href="/examples/crud/edit/" aria-current="page">Atlas website</a></li>
-    </ul>
+    </ol>
   </nav>
   <header>
     <h1>Atlas website</h1>
     <p>Edit the project's details. Everyone on the project sees the changes.</p>
   </header>
-  <article role="alert" aria-labelledby="error-title">
-    <header>
-      <strong id="error-title">One field needs a change</strong>
-    </header>
+  <section class="notice error" role="alert" aria-labelledby="error-title">
+    <strong id="error-title">One field needs a change</strong>
     <ul>
       <li><a href="#owner">Owner email: enter the full address, like ada@example.com</a></li>
     </ul>
-  </article>
+  </section>
   <article>
     <form action="/examples/crud/saved/">
       <label>
@@ -51,10 +49,10 @@
         Description
         <textarea name="description" rows="3">The public site for the Atlas product, rebuilt on the new design system.</textarea>
       </label>
-      <p class="row">
+      <div class="actions">
         <button type="submit">Save changes</button>
-        <a href="/examples/crud/" role="button" class="secondary">Cancel</a>
-      </p>
+        <a href="/examples/crud/" class="button secondary">Cancel</a>
+      </div>
     </form>
   </article>
 </main>

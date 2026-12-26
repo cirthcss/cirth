@@ -274,14 +274,15 @@ their gap.
 
 ```css
 :root {
-  --cirth-border-radius: 0;
+  --cirth-border-radius: 0px;
   --cirth-border-width: 1px;
 }
 ```
 
-The main radius sets the radius of controls and containers. Controls whose
-shape shows their function, such as radio buttons and switches, keep their
-shape.
+Use `0px` rather than a unitless `0` so derived `calc()` and `min()` corner
+expressions remain valid. The main radius sets the radius of controls and
+containers. Controls whose shape shows their function, such as radio buttons
+and switches, keep their shape.
 
 ### Motion
 
@@ -291,9 +292,13 @@ shape.
 }
 ```
 
-Cirth applies reduced-motion preferences to its transitions. A busy
-indicator continues moving because stopping it would communicate a different
-state. Application animations remain your responsibility.
+Cirth applies reduced-motion preferences to `--cirth-transition` and its own
+movements: under `prefers-reduced-motion: reduce`, the busy indicator
+pauses into a static spinner, indeterminate progress renders a static bar,
+and overlays keep only a 150ms opacity fade. Individual `--cirth-motion-*`
+tokens are not zeroed under `reduce`, so wrap custom transitions that read
+them in `@media (prefers-reduced-motion: no-preference)`. Application
+animations remain your responsibility.
 
 ## Light, dark and increased contrast
 

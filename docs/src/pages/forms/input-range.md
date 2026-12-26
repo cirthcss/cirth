@@ -27,10 +27,12 @@ adjustment.
 
 ## States
 
-- The track uses `--cirth-range-border-color` and changes to the active token
-  on hover, focus or drag.
-- The thumb uses `--cirth-range-thumb-color`, takes the primary active colour
-  during focus or drag, and grows while being dragged.
+- The track fills with `--cirth-range-border-color` and draws an inset border
+  using `--cirth-range-active-border-color`, which strengthens on hover,
+  focus or drag.
+- The thumb uses `--cirth-range-thumb-color`, switches its fill and border
+  to `--cirth-range-thumb-active-color` during focus or drag, and grows
+  while being dragged (unless reduced motion is active).
 - Focus draws the standard primary ring around the complete control.
 - A disabled range uses the disabled thumb and muted track, then stops pointer
   interaction.
@@ -39,10 +41,11 @@ adjustment.
 ## Native behavior and Cirth styling
 
 The browser handles the value and the interaction. Cirth replaces the default
-appearance with a 6px track and a 20px round thumb, inside a control 44px
-tall like the other controls (all at the default text size). When the user
-asks for reduced motion, the colour changes and the thumb's growth while it
-is pressed happen without a transition.
+appearance with a 6px track and a 20px round thumb, inside a control 36px
+tall like the other controls (44px wherever any coarse pointer exists, all
+at the default text size). When the user asks for reduced motion, colour
+changes happen without a transition and the thumb does not scale while
+dragged.
 
 ## Accessibility
 

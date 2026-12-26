@@ -40,15 +40,18 @@ choices, checkboxes are usually easier to discover and operate.
 
 A select has the focus, disabled and validation states described in
 [Validation and states](/forms/validation). It fills its container, can grow
-to fit long option text and is never shorter than the other controls:
-2.75rem (44px at the default text size).
+to fit long option text and is never shorter than the other controls
+(36px at the default text size, 44px wherever any coarse pointer exists).
 
 ## Native behavior and Cirth styling
 
 The browser provides the menu or picker, the movement between options and
 the selection of a value. Cirth styles the closed field, adds a chevron to a
-single-row select and styles the selected rows in a list. Cirth does not
-style the open menu, which can look different on each operating system.
+single-row select and styles the selected rows in a list. Where the browser
+supports customizable select (`appearance: base-select`) with a fine
+pointer, Cirth also styles the open picker as an overlay (see
+[The picker](#the-picker)); elsewhere and on touch screens the operating
+system's native picker opens.
 
 ## Accessibility
 

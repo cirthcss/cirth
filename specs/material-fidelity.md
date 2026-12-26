@@ -59,7 +59,7 @@ benefit, compatibility, DTCG token export, test and documentation cost:
 
 | Candidate token(s) | Default value (core unchanged) | Cross-theme / user benefit | Cost and invariants |
 | --- | --- | --- | --- |
-| `--cirth-button-secondary-background-color`, `--cirth-button-secondary-hover-background-color`, `--cirth-button-secondary-border-color`, `--cirth-button-secondary-color` | Current neutral-button fill (`var(--cirth-surface-raised)` in light, `oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)` in dark), 6% ink hover mix, `transparent`, `var(--cirth-ink-strong)` | Completes the button token family (beside `--cirth-button-box-shadow` and `--cirth-button-border-radius`) without disturbing `--cirth-secondary-surface` (the 9% translucent ink wash used by checkbox/radio hover and `.sort` table headings); enables tonal neutral buttons in `material`, bordered neutral buttons on flat cards in `metro`, and custom secondary themes for any app | 4 scheme-root tokens in `_light.scss` / `_dark.scss`; removes duplicated hardcoded colour math in `_button.scss` and aligns `input[type="file"]::file-selector-button`; neutral buttons in `.group` keep their joint border override |
+| `--cirth-button-secondary-background-color`, `--cirth-button-secondary-hover-background-color`, `--cirth-button-secondary-border-color`, `--cirth-button-secondary-color` | Current neutral-button fill (`var(--cirth-surface-raised)` in light, `oklch(from var(--cirth-surface-raised) calc(l + 0.06) c h)` in dark), 6% ink hover mix, `var(--cirth-form-element-border-color)` (amended from `transparent` in `A1-29`, 2026-12-26), `var(--cirth-ink-strong)` | Completes the button token family (beside `--cirth-button-box-shadow` and `--cirth-button-border-radius`) without disturbing `--cirth-secondary-surface` (the 9% translucent ink wash used by checkbox/radio hover and `.sort` table headings); enables tonal neutral buttons in `material`, bordered neutral buttons on flat cards in `metro`, and custom secondary themes for any app | 4 scheme-root tokens in `_light.scss` / `_dark.scss`; removes duplicated hardcoded colour math in `_button.scss` and aligns `input[type="file"]::file-selector-button`; neutral buttons in `.group` keep their joint border override |
 | `--cirth-button-border-radius` | `var(--cirth-border-radius)` | Lets any consumer choose pill or sharp buttons independently of text inputs and cards without overriding 7 button selectors; zeroing `--cirth-border-radius` still zeroes buttons | 1 token in `_styles.scss`; requires checking joined `.group` inner corners (`0`), optical side padding when pill-shaped, and scoping the `radius-relations.md` container-vs-control test to `--cirth-border-radius` (fields) rather than pill buttons |
 | `--cirth-modal-border-radius`, `--cirth-modal-padding` | `var(--cirth-card-border-radius)`, `var(--cirth-space-4)` | Lets any consumer give dialogs distinct framing (rounder corners, roomier insets) without enlarging every card on the page; `dialog > section.card / article` already rebinds `--cirth-card-background-color` and `--cirth-card-box-shadow` | 2 tokens in `_styles.scss`, rebound inside `dialog > #{$card-selector}` in `_modal.scss`; bands (`header`/`footer`) keep concentric `$band-radius` derived from the dialog's card radius; D8 close-button alignment must still hold |
 | `--cirth-nav-current-background-color`, `--cirth-nav-current-color`, `--cirth-nav-current-border-radius` | `transparent`, `var(--cirth-primary-text)`, `var(--cirth-border-radius)` | Lets any consumer tint or shape the active entry of stacked navigation (`aside nav`, `details nav`) while keeping the accessible `::after` edge bar in forced colours | 3 tokens in `_styles.scss` / `_nav.scss`; must verify 4.5:1 label contrast on the active fill and keep `forced-colors: active` drawing the `CanvasText` bar clearly |
@@ -99,8 +99,8 @@ Once approved and implemented:
   read `--cirth-nav-current-background-color` (root/theme token),
   `--cirth-nav-current-color` (scheme-root token so `[data-theme]` subtrees
   re-resolve), `--cirth-nav-current-border-radius` and
-  `--cirth-nav-current-bar-width` (`0px`, with `px` unit so `calc()`
-  focus offsets stay valid). Under `forced-colors: active` and
+  `--cirth-nav-current-bar-width` (default `0.1875rem` in core; `0px` with
+  `px` unit in `material` so `calc()` focus offsets stay valid). Under `forced-colors: active` and
   `prefers-contrast: more` (in `material`), the `3px` bar and standard
   control radius return so focus rings never intrude into glyphs.
   `@media print` resets `--cirth-nav-current-*` and
@@ -196,7 +196,12 @@ Using only the core tokens above and existing tokens, `material` sets:
   `prefers-contrast: more` and `forced-colors: active`).
 - **Increased contrast (`prefers-contrast: more`):** every added tonal
   surface and label restates high-contrast values holding ≥ 7:1 text
-  contrast and ≥ 3:1 control boundary contrast in both schemes.
+  contrast and ≥ 3:1 control boundary contrast in both schemes. **Amended
+  2026-12-26** (`A1-04`, `A1-19`, `A1-29`): `prefers-contrast: more` also
+  restates opaque `--cirth-secondary-underline`; primary badges cap light
+  text luminance at 0.1 so they hold ≥ 4.5:1 on Material Light dialogs and
+  recessed surfaces; and `scheme-roots` covers `:host([data-theme]) .cirth`
+  so `material` tokens win inside Shadow DOM.
 - **Confirmed baseline values kept:** `#410e0b` dark danger label (confirmed
   by maintainer, 2026-12-23), 40px mouse controls (44px coarse),
   28/22/16/14/14px heading ladder, 2px checkbox corner, outlined cards,
