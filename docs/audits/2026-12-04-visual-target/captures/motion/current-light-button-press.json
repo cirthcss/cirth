@@ -1,8 +1,0 @@
-[
- {
-  "property": "transform",
-  "target": "new-deployment",
-  "duration": 200,
-  "easing": "cubic-bezier(0, 0, 0.2, 1)"
- }
-]

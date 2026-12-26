@@ -63,7 +63,7 @@ hook. Respect scope, prefix and component exclusion contracts.
 
 | Claim | Evidence | Where | Verdict |
 | --- | --- | --- | --- |
-| Current button paint includes `[role="button"]` | Source inspection and local fixture | `src/content/_button.scss`, `src/content/_link.scss`; [audit](../docs/interaction-and-motion-review.md) | Verified |
+| Current button paint includes `[role="button"]` | Source inspection and local fixture | `src/content/_button.scss`, `src/content/_link.scss`; interaction and motion audit of 2026-11-15 | Verified |
 | Repository examples use anchor/role as a presentation path | HTMLParser scan, 23 occurrences in current demo/page/include sources | Audit of 2026-11-15; not a claim all occurrences are semantically wrong | Verified |
 | A class preserves native navigation and full variant parity | Proposed contract when written; see below | Targeted behavior tests needed | Reported, superseded by the rows below |
 | The role map was incomplete | The 2026-11-15 scan matched double quotes only; `$flow-button` (`src/content/_flow.scss`) and the dialog's `$footer-member` (`src/components/_modal.scss`) used single quotes | CSS review P0, source | Verified |

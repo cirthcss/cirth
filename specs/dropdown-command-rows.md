@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Issue | Independent fix X1 ([`docs/application-first-fixes.md`](../docs/application-first-fixes.md)); maintainer request of 2026-12-06 |
+| Issue | Independent fix X1 (recorded in [application-first direction](application-first-direction.md#the-specs)); maintainer request of 2026-12-06 |
 | Status | Withdrawn, 2026-12-12: the maintainer removed the dropdown ([dropdown removal](dropdown-removal.md)); this Draft of 2026-12-06 is kept as the record of what it proposed |
 | Baseline | `dd2799b1f` on `docs/recipes-page`, package 0.17.0; `dist/cirth.min.css` `f32d8009…4b1c38` |
 | Breaking | 💥 Yes, visually: a native button inside a dropdown row stops rendering as a filled button; a menu of commands only shows a button trigger; row focus rings move inside the row; a dropdown at the end of a toolbar opens from its end. Selector structure: the field trigger rule gains a zero-weight exclusion |

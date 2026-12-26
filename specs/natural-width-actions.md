@@ -156,6 +156,6 @@ three modes.
 No change to the contract above. The documentation now writes a line of
 actions on a `div` (or a card's `footer` that holds only actions), not on
 a `p`: a row of buttons is not a paragraph, and `role="group"` on a `p`
-would only mask the choice ([markup review](../docs/semantic-markup-review.md)).
+would only mask the choice (semantic-first markup principle of 2026-11-09).
 A `p.actions` is still drawn exactly as before.
 

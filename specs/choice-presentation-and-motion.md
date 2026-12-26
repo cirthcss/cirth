@@ -116,7 +116,7 @@ Docs icon choreography remains site CSS, not a library icon/state API.
 
 | Claim | Evidence | Where | Verdict |
 | --- | --- | --- | --- |
-| Current segmented and docs choices use distinct presentation | Source comparison | `src/forms/_segmented.scss`, docs `.docs-explorer-switch`; [audit](../docs/interaction-and-motion-review.md) | Verified |
+| Current segmented and docs choices use distinct presentation | Source comparison | `src/forms/_segmented.scss`, docs `.docs-explorer-switch`; interaction and motion audit of 2026-11-15 | Verified |
 | Switch uses margin and still moves with reduced motion | CSS transition duration 100ms, intermediate frame and active animation observed on named baseline CSS | Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5; audit evidence JSON | Verified |
 | Thumb loses state indication in forced colors | Chromium/Firefox emulation, Chromium image inspected | Named baseline, audit fixture | Verified for emulation |
 | WebKit media query proves actual system-colour repaint | It did not repaint like the other emulations | Audit fixture | Invalid |

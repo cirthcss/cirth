@@ -46,7 +46,8 @@ colors are ones the exporter resolves (`oklch()`, `oklch(from …)`,
 
 ## Contract
 
-Values from variant C (`docs/audits/2026-12-04-visual-target/target/layered.css`),
+Values from variant C (layered, recorded in
+[application-first direction](application-first-direction.md#target)),
 light / dark. The **rim** is a highlight on the top edge
 (`inset 0 1px 0`); a **ring** is a 1px outline drawn as a spread shadow.
 Shadow colors take the canvas hue (`oklch(0.2 0.02 132)` in the default

@@ -109,7 +109,7 @@ for (const build of builds) {
 			expect(rendered).toEqual([]);
 		});
 
-		// F2 (docs/application-first-fixes.md): the HTML rendering rules draw
+		// F2 (specs/application-first-direction.md): the HTML rendering rules draw
 		// a hidden embed at zero size instead of removing it, so Cirth's
 		// presentation (a card's padding, border, shadow and flow margin)
 		// must add nothing to the box the engine gives it. Firefox draws a

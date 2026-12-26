@@ -742,7 +742,7 @@ test("a group set to container-type: normal keeps its words whole in a table cel
 	expect(words).toBe(true);
 });
 
-// F1 (docs/application-first-fixes.md): the radio is unseen in its segment,
+// F1 (specs/application-first-direction.md): the radio is unseen in its segment,
 // so a validity state it carries showed nowhere. The segment shows it with
 // the tokens a standalone radio takes: the track edge and the chosen edge
 // take the state's edge colour, the ring the state's focus colour.

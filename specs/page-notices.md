@@ -173,7 +173,7 @@ a single paragraph where the pattern supports it, section for a genuinely
 structured/titled group such as an error summary. Do not choose aside or
 blockquote merely for their appearance. Roles express the intended
 announcement, not severity or decoration. Icons use SVG/neutral spans,
-not i. See the [markup review](../docs/semantic-markup-review.md).
+not i (semantic-first markup principle of 2026-11-09).
 
 Compare the current bar/fill treatment with a restrained perimeter and
 quieter fill, using Cirth's existing families. The comparison must include

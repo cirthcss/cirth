@@ -11,8 +11,7 @@ Use this to choose first files. Verify identifiers against current source.
 - Direction: native defaults, few composition primitives, useful small utilities and
   application recipes; general need must justify every new class/token.
 - API reduction: `specs/native-defaults-and-api-reduction.md` (branch
-  implementation), with the removal/replacement inventory in
-  `docs/class-api-review.md`. Component pages describe the reduced API;
+  implementation). Component pages describe the reduced API;
   removed names survive only in historical specs and Upgrading.
 - Shared reviewer briefs: `agents/README.md`; no runtime-specific copies.
 

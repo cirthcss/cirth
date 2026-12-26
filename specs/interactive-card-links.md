@@ -68,7 +68,7 @@ because the element is interactive.
 
 | Claim | Evidence | Where | Verdict |
 | --- | --- | --- | --- |
-| Baseline card link is inline outside grid and underlined on hover | Probe on `dist/cirth.min.css`, SHA-256 `6bf30e50…6689`; full hash and results in audit | Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5; [audit](../docs/interaction-and-motion-review.md) | Verified |
+| Baseline card link is inline outside grid and underlined on hover | Probe on `dist/cirth.min.css`, SHA-256 `6bf30e50…6689`; full hash and results in audit | Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5; interaction and motion audit of 2026-11-15 | Verified |
 | Catalogue and resource navigation need this treatment | Maintainer request and source-level pattern assessment | No implementation verification of those proposed cases | Reported |
 | Proposed states preserve contrast, focus and parity | Not implemented when written; see below | Acceptance below | Reported, superseded by the rows below |
 

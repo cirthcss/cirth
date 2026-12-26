@@ -55,7 +55,7 @@ require authors to repair the framework on each use.
 
 | Claim | Evidence | Where | Verdict |
 | --- | --- | --- | --- |
-| Current display rules render ordinary hidden components and radio/switch inputs | 21 cases across four CSS artifacts, full SHA-256 hashes in evidence | Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5; [audit](../docs/interaction-and-motion-review.md) | Verified |
+| Current display rules render ordinary hidden components and radio/switch inputs | 21 cases across four CSS artifacts, full SHA-256 hashes in evidence | Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5; interaction and motion audit of 2026-11-15 | Verified |
 | Uppercase UNTIL-FOUND is forced to display none; legacy ARIA exception renders a clipped box | Same probe and source inspection | Named artifacts in audit | Verified |
 | Corrected cascade honors the new contract and author overrides | Not implemented when written (2026-11-15); see the implementation results below | Acceptance below | Reported, superseded by the rows below |
 

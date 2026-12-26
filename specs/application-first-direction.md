@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Issue | Maintainer decisions of 2026-12-01 and 2026-12-04; [design review](../docs/app-direction-design-review.md) |
+| Issue | Maintainer decisions of 2026-12-01 and 2026-12-04 (design review of 2026-12-01) |
 | Status | Draft, 2026-12-04; specs written 2026-12-06. A framework: it changes no artifact. Each spec it lists carries its own contract, ledger and acceptance. Visual target chosen: variant C, layered (maintainer, 2026-12-04) |
 | Baseline | `2b04d6433` on `docs/recipes-page`, package 0.17.0; `dist/cirth.min.css` `f32d80095743c643360643d8dc32557eb3ae1c3c931b004870dac18b9f4b1c38` |
 | Breaking | 💥 Yes, through the specs it lists: density, flow and container, depth, motion, navigation, presets (Plain removed), the classless builds and the token export. This file alone changes nothing |
@@ -78,14 +78,21 @@ states the contract for its responsibility.
   can be told apart with `(pointer: fine) and (any-pointer: coarse)` if an
   exception is ever needed.
 - **Visual target**: variant C, **layered**, chosen by the maintainer on
-  2026-12-04 among those in `docs/audits/2026-12-04-visual-target/`
-  (`target/common.css` with `target/layered.css`), with the corrections of
-  the 2026-12-05 audit listed in that folder's README. It is the acceptance
-  criterion of every spec below; each spec cites it and reports the
-  measurements it reproduces. The sheets of variants A and B stay in the
-  folder as history; their captures were removed (maintainer,
-  2026-12-05). What C fixes, measured in Chromium 149 at 1440px after the
-  2026-12-05 corrections (`captures/measures.json`):
+  2026-12-04 over variants A (bevel) and B (flat) on a reference internal
+  tool screen (sidebar shell, top bar with breadcrumb, filter toolbar,
+  dense selectable table card with badges and pagination, form card with
+  validation and help popover, confirmation dialog, empty state, and
+  checked/invalid/disabled control matrix), with the corrections of the
+  2026-12-05 audit (toast bottom clearance, single-line scrolling table
+  cells, 44px touch hit targets on record and breadcrumb links, aligned
+  selection/breadcrumb/brand axes, badges on selected rows blended against
+  the card rather than the selection tint, decelerating segmented glider,
+  150ms field and choice transitions, continuous `.group` button outline
+  with 1px overlap, and zero dead space between stacked nav and pagination
+  items from 2026-12-07). It is the acceptance criterion of every spec
+  below; each spec cites this section and reports the measurements it
+  reproduces. What C fixes, measured in Chromium 149 at 1440px after the
+  2026-12-05 corrections:
   - canvas and sidebar one step below the cards; cards without an edge,
     on soft layered shadows with a lit top; top bar and overlays
     translucent with a blur; the current navigation item a raised
@@ -196,12 +203,33 @@ token-only editorial preset stays possible. The direction ships in one
 release (maintainer, 2026-12-06), so no intermediate release leaves text
 sites without their rhythm.
 
-Independent of this order, the fixes listed in
-[`docs/application-first-fixes.md`](../docs/application-first-fixes.md):
-F1, F2 and F3 from the
-[follow-up audit](../docs/interaction-and-motion-follow-up-audit.md), D2
-and D3 below. X1, the dropdown command rows (spec 11), was withdrawn on
-2026-12-12 with the dropdown itself.
+Independent of this order, the following fixes were tracked and resolved
+outside the main spec sequence (status recorded 2026-12-07 to 2026-12-16):
+
+- **F1** (fixed in `a9bf57f1d`, `tests/segmented.spec.js`): `.segmented`
+  shows `aria-invalid` and native invalid states on its visible track and
+  chosen surfaces using the same validation tokens as a standalone radio,
+  with `aria-invalid` on the radio inputs.
+- **F2** (fixed in `207916bcf`, `tests/hidden-state.spec.js`):
+  `embed[hidden].card` adds no padding, border, shadow or flow margin, so
+  a hidden embed keeps the engine's own box.
+- **F3** (decided 2026-12-07): the six docs overview cards keep equal
+  heights only when side by side; in one column on mobile the exception
+  stands (comment in `docs/src/styles/style.css` above
+  `.docs-destinations`).
+- **D2** (fixed in `0c0cf7310`, `tests/choice-marks.spec.js`) and **D3**
+  (fixed in `c13634626`, `tests/nav-stacked.spec.js`): listed in
+  [Defects to fix](#defects-to-fix) below.
+- **R1 and R2** (implemented 2026-12-16 in [navigation and links](navigation-and-links.md)):
+  in a stacked navigation a focused current item keeps its edge bar
+  distinct from its focus ring, and in forced colors a navbar's current
+  item keeps a visible non-color mark.
+- **R3** (reported, unconfirmed on screen): in forced colors a focused
+  checkbox or radio draws its ring at offset 0 against its 2px
+  `CanvasText` band; needs verification on screen and on Windows before
+  changing.
+- **X1** (dropdown command rows, spec 11): withdrawn on 2026-12-12 when
+  the dropdown left the core ([dropdown removal](dropdown-removal.md)).
 
 ### Constraints every listed spec meets
 
@@ -233,12 +261,11 @@ and D3 below. X1, the dropdown command rows (spec 11), was withdrawn on
 
 Artifact: `dist/cirth.min.css` built from the source of `2b04d6433` (only
 documents differ in the working tree; nothing under `src/`), SHA-256
-`f32d8009…4b1c38`, identical to the hash recorded in the
-[follow-up audit](../docs/interaction-and-motion-follow-up-audit.md).
+`f32d8009…4b1c38`, identical to the hash recorded in the follow-up audit
+of 2026-11-18.
 Engines: Playwright 1.61.1 with Chromium 149.0.7827.55, Firefox 151.0,
-WebKit 26.5, macOS, viewport 1440 × 900, 2026-12-04. The measuring script
-is kept with the visual target
-(`docs/audits/2026-12-04-visual-target/tools/measure-current.cjs`).
+WebKit 26.5, macOS, viewport 1440 × 900, 2026-12-04 (measured with the
+baseline script of the 2026-12-04 visual target review).
 
 | Claim | Evidence | Where | Verdict |
 | --- | --- | --- | --- |
@@ -262,11 +289,11 @@ is kept with the visual target
 | Mixing the badge tint into `--cirth-surface` loses 4.5:1 | Primary text 4.46:1 in Plain light at a 12% tint | [Passive badges](passive-badges.md), its ledger, where the row is Invalid for the mix | Reported; spec 3 re-measures it |
 | `.badge` and `.notice` are not in 0.17.0 | `git ls-tree v0.17.0 src/components/` lists neither file | Tag `v0.17.0` | Verified |
 | In 0.17.0 text is 16px, controls 44px, a nav link 42px, a table body row 41px, the transition token 200ms | Same fixture and script as above on `dist/cirth.min.css` built from the source of tag `v0.17.0` with this tree's `node_modules`, SHA-256 `7f9dc36e…d1e0e9` | Three engines, same versions | Verified for that build; not compared with the npm tarball |
-| These motion amplitudes are imperceptible on a 400px panel | Frame strips of 2026-12-01 | [Design review](../docs/app-direction-design-review.md) | Reported |
+| These motion amplitudes are imperceptible on a 400px panel | Frame strips of 2026-12-01 | Design review of 2026-12-01 | Reported |
 | At or under the floor (Chrome 123, Firefox 130, Safari 18.2): `lh` (109, 120, 16.4), `cap` (118, 97, 17.2), `tan()` and `atan2()` (111, 108, 15.4), `pi` (109, 108, 15.4), `@property` (85, 128, 16.4), `linear()` (113, 112, 17.2), `color-mix()` (111, 113, 16.2), relative oklch colors (122, 128, 18), `@starting-style` (117, 129, 17.5), `:has()` (105, 121, 15.4), container queries (105, 110, 16), `subgrid` (117, 71, 16), `light-dark()` (123, 120, 17.5), `any-pointer` and `pointer` (41, 64, 9), `:user-invalid` (119, 88, 16.5), `backdrop-filter` (76, 103, 18), popover (114, 125, 17), `mask-image` (120, 53, 15.4) | `@mdn/browser-compat-data` 8.1.12, read 2026-12-06 | Compatibility data; not run in floor browsers | Verified against the data |
 | Above the floor in at least one engine: `round()` (Chrome 125); anchor positioning (Chrome 125, Firefox 147, Safari 26); `position-area` (129); `anchor-scope` (131); `transition-behavior: allow-discrete` (partial in Firefox: no `display`); `overlay` (Chrome only); `::details-content` (Chrome 131, Firefox 143, Safari 18.4); `interpolate-size` (Chrome only); scroll-driven animations (Firefox 159, Safari 26); `prefers-reduced-transparency` (Chrome only); `appearance: base-select` (Chrome 135, Safari 27); `field-sizing` (Firefox 152, Safari 26.2); button commands (Chrome 135, Firefox 144, Safari 26.2); `requestClose()` (134, 139, 18.4); `sibling-index()` (138, 154, 26.2) | Same data | Compatibility data | Verified against the data; each spec states its fallback |
 | `::details-content` is already used as an enhancement | `src/components/_accordion.scss:143-160` | Source at `2b04d6433` | Verified |
-| The variant C values in Target, after the 2026-12-05 corrections | `docs/audits/2026-12-04-visual-target/captures/measures.json` and `captures/motion/*.json`, on `dist/cirth.css` from the source of `2b04d6433` plus `target/common.css` and `target/layered.css`, DPR 2; dark through `data-theme` only; label contrast read on the painted pixels of the text box; durations as configured, read from the running animations; measurements reproduced identically from a clean copy on 2026-12-05 | Chromium 149.0.7827.55 | Verified in Chromium only; Firefox and WebKit not measured |
+| The variant C values in Target, after the 2026-12-05 corrections | Visual target measurements (`measures.json` and motion sequences of 2026-12-05), on `dist/cirth.css` from the source of `2b04d6433` plus variant C provisional CSS, DPR 2; dark through `data-theme` only; label contrast read on the painted pixels of the text box; durations as configured, read from the running animations; measurements reproduced identically from a clean copy on 2026-12-05 | Chromium 149.0.7827.55 | Verified in Chromium only; Firefox and WebKit not measured |
 | `prefers-reduced-transparency`, used by the target's opaque fallback, is supported in every engine of the floor | Chrome 118 only, no Firefox, no Safari (`@mdn/browser-compat-data` 8.1.12) | Compatibility data | Invalid: Chromium only; spec 3 keeps translucency readable without it |
 | `aria-label="Breadcrumb"` not styling a breadcrumb is a defect | The match is exact and case-sensitive by contract ([localizable breadcrumbs](localizable-breadcrumbs.md)): `.breadcrumb` is the localizable path, and the target uses it | `src/components/_nav.scss`, the spec | Invalid: first recorded as a defect; it is the contract |
 
@@ -299,8 +326,8 @@ fixed on its own, like F1 and F2; the others land with the spec named.
 | D17 | The current page of the pagination is marked by an 11% fill alone: 1.22:1 light, 1.04:1 dark against the card | Same audit; not reproduced | Spec 10; fixed by [application patterns](application-patterns.md): the current page carries an edge in the accent's text role, at least 3:1 on a card in both schemes (`tests/patterns.spec.js`) |
 | D18 | Variant C spaces the items of its stacked navigation 2px apart and its page links 4px apart with a list gap that belongs to no link: crossing it the hover flickers and a press does nothing (10 of 202px in the sidebar, 9 to 12 of 153px in the pagination); today's library tiles these items with no such space | Pixel scan with `elementFromPoint` on `dist/cirth.css` `f32d8009` and `screen.html?variant=layered`, 1440px, 2026-12-07, Chromium 149, Firefox 151, WebKit 26.5 | Spec 1 (the rule), specs 9 and 10; fixed in the visual target in `f72d6cfde`, 2026-12-07; the rule is spec 1's, applied to the stacked navigation by [navigation and links](navigation-and-links.md) (`tests/density.spec.js`); the pagination applies it, a press in a gap opening the next page (`tests/patterns.spec.js`) |
 
-F1, F2 and F3 of the [follow-up audit](../docs/interaction-and-motion-follow-up-audit.md)
-keep the order given under [The specs](#the-specs). Two observations first
+F1, F2 and F3 from the follow-up audit of 2026-11-18 are recorded above
+under [The specs](#the-specs). Two observations first
 recorded here are not defects: the case-sensitive breadcrumb label is the
 contract (ledger, Invalid row), and a dropdown of command buttons, with a
 trigger drawn as a field, became the independent fix X1 (spec 11). A badge mixed
@@ -352,7 +379,7 @@ applies.
 - [ ] Each listed spec exists, cites the target, and carries its own scope review, ledger and migration (Drafts written 2026-12-06; reviews pending until checked).
 - [x] `docs/src/pages/upgrading.md` lists every breaking change to a published contract with its migration from 0.17 (2026-12-23, Phase 4).
 - [x] Homepage, About, Why Cirth and README describe the application use case (2026-12-23, Phase 4).
-- [x] F1 and F2 are fixed; F3 is decided. F1 in `a9bf57f1d` (`tests/segmented.spec.js`), F2 in `207916bcf` (`tests/hidden-state.spec.js`), each with a test that failed before; F3 decided as a documented exception (`docs/application-first-fixes.md`, status of 2026-12-07).
+- [x] F1 and F2 are fixed; F3 is decided. F1 in `a9bf57f1d` (`tests/segmented.spec.js`), F2 in `207916bcf` (`tests/hidden-state.spec.js`), each with a test that failed before; F3 decided as a documented exception in `docs/src/styles/style.css` (status of 2026-12-07).
 
 ## Migration
 

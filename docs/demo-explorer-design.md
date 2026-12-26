@@ -2,8 +2,8 @@
 
 Il demo explorer è runtime e CSS del sito: non cambia nulla di ciò che
 Cirth distribuisce e non è una spec. La prima parte descrive il contratto
-implementato il 14 novembre 2026, a partire dall'audit
-[`documentation-review.md`](documentation-review.md) (D3, D9, D12), con la
+implementato il 14 novembre 2026 (a seguito dell'audit documentale del 14
+novembre, punti D3, D9, D12), con la
 toolbar rifinita il 15 novembre (R3 della revisione richiesta); la seconda
 conserva, come cronologia, il progetto dell'11 novembre e
 l'implementazione del 12, che non descrivono più il comportamento

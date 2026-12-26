@@ -23,7 +23,8 @@ Outcome: **Native default**, with a **justified core extension** of two
 heading tokens.
 
 The need is the application screen the maintainer chose as the visual
-target (`docs/audits/2026-12-04-visual-target/`, variant C): forms, a
+target (variant C, layered, recorded in
+[application-first direction](application-first-direction.md#target)): forms, a
 dense table, toolbars, menus and dialogs, where 44px controls, 16px text
 and 49px rows make a tool read like a document (design review, 2026-12-01).
 
@@ -259,8 +260,9 @@ at 16px ([base size](base-size.md), evidence ledger).
 
 ## Evidence ledger
 
-Target values: `docs/audits/2026-12-04-visual-target/captures/measures.json`,
-keys `layered-*`, measured 2026-12-05 on `dist/cirth.css` built from the
+Target values: variant C (`layered-*`) measurements recorded in
+[application-first direction](application-first-direction.md#target),
+measured 2026-12-05 on `dist/cirth.css` built from the
 `src/` of `2b04d6433` (identical at `dd2799b1f`) plus the target CSS,
 Chromium 149.0.7827.55, and reproduced from a clean copy the same day.
 Today's values: `tools/measure-current.cjs`, 2026-12-04, three engines.

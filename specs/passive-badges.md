@@ -14,8 +14,8 @@ not implement selection, dismissal or another interaction.
 Semantic choice: span is a neutral inline container, appropriate when no
 more specific element expresses this metadata. Do not substitute i, label,
 mark, ins or del just for their drawing. Any decorative icon uses SVG or a
-neutral span and does not add a duplicate announcement. See the
-[markup review](../docs/semantic-markup-review.md).
+neutral span and does not add a duplicate announcement (semantic-first
+markup principle of 2026-11-09).
 
 ## Contract
 

@@ -219,7 +219,7 @@ today's build has already been reduced.
 | --- | --- | --- | --- |
 | Current source has the dual gates, frame, controls modifier and sticky implementation | Current source inspected; names and selectors recorded in the two audits | `src/content/_table.scss`, `src/layout/_toolbar.scss`, working tree over `b75dec5cc`, package 0.17.0, 2026-11-14 | Verified (source) |
 | The controls removal and four retained utilities/treatments are present in the local v0.17.0 source tag | Source-tag checks for controls, contrast, ghost, full-line and truncate | `git show v0.17.0:src/content/_table.scss`, `_button.scss`, `src/layout/_row.scss`, `src/utilities/_truncate.scss`; 2026-11-14 | Verified (source) |
-| Actions and group have different geometry; dialog footer already needs no actions class | Prior isolated layout probes and source; three engines | [General audit](../docs/class-api-review.md), Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5 on the baseline artifact | Reported (inherited in this spec; not rerun for policy editing) |
+| Actions and group have different geometry; dialog footer already needs no actions class | Prior isolated layout probes and source; three engines | Class API review of 2026-11-14, Chromium 149.0.7827.55, Firefox 151.0, WebKit 26.5 on the baseline artifact | Reported (inherited in this spec; not rerun for policy editing) |
 | The smaller API meets every current use case with the listed replacements | Selected product direction; prototype removal of two gates is narrower evidence | Future implementation acceptance below | Reported; not established |
 
 ## Decisions

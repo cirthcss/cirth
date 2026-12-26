@@ -48,8 +48,8 @@ In class-enabled default and scoped builds:
   structure before implementation.
 - Select wrapper elements by meaning: div for a merely presentational
   frame; section/header/footer only when their content fulfils those roles.
-  Native table elements carry data relationships. See the
-  [markup review](../docs/semantic-markup-review.md); styling must not force
+  Native table elements carry data relationships (semantic-first markup
+  principle of 2026-11-09); styling must not force
   a false article, landmark or section.
 - Reuse existing surface, table-border and radius roles. The wrapper has a
   light perimeter, with no card shadow by default. Column headers have a
