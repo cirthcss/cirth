@@ -67,6 +67,32 @@ To place related fields side by side, use [Row](/layout/row), as the
 example does. A row fills each line and wraps its fields when there is not
 enough space. [Grid](/layout/grid) is for collections, such as cards.
 
+## Suggestions with datalist
+
+When a text input should offer known suggestions while still allowing free
+entry, pair `list` on the `input` with a native `<datalist>`:
+
+```html
+<label>
+  Time zone
+  <input type="text" name="timezone" list="timezone-options" placeholder="Start typing…">
+</label>
+<datalist id="timezone-options">
+  <option value="UTC"></option>
+  <option value="Europe/Rome"></option>
+  <option value="America/New_York"></option>
+  <option value="Asia/Tokyo"></option>
+</datalist>
+```
+
+The browser handles filtering, keyboard navigation and rendering the
+suggestion popup
+([MDN: datalist](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/datalist)),
+while Cirth styles the input itself. Use `<select>` when
+the person must choose strictly from a closed set of values. Rich combobox
+widgets with custom asynchronous search or multi-select chips require
+JavaScript and remain application-owned.
+
 ## States
 
 Placeholder text uses `--cirth-form-element-placeholder-color`. Text inputs

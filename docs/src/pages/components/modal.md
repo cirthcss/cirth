@@ -19,8 +19,15 @@ script in [Opening and closing](#opening-and-closing); this site supplies an
 equivalent script for its live examples.
 
 `aria-labelledby` points to the heading's `id` and gives the dialog an
-accessible name. The `section.card` is the visible panel. The outer `dialog`
-fills the viewport and paints the backdrop.
+accessible name. The `section.card` is the visible panel. When opened with
+`showModal()` (`dialog:modal`), the dialog box sizes to the panel while
+`dialog::backdrop` paints the dimmed overlay, so native `closedby="any"`
+light-dismiss clicks outside the panel close the dialog where the browser
+supports `closedby` (Cirth does not polyfill it). A non-modal `<dialog open>`
+renders in normal document flow without covering the page. When a tall
+dialog's content exceeds the viewport height, the panel scrolls internally
+while its `header` and `footer` bands stay pinned on viewports at least
+`22rem` tall.
 
 The panel is a `section` with `.card` because its `header` and `footer`
 must belong to it: inside a plain `div` they would count as the page's
@@ -129,10 +136,13 @@ Always offer another clear way to close the dialog.
 
 ## Behavior
 
-Cirth makes the outer dialog cover the whole viewport and centres its
-direct `section.card` or `article`. `--cirth-modal-max-width` (43.75rem by
-default) limits the card's width, and the card is never taller than the
-viewport. Long content scrolls inside the card.
+When opened with `showModal()`, Cirth centres the `dialog` box sized to its
+panel (`--cirth-modal-max-width`, 43.75rem by default) and paints the dimmed
+overlay on `dialog::backdrop`. A non-modal `<dialog open>` renders in normal
+document flow with card elevation and no backdrop. The panel is never taller
+than the viewport; long content scrolls inside it while `header` and `footer`
+bands stay pinned on viewports at least `22rem` tall, with
+`scroll-padding-block` keeping focused controls clear of both bands.
 
 A footer that holds only actions, forms or a [line of actions](/layout/actions)
 places them on one line at the end of the band, 8px apart by default, and

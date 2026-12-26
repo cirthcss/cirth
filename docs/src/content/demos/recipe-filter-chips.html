@@ -1,0 +1,37 @@
+<style>
+  /* Application CSS, not part of Cirth: compact chip shape built on native
+     secondary buttons, adapting to the active theme's badge radius. */
+  .app-filter-chips {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .app-filter-chips button {
+    --cirth-button-border-radius: var(--cirth-badge-border-radius, var(--cirth-radius-pill));
+    padding-block: var(--cirth-space-1);
+    padding-inline: var(--cirth-space-3);
+    font-size: var(--cirth-meta-font-size);
+  }
+
+  @media not all and (any-pointer: coarse) {
+    .app-filter-chips button {
+      min-block-size: 2rem;
+    }
+  }
+</style>
+<ul class="actions app-filter-chips" aria-label="Active filters">
+  <li>
+    <button type="button" class="secondary" aria-label="Status: Live, remove filter">
+      Status: Live <span aria-hidden="true">&times;</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="secondary" aria-label="Region: eu-west, remove filter">
+      Region: eu-west <span aria-hidden="true">&times;</span>
+    </button>
+  </li>
+  <li>
+    <button type="button" class="ghost">Clear all</button>
+  </li>
+</ul>

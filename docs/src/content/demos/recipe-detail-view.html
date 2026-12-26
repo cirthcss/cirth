@@ -1,0 +1,59 @@
+<style>
+  /* Application CSS, not part of Cirth: lays grouped <dl><div> items out
+     in two columns from 36rem up and stacks into one column below. */
+  .app-detail-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--cirth-space-4);
+    max-inline-size: none;
+  }
+
+  @media (width >= 36rem) {
+    .app-detail-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .app-detail-list > div {
+    margin: 0;
+  }
+
+  .app-detail-list dt {
+    color: var(--cirth-muted-color);
+    font-size: var(--cirth-meta-font-size);
+    font-weight: var(--cirth-font-weight-medium);
+  }
+
+  .app-detail-list dd {
+    margin-inline-start: 0;
+    margin-block-start: var(--cirth-space-1);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+<section class="card">
+  <header class="toolbar">
+    <hgroup>
+      <h3>Deployment #482</h3>
+      <p>checkout-api in eu-west</p>
+    </hgroup>
+    <span class="badge success">Live</span>
+  </header>
+  <dl class="app-detail-list">
+    <div>
+      <dt>Commit</dt>
+      <dd><code>a8f31c9</code></dd>
+    </div>
+    <div>
+      <dt>Triggered by</dt>
+      <dd>Ada Lovelace</dd>
+    </div>
+    <div>
+      <dt>Deployed at</dt>
+      <dd><time datetime="2026-12-26T14:30:00Z">2026-12-26 14:30 UTC</time></dd>
+    </div>
+    <div>
+      <dt>Duration</dt>
+      <dd>3 min 12 s</dd>
+    </div>
+  </dl>
+</section>

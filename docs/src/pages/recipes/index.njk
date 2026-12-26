@@ -2,29 +2,119 @@
 layout: base.njk
 bodyClass: docs-recipes-page
 title: Recipes
-description: Complete compositions for application interfaces, each with its source. Coming soon.
+description: Copyable application UI recipes built from Cirth's native HTML defaults, composition primitives and clearly separated application CSS.
 ---
-{#- A showcase, not a documentation page: no sidebar, no pager. The catalog
-    is being rebuilt for application interfaces; until it returns, the page
-    keeps its place in the header and says where to look instead. -#}
+{#- A showcase page of copyable application compositions. Every recipe
+    keeps Cirth's native defaults untouched and clearly marks any small
+    application CSS block with `.app-*` selectors. -#}
 <main id="main-content" class="container docs-showcase-page" data-pagefind-body>
 	<header class="docs-showcase-intro">
 		<h1>Recipes</h1>
 		<p>
-			Complete compositions for application interfaces, built from Cirth's
-			documented elements, each with all of its source.
+			Copyable compositions for application screens, built from Cirth's native
+			HTML defaults and layout primitives. Where a recipe adds layout or visual
+			rules outside Cirth, those rules are marked as application CSS with
+			<code>.app-*</code> classes. See <a href="/patterns/">Patterns</a> for
+			multi-step flows and the <a href="/reference/">Reference</a> for every
+			element and component.
 		</p>
 	</header>
 
-	<div class="notice">
-		<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+	<section id="page-header" aria-labelledby="recipe-page-header-heading">
+		<h2 id="recipe-page-header-heading">Page header</h2>
 		<p>
-			<strong>Coming soon.</strong> The recipes are being rebuilt for
-			application interfaces, such as sign-in, data tables, settings and
-			navigation. Until they return,
-			<a href="/patterns/">Patterns</a> shows how to build common
-			application flows, and the <a href="/reference/">Reference</a>
-			documents every element and component.
+			Combines a <a href="/components/nav#breadcrumb">breadcrumb</a>, an
+			<code>&lt;hgroup&gt;</code> title and subtitle, and an end-aligned
+			<a href="/layout/actions"><code>.actions</code></a> row inside a
+			<a href="/layout/toolbar"><code>.toolbar</code></a>. Requires zero
+			application CSS; the buttons below are visual placeholders until wired
+			to your application handlers.
 		</p>
-	</div>
+		{% demo "recipe-page-header" %}
+	</section>
+
+	<section id="sub-navigation" aria-labelledby="recipe-sub-nav-heading">
+		<h2 id="recipe-sub-nav-heading">Section sub-navigation</h2>
+		<p>
+			Uses a standard named <code>&lt;nav&gt;</code> list with
+			<code>aria-current="page"</code> for route-based section navigation,
+			keeping link semantics, middle-click and browser history intact without
+			JavaScript tab widgets. Links wrap cleanly below <code>48rem</code>.
+		</p>
+		{% demo "recipe-sub-nav" %}
+	</section>
+
+	<section id="popover-command-menu" aria-labelledby="recipe-popover-menu-heading">
+		<h2 id="recipe-popover-menu-heading">Row command menu</h2>
+		<p>
+			Pairs a native <code>popovertarget</code> trigger with
+			<code>&lt;menu popover&gt;</code>. Cirth styles the menu shell, full-width
+			command rows and dividers with no menu classes, and adds the
+			<code>.danger</code> modifier in class-enabled builds. The browser centres
+			the popover and moves focus with Tab; trigger anchoring (CSS Anchor
+			Positioning) and arrow-key roving focus remain application-owned.
+		</p>
+		{% demo "recipe-popover-menu" %}
+	</section>
+
+	<section id="notice-with-action" aria-labelledby="recipe-notice-action-heading">
+		<h2 id="recipe-notice-action-heading">Status banner with action</h2>
+		<p>
+			Places a <a href="/layout/toolbar"><code>.toolbar</code></a> inside a
+			tinted <a href="/components/notice"><code>.notice</code></a> so a warning
+			or outcome message aligns cleanly with a recovery link or button. Omit
+			<code>role="status"</code> on banners rendered on initial page load.
+		</p>
+		{% demo "recipe-notice-action" %}
+	</section>
+
+	<section id="stat-cards" aria-labelledby="recipe-stat-cards-heading">
+		<h2 id="recipe-stat-cards-heading">Stat and KPI cards</h2>
+		<p>
+			Composes <a href="/layout/grid"><code>.grid</code></a>,
+			<a href="/components/card"><code>&lt;article&gt;</code></a> and
+			<a href="/components/badge"><code>.badge</code></a> with small application
+			classes for the headline metric size and tabular numerals. Static figures
+			use <code>&lt;p&gt;</code> rather than <code>&lt;output&gt;</code>, which
+			maps to a live status region.
+		</p>
+		{% demo "recipe-stat-cards" %}
+	</section>
+
+	<section id="detail-view" aria-labelledby="recipe-detail-view-heading">
+		<h2 id="recipe-detail-view-heading">Two-column detail view</h2>
+		<p>
+			Uses WHATWG <code>&lt;dl&gt;&lt;div&gt;</code> groups inside a card with
+			an application grid rule (<code>.app-detail-list</code>) that lays pairs
+			out in two equal columns from <code>36rem</code> up and stacks cleanly on
+			narrow viewports.
+		</p>
+		{% demo "recipe-detail-view" %}
+	</section>
+
+	<section id="filter-chips" aria-labelledby="recipe-filter-chips-heading">
+		<h2 id="recipe-filter-chips-heading">Removable filter chips</h2>
+		<p>
+			Renders active filters as native <code>.secondary</code> buttons inside an
+			<code>.actions</code> list whose <code>aria-label</code> starts with the
+			visible label text. A small application CSS block shapes the chips while
+			preserving 44px touch targets under coarse pointers. Removing chips,
+			updating the query and managing focus belong to your application.
+		</p>
+		{% demo "recipe-filter-chips" %}
+	</section>
+
+	<section id="mobile-drawer" aria-labelledby="recipe-mobile-drawer-heading">
+		<h2 id="recipe-mobile-drawer-heading">Mobile navigation drawer</h2>
+		<p>
+			Pins a native modal <a href="/components/modal"><code>&lt;dialog&gt;</code></a>
+			with <code>closedby="any"</code> to the inline-start edge using a small
+			block of application CSS (<code>.app-drawer</code>). Button commands
+			(<code>commandfor</code> / <code>command</code>) need the compatibility
+			script from <a href="/components/modal#opening-and-closing">Dialog</a> at
+			Cirth's browser floor, and <code>closedby="any"</code> adds backdrop
+			light-dismiss progressively where the browser supports it.
+		</p>
+		{% demo "recipe-mobile-drawer" %}
+	</section>
 </main>

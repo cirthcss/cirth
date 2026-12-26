@@ -43,21 +43,25 @@ See MDN on the
 and the
 [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API).
 
-## What else it is for
+## Command menus with `<menu>`
 
-Cirth styles the panel and does not decide what goes inside it.
-
-A list of actions can remove the panel's padding, because its rows have their
-own:
+Cirth styles native `<menu>` lists inside a popover (`<menu popover>` or
+`<div popover><menu>...</menu></div>`) as vertical command menus with no menu
+classes: tight 4px popover padding when `<menu>` is the popover itself or its
+only child (matching `select::picker(select)`), no list bullets, full-width
+start-aligned button and link rows (32px tall on fine pointers, 44px on coarse
+pointers), `--cirth-secondary-surface` hover fills and subtle `<hr>` dividers.
+In class-enabled builds, `.danger` tints destructive commands in error ink:
 
 ```html
-<button type="button" popovertarget="row-actions">Actions</button>
+<button type="button" class="secondary" popovertarget="row-actions">Actions</button>
 
-<ul id="row-actions" popover style="padding: 0">
-  <li><a href="/edit">Edit</a></li>
+<menu id="row-actions" popover>
+  <li><button type="button">Edit</button></li>
   <li><a href="/duplicate">Duplicate</a></li>
-  <li><a href="/archive">Archive</a></li>
-</ul>
+  <li><hr></li>
+  <li><button type="button" class="danger">Delete</button></li>
+</menu>
 ```
 
 A filter panel can contain an ordinary form:
@@ -78,8 +82,10 @@ A filter panel can contain an ordinary form:
 </form>
 ```
 
-These remain a list of links and a form. The `popover` attribute does not turn
-their contents into an ARIA menu or dialog.
+These remain a list of buttons and links, and a form. The `popover` attribute
+does not turn their contents into an ARIA menu or dialog. Outside a command
+`<menu>`, a `<button command="hide-popover">` receives the neutral secondary
+button treatment automatically in every build.
 
 ## Popover modes and status families
 

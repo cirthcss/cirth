@@ -63,10 +63,16 @@ rendered, so the line moves to the row above it. Hide rows with `hidden`,
 not with your own CSS, which Cirth cannot detect.
 
 Column headings and footer cells use the muted meta style at the medium
-weight. The line under the column headings is slightly stronger than the
-lines between rows, so the headings form one band. A row heading (`th` in
-`tbody`) identifies the row: it uses the strong text colour at the medium
-weight, so it stands out from the values.
+weight. The line under the final row of `thead` (`thead > tr:last-child`) and
+the boundary above the first row of `tfoot` (`tfoot > tr:first-child` and the
+final `tbody` row preceding it) are slightly stronger
+(`--cirth-container-border-color`) than the lines between body rows, framing
+the table's header and footer bands symmetrically. Action buttons and
+`[role="button"]` controls inside `<td>` or `<th>` (plus `a.button` and
+`.actions` rows in class-enabled builds) compact to the same row-control
+height as direct `td > button` controls. A row heading (`th` in `tbody`)
+identifies the row: it uses the strong text colour at the medium weight, so
+it stands out from the values.
 
 The main table tokens are `--cirth-table-border-color` and
 `--cirth-table-row-stripped-background-color`.

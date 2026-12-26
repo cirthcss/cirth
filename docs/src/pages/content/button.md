@@ -116,6 +116,16 @@ to them.
   matching `-focus` token of the button's colour group), at
   `--cirth-outline-offset` from the edge, so it never merges with a fill of
   the same colour.
+* `[aria-pressed="true"]` marks a toggle button as active: primary, `.contrast`
+  and `.danger` buttons darken to their active fill with semibold text and a
+  subtle inset highlight, neutral and quiet variants switch to the filled
+  primary surface so the toggled state clears 4.5:1 contrast, and forced
+  colours frame the active button in `Highlight` / `HighlightText`. Your
+  application is responsible for toggling `aria-pressed` in response to clicks
+  or keyboard activation.
+* `button[command="close"]`, `button[command="request-close"]` and
+  `button[command="hide-popover"]` receive the neutral secondary presentation
+  automatically in every build.
 * `[disabled]` and `[aria-disabled="true"]` give every variant the same
   neutral state: the `--cirth-disabled-surface` wash and the
   `--cirth-disabled-color` label, with no opacity and no accent. `[disabled]`

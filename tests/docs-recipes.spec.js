@@ -34,16 +34,17 @@ test.describe("recipes, examples and builds", () => {
 		server.close();
 	});
 
-	test("the recipes page keeps its place and says the catalog is coming soon", async ({ page }) => {
+	test("the recipes page publishes the application recipe catalog", async ({ page }) => {
 		await page.goto(`${origin}/recipes/`);
 		const main = page.locator("main");
 		await expect(main.getByRole("heading", { level: 1 })).toHaveText("Recipes");
-		const notice = main.locator(".notice");
-		await expect(notice).toHaveCount(1);
-		await expect(notice).toContainText("Coming soon.");
-		await expect(notice.locator('a[href="/patterns/"]')).toHaveCount(1);
-		await expect(notice.locator('a[href="/reference/"]')).toHaveCount(1);
-		await expect(main.locator("article, fieldset, img, iframe, .docs-demo")).toHaveCount(0);
+		await expect(main.locator('a[href="/patterns/"]').first()).toBeVisible();
+		await expect(main.locator('a[href="/reference/"]').first()).toBeVisible();
+		const demos = main.locator(".docs-demo");
+		await expect(demos).toHaveCount(8);
+		await expect(main.locator("#page-header")).toBeVisible();
+		await expect(main.locator("#popover-command-menu")).toBeVisible();
+		await expect(main.locator("#mobile-drawer")).toBeVisible();
 	});
 
 	test("the examples page announces the internal tool and where to follow it", async ({ page }) => {

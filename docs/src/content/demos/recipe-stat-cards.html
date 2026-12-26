@@ -1,0 +1,51 @@
+<style>
+  /* Application CSS, not part of Cirth: enlarges the KPI figure with tabular
+     numerals and softens the card eyebrow and footnote. */
+  .app-stat-heading {
+    margin: 0;
+    font-size: var(--cirth-meta-font-size);
+    font-weight: var(--cirth-font-weight-medium);
+    color: var(--cirth-muted-color);
+  }
+
+  .app-stat-value {
+    margin-block: var(--cirth-space-2) var(--cirth-space-1);
+    font-size: var(--cirth-h2-font-size);
+    font-weight: var(--cirth-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--cirth-line-height-tight);
+    color: var(--cirth-ink-strong);
+  }
+
+  .app-stat-note {
+    margin: 0;
+    font-size: var(--cirth-meta-font-size);
+    color: var(--cirth-muted-color);
+  }
+</style>
+<div class="grid">
+  <article>
+    <div class="toolbar">
+      <h3 class="app-stat-heading">Requests (24h)</h3>
+      <span class="badge success">+4.2%</span>
+    </div>
+    <p class="app-stat-value">1,482,910</p>
+    <p class="app-stat-note">99.98% succeeded</p>
+  </article>
+  <article>
+    <div class="toolbar">
+      <h3 class="app-stat-heading">Median latency</h3>
+      <span class="badge secondary">p50</span>
+    </div>
+    <p class="app-stat-value">42 ms</p>
+    <p class="app-stat-note">Target under 60 ms</p>
+  </article>
+  <article>
+    <div class="toolbar">
+      <h3 class="app-stat-heading">Error rate</h3>
+      <span class="badge warning">Elevated</span>
+    </div>
+    <p class="app-stat-value">0.18%</p>
+    <p class="app-stat-note">3 regions affected</p>
+  </article>
+</div>

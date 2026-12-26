@@ -1,0 +1,86 @@
+<style>
+  /* Application CSS, not part of Cirth: pins a modal dialog to the
+     inline-start edge as a full-height navigation drawer with square edges,
+     stacked links and a horizontal slide entrance. */
+  dialog.app-drawer:modal {
+    margin: 0;
+    margin-inline-end: auto;
+    width: min(20rem, calc(100% - 2rem));
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    --cirth-modal-border-radius: 0;
+    --cirth-card-border-radius: 0;
+  }
+
+  dialog.app-drawer > .card {
+    height: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  dialog.app-drawer nav,
+  dialog.app-drawer nav ul {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  dialog.app-drawer nav ul {
+    margin-inline: 0;
+  }
+
+  dialog.app-drawer nav li {
+    display: block;
+    padding-inline: 0;
+  }
+
+  dialog.app-drawer nav a {
+    display: block;
+    margin-inline: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.app-drawer:not([open]) > .card {
+      translate: -100% 0;
+      scale: 1;
+    }
+
+    dialog.app-drawer[open] > .card {
+      @starting-style {
+        translate: -100% 0;
+        scale: 1;
+      }
+    }
+
+    dialog.app-drawer:dir(rtl):not([open]) > .card {
+      translate: 100% 0;
+    }
+
+    dialog.app-drawer:dir(rtl)[open] > .card {
+      @starting-style {
+        translate: 100% 0;
+      }
+    }
+  }
+</style>
+<button type="button" class="secondary" commandfor="app-nav-drawer" command="show-modal">
+  Open navigation
+</button>
+<dialog id="app-nav-drawer" class="app-drawer" closedby="any" aria-labelledby="drawer-title">
+  <section class="card">
+    <header>
+      <button type="button" class="close" aria-label="Close navigation" commandfor="app-nav-drawer" command="close"></button>
+      <h3 id="drawer-title">Workspace</h3>
+    </header>
+    <nav aria-label="Workspace navigation">
+      <ul>
+        <li><a href="?section=overview" aria-current="page">Overview</a></li>
+        <li><a href="?section=deployments">Deployments</a></li>
+        <li><a href="?section=members">Members</a></li>
+        <li><a href="?section=general">General settings</a></li>
+        <li><a href="?section=billing">Billing</a></li>
+      </ul>
+    </nav>
+  </section>
+</dialog>

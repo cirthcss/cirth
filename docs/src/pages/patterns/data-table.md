@@ -130,6 +130,35 @@ recipe is for a scrolling region; headings that stick to the page under a
 fixed application bar need your page's own geometry, and are not covered
 here.
 
+## Truncating long cell values
+
+In class-enabled builds, when a table shows long identifiers, URLs or
+single-line notes that should stay compact in a dense list, place
+[`.truncate`](/utilities/truncate) on an inner element inside the cell and
+cap its inline size with an application class:
+
+```css
+/* Application CSS, not part of Cirth */
+.app-cell-slug {
+  display: block;
+  max-inline-size: 16rem;
+}
+```
+
+```html
+<td>
+  <a class="truncate app-cell-slug" href="/deployments/482">
+    deploy-eu-west-checkout-api-2026-12-26-a8f31c9
+  </a>
+</td>
+```
+
+Putting `.truncate` on the inner element rather than the `<td>` keeps
+default `table-layout: auto` predictable across browsers and avoids clipping
+the link's focus outline inside the cell. Always keep the full value
+reachable through the link or an expandable row rather than relying on a
+`title` tooltip, which keyboard and touch users cannot reliably reach.
+
 ## With JavaScript or htmx
 
 Optional. htmx can request the same address and swap only the card

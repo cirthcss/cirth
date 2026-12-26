@@ -23,5 +23,5 @@ where your interface needs more.
   <li><a class="card" href="/foundations/"><strong>Foundations</strong> <span>See the colour, type, spacing, borders and motion that Cirth applies.</span> <span class="docs-destination-more">Learn more <span aria-hidden="true">→</span></span></a></li>
   <li><a class="card" href="/customization"><strong>Customization</strong> <span>Change tokens, choose a preset and set the colour scheme.</span> <span class="docs-destination-more">Learn more <span aria-hidden="true">→</span></span></a></li>
   <li><a class="card" href="/patterns/"><strong>Patterns</strong> <span>Plan common tasks: form errors, table filters, outcome messages, empty states and confirmations.</span> <span class="docs-destination-more">Learn more <span aria-hidden="true">→</span></span></a></li>
-  <li><a class="card" href="/recipes"><strong>Recipes</strong> <span>Complete compositions for application interfaces, each with its source. Coming soon.</span> <span class="docs-destination-more">Learn more <span aria-hidden="true">→</span></span></a></li>
+  <li><a class="card" href="/recipes"><strong>Recipes</strong> <span>Copyable compositions for application interfaces, built from Cirth's defaults and layout primitives.</span> <span class="docs-destination-more">Learn more <span aria-hidden="true">→</span></span></a></li>
 </ul>

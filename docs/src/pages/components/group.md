@@ -34,6 +34,25 @@ search landmark. The visually hidden label still names the field itself.
 A search group has the same shape as any other group: its outer corners use
 the control radius, and the field inside it matches them.
 
+## Text add-ons
+
+Direct `<span>` and `<output>` children (excluding `[hidden]`, and `.sr-only`
+in class-enabled builds) inside `.group`, `[role="group"]` (classless builds)
+or `[role="search"]` render as prefix or suffix add-ons: use `<span>` for
+static units, currency symbols or URL schemes, and `<output>` for live
+computed values. They keep their natural content width (`flex: 0 0 auto`),
+match the adjacent control's height and border, use a recessed surface,
+collapse inner corners and overlap shared borders cleanly:
+
+```html
+<label for="domain">Domain</label>
+<div class="group">
+  <span>https://</span>
+  <input id="domain" type="text" placeholder="example.com">
+  <span>.org</span>
+</div>
+```
+
 ## Behavior
 
 Cirth places the visible children in a row, removes the rounded corners where
