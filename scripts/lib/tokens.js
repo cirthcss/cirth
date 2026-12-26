@@ -367,16 +367,21 @@ const parseNumber = (token, percentScale) => {
 };
 
 /**
- * `calc()` over numbers and the relative-colour channel keywords, which is
- * everything the theme writes inside one.
+ * `calc()` over numbers, `var()` number references and the relative-colour
+ * channel keywords, which is everything the theme writes inside one.
  *
  * @param {string} expression
  * @param {Record<string, number>} channels
+ * @param {Environment} [env]
  * @returns {number}
  */
-const evaluateCalc = (expression, channels) => {
+const evaluateCalc = (expression, channels, env) => {
+  const bare = expression.replace(/var\([^)]+\)/g, "");
+  if (/%|\d[a-z]/i.test(bare)) throw new Unsupported(`calc(): ${expression}`);
+
   const tokens =
-    expression.match(/-?(?:\d+\.?\d*|\.\d+)|[a-z]+|[-+*/(),]/g) ?? [];
+    expression.match(/var\([^)]+\)|-?(?:\d+\.?\d*|\.\d+)|[a-z]+|[-+*/(),]/g) ??
+    [];
   let position = 0;
   /** @type {Record<string, (...values: number[]) => number>} */
   const functions = {
@@ -392,6 +397,9 @@ const evaluateCalc = (expression, channels) => {
       const value = sum();
       position += 1; // ")"
       return value;
+    }
+    if (token !== undefined && token.startsWith("var(") && env) {
+      return env.number(env.variable(token.slice(4, -1)));
     }
     // min(), max() and clamp() inside a calc: the luminance caps of the
     // accent's text role are written with them.
@@ -453,7 +461,7 @@ const channel = (token, percentScale, channels, env) => {
   if (token === "none") return null;
   if (token in channels) return channels[token];
   const call = functionCall(token);
-  if (call?.name === "calc") return evaluateCalc(call.args, channels);
+  if (call?.name === "calc") return evaluateCalc(call.args, channels, env);
   if (call?.name === "var") return env.number(env.variable(call.args));
   // A clamp on a channel: the accent's text role holds the origin's
   // lightness within the range every surface level can carry.
@@ -463,7 +471,7 @@ const channel = (token, percentScale, channels, env) => {
   if (call?.name === "min" || call?.name === "max") {
     const values = splitTopLevel(call.args, ",").map((argument) =>
       /[*/+]|\s-\s/.test(argument)
-        ? evaluateCalc(argument.trim(), channels)
+        ? evaluateCalc(argument.trim(), channels, env)
         : channel(argument.trim(), percentScale, channels, env),
     );
     if (values.some((value) => value === null))
@@ -538,7 +546,7 @@ const evaluateRelativeLinear = (args, env) => {
   const channels = { ...oklchToLinear(origin), alpha: origin.alpha };
   const [r, g, b] = parts.slice(3).map((part) => {
     const call = functionCall(part);
-    if (call?.name === "calc") return evaluateCalc(call.args, channels);
+    if (call?.name === "calc") return evaluateCalc(call.args, channels, env);
     if (part in channels) return channels[part];
     return parseNumber(part, 1);
   });
@@ -891,6 +899,18 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
       } catch (error) {
         if (!(error instanceof Unsupported)) throw error;
       }
+
+      try {
+        const numeric =
+          call?.name === "calc"
+            ? evaluateCalc(call.args, {}, env)
+            : evaluateCalc(css, {}, env);
+        if (Number.isFinite(numeric)) {
+          return token("number", round(numeric, 6), true);
+        }
+      } catch (error) {
+        if (!(error instanceof Unsupported)) throw error;
+      }
     }
 
     if (NUMBER.test(css)) return token("number", Number.parseFloat(css));
@@ -906,7 +926,10 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
     }
 
     // DTCG lets a composite value refer to other tokens, so a shadow
-    // built from `var()`s keeps those references too.
+    // built from `var()`s keeps those references too. A layer that is
+    // itself a `var()` referencing another shadow token (e.g.
+    // `var(--cirth-rim), var(--cirth-elevation-1)`) expands into the
+    // composed layer list with its CSS kept under $extensions.
     /** @param {string} part @param {string} type */
     const referenceTo = (part, type) => {
       const reference = functionCall(part);
@@ -914,7 +937,26 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
       const target = env.variable(reference.args);
       return tokenOf(target).$type === type ? `{${target}}` : null;
     };
-    const shadows = splitTopLevel(css, ",").map((layer) => {
+    let expandedShadow = false;
+    const shadows = splitTopLevel(css, ",").flatMap((layer) => {
+      const reference = functionCall(layer);
+      if (reference?.name === "var") {
+        const target = env.variable(reference.args);
+        let resolved = tokenOf(target);
+        if (resolved.$type !== "shadow") {
+          throw new Unsupported("no DTCG type holds this CSS value");
+        }
+        while (
+          typeof resolved.$value === "string" &&
+          /^\{.+\}$/.test(resolved.$value)
+        ) {
+          resolved = tokenOf(resolved.$value.slice(1, -1));
+        }
+        expandedShadow = true;
+        return Array.isArray(resolved.$value)
+          ? resolved.$value
+          : [resolved.$value];
+      }
       const parts = splitTopLevel(layer, " ");
       const inset = parts[0] === "inset";
       const lengths = (inset ? parts.slice(1) : parts)
@@ -928,17 +970,23 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
         throw new Unsupported("no DTCG type holds this CSS value");
       }
       const color = parts[parts.length - 1];
-      return {
-        color:
-          referenceTo(color, "color") ?? dtcgColor(evaluateColor(color, env)),
-        offsetX: lengths[0],
-        offsetY: lengths[1],
-        blur: lengths[2] ?? { value: 0, unit: "px" },
-        spread: lengths[3] ?? { value: 0, unit: "px" },
-        ...(inset ? { inset: true } : {}),
-      };
+      return [
+        {
+          color:
+            referenceTo(color, "color") ?? dtcgColor(evaluateColor(color, env)),
+          offsetX: lengths[0],
+          offsetY: lengths[1],
+          blur: lengths[2] ?? { value: 0, unit: "px" },
+          spread: lengths[3] ?? { value: 0, unit: "px" },
+          ...(inset ? { inset: true } : {}),
+        },
+      ];
     });
-    return token("shadow", shadows.length === 1 ? shadows[0] : shadows);
+    return token(
+      "shadow",
+      shadows.length === 1 ? shadows[0] : shadows,
+      expandedShadow,
+    );
   };
 
   /** @type {Map<string, Token>} */

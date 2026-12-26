@@ -129,6 +129,33 @@ for (const scheme of tokenSchemes) {
 	}
 }
 
+// Both schemes must export the exact same set of token names (1:1 parity).
+if (documents.light && documents.dark) {
+	const lightKeys = new Set(tokensOf(documents.light).map(([name]) => name));
+	const darkKeys = new Set(tokensOf(documents.dark).map(([name]) => name));
+	for (const name of lightKeys) {
+		if (!darkKeys.has(name)) fail(`dist/tokens: "${name}" is exported in light but missing from dark`);
+	}
+	for (const name of darkKeys) {
+		if (!lightKeys.has(name)) fail(`dist/tokens: "${name}" is exported in dark but missing from light`);
+	}
+	for (const [name, expectedType] of /** @type {const} */ ([
+		["modal-overlay-background-color", "color"],
+		["line-height", "number"],
+		["box-shadow", "shadow"],
+		["card-box-shadow", "shadow"],
+		["modal-box-shadow", "shadow"],
+		["popover-box-shadow", "shadow"],
+	])) {
+		for (const scheme of tokenSchemes) {
+			const token = documents[scheme][name];
+			if (!token || token.$type !== expectedType) {
+				fail(`dist/tokens/${scheme}.tokens.json: expected "${name}" to export as $type "${expectedType}"`);
+			}
+		}
+	}
+}
+
 // --- Resolved colours against three engines -----------------------------
 
 /**
