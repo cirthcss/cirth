@@ -17,7 +17,7 @@ for each quality gate.
 
 ## Set up the repository
 
-Use Node.js 24.18 or the version recorded by `.nvmrc`. npm is the supported
+Use Node.js 26.15 or the version recorded by `.nvmrc`. npm is the supported
 package manager for repository development.
 
 ```sh
