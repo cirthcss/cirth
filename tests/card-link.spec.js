@@ -197,7 +197,7 @@ test("the visited recolour leaves card links and button links out", async () => 
 	const visited = css.split("}").find((block) => block.includes(":visited") && block.includes("--cirth-link-visited-color"));
 	expect(visited).toBeTruthy();
 	expect(visited).toContain("a[href].card");
-	expect(visited).toContain("a[href]).button");
+	expect(visited).toContain("a[href], summary).button");
 });
 
 test("reduced motion: no press movement, only the edge and surface", async ({ page }) => {

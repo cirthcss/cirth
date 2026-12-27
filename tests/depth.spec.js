@@ -20,7 +20,7 @@ const markup = `<main class="container">
 			<button id="primary" type="button">Save</button>
 			<button id="neutral" type="button" class="secondary">Cancel</button>
 			<button id="danger" type="button" class="danger">Delete</button>
-			<button id="outline" type="button" class="outline">Outline</button>
+			<button id="ghost" type="button" class="ghost">Ghost</button>
 		</p>
 		<div class="group"><input id="group-field" aria-label="Concurrency" value="4"><button id="group-button" type="button" class="secondary">How it works</button></div>
 		<input id="field" aria-label="Release name">
@@ -132,7 +132,7 @@ const probe = (page) => page.evaluate(() => {
 		bands: { card: band("band", card), dialog: band("dialog-band", dialogCard) },
 		rings: { card: ringOver("card", card), dialog: ringOver("dialog-card", dialogCard), menu: ringOver("panel", panel) },
 		cardEdge: style("card").borderTopColor,
-		shadows: { card: style("card").boxShadow, primary: style("primary").boxShadow, outline: style("outline").boxShadow, group: style("group-button").boxShadow, close: style("close").boxShadow, closeImage: style("close").backgroundImage, groupImage: style("group-button").backgroundImage, groupEdge: style("group-button").borderTopColor, fieldEdgeColor: style("group-field").borderTopColor },
+		shadows: { card: style("card").boxShadow, primary: style("primary").boxShadow, ghost: style("ghost").boxShadow, group: style("group-button").boxShadow, close: style("close").boxShadow, closeImage: style("close").backgroundImage, groupImage: style("group-button").backgroundImage, groupEdge: style("group-button").borderTopColor, fieldEdgeColor: style("group-field").borderTopColor },
 	};
 });
 
@@ -165,7 +165,7 @@ for (const colorScheme of /** @type {const} */ (["light", "dark"])) {
 			expect(m.cardEdge).toBe("rgba(0, 0, 0, 0)");
 			expect(m.shadows.card, "the card's rim and level").toContain("inset");
 			expect(m.shadows.primary, "a filled button has a depth").not.toMatch(/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/);
-			for (const key of /** @type {const} */ (["outline", "group", "close"])) expect(m.shadows[key], `the ${key} button has no level`).toMatch(/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/);
+			for (const key of /** @type {const} */ (["ghost", "group", "close"])) expect(m.shadows[key], `the ${key} button has no level`).toMatch(/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/);
 			expect(m.shadows.closeImage, "the close control has no volume").toBe("none");
 			expect(m.shadows.groupImage, "a group's button has no volume").toBe("none");
 			expect(m.shadows.groupEdge, "a group's neutral button takes the field's edge").toBe(m.shadows.fieldEdgeColor);

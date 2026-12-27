@@ -31,6 +31,7 @@
     --cirth-container-max-width: #{metrics.base(960px)};
 
     line-height: var(--cirth-line-height);
+    text-rendering: optimizeLegibility;
   }
 
   // What is made of the knob alone, again at zero weight: it follows a knob

@@ -107,7 +107,7 @@ const busyTable = `<div class="overflow-auto"><table id="busy" aria-busy="true">
 	<tr aria-hidden="true"><td><span class="skeleton" id="cell">Riccardo Pastori</span></td><td>x</td></tr>
 	<tr aria-hidden="true"><td><span class="skeleton">Grace Hopper</span></td><td>x</td></tr></tbody></table></div>
 	<div class="overflow-auto"><table><tbody><tr><td>Ada Lovelace</td><td>x</td></tr><tr><td id="real">Riccardo Pastori</td><td>x</td></tr><tr><td>Grace Hopper</td><td>x</td></tr></tbody></table></div>
-	<p id="spin" aria-busy="true">Loading</p>
+	<p id="spin" aria-busy="true" aria-label="Loading"></p>
 	<p class="skeleton" id="para" aria-hidden="true">A placeholder paragraph long enough to wrap onto a second line inside a narrow column of text.</p>
 	<p id="text">A placeholder paragraph long enough to wrap onto a second line inside a narrow column of text.</p>
 	<div class="skeleton" id="block" style="block-size: 5rem"></div>`;

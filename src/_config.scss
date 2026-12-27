@@ -17,6 +17,14 @@ $group-selector: if(
   sass($enable-classes): ".group"; else: '[role="group"]:not(fieldset)'
 );
 
+// Parent selector for joined control groups (used for focus-halo and button
+// shadow suppression). In class-enabled builds only `.group` joins controls;
+// in classless builds `[role="search"]` also acts as a joined group.
+$group-focus-parent: if(
+  sass($enable-classes): $group-selector;
+    else: ':is(#{$group-selector}, [role="search"])'
+);
+
 // The card: `article` in every build, and in the classes build any element
 // with `.card` at the weight of `article`, so the two forms of a card lose
 // and win against the same rules (specs/neutral-card-container.md).
@@ -25,14 +33,16 @@ $card-selector: if(
 );
 
 // What takes a button's presentation without being a native button: a
-// widget with the button role and, in the classes build, a native link with
-// `.button` (specs/button-like-links.md). The class weighs (0,1,0), as the
-// role does, inside :is() and :not() alike, so the link takes the role's
-// place in every rule that names it. A link has no disabled state: the
-// rules for [disabled] and a disabled fieldset keep naming the role alone.
+// widget with the button role (excluding <summary>, which must keep its
+// native disclosure semantics) and, in the classes build, a native link or
+// disclosure summary with `.button` (specs/button-like-links.md,
+// specs/semantic-and-editorial-cleanup.md). The class weighs (0,1,0), as the
+// role does, inside :is() and :not() alike. A link has no disabled state:
+// the rules for [disabled] and a disabled fieldset keep naming the role alone.
 $button-like-selector: if(
-  sass($enable-classes): '[role="button"], :where(a[href]).button';
-    else: '[role="button"]'
+  sass($enable-classes):
+    ':where(:not(summary))[role="button"], :where(a[href], summary).button';
+    else: ':where(:not(summary))[role="button"]'
 );
 
 // A whole card that is one link, in the classes build

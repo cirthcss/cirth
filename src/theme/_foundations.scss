@@ -70,21 +70,13 @@
 
   // Motion
   --cirth-duration-instant: 0ms;
-  --cirth-duration-fast: 100ms;
   --cirth-duration-normal: 200ms;
-  --cirth-duration-slow: 300ms;
-  --cirth-duration-slower: 500ms;
-  --cirth-ease-linear: linear;
-  --cirth-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --cirth-ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --cirth-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
   // Opacity
   --cirth-opacity-overlay: 0.75;
 
   // Layering
-  --cirth-z-index-sticky: 1020;
   --cirth-z-index-fixed: 1030;
-  --cirth-z-index-modal-backdrop: 1040;
   --cirth-z-index-modal: 1050;
 }

@@ -65,9 +65,8 @@ $last: ":nth-last-child(1 of #{$segment})";
 // surface takes the control edge, which reads 3:1 on the track. Optional
 // segmented-control tokens let themes choose flat, pill or square
 // segmented controls without altering the default recessed trough.
-$track-edge: var(--cirth-border-width) solid
-  var(--cirth-segmented-border-color, var(--cirth-muted-border-color));
-$track-radius: var(--cirth-segmented-border-radius, var(--cirth-border-radius));
+$track-edge: var(--cirth-border-width) solid var(--cirth-segmented-border-color);
+$track-radius: var(--cirth-button-border-radius);
 
 // An option that loses the choice fades on a curve that falls fast, from a
 // point already 32ms in, two frames: its first frame is under half. Its ink
@@ -82,7 +81,10 @@ $leaving-start: -32ms;
 // corners follow the track. In a narrow vertical column, pill tracks cap at
 // the card radius so stacked options stay concentric with cards instead of
 // curving into tall domes.
-$inset: var(--cirth-segmented-selected-inset, var(--cirth-border-width));
+$inset: max(
+  0px,
+  var(--cirth-border-width) - var(--cirth-segmented-divider-width)
+);
 $chosen-radius: max(
   0px,
   #{$track-radius} - var(--cirth-border-width) - #{$inset}
@@ -128,12 +130,12 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
     > #{$segment} ~ label {
       margin-inline-start: calc(var(--cirth-border-width) * -1);
 
-      // No fallback: unset in the default theme so middle segments keep
-      // 0px inline borders (including under forced-colors: active); themes
-      // that set --cirth-segmented-divider-color get a 1px divider seam.
-      border-inline-start: var(--cirth-border-width)
+      // Zero width in the default theme so middle segments keep 0px inline
+      // borders (including under forced-colors: active); divided themes set
+      // --cirth-segmented-divider-width to var(--cirth-border-width).
+      border-inline-start: var(--cirth-segmented-divider-width)
         solid
-        var(--cirth-segmented-divider-color);
+        var(--cirth-segmented-border-color);
     }
 
     // In a row each segment carries the track's block edges, and the two
@@ -156,10 +158,7 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
       --cirth-surface: var(--cirth-surface-recessed);
       --cirth-surface-base: initial;
 
-      background-color: var(
-        --cirth-segmented-background-color,
-        var(--cirth-surface-recessed)
-      );
+      background-color: var(--cirth-segmented-background-color);
       color: var(--cirth-muted-color);
       font-weight: var(--cirth-font-weight-medium);
       text-align: center;
@@ -230,17 +229,8 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
         // Raised on the track on level 1; in the dark scheme 0.07 above the
         // raised level, so it separates from the track it sits in
         // (specs/depth-and-light.md).
-        background-color: var(
-          --cirth-segmented-selected-background-color,
-          light-dark(
-            var(--cirth-surface-raised),
-            oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
-          )
-        );
-        box-shadow: var(
-          --cirth-segmented-selected-box-shadow,
-          var(--cirth-elevation-1)
-        );
+        background-color: var(--cirth-segmented-selected-background-color);
+        box-shadow: var(--cirth-button-box-shadow);
         content: "";
         opacity: 0;
 
@@ -257,15 +247,12 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
       // option it replaces moves. A transition takes the duration of the
       // state it ends in, so the arriving state has none.
       &:has(:checked) {
-        color: var(--cirth-segmented-selected-color, var(--cirth-ink-strong));
+        color: var(--cirth-segmented-selected-color);
         transition-duration: 0s;
         transition-delay: 0s;
 
         &::before {
-          border-color: var(
-            --cirth-segmented-selected-border-color,
-            var(--cirth-form-element-border-color)
-          );
+          border-color: var(--cirth-segmented-selected-border-color);
           opacity: 1;
           transition-duration: 0s;
           transition-delay: 0s;
@@ -421,10 +408,7 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
           z-index: -2;
           inset: calc(var(--cirth-border-width) * -1);
           border-radius: inherit;
-          background-color: var(
-            --cirth-segmented-background-color,
-            var(--cirth-surface-recessed)
-          );
+          background-color: var(--cirth-segmented-background-color);
           content: "";
           pointer-events: none;
         }
@@ -448,22 +432,10 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
           calc(anchor(bottom) + var(--cirth-border-width) + #{$inset})
           calc(anchor(left) + var(--cirth-border-width) + #{$inset});
         border: var(--cirth-form-element-border-width) solid
-          var(
-            --cirth-segmented-selected-border-color,
-            var(--cirth-form-element-border-color)
-          );
+          var(--cirth-segmented-selected-border-color);
         border-radius: $inner-chosen-radius;
-        background-color: var(
-          --cirth-segmented-selected-background-color,
-          light-dark(
-            var(--cirth-surface-raised),
-            oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
-          )
-        );
-        box-shadow: var(
-          --cirth-segmented-selected-box-shadow,
-          var(--cirth-elevation-1)
-        );
+        background-color: var(--cirth-segmented-selected-background-color);
+        box-shadow: var(--cirth-button-box-shadow);
         content: "";
         pointer-events: none;
         position-anchor: --cirth-chosen;
@@ -557,8 +529,8 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
         > #{$segment} ~ label {
           margin-block-start: calc(var(--cirth-border-width) * -1);
           border-inline-start: $track-edge;
-          border-block-start: var(--cirth-border-width) solid
-            var(--cirth-segmented-divider-color);
+          border-block-start: var(--cirth-segmented-divider-width) solid
+            var(--cirth-segmented-border-color);
         }
 
         > label::before,

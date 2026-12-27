@@ -156,19 +156,9 @@
 
       @media screen {
         // Its bands read against this panel as a card's against the card (D14,
-        // specs/depth-and-light.md): in the light scheme the panel is the
-        // card's level and the band the same; in the dark one a step below the
-        // panel, 0.028 against a card's 0.03, because the same lightness step
-        // weighs more on the lighter dark panel.
-        --cirth-surface: var(
-          --cirth-modal-sectioning-background-color,
-          light-dark(
-            oklch(
-              from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h
-            ),
-            oklch(from var(--cirth-modal-background-color) calc(l - 0.028) c h)
-          )
-        );
+        // specs/depth-and-light.md); formula lives on scheme-roots in
+        // theme/_schemes.scss so presets and forced-scheme subtrees resolve it.
+        --cirth-surface: var(--cirth-modal-sectioning-background-color);
         --cirth-surface-base: initial;
 
         background-color: var(--cirth-surface);

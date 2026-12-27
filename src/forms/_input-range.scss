@@ -29,12 +29,15 @@ $border-thumb: var(--cirth-border-width-2);
 
 // Slider Thumb
 @mixin slider-thumb {
-  width: var(--cirth-range-thumb-width, #{$height-thumb});
+  width: var(--cirth-range-thumb-width);
   height: $height-thumb;
   margin-top: calc((#{$height-track} - #{$height-thumb}) / 2);
   border: $border-thumb solid
     var(--cirth-range-thumb-border-color, var(--cirth-surface));
-  border-radius: var(--cirth-range-thumb-border-radius, 50%);
+  border-radius: min(
+    calc(var(--cirth-border-radius) * 9999),
+    var(--cirth-radius-pill)
+  );
   background-color: var(--cirth-range-thumb-color);
   box-shadow: var(--cirth-switch-thumb-box-shadow);
   cursor: pointer;

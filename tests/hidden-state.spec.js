@@ -165,7 +165,7 @@ for (const build of builds) {
 			);
 			expect(restored.switch).toBe("inline-block");
 			expect(restored.radio).toBe("inline-grid");
-			expect(restored["role-search"]).toBe("inline-flex");
+			expect(restored["role-search"]).toBe(build.classes ? "block" : "inline-flex");
 			if (build.classes) {
 				expect(restored.actions).toBe("flex");
 				expect(restored["actions-link"]).toBe("flex");

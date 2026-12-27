@@ -95,10 +95,6 @@
     oklch(from var(--cirth-error) calc(l * 1.099) calc(c * 0.667) h)
   );
   --cirth-error-border: var(--cirth-error);
-  --cirth-error-active: light-dark(
-    oklch(from var(--cirth-error) calc(l * 1.198) calc(c * 1.199) h),
-    oklch(from var(--cirth-error) calc(l * 1.059) calc(c * 0.797) h)
-  );
   --cirth-error-surface: light-dark(
     oklch(from var(--cirth-error) 93% 0.05 h),
     oklch(from var(--cirth-error) 35.3% 0.063 h)
@@ -108,10 +104,6 @@
     oklch(from var(--cirth-success) calc(l * 1.198) calc(c * 1.2) h)
   );
   --cirth-success-border: var(--cirth-success);
-  --cirth-success-active: light-dark(
-    var(--cirth-success),
-    oklch(from var(--cirth-success) calc(l * 1.198) calc(c * 1.2) h)
-  );
   --cirth-success-surface: light-dark(
     oklch(from var(--cirth-success) 93% 0.05 h),
     oklch(from var(--cirth-success) 35.3% 0.063 h)
@@ -121,10 +113,6 @@
     oklch(from var(--cirth-warning) calc(l * 1.124) calc(c * 1.121) h)
   );
   --cirth-warning-border: var(--cirth-warning);
-  --cirth-warning-active: light-dark(
-    oklch(from var(--cirth-warning) calc(l * 1.091) calc(c * 1.081) h),
-    oklch(from var(--cirth-warning) calc(l * 1.124) calc(c * 1.121) h)
-  );
   --cirth-warning-surface: light-dark(
     oklch(from var(--cirth-warning) 93% 0.05 h),
     oklch(from var(--cirth-warning) 35.3% 0.063 h)
@@ -193,6 +181,10 @@
   );
   --cirth-popover-background-color: var(--cirth-surface-overlay);
   --cirth-modal-background-color: var(--cirth-surface-overlay);
+  --cirth-modal-sectioning-background-color: light-dark(
+    oklch(from var(--cirth-canvas) calc(l + (1 - l) * 0.5) calc(c * 0.5) h),
+    oklch(from var(--cirth-modal-background-color) calc(l - 0.028) c h)
+  );
 
   // Edge roles derived from --cirth-canvas.
   --cirth-muted-border-color: light-dark(
@@ -213,10 +205,21 @@
 
   // Tracks and controls.
   --cirth-switch-background-color: var(--cirth-form-element-border-color);
+  --cirth-switch-border-color: var(--cirth-switch-background-color);
   --cirth-progress-border-color: var(--cirth-form-element-border-color);
   --cirth-progress-background-color: var(--cirth-surface-recessed);
   --cirth-range-border-color: var(--cirth-surface-recessed);
   --cirth-range-active-border-color: var(--cirth-container-border-color);
+  --cirth-segmented-background-color: var(--cirth-surface-recessed);
+  --cirth-segmented-border-color: var(--cirth-muted-border-color);
+  --cirth-segmented-selected-background-color: light-dark(
+    var(--cirth-surface-raised),
+    oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+  );
+  --cirth-segmented-selected-color: var(--cirth-ink-strong);
+  --cirth-segmented-selected-border-color: var(
+    --cirth-form-element-border-color
+  );
 
   // Secondary and contrast buttons/links.
   --cirth-button-secondary-background-color: light-dark(
@@ -243,8 +246,6 @@
   );
   --cirth-ins-color: var(--cirth-success-text);
   --cirth-del-color: var(--cirth-error-text);
-  --cirth-blockquote-border-color: var(--cirth-muted-border-color);
-  --cirth-blockquote-footer-color: var(--cirth-muted-color);
 
   // Depth composition and two-layer button shadows.
   --cirth-rim: inset 0 0.0625rem 0
@@ -310,6 +311,7 @@
       )}
   );
   --cirth-switch-color: var(--cirth-primary-on-surface);
+  --cirth-switch-unchecked-color: var(--cirth-switch-color);
   --cirth-range-thumb-border-color: light-dark(
     var(--cirth-form-element-border-color),
     var(--cirth-surface-raised)

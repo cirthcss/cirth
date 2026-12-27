@@ -26,24 +26,24 @@ test.beforeEach(async ({ page }) => {
 	await page.evaluate(() => {
 		document.body.innerHTML = `
 			<main class="container">
-				<form id="search-reference" role="search">
+				<form id="search-reference" class="group" role="search">
 					<input id="search-reference-first" type="search" aria-label="Search">
 					<button id="search-reference-last" type="submit">Search</button>
 				</form>
 
-				<form id="search-hidden-type-start" role="search">
+				<form id="search-hidden-type-start" class="group" role="search">
 					<input type="hidden" name="token" value="token">
 					<input id="search-after-hidden-type" type="search" aria-label="Search">
 					<button type="submit">Search</button>
 				</form>
 
-				<form id="search-hidden-attribute-start" role="search">
+				<form id="search-hidden-attribute-start" class="group" role="search">
 					<span hidden>Hidden content</span>
 					<input id="search-after-hidden-attribute" type="search" aria-label="Search">
 					<button type="submit">Search</button>
 				</form>
 
-				<form id="search-multiple-hidden-start" role="search">
+				<form id="search-multiple-hidden-start" class="group" role="search">
 					<input type="hidden" name="token" value="token">
 					<span hidden>Hidden content</span>
 					<input type="hidden" name="context" value="context">
@@ -51,19 +51,19 @@ test.beforeEach(async ({ page }) => {
 					<button type="submit">Search</button>
 				</form>
 
-				<form id="search-hidden-type-end" role="search">
+				<form id="search-hidden-type-end" class="group" role="search">
 					<input type="search" aria-label="Search">
 					<button id="search-before-hidden-type" type="submit">Search</button>
 					<input type="hidden" name="token" value="token">
 				</form>
 
-				<form id="search-hidden-attribute-end" role="search">
+				<form id="search-hidden-attribute-end" class="group" role="search">
 					<input type="search" aria-label="Search">
 					<button id="search-before-hidden-attribute" type="submit">Search</button>
 					<span hidden>Hidden content</span>
 				</form>
 
-				<form id="search-multiple-hidden-end" role="search">
+				<form id="search-multiple-hidden-end" class="group" role="search">
 					<input type="search" aria-label="Search">
 					<button id="search-before-multiple-hidden" type="submit">Search</button>
 					<input type="hidden" name="token" value="token">

@@ -410,7 +410,8 @@ for (const [build, css, options] of unscoped) {
 
 	test(`${build}: an element with the search role that holds a form is a landmark, not a joined group`, async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await render(page, css, options, main(`${filters("role")}<form role="search" id="bar"><input type="search" aria-label="Search" id="s1"><button id="s2" type="submit">Search</button></form>`));
+		const groupClass = build.includes("classless") ? "" : ' class="group"';
+		await render(page, css, options, main(`${filters("role")}<form${groupClass} role="search" id="bar"><input type="search" aria-label="Search" id="s1"><button id="s2" type="submit">Search</button></form>`));
 		const radius = await page.evaluate(() => {
 			const corner = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id))).borderStartStartRadius;
 			return { env: corner("env"), go: corner("go"), q: corner("q"), joined: corner("s2") };

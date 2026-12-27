@@ -16,11 +16,6 @@
       oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 6%),
     0 0.375rem 1rem -0.375rem
       oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 16%);
-  --cirth-elevation-2:
-    0 0 0 0.0625rem oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 6%),
-    0 0.125rem 0.25rem oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 8%),
-    0 0.5rem 1.25rem -0.375rem
-      oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 16%);
   --cirth-elevation-3:
     0 0 0 0.0625rem oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 6%),
     0 0.25rem 0.5rem -0.125rem

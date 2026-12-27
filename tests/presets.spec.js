@@ -36,7 +36,7 @@ const screen = `<main class="container">
 		<label>Level <input type="range" id="range" value="50"></label>
 		<progress id="progress" value="60" max="100"></progress>
 		<span class="badge" id="badge">Active</span>
-		<p><button type="submit" id="button">Save</button> <button type="button" class="secondary" id="secondary">Discard</button> <button type="button" class="outline" id="outline">Export</button> <button type="button" class="danger" id="danger">Delete</button></p>
+		<p><button type="submit" id="button">Save</button> <button type="button" class="secondary" id="secondary">Discard</button> <button type="button" class="ghost" id="ghost">Export</button> <button type="button" class="danger" id="danger">Delete</button></p>
 		<div class="group"><input type="text" id="group-input" aria-label="Filter"><button type="button" id="group-button">Apply</button></div>
 		<fieldset class="segmented" id="segmented"><legend>View</legend><label id="segment"><input type="radio" name="v" checked> List</label><label id="segment-mid"><input type="radio" name="v"> Grid</label><label id="segment-last"><input type="radio" name="v"> Tree</label></fieldset></form>
 	<section class="card" id="card"><header id="band"><h2>Card</h2></header><p>Body.</p><label>Card field <input type="text" id="card-field"></label></section>
@@ -148,7 +148,7 @@ const measure = (page) => page.evaluate(() => {
 		popoverBorder: painted(style("popover").borderTopColor),
 		popoverRadius: Number.parseFloat(style("popover").borderTopLeftRadius),
 		badgeRadius: Number.parseFloat(style("badge").borderTopLeftRadius),
-		outlineBorder: painted(style("outline").borderTopColor),
+		ghostBg: painted(style("ghost").backgroundColor),
 		switchOffBg: painted(style("switch-off").backgroundColor),
 		switchOffBorder: painted(style("switch-off").borderTopColor),
 		switchOffBorderWidth: Number.parseFloat(style("switch-off").borderTopWidth),
@@ -167,7 +167,7 @@ const measure = (page) => page.evaluate(() => {
 		h1Weight: Number.parseFloat(style("h1").fontWeight),
 		focusHaloWidth: length("--cirth-focus-halo-width"),
 		choiceBorderWidth: length("--cirth-choice-border-width"),
-		rangeThumbRadius: length("--cirth-range-thumb-border-radius"),
+		rangeThumbRadius: Number.parseFloat(getComputedStyle(el("range"), "::-webkit-slider-thumb").borderTopLeftRadius) || 0,
 		rangeThumbWidth: length("--cirth-range-thumb-width"),
 		pressOffset: length("--cirth-control-press-offset"),
 		spacing: length("--cirth-spacing"),
@@ -246,7 +246,7 @@ for (const scheme of ["light", "dark"]) {
 		expect(m.checkBoxRadius).toBe(4);
 		expect(m.choiceBorderWidth).toBe(2);
 		expect(m.focusHaloWidth).toBe(0);
-		expect(m.outlineBorder, "outlined primary button uses neutral outline stroke").toBe(m.controlBorderColor);
+		expect(m.ghostBg, "ghost button stays transparent at rest").toBe("transparent");
 		expect(m.cardBorder, "the card's edge is the separator edge").toBe(m.separator);
 		// M3 container tone hierarchy with seamless opaque header/footer bands.
 		expect(m.cardBackground).toBe(scheme === "light" ? "rgb(247, 242, 250)" : "rgb(29, 27, 32)");

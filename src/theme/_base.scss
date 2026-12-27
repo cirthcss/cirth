@@ -93,7 +93,6 @@ $editorial: (
   --cirth-space-24: calc(var(--cirth-component-spacing) * 96 / 16);
   --cirth-flow-line: calc(var(--cirth-spacing) * 0.5);
   --cirth-flow-element: var(--cirth-spacing);
-  --cirth-typography-spacing-vertical: var(--cirth-flow-element);
 
   // Spacings for body > header, body > main, body > footer, section,
   // article
@@ -111,7 +110,7 @@ $editorial: (
 
   // Font sizes: md is the base, the interface and running text.
   --cirth-font-size-xs: #{metrics.text(12px, $reference)};
-  --cirth-font-size-sm: #{metrics.text(14px, $reference)};
+  --cirth-font-size-sm: #{metrics.text(13px, $reference)};
   --cirth-font-size-md: var(--cirth-base-size);
   --cirth-font-size-lg: #{metrics.text(18px, $reference)};
   --cirth-font-size-xl: #{metrics.text(20px, $reference)};

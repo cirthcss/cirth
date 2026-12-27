@@ -33,15 +33,11 @@ const themes = [
 // accent's active text role or a family's own; the filled ones paint their
 // own fill and are held by specs/fill-labels.md.
 const controls = [
-	["outline", "button", "outline"],
-	["outline secondary", "button", "outline secondary"],
-	["outline contrast", "button", "outline contrast"],
-	["outline danger", "button", "outline danger"],
 	["ghost", "button", "ghost"],
 	["ghost secondary", "button", "ghost secondary"],
 	["ghost contrast", "button", "ghost contrast"],
 	["ghost danger", "button", "ghost danger"],
-	["link as outline", "a", "outline"],
+	["link as ghost", "a", "ghost"],
 	["link", "a", ""],
 ];
 
@@ -208,7 +204,7 @@ const hardSurfaces = ["canvas", "recessed", "success notice", "error notice", "p
 
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
 	for (const more of [false, true]) {
-		test(`${scheme}${more ? ", more" : ""}: the outline and ghost labels read 4.5:1 on hover and pressed for any accent`, async ({ page }) => {
+		test(`${scheme}${more ? ", more" : ""}: the ghost label reads 4.5:1 on hover and pressed for any accent`, async ({ page }) => {
 			test.slow();
 			if (more) test.skip(!(await reportsPreference(page)), "this engine does not expose prefers-contrast to automation");
 			await page.emulateMedia({ colorScheme: scheme, contrast: more ? "more" : "no-preference" });
@@ -221,7 +217,7 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 					if (where === "popover") await page.locator("[data-open=popover]").evaluate((popover) => /** @type {HTMLElement} */ (popover).showPopover());
 					const places = where === "dialog" ? ["dialog", ...families.map((family) => `${family} notice in a dialog`)] : [where];
 					for (const place of places) {
-						for (const name of ["outline", "ghost"]) {
+						for (const name of ["ghost"]) {
 							const control = page.locator(`[data-where="${place}"][data-control="${name}"]`);
 							await control.hover();
 							await settled(control);
@@ -249,11 +245,11 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 // outside it; the classless build has no quiet variants, and its links take
 // the same role on hover.
 for (const scheme of /** @type {const} */ (["light", "dark"])) {
-	test(`${scheme}: the scoped build's outline reads 4.5:1 on hover inside .cirth and leaves a control outside it alone`, async ({ page }) => {
+	test(`${scheme}: the scoped build's ghost reads 4.5:1 on hover inside .cirth and leaves a control outside it alone`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: scheme });
 		await setContent(
 			page,
-			`<html lang="en"><head><title>Scoped</title><style>${read("dist/cirth.scoped.css")}</style></head><body><div class="cirth"><dialog id="d"><article><div class="notice success"><p><button type="button" class="outline" id="inside">Open settings</button></p></div></article></dialog></div><p><button type="button" class="outline" id="outside">Outside</button> <a href="#" id="outside-link">Outside</a></p></body></html>`,
+			`<html lang="en"><head><title>Scoped</title><style>${read("dist/cirth.scoped.css")}</style></head><body><div class="cirth"><dialog id="d"><article><div class="notice success"><p><button type="button" class="ghost" id="inside">Open settings</button></p></div></article></dialog></div><p><button type="button" class="ghost" id="outside">Outside</button> <a href="#" id="outside-link">Outside</a></p></body></html>`,
 		);
 		await page.evaluate(install);
 		await page.locator("#d").evaluate((dialog) => /** @type {HTMLDialogElement} */ (dialog).showModal());
@@ -290,14 +286,14 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 test.describe("with motion", () => {
 	test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-	test("the default dark outline on a success notice reads 4.5:1 once its hover transition ends", async ({ page }) => {
+	test("the default dark ghost on a success notice reads 4.5:1 once its hover transition ends", async ({ page }) => {
 		await page.emulateMedia({ colorScheme: "dark" });
 		await setContent(
 			page,
-			`<html lang="en"><head><title>Notice</title><style>${css}</style></head><body><main class="container"><div class="notice success" id="n-success"><h3>Project created</h3><p>Invite your team from its settings.</p><div class="actions"><a href="#" role="button" class="outline">Open settings</a><a href="#">Later</a></div></div></main></body></html>`,
+			`<html lang="en"><head><title>Notice</title><style>${css}</style></head><body><main class="container"><div class="notice success" id="n-success"><h3>Project created</h3><p>Invite your team from its settings.</p><div class="actions"><a href="#" role="button" class="ghost">Open settings</a><a href="#">Later</a></div></div></main></body></html>`,
 		);
 		await page.evaluate(install);
-		const control = page.locator("#n-success .outline");
+		const control = page.locator("#n-success .ghost");
 		expect(await control.evaluate((element) => getComputedStyle(element).transitionDuration)).not.toMatch(/^0s(, 0s)*$/);
 		await control.hover();
 		await settled(control);

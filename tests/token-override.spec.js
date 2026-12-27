@@ -72,20 +72,27 @@ const accentRoleTokens = [
 	"--cirth-primary-underline-active",
 	"--cirth-primary-focus",
 	"--cirth-primary-on-surface",
-	...(["secondary", "contrast"].flatMap((group) =>
-		[
-			"text",
-			"surface",
-			"border",
-			"active",
-			"surface-active",
-			"border-active",
-			"underline",
-			"underline-active",
-			"focus",
-			"on-surface",
-		].map((role) => `--cirth-${group}-${role}`),
-	)),
+	...[
+		"text",
+		"surface",
+		"active",
+		"surface-active",
+		"underline",
+		"underline-active",
+		"focus",
+	].map((role) => `--cirth-secondary-${role}`),
+	...[
+		"text",
+		"surface",
+		"border",
+		"active",
+		"surface-active",
+		"border-active",
+		"underline",
+		"underline-active",
+		"focus",
+		"on-surface",
+	].map((role) => `--cirth-contrast-${role}`),
 ];
 
 const retiredAccentTokens = [

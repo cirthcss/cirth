@@ -116,8 +116,7 @@ $level3:
     --cirth-checkbox-border-radius: 0.125rem;
     --cirth-choice-border-width: var(--cirth-border-width-2);
     --cirth-switch-border-width: var(--cirth-border-width-2);
-    --cirth-segmented-border-radius: var(--cirth-radius-pill);
-    --cirth-segmented-selected-inset: 0px;
+    --cirth-segmented-divider-width: var(--cirth-border-width);
     --cirth-modal-border-radius: 1.75rem;
     --cirth-modal-padding: var(--cirth-space-6);
     --cirth-table-row-height: #{metrics.text(40px)};
@@ -199,8 +198,7 @@ $level3:
       // menus and popovers on surface-container, dialogs on
       // surface-container-high, with seamless opaque header/footer bands.
       // Buttons stay flat at rest and rise to level 1 under the pointer;
-      // neutral buttons paint the tonal secondary surface and outlined
-      // primary buttons frame themselves with the neutral outline role.
+      // neutral buttons paint the tonal secondary surface.
       --cirth-card-background-color: light-dark(#f7f2fa, #1d1b20);
       --cirth-card-sectioning-background-color: var(
         --cirth-card-background-color
@@ -212,9 +210,6 @@ $level3:
       );
       --cirth-button-box-shadow: 0 0 0 transparent;
       --cirth-button-hover-box-shadow: #{$level1};
-      --cirth-button-outline-border-color: var(
-        --cirth-form-element-border-color
-      );
       --cirth-form-element-background-color: initial;
       --cirth-form-element-box-shadow: 0 0 0 transparent;
       --cirth-form-element-focus-color: var(--cirth-primary);
@@ -232,11 +227,9 @@ $level3:
       --cirth-progress-color: var(--cirth-primary);
       --cirth-segmented-background-color: transparent;
       --cirth-segmented-border-color: var(--cirth-form-element-border-color);
-      --cirth-segmented-divider-color: var(--cirth-form-element-border-color);
       --cirth-segmented-selected-background-color: light-dark(#e8def8, #4a4458);
       --cirth-segmented-selected-color: light-dark(#1d192b, #e8def8);
       --cirth-segmented-selected-border-color: var(--cirth-primary);
-      --cirth-segmented-selected-box-shadow: 0 0 0 transparent;
       --cirth-floating-backdrop-filter: none;
       --cirth-floating-background-mix: 100%;
       --cirth-card-border-color: var(--cirth-muted-border-color);

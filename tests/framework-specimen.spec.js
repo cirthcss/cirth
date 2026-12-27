@@ -509,11 +509,10 @@ for (const specimen of specimens) {
 			const primary = page.locator("[data-state-button]");
 			const secondary = page.getByRole("button", { name: "Secondary" });
 			const contrast = page.getByRole("button", { name: "Contrast" });
-			const outline = page.locator("[data-state-outline]");
 			const ghost = page.locator("[data-state-ghost]");
 			const disabled = page.locator("[data-state-disabled-button]");
 			const restButton = await controlStyle(primary);
-			for (const variant of [secondary, contrast, outline]) {
+			for (const variant of [secondary, contrast]) {
 				const variantStyle = await controlStyle(variant);
 				expect(variantStyle.borderBottomWidth).toBe(
 					restButton.borderBottomWidth,
@@ -528,7 +527,7 @@ for (const specimen of specimens) {
 				(await controlStyle(disabled)).borderTopWidth,
 			);
 
-			for (const variant of [primary, secondary, contrast, outline, ghost]) {
+			for (const variant of [primary, secondary, contrast, ghost]) {
 				const rest = await controlStyle(variant);
 				await variant.hover();
 				await page.waitForTimeout(transitionDuration);
@@ -539,7 +538,7 @@ for (const specimen of specimens) {
 			// a darkened lip simulating relief.
 			expect(restButton.borderBottomColor).toBe(restButton.borderTopColor);
 
-			for (const variant of [primary, secondary, contrast, outline, ghost]) {
+			for (const variant of [primary, secondary, contrast, ghost]) {
 				await page.goto(url);
 				const rest = await controlStyle(variant);
 				await focusVisibly(page, variant);
@@ -573,14 +572,13 @@ for (const specimen of specimens) {
 			}
 
 			// A filled button sits on level 1 since specs/depth-and-light.md;
-			// code, outline and ghost stay flat.
+			// code and ghost stay flat.
 			const raised = await controlStyle(page.locator("[data-state-button]"));
 			if (!["material", "metro"].includes(specimen)) {
 				expect(raised.boxShadow, "a filled button's level").toMatch(/0px 0px 0px 1px/);
 			}
 			const flatSelectors = [
 				"[data-state-code]",
-				"[data-state-outline]",
 				"[data-state-ghost]",
 			];
 			for (const selector of flatSelectors) {

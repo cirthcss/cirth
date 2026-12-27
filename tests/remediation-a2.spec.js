@@ -108,18 +108,18 @@ test("A1-09: open details does not keep overflow: hidden on ::details-content", 
 	expect(overflow).not.toBe("hidden");
 });
 
-// A1-13: pressing .outline or .ghost stays flat (no raised hover shadow on :active)
-test("A1-13: pressing .outline and .ghost buttons keeps zero box-shadow", async ({
+// A1-13: pressing .ghost stays flat (no raised hover shadow on :active)
+test("A1-13: pressing .ghost and .ghost.secondary buttons keeps zero box-shadow", async ({
 	page,
 }) => {
 	await setContent(
 		page,
 		`<style>${css}</style><main class="container">
-			<button id="out" type="button" class="outline">Outline</button>
+			<button id="gh-sec" type="button" class="ghost secondary">Ghost secondary</button>
 			<button id="gh" type="button" class="ghost">Ghost</button>
 		</main>`,
 	);
-	for (const id of ["out", "gh"]) {
+	for (const id of ["gh-sec", "gh"]) {
 		const btn = page.locator(`#${id}`);
 		const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await btn.boundingBox());
 		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

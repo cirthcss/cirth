@@ -291,36 +291,35 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
   height: $switch-height;
   margin-top: -0.125em;
   margin-inline-end: 0.5em;
-  border: var(--cirth-switch-border-width, var(--cirth-border-width)) solid
-    var(--cirth-border-color);
+  border: var(--cirth-switch-border-width) solid var(--cirth-border-color);
   box-shadow: none;
-  border-radius: var(--cirth-switch-border-radius, $switch-height);
+  border-radius: min(
+    calc(var(--cirth-checkbox-border-radius) * 9999),
+    var(--cirth-radius-pill)
+  );
   background-color: var(--cirth-background-color);
   line-height: $switch-height;
 
   &:not([aria-invalid], :user-invalid) {
-    --cirth-border-color: var(
-      --cirth-switch-border-color,
-      var(--cirth-switch-background-color)
-    );
+    --cirth-border-color: var(--cirth-switch-border-color);
   }
 
   &::before {
     display: block;
     aspect-ratio: 1;
     height: 100%;
-    border-radius: var(--cirth-switch-thumb-border-radius, 50%);
-    background-color: var(--cirth-switch-unchecked-color, var(--cirth-color));
+    border-radius: min(
+      calc(var(--cirth-checkbox-border-radius) * 9999),
+      var(--cirth-radius-pill)
+    );
+    background-color: var(--cirth-switch-unchecked-color);
     box-shadow: var(--cirth-switch-thumb-box-shadow);
     content: "";
   }
 
   &:focus:not(:checked, [aria-invalid], :user-invalid) {
     --cirth-background-color: var(--cirth-switch-background-color);
-    --cirth-border-color: var(
-      --cirth-switch-border-color,
-      var(--cirth-switch-background-color)
-    );
+    --cirth-border-color: var(--cirth-switch-border-color);
   }
 
   // The thumb's place is the state, so it is set with no media query: under

@@ -29,8 +29,8 @@ const edgePercent = { light: { success: 55, warning: 55, error: 55 }, dark: { su
 
 const markup = `
 	<p id="before">The import ran overnight.</p>
-	<div class="notice" id="neutral"><h3>Maintenance on Sunday</h3><p>Details are in <a href="#">the status page</a>.</p><p><button type="button" class="outline secondary">Remind me</button></p></div>
-	${families.map((severity) => `<div class="notice ${severity}" id="${severity}"><h3>Title</h3><p>Body text with <a href="#">a link</a>.</p><p><button type="button" class="outline secondary">Recover</button> <input aria-label="Value" value="A value"></p></div>`).join("")}
+	<div class="notice" id="neutral"><h3>Maintenance on Sunday</h3><p>Details are in <a href="#">the status page</a>.</p><p><button type="button" class="secondary">Remind me</button></p></div>
+	${families.map((severity) => `<div class="notice ${severity}" id="${severity}"><h3>Title</h3><p>Body text with <a href="#">a link</a>.</p><p><button type="button" class="secondary">Recover</button> <input aria-label="Value" value="A value"></p></div>`).join("")}
 	<form><section class="notice error" id="summary" tabindex="-1" autofocus aria-labelledby="summary-title"><h2 id="summary-title">There is 1 problem with this form</h2><ul><li><a href="#email">Enter an email address</a></li></ul></section>
 	<label for="email">Email</label><input id="email" type="email" aria-invalid="true" aria-describedby="email-help"><small id="email-help">Enter an email address.</small></form>
 	<article id="card">${["neutral", ...families].map((severity) => `<div class="notice${severity === "neutral" ? "" : ` ${severity}`}" id="nested-${severity}"><p><strong>Saved.</strong> <a href="#">Undo</a></p></div>`).join("")}</article>`;
@@ -45,10 +45,11 @@ const measure = ({ fillPercent, edgePercent, scheme }) => {
 	const canvas = document.createElement("canvas");
 	canvas.width = canvas.height = 1;
 	const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d", { willReadFrequently: true }));
-	/** @param {string} color */
-	const rgb = (color) => {
+	/** @param {string} color @param {string} [under] */
+	const rgb = (color, under = "#000") => {
 		context.clearRect(0, 0, 1, 1);
-		context.fillStyle = "#000";
+		context.fillStyle = under;
+		context.fillRect(0, 0, 1, 1);
 		context.fillStyle = color;
 		context.fillRect(0, 0, 1, 1);
 		return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
@@ -58,9 +59,9 @@ const measure = ({ fillPercent, edgePercent, scheme }) => {
 		const [r, g, b] = channels.map((value) => ((value /= 255) <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
 		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 	};
-	/** @param {string} a @param {string} b */
-	const ratio = (a, b) => {
-		const [high, low] = [luminance(rgb(a)), luminance(rgb(b))].sort((x, y) => y - x);
+	/** @param {string} a @param {string} b @param {string} [underB] */
+	const ratio = (a, b, underB) => {
+		const [high, low] = [luminance(rgb(a, underB)), luminance(rgb(b, underB))].sort((x, y) => y - x);
 		return (high + 0.05) / (low + 0.05);
 	};
 	/** @param {string} a @param {string} b */
@@ -112,10 +113,9 @@ const measure = ({ fillPercent, edgePercent, scheme }) => {
 				title: ratio(title.color, style.backgroundColor),
 				body: body ? ratio(getComputedStyle(body).color, style.backgroundColor) : null,
 				link: ratio(link.color, style.backgroundColor),
-				button: button ? ratio(getComputedStyle(button).borderTopColor, getComputedStyle(button).backgroundColor) : null,
+				buttonText: button ? ratio(getComputedStyle(button).color, getComputedStyle(button).backgroundColor, style.backgroundColor) : null,
 				input: input ? ratio(getComputedStyle(input).borderTopColor, getComputedStyle(input).backgroundColor) : null,
 			},
-			buttonFill: button ? distance(getComputedStyle(button).backgroundColor, style.backgroundColor) : null,
 			inputFill: input ? distance(getComputedStyle(input).backgroundColor, style.backgroundColor) : null,
 		};
 	}
@@ -158,11 +158,9 @@ for (const scheme of /** @type {const} */ (["light", "dark"])) {
 					expect(notice.titleSize).toBe(notice.bodySize);
 					expect(notice.titleColor, `${id} title in the heading ink`).toBe(result.neutral.titleColor);
 				}
-				if (notice.contrast.button !== null) {
-					// A nested outline button and field paint the notice's fill and
-					// keep a visible edge on it.
-					expect(notice.buttonFill, `${id} button surface`).toBeLessThanOrEqual(1);
-					expect(notice.contrast.button, `${id} button edge`).toBeGreaterThanOrEqual(3);
+				if (notice.contrast.buttonText !== null) {
+					// A nested secondary button stays legible on every notice surface.
+					expect(notice.contrast.buttonText, `${id} button label contrast`).toBeGreaterThanOrEqual(4.5);
 				}
 				if (notice.contrast.input !== null) {
 					expect(notice.inputFill, `${id} field surface`).toBeLessThanOrEqual(1);

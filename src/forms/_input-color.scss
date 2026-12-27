@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -18,6 +19,16 @@
    */
 
 #{$parent-selector} [type="color"] {
+  display: block;
+  inline-size: metrics.base(56px);
+  max-inline-size: 100%;
+  padding: var(--cirth-space-1);
+  cursor: pointer;
+
+  @media (any-pointer: coarse) {
+    min-inline-size: 2.75rem;
+  }
+
   &::-webkit-color-swatch-wrapper {
     @include color-wrapper;
   }

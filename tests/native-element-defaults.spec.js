@@ -64,7 +64,7 @@ for (const [name, css] of builds) {
 				css,
 				`<div style="${wrapper}">
 					<details><summary id="plain">Plain summary</summary><p>panel</p></details>
-					<details><summary id="trigger" role="button">Button summary</summary><p>panel</p></details>
+					<details><summary id="trigger" class="button">Button summary</summary><p>panel</p></details>
 				</div>`,
 			);
 
@@ -1280,8 +1280,8 @@ test("default: a preset retimes prose through --cirth-spacing alone", async ({
 		);
 		return {
 			spacing: root.getPropertyValue("--cirth-spacing").trim(),
-			typography: root
-				.getPropertyValue("--cirth-typography-spacing-vertical")
+			flowElement: root
+				.getPropertyValue("--cirth-flow-element")
 				.trim(),
 			paragraph: copy.marginTop,
 			columnGap: grid.columnGap,
@@ -1289,7 +1289,7 @@ test("default: a preset retimes prose through --cirth-spacing alone", async ({
 	});
 
 	// 1.25rem: space-5, and prose, grid and the knob all read it.
-	expect(measured.typography).toBe(measured.spacing);
+	expect(measured.flowElement).toBe(measured.spacing);
 	expect(measured.paragraph).toBe("20px");
 	expect(measured.columnGap).toBe("20px");
 });

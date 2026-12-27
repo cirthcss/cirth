@@ -166,7 +166,8 @@ $helper-previous-tags: "input, select, textarea, fieldset, label, legend";
 // An explicit `size` (a postcode, a short code, an OTP digit) opts an input
 // out of the full-width default.
 
-#{$parent-selector} input:not([type="checkbox"], [type="radio"], [size]),
+#{$parent-selector}
+  input:not([type="checkbox"], [type="radio"], [type="color"], [size]),
 #{$parent-selector} select,
 #{$parent-selector} textarea {
   width: 100%;
@@ -335,9 +336,8 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
     [type="file"],
     [type="checkbox"],
     [type="radio"]
-  ):not(:is(#{$group-selector}, [role="search"]) > *),
-#{$parent-selector}
-  :where(select, textarea):not(:is(#{$group-selector}, [role="search"]) > *) {
+  ):not(#{$group-focus-parent} > *),
+#{$parent-selector} :where(select, textarea):not(#{$group-focus-parent} > *) {
   &:focus-visible {
     box-shadow:
       var(--cirth-box-shadow),
@@ -493,11 +493,39 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
   }
 
   &[multiple] {
+    padding: var(--cirth-space-1);
+
     option {
+      padding: var(--cirth-space-1) var(--cirth-space-2);
+      border-radius: calc(var(--cirth-border-radius) * 0.5);
+      color: var(--cirth-form-element-color);
+      font-weight: var(--cirth-font-weight);
+      font-size: var(--cirth-font-size-md);
+
+      @media (any-pointer: coarse) {
+        font-size: max(var(--cirth-font-size-md), 16px);
+      }
+
       &:checked {
         background: var(--cirth-form-element-selected-background-color);
+        box-shadow: inset var(--cirth-border-width-2) 0 0
+          var(--cirth-primary-text);
         color: var(--cirth-form-element-color);
+        font-weight: var(--cirth-font-weight-semibold);
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          box-shadow: none;
+          color: HighlightText;
+        }
       }
+    }
+
+    optgroup {
+      padding-block-start: var(--cirth-space-1);
+      color: var(--cirth-muted-color);
+      font-weight: var(--cirth-font-weight-semibold);
+      font-size: var(--cirth-meta-font-size);
     }
   }
 }
@@ -614,13 +642,21 @@ $picker-row-radius: metrics.nested-radius(
         }
       }
 
-      // A group's name: the meta size, muted, above its options.
+      // A group's name: the meta size, muted and semibold, above its options.
       optgroup {
+        padding-block-start: var(--cirth-space-1);
         color: var(--cirth-muted-color);
+        font-weight: var(--cirth-font-weight-semibold);
         font-size: var(--cirth-meta-font-size);
 
         option {
           color: var(--cirth-popover-color);
+          font-weight: var(--cirth-font-weight);
+          font-size: var(--cirth-font-size-md);
+
+          @media (any-pointer: coarse) {
+            font-size: max(var(--cirth-font-size-md), 16px);
+          }
         }
       }
     }
@@ -698,14 +734,14 @@ $picker-row-radius: metrics.nested-radius(
   }
 
   &:is(#{$validation-any}) {
-    --cirth-icon-height: calc(
+    $icon-height: calc(
       var(--cirth-font-size-md) * var(--cirth-line-height) +
         var(--cirth-form-element-spacing-vertical) * 2 +
         (var(--cirth-form-element-border-width) * 2)
     );
 
     background-position: top right #{metrics.base(12px)};
-    background-size: var(--cirth-font-size-md) var(--cirth-icon-height);
+    background-size: var(--cirth-font-size-md) $icon-height;
 
     &:dir(rtl) {
       background-position: top left #{metrics.base(12px)};

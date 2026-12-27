@@ -84,7 +84,7 @@ test("the thumb is painted inside the track: at the start when off, at the end w
 		await render(
 			page,
 			dir,
-			'<style>input { --cirth-switch-color: rgb(255 0 0); }</style><p><input type="checkbox" role="switch" id="a" aria-label="Off"> <input type="checkbox" role="switch" id="b" aria-label="On" checked></p>',
+			'<style>input { --cirth-switch-color: rgb(255 0 0); --cirth-switch-unchecked-color: rgb(255 0 0); }</style><p><input type="checkbox" role="switch" id="a" aria-label="Off"> <input type="checkbox" role="switch" id="b" aria-label="On" checked></p>',
 		);
 		for (const [id, on] of [["a", false], ["b", true]]) {
 			const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await page.locator(`#${id}`).boundingBox());

@@ -18,10 +18,31 @@ $icon-loading-dark: loading-svg($neutral-900);
    * Loading ([aria-busy=true])
    */
 
-// Everything except form elements
+// Actionable controls and empty containers only, so structural tables, lists
+// and content regions with aria-busy="true" never receive a stray ::before
+// spinner (specs/semantic-and-editorial-cleanup.md).
 
 #{$parent-selector}
-  [aria-busy="true"]:not(input, select, textarea, html, form) {
+  :is(
+    button,
+    a,
+    [role="button"],
+    summary,
+    :empty:not(
+      input,
+      select,
+      textarea,
+      html,
+      form,
+      table,
+      thead,
+      tbody,
+      tfoot,
+      tr,
+      ul,
+      ol
+    )
+  )[aria-busy="true"] {
   // Masked over currentColor, so the spinner matches the text beside it on
   // any fill (upstream #643).
   &::before {
@@ -36,6 +57,7 @@ $icon-loading-dark: loading-svg($neutral-900);
     mask-repeat: no-repeat;
 
     // Forced colours strips author backgrounds, which would blank the mask.
+    // Default to CanvasText (for links, summaries and empty containers).
     @media (forced-colors: active) {
       background-color: CanvasText;
     }
@@ -49,6 +71,22 @@ $icon-loading-dark: loading-svg($neutral-900);
 
   &:empty {
     text-align: center;
+  }
+}
+
+// Pair forced-colors spinner ink with each control's UA background:
+// ButtonText on native <button> (ButtonFace), GrayText when disabled.
+@media (forced-colors: active) {
+  #{$parent-selector} button[aria-busy="true"]::before {
+    background-color: ButtonText;
+  }
+
+  #{$parent-selector}
+    :is(button, a, [role="button"], summary):is(
+      :disabled,
+      [aria-disabled="true"]
+    )[aria-busy="true"]::before {
+    background-color: GrayText;
   }
 }
 
@@ -78,7 +116,7 @@ $icon-loading-dark: loading-svg($neutral-900);
 $filled-input-button: 'input:is([type="submit"], [type="button"]):not(:disabled)';
 
 @if $enable-classes {
-  $filled-input-button: 'input:is([type="submit"], [type="button"]):not(.secondary, .outline, .ghost, .contrast, :disabled)';
+  $filled-input-button: 'input:is([type="submit"], [type="button"]):not(.secondary, .ghost, .contrast, :disabled)';
 }
 
 #{$parent-selector} #{$filled-input-button}[aria-busy="true"] {
@@ -86,7 +124,7 @@ $filled-input-button: 'input:is([type="submit"], [type="button"]):not(:disabled)
 }
 
 @if $enable-classes {
-  $contrast-busy-input: 'input:is([type="submit"], [type="button"]).contrast:not(.outline, .ghost, :disabled)[aria-busy="true"]';
+  $contrast-busy-input: 'input:is([type="submit"], [type="button"]).contrast:not(.ghost, :disabled)[aria-busy="true"]';
 
   #{$parent-selector} #{$contrast-busy-input} {
     background-image: $icon-loading-on-fill;

@@ -215,7 +215,7 @@ for (const [build, css] of builds) {
 		// trigger to its target is not content spacing and must not be
 		// counted twice.
 		expect(measured.inkGap).toBeCloseTo(
-			await token(page, "#panel", "--cirth-typography-spacing-vertical"),
+			await token(page, "#panel", "--cirth-flow-element"),
 			1,
 		);
 

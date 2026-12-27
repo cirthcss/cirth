@@ -24,7 +24,7 @@ const read = (file) => {
 const text = {
 	"--cirth-base-size": 14,
 	"--cirth-font-size-xs": 12,
-	"--cirth-font-size-sm": 14,
+	"--cirth-font-size-sm": 13,
 	"--cirth-font-size-md": 14,
 	"--cirth-font-size-lg": 18,
 	"--cirth-font-size-7xl": 56,

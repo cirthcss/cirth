@@ -84,9 +84,6 @@
   // and never competes with the primary fill (specs/control-emphasis.md).
   --cirth-secondary-surface: oklch(from var(--cirth-ink) l c h / 9%);
   --cirth-secondary-surface-active: oklch(from var(--cirth-ink) l c h / 14%);
-  --cirth-secondary-on-surface: var(--cirth-ink);
-  --cirth-secondary-border: transparent;
-  --cirth-secondary-border-active: transparent;
 
   // Focus colours are the family's opaque text role, which keeps 4.5:1 on
   // every surface level, so the ring keeps 3:1 wherever it is drawn.

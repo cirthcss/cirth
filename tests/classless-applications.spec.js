@@ -35,7 +35,7 @@ for (const [name, css, wrap] of builds) {
 		test(`${name}, ${scheme}: a button that closes a dialog without submitting is the neutral button, keeps its group edge and preserves the close icon and variants`, async ({ page, browserName }) => {
 			const groupMarkup = `<div ${hasClasses ? 'class="group"' : 'role="group"'} id="grp"><input aria-label="Filter"><button type="button" id="grp-close" commandfor="d" command="close">Dismiss</button></div>`;
 			const variantMarkup = hasClasses
-				? `<button type="button" id="danger-close" class="danger" command="close">Delete</button><button type="button" id="outline-close" class="outline" command="close">Cancel</button><div class="group"><button type="button" id="grp-danger-close" class="danger" command="close">Delete</button></div>`
+				? `<button type="button" id="danger-close" class="danger" command="close">Delete</button><button type="button" id="ghost-close" class="ghost" command="close">Cancel</button><div class="group"><button type="button" id="grp-danger-close" class="danger" command="close">Delete</button></div>`
 				: "";
 			await setContent(page, `<html lang="en" data-theme="${scheme}"><head><title>Classless</title><style>${css}</style></head><body>${wrap(`${confirmation}<p><button type="reset" id="reset">Reset</button></p>${groupMarkup}${variantMarkup}`)}</body></html>`);
 			const m = await page.evaluate((hasClasses) => {
@@ -59,7 +59,7 @@ for (const [name, css, wrap] of builds) {
 					grpCloseEdge: s("grp-close").borderTopColor,
 					fieldEdge,
 					dangerBg: hasClasses ? s("danger-close").backgroundColor : "",
-					outlineBg: hasClasses ? s("outline-close").backgroundColor : "",
+					ghostBg: hasClasses ? s("ghost-close").backgroundColor : "",
 					grpDangerEdge: hasClasses ? s("grp-danger-close").borderTopColor : "",
 				};
 			}, hasClasses);
@@ -75,7 +75,7 @@ for (const [name, css, wrap] of builds) {
 			expect(m.grpCloseEdge).toBe(m.fieldEdge);
 			if (hasClasses) {
 				expect(m.dangerBg).not.toBe(m.cancel);
-				expect(m.outlineBg).not.toBe(m.confirm);
+				expect(m.ghostBg).not.toBe(m.confirm);
 				expect(m.grpDangerEdge).not.toBe(m.fieldEdge);
 			}
 			// Keyboard focus inside the group draws the focused child's secondary ring (A1-12).

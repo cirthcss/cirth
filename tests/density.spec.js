@@ -41,7 +41,7 @@ const screen = `
 	<nav aria-label="View"><ul><li><a id="view-link" href="#">Grid</a></li><li><label id="nav-switch"><input type="checkbox" role="switch"> Live</label></li></ul></nav>
 	<aside><nav aria-label="Pages"><ul><li><a id="stacked-first" href="#">Invoices</a></li><li><a id="stacked-second" href="#">Customers</a></li></ul></nav></aside>
 	<details><summary id="disclosure">Advanced</summary><p>Panel</p></details>
-	<details><summary id="role-summary" role="button">Options</summary><p>Panel</p></details>
+	<details><summary id="role-summary" class="button">Options</summary><p>Panel</p></details>
 	<form>
 		<label for="name">Name</label>
 		<input id="name" type="text">

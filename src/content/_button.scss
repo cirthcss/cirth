@@ -110,10 +110,10 @@ $any-button: 'button, [type="submit"], [type="reset"], [type="button"], #{$butto
 // deeper one of hover, which :active also matches. Not the quiet variants or a member of
 // a group, which stay flat (below); the exemptions name them here too,
 // because this weighs more than they do (specs/depth-and-light.md).
-$pressed-exempt: "[disabled], [aria-disabled='true'], :is(#{$group-selector}, [role='search']) > *";
+$pressed-exempt: "[disabled], [aria-disabled='true'], #{$group-focus-parent} > *";
 
 @if $enable-classes {
-  $pressed-exempt: "#{$pressed-exempt}, .outline, .ghost";
+  $pressed-exempt: "#{$pressed-exempt}, .ghost";
 }
 
 #{$parent-selector}
@@ -136,10 +136,10 @@ $pressed-exempt: "[disabled], [aria-disabled='true'], :is(#{$group-selector}, [r
 // member of a group, whose outline stays one line; the dialog's close
 // control; a disclosure's summary; the quiet variants, which sit on their
 // surface.
-$no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], summary";
+$no-move: "#{$group-focus-parent} > *, dialog [rel='prev'], summary";
 
 @if $enable-classes {
-  $no-move: "#{$no-move}, dialog .close, .outline, .ghost";
+  $no-move: "#{$no-move}, dialog .close, .ghost";
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -203,7 +203,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
   // Around the ring, a halo of the accent at 20% reaches 6px from the edge;
   // a member of a group omits the halo so its inset ring stays inside its box
   // (specs/depth-and-light.md, amended 2026-12-26).
-  &:focus-visible:not(:is(#{$group-selector}, [role="search"]) > *) {
+  &:focus-visible:not(#{$group-focus-parent} > *) {
     box-shadow:
       var(--cirth-box-shadow),
       0 0 0 var(--cirth-focus-halo-width)
@@ -211,7 +211,7 @@ $no-move: ":is(#{$group-selector}, [role='search']) > *, dialog [rel='prev'], su
   }
 }
 
-// .secondary, .contrast & .outline
+// .secondary, .contrast, .danger & .ghost
 
 // A button that closes a dialog without submitting it (a close or
 // request-close command) is the safe action of a confirmation: the neutral
@@ -321,70 +321,10 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
     }
   }
 
-  // Outline and ghost: two quiet variants. Outline owns an opaque surface
-  // (the control colour) and an edge; ghost owns neither. Both answer hover
-  // with a wash of their own accent rather than a fill: ghost mixes toward
-  // transparent so it composites over whatever it sits on, outline toward
-  // the surface it paints, in oklab so the hue does not drift. Ghost keeps a
-  // transparent border, so every variant has the same geometry.
-  // Outline (primary)
-  #{$parent-selector} :is(#{$any-button}).outline {
-    --cirth-background-color: var(
-      --cirth-form-element-background-color,
-      var(--cirth-surface)
-    );
-    --cirth-color: var(--cirth-primary-text);
-    --cirth-border-color: var(
-      --cirth-button-outline-border-color,
-      var(--cirth-primary-text)
-    );
-
-    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: color-mix(
-        in oklab,
-        var(--cirth-primary-text) 12%,
-        var(--cirth-form-element-background-color, var(--cirth-surface))
-      );
-      --cirth-color: var(--cirth-primary-active);
-      --cirth-border-color: var(
-        --cirth-button-outline-border-color,
-        var(--cirth-primary-active)
-      );
-    }
-  }
-
-  // Outline (secondary)
-  #{$parent-selector} :is(#{$any-button}).outline.secondary {
-    --cirth-color: var(--cirth-secondary-text);
-    --cirth-border-color: var(--cirth-secondary-text);
-
-    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: color-mix(
-        in oklab,
-        var(--cirth-secondary-text) 12%,
-        var(--cirth-form-element-background-color, var(--cirth-surface))
-      );
-      --cirth-color: var(--cirth-secondary-active);
-      --cirth-border-color: var(--cirth-secondary-active);
-    }
-  }
-
-  // Outline (contrast)
-  #{$parent-selector} :is(#{$any-button}).outline.contrast {
-    --cirth-color: var(--cirth-contrast-text);
-    --cirth-border-color: var(--cirth-contrast-text);
-
-    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: color-mix(
-        in oklab,
-        var(--cirth-contrast-text) 12%,
-        var(--cirth-form-element-background-color, var(--cirth-surface))
-      );
-      --cirth-color: var(--cirth-contrast-active);
-      --cirth-border-color: var(--cirth-contrast-active);
-    }
-  }
-
+  // Ghost: the borderless quiet variant. Owns neither fill nor border at
+  // rest and answers hover with a wash of its accent mixed toward transparent
+  // so it composites over whatever it sits on, keeping a transparent border
+  // so every variant shares the same geometry.
   // Ghost (primary)
   #{$parent-selector} :is(#{$any-button}).ghost {
     --cirth-background-color: transparent;
@@ -430,30 +370,9 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
     }
   }
 
-  // Danger composes with the quiet variants: after the colour variants,
-  // because the semantic role is the final colour decision, while outline
-  // and ghost still decide the surface.
-  #{$parent-selector}
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      #{$button-like-selector}
-    ).outline.danger {
-    --cirth-background-color: var(
-      --cirth-form-element-background-color,
-      var(--cirth-surface)
-    );
-    --cirth-color: var(--cirth-error-text);
-    --cirth-border-color: var(--cirth-error-border);
-
-    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --cirth-background-color: var(--cirth-error-surface);
-      --cirth-color: var(--cirth-error-text);
-      --cirth-border-color: var(--cirth-error-active);
-    }
-  }
-
+  // Danger composes with .ghost: after the colour variants, because the
+  // semantic role is the final colour decision while .ghost keeps the
+  // transparent surface.
   #{$parent-selector}
     :is(
       button,
@@ -519,11 +438,11 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
   }
 }
 
-// The quiet variants sit on the surface they paint: no shadow, at rest,
+// The quiet variant sits on the surface it paints: no shadow, at rest,
 // under the pointer, or pressed; pressed keeps the wash
 // (specs/depth-and-light.md).
 @if $enable-classes {
-  #{$parent-selector} :is(#{$any-button}):is(.outline, .ghost) {
+  #{$parent-selector} :is(#{$any-button}).ghost {
     &,
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-box-shadow: 0 0 0 transparent;
@@ -534,9 +453,7 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
 // A button joined to a field in a group is part of one control: no shadow
 // and no movement, so the group's outline stays one line
 // (specs/depth-and-light.md). Pressed keeps the wash.
-#{$parent-selector}
-  :is(#{$group-selector}, [role="search"])
-  > :is(#{$any-button}) {
+#{$parent-selector} #{$group-focus-parent} > :is(#{$any-button}) {
   &,
   &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
     --cirth-box-shadow: 0 0 0 transparent;
@@ -548,10 +465,10 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
 $group-neutral: "[type='reset'], :where(button):is([command='close'], [command='request-close'], [command='hide-popover'])";
 
 @if $enable-classes {
-  $group-neutral: ".secondary, [type='reset'], :where(button:not(.danger, .contrast, .outline, .ghost)):is([command='close'], [command='request-close'], [command='hide-popover'])";
+  $group-neutral: ".secondary, [type='reset'], :where(button:not(.danger, .contrast, .ghost)):is([command='close'], [command='request-close'], [command='hide-popover'])";
 }
 
-#{$parent-selector} #{$group-selector} > :is(#{$group-neutral}) {
+#{$parent-selector} #{$group-focus-parent} > :is(#{$group-neutral}) {
   &,
   &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
     --cirth-border-color: var(--cirth-form-element-border-color);
@@ -591,7 +508,7 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
   // Neutral and quiet variants switch to the filled primary surface when
   // toggled on; the hover/focus rule weighs (0, 5, 0) after compound quiet
   // hover/focus rules so pressed state never flashes back to unpressed.
-  #{$parent-selector} #{$pressed-button}:is(.secondary, .outline, .ghost) {
+  #{$parent-selector} #{$pressed-button}:is(.secondary, .ghost) {
     --cirth-background-color: var(--cirth-primary-surface);
     --cirth-border-color: var(--cirth-primary-border);
     --cirth-color: var(--cirth-primary-on-surface);
@@ -612,7 +529,7 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
 
   // Filled .contrast and .danger toggles keep their own semantic hue while
   // pressed instead of switching to the primary accent.
-  #{$parent-selector} #{$pressed-button}.contrast:not(.outline, .ghost) {
+  #{$parent-selector} #{$pressed-button}.contrast:not(.ghost) {
     &,
     &:is(:hover, :active, :focus) {
       --cirth-background-color: var(--cirth-contrast-surface-active);
@@ -628,7 +545,7 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
     }
   }
 
-  #{$parent-selector} #{$pressed-button}.danger:not(.outline, .ghost) {
+  #{$parent-selector} #{$pressed-button}.danger:not(.ghost) {
     &,
     &:is(:hover, :active, :focus) {
       --cirth-background-color: oklch(

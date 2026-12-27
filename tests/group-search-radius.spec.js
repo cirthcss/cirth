@@ -33,7 +33,7 @@ const markup = (name) => `
 		<button type="submit">Save</button>
 	</div>
 
-	<form id="search-group" role="search">
+	<form id="search-group" ${name === "classless" ? 'role="search"' : 'class="group" role="search"'}>
 		<input id="search-field" type="search" aria-label="Search">
 		<button type="submit">Search</button>
 	</form>
@@ -133,7 +133,7 @@ for (const build of builds) {
 for (const build of builds.filter((entry) => entry.name !== "classless")) {
 	test(`a visually hidden label does not take the search group's first place (${build.name} build)`, async ({ page }) => {
 		const css = fs.readFileSync(path.join(projectRoot, build.file), "utf8");
-		const form = `<form id="labelled-search" role="search" aria-label="Documentation">
+		const form = `<form id="labelled-search" class="group" role="search" aria-label="Documentation">
 			<label class="sr-only" for="labelled-query">Search documentation</label>
 			<input id="labelled-query" type="search" name="q">
 			<button id="labelled-submit" type="submit">Search</button>

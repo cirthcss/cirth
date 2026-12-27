@@ -29,7 +29,7 @@ const markup = (group) => `
 		<input id="search" type="search" aria-label="Search">
 		<select id="select" aria-label="Select"><option>One</option></select>
 		<button id="button" type="button">Button</button>
-		<form id="search-group" role="search">
+		<form id="search-group" ${group.includes("class=") ? 'class="group" ' : ""}role="search">
 			<input id="grouped-search" type="search" aria-label="Query">
 			<button type="submit">Go</button>
 		</form>

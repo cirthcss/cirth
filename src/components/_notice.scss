@@ -20,10 +20,10 @@
 @if $enable-classes {
   #{$parent-selector} .notice {
     // Neutral: the raised level a card uses, lighter than the page in both
-    // schemes, and the separator edge. A field or an outline button inside
-    // paints the notice's surface, not the page's. The roles are written
-    // out per family rather than through a custom property of the notice's
-    // own, so the component adds no token.
+    // schemes, and the separator edge. A field inside paints the notice's
+    // surface, not the page's. The roles are written out per family rather
+    // than through a custom property of the notice's own, so the component
+    // adds no token.
     --cirth-surface: var(--cirth-card-background-color);
     --cirth-surface-base: initial;
 

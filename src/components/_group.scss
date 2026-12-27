@@ -12,22 +12,19 @@ $visible-group-item: ':not([hidden], input[type="hidden"], small)';
 }
 
 /**
-   * Group (.group in the classes build, [role="group"]:not(fieldset) in
-   * the classless build, see $group-selector in config; [role="search"])
+   * Group (.group in the classes build; [role="group"]:not(fieldset) and
+   * [role="search"] without a nested form in the classless build)
    */
 
 // Hidden metadata stays in the child order, so the group's ends are found
-// with :nth-child(... of ...) among the rendered members. An element with
-// the search role that holds a form is a landmark around a filter form
-// (forms/_input-search.scss), not a joined row: zero weight, so the role
-// keeps its own.
+// with :nth-child(... of ...) among the rendered members. In class-enabled
+// builds, `.group` is the explicit opt-in so a search landmark never
+// collapses unrelated form layouts (specs/semantic-and-editorial-cleanup.md).
 
 $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form))), #{$parent-selector} #{$group-selector}';
 
 @if $enable-classes {
-  // Both selectors share (0, 1, 0) specificity, so :is() preserves weight
-  // while avoiding duplicating every descendant rule in the classes build.
-  $group-container: '#{$parent-selector} :is([role="search"]:where(:not(:has(> form))), #{$group-selector})';
+  $group-container: "#{$parent-selector} #{$group-selector}";
 }
 
 #{$group-container} {
@@ -60,9 +57,13 @@ $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form)))
     // Fields are width: 100%, which as a basis would claim a whole wrapped
     // line. Basis 0 and a dominant grow factor give them the free space
     // beside content-sized buttons; a group of buttons alone still shares
-    // the row evenly.
-    &:is(input, select, textarea) {
+    // the row evenly. Color inputs keep their compact swatch width.
+    &:is(input:not([type="color"]), select, textarea) {
       flex: 99 1 0%;
+    }
+
+    &[type="color"] {
+      flex: 0 0 auto;
     }
 
     &:not(:nth-child(1 of #{$visible-group-item})) {

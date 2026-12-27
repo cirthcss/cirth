@@ -7,6 +7,9 @@
    * Input type datetime
    */
 
+$icon-position: metrics.base(12px);
+$icon-width: var(--cirth-font-size-md);
+
 // :not() adds the specificity needed to keep the date input padding stable
 
 #{$parent-selector}
@@ -18,23 +21,18 @@
     [type="time"],
     [type="week"]
   ) {
-    --cirth-icon-position: #{metrics.base(12px)};
-    --cirth-icon-width: var(--cirth-font-size-md);
-
     // Native date segments contribute an intrinsic minimum width in
     // Chromium and Firefox. Let the control shrink when it is a flex item
     // inside a group nested in a narrow grid column (upstream #733).
     min-width: 0;
-    padding-inline-end: calc(
-      var(--cirth-icon-width) + var(--cirth-icon-position)
-    );
+    padding-inline-end: calc(#{$icon-width} + #{$icon-position});
     background-image: var(--cirth-icon-date);
-    background-position: center right var(--cirth-icon-position);
-    background-size: var(--cirth-icon-width) auto;
+    background-position: center right #{$icon-position};
+    background-size: #{$icon-width} auto;
     background-repeat: no-repeat;
 
     &:dir(rtl) {
-      background-position: center left var(--cirth-icon-position);
+      background-position: center left #{$icon-position};
       text-align: right;
     }
   }
@@ -66,9 +64,8 @@
 #{$parent-selector} [type="week"] {
   @media (forced-colors: none) {
     &::-webkit-calendar-picker-indicator {
-      width: var(--cirth-icon-width);
-      margin-inline: var(--cirth-icon-position)
-        calc(var(--cirth-icon-width) * -1);
+      width: #{$icon-width};
+      margin-inline: #{$icon-position} calc(#{$icon-width} * -1);
       opacity: 0;
     }
   }

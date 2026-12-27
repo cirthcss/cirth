@@ -100,13 +100,9 @@
     // The rhythm between blocks opens to 20px; component interiors stay core.
     --cirth-border-radius: var(--cirth-radius-none);
     --cirth-badge-border-radius: var(--cirth-radius-none);
-    --cirth-switch-border-radius: var(--cirth-radius-none);
-    --cirth-switch-thumb-border-radius: var(--cirth-radius-none);
     --cirth-switch-border-width: var(--cirth-border-width-2);
-    --cirth-range-thumb-border-radius: var(--cirth-radius-none);
     --cirth-range-thumb-width: 0.625rem;
-    --cirth-segmented-border-radius: var(--cirth-radius-none);
-    --cirth-segmented-selected-inset: 0px;
+    --cirth-segmented-divider-width: var(--cirth-border-width);
     --cirth-focus-halo-width: 0px;
     --cirth-form-element-border-width: var(--cirth-border-width-2);
     --cirth-form-element-spacing-vertical: calc(6em / 14);
@@ -168,7 +164,6 @@
         oklch(28% 0 0deg)
       );
       --cirth-elevation-1: 0 0 0 transparent;
-      --cirth-elevation-2: 0 0 0 transparent;
       --cirth-elevation-3: 0 0 0 transparent;
       --cirth-elevation-4: 0 0 0 transparent;
       --cirth-rim: 0 0 0 transparent;
@@ -199,14 +194,12 @@
       --cirth-progress-color: var(--cirth-primary);
       --cirth-segmented-background-color: var(--cirth-canvas);
       --cirth-segmented-border-color: var(--cirth-form-element-border-color);
-      --cirth-segmented-divider-color: var(--cirth-form-element-border-color);
       --cirth-segmented-selected-background-color: var(--cirth-primary-surface);
       --cirth-segmented-selected-color: var(--cirth-primary-on-surface);
       --cirth-segmented-selected-border-color: light-dark(
         var(--cirth-primary-surface),
         var(--cirth-primary)
       );
-      --cirth-segmented-selected-box-shadow: 0 0 0 transparent;
       --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
       --cirth-floating-backdrop-filter: none;
       --cirth-floating-background-mix: 100%;

@@ -7,6 +7,8 @@
    * Accordion (<details>)
    */
 
+$plain-summary: if(sass($enable-classes): ":not(.button)"; else: "");
+
 #{$parent-selector} details {
   summary {
     line-height: var(--cirth-line-height);
@@ -15,12 +17,12 @@
     transition: color var(--cirth-transition);
 
     @media (hover: hover) and (pointer: fine) {
-      &:hover:not([role]) {
+      &:hover#{$plain-summary} {
         color: var(--cirth-accordion-active-summary-color);
       }
     }
 
-    &:not([role]) {
+    &#{$plain-summary} {
       color: var(--cirth-accordion-close-summary-color);
     }
 
@@ -74,13 +76,13 @@
     &:focus {
       outline: none;
 
-      &:not([role]) {
+      &#{$plain-summary} {
         color: var(--cirth-accordion-active-summary-color);
       }
     }
 
     &:focus-visible {
-      &:not([role]) {
+      &#{$plain-summary} {
         // Outset: a summary has no inline padding, so its text shares an
         // edge with the border box and an inset ring would cover the first
         // character.
@@ -90,10 +92,31 @@
       }
     }
 
-    // Type button
-    &[role="button"] {
-      width: 100%;
-      text-align: start;
+    // Button-styled disclosure summary (classes build only): preserves
+    // native disclosure semantics without role="button", and keeps its
+    // chevron visible in forced-colors mode.
+    @if $enable-classes {
+      &.button {
+        display: flow-root;
+        width: 100%;
+        text-align: start;
+
+        &::after {
+          background-color: currentColor;
+
+          // <summary> keeps UA Canvas background in forced-colors; pair with
+          // CanvasText (GrayText when aria-disabled) instead of ButtonText.
+          @media (forced-colors: active) {
+            background-color: CanvasText;
+          }
+        }
+
+        &[aria-disabled="true"]::after {
+          @media (forced-colors: active) {
+            background-color: GrayText;
+          }
+        }
+      }
     }
   }
 
@@ -104,7 +127,7 @@
       // panel exactly one flow step below the trigger's text.
       margin-bottom: var(--cirth-flow-line);
 
-      &:not([role]) {
+      &#{$plain-summary} {
         &:not(:focus, :hover) {
           color: var(--cirth-accordion-open-summary-color);
         }
@@ -132,9 +155,9 @@ $surface-details: "details";
 
   // Its line and 8px above and below, as tall as a control at the default
   // text; wherever any coarse pointer exists, a 44px row with its text in
-  // the middle. A summary with a role keeps its role's padding
+  // the middle. A button-styled summary keeps button padding
   // (specs/density-and-metrics.md).
-  > summary:not([role]) {
+  > summary#{$plain-summary} {
     padding-block: #{metrics.base(8px)};
 
     @media (any-pointer: coarse) {

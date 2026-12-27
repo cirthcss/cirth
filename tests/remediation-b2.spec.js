@@ -555,7 +555,7 @@ test("Lotto B reviewer regressions: centered popover menu, disabled danger, grou
 			<input type="text" value="Query">
 			<button id="grp-submit" type="submit">Search</button>
 		</div>
-		<button id="tog" type="button" class="outline secondary" aria-pressed="true">Filter</button>
+		<button id="tog" type="button" class="ghost secondary" aria-pressed="true">Filter</button>
 		<table>
 			<thead><tr><th><button id="sort-text" class="sort" type="button">Name</button></th><th class="numeric"><button id="sort-num" class="sort" type="button">Total</button></th></tr></thead>
 			<tbody><tr><td id="last-body">Row</td><td class="numeric">42</td></tr></tbody>

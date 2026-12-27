@@ -527,8 +527,11 @@ const layerViolations = (root, className) => {
 				const onClass = combinators.length === 0 && !ancestorHasCombinator;
 				rule.each((node) => {
 					if (node.type !== "decl" || node.prop.startsWith("--")) return;
-					if (!onClass || !["font-size", "line-height"].includes(node.prop)) {
-						found.push(`\`${text}\` declares \`${node.prop}\`: a layer sets custom properties, and on .${className} its font-size and line-height.`);
+					if (
+						!onClass ||
+						!["font-size", "line-height", "text-rendering"].includes(node.prop)
+					) {
+						found.push(`\`${text}\` declares \`${node.prop}\`: a layer sets custom properties, and on .${className} its font-size, line-height and text-rendering.`);
 					}
 				});
 			}
@@ -550,11 +553,12 @@ const layerViolations = (root, className) => {
 		"p .region { --cirth-a: 1px; }",
 		".region::before { font-size: 1px; }",
 		".region p { color: red; }",
+		".region p { text-rendering: optimizeLegibility; }",
 		".region { margin: 0; }",
 		"@supports (display: grid) { .region { --cirth-a: 1px; } }",
 	].join("\n"));
 	const positive = postcss.parse([
-		".region { --cirth-a: 1px; font-size: 1rem; line-height: 1.5; }",
+		".region { --cirth-a: 1px; font-size: 1rem; line-height: 1.5; text-rendering: optimizeLegibility; }",
 		".region:not(:root) { font-size: 1rem; }",
 		".region h1, .region > p { --cirth-a: 1px; }",
 		":where(.region) { --cirth-a: 1px; }",
@@ -562,7 +566,7 @@ const layerViolations = (root, className) => {
 	].join("\n"));
 	const refused = layerViolations(negative, "region");
 	const accepted = layerViolations(positive, "region");
-	if (refused.length !== 8) fail("(layer check)", `refuses ${refused.length} of its 8 negative cases:\n${refused.join("\n")}`);
+	if (refused.length !== 9) fail("(layer check)", `refuses ${refused.length} of its 9 negative cases:\n${refused.join("\n")}`);
 	if (accepted.length !== 0) fail("(layer check)", `refuses a positive case:\n${accepted.join("\n")}`);
 }
 

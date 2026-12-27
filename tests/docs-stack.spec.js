@@ -1795,7 +1795,7 @@ test("a live example resolves the framework's own rhythm, not the reading column
 		const preview = /** @type {HTMLElement} */ (
 			document.querySelector(".docs-demo-preview")
 		);
-		const names = ["--cirth-line-height", "--cirth-typography-spacing-vertical"];
+		const names = ["--cirth-line-height", "--cirth-spacing"];
 		return {
 			root: names.map((name) => read(root, name)),
 			column: names.map((name) => read(column, name)),

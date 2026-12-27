@@ -74,6 +74,7 @@ module.exports = defineConfig({
 		"remediation-a1.spec.js",
 		"remediation-a2.spec.js",
 		"remediation-b2.spec.js",
+		"remediation-c.spec.js",
 		"segmented.spec.js",
 		"select-picker.spec.js",
 		"shadow-host-theme.spec.js",

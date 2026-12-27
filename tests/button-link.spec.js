@@ -72,7 +72,7 @@ const both = (id, attributes, label) =>
 
 const contexts = `
 	<p>${both("plain", "", "Create a project")}</p>
-	${["secondary", "contrast", "outline", "ghost", "danger", "outline secondary", "ghost contrast", "outline danger", "ghost danger"]
+	${["secondary", "contrast", "ghost", "danger", "ghost secondary", "ghost contrast", "ghost danger"]
 		.map((variant) => `<p>${both(variant, `class="${variant}"`, variant)}</p>`)
 		.join("")}
 	<p>${both("current", 'aria-current="page"', "Current")}</p>

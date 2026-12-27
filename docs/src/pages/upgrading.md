@@ -25,13 +25,74 @@ spec in the repository's `specs/` directory.
 Check these breaking removals and selector changes first:
 
 - **Removed files and classes:** [`details.dropdown`](#removed-detailsdropdown),
-  [the `plain` preset](#removed-the-plain-preset), and
-  [`table.controls`](#tables-native-defaults-scrolling-figures-and-removed-controls).
+  [the `plain` preset](#removed-the-plain-preset),
+  [`table.controls`](#tables-native-defaults-scrolling-figures-and-removed-controls), and
+  [`.outline` buttons](#removed-outline-buttons).
 - **Markup and token changes:**
   [`aria-selected` in navigation](#navigation-and-links),
   [heading tokens (`--cirth-h1-font-size`)](#heading-tokens),
   [spacing knobs and `--cirth-container-max-width`](#spacing-knobs-container-width-and-flow),
+  [token cleanup, motion scale and `--cirth-font-size-sm`](#token-cleanup-motion-scale-and-small-font-step),
+  [semantic selectors, editorial defaults and color input](#semantic-selectors-editorial-defaults-and-color-input),
   [application density and `.editorial`](#application-density-base-size-and-the-editorial-layer).
+
+### Removed `.outline` buttons
+
+The `.outline` button modifier family (`.outline`, `.outline.secondary`,
+`.outline.contrast`, `.outline.danger`) and `--cirth-button-outline-border-color`
+are removed. `.secondary` now carries a visible border on cards and dialogs in
+the default theme, `prefers-contrast: more` and `forced-colors: active`, while
+`.contrast` and `.ghost` (including `.ghost.secondary`, `.ghost.contrast` and
+`.ghost.danger`) remain in full.
+
+| v0.17.x | Next release |
+| --- | --- |
+| `<button class="outline">` | `<button class="secondary">` or `<button class="ghost">` |
+| `<button class="outline secondary">` | `<button class="secondary">` |
+| `<button class="outline danger">` | `<button class="ghost danger">` or `<button class="danger">` |
+| `<button class="outline contrast">` | `<button class="contrast">` or `<button class="ghost contrast">` |
+| `--cirth-button-outline-border-color` | `--cirth-button-secondary-border-color` |
+
+[Button](/content/button).
+
+### Token cleanup, motion scale and small font step
+
+Unused root tokens, competing motion primitives and internal icon slots are
+removed, and `--cirth-font-size-sm` is recalibrated to `13px` (`xs` `12px` <
+`sm` `13px` < `md` `14px`). All remaining preset hooks are declared on `:root`
+or `scheme-roots` and exported in `dist/tokens/*.tokens.json`.
+
+| Removed or changed | Replacement |
+| --- | --- |
+| `--cirth-typography-spacing-vertical` | `--cirth-flow-element` or `--cirth-spacing` |
+| `--cirth-secondary-border`, `--cirth-secondary-border-active` | `--cirth-button-secondary-border-color` |
+| `--cirth-secondary-on-surface` | `--cirth-button-secondary-color` |
+| `--cirth-error-active`, `--cirth-success-active`, `--cirth-warning-active` | `--cirth-error-text`, `--cirth-success-text`, `--cirth-warning-text` |
+| `--cirth-elevation-2` | `--cirth-elevation-1` or `--cirth-elevation-3` |
+| `--cirth-z-index-modal-backdrop`, `--cirth-z-index-sticky` | Native `showModal()` top layer, or set `z-index` directly |
+| `--cirth-duration-fast` | `--cirth-motion-press` or `--cirth-motion-state` |
+| `--cirth-duration-slow`, `--cirth-duration-slower` | `--cirth-motion-large-in`, `--cirth-motion-travel` |
+| `--cirth-ease-linear`, `--cirth-ease-in`, `--cirth-ease-in-out` | `linear`, `--cirth-ease-exit`, `--cirth-ease-state` |
+| `--cirth-icon-height`, `--cirth-icon-position`, `--cirth-icon-width` | Internal calculation helpers removed from CSS output |
+| `--cirth-font-size-sm` (`14px` → `13px`) | Use `--cirth-font-size-md` where `14px` is wanted |
+
+[Token reference](/tokens).
+
+### Semantic selectors, editorial defaults and color input
+
+Several presentation hooks tied to ARIA roles or editorial defaults are
+narrowed or moved:
+
+| v0.17.x | Next release |
+| --- | --- |
+| `<summary role="button">` | `<summary class="button">` (classes builds); keeps native disclosure semantics and visible chevron in `forced-colors: active` |
+| `<form role="search">` joined automatically in classes builds | `<form class="group" role="search">` in classes builds; bare `[role="search"]` stays a joined group in classless builds only |
+| `[aria-busy="true"]::before` on any non-form element | Restricted to actionable controls (`button`, `a`, `[role="button"]`, `summary`) and `:empty` containers (button-like `input`s keep background spinners); non-empty `<table>`, `<ul>`, `<section>` regions no longer receive a stray spinner |
+| `ul li { list-style: square; }` and `html { text-rendering: optimizeLegibility; }` | Core unordered lists use native `disc` markers; `optimizeLegibility` moves to `.editorial` |
+| `--cirth-blockquote-border-color`, `--cirth-blockquote-footer-color` | Removed redundant aliases; blockquotes read `--cirth-muted-border-color` and `--cirth-muted-color` directly |
+| `input[type="color"]` stretched to `width: 100%` | Natural compact swatch width (`56px` at default base); set `width: 100%` explicitly if a full-width bar is wanted |
+
+[Accordion](/components/accordion), [Group](/components/group), [Loading](/components/loading), [Color input](/forms/input-color).
 
 ### Application density, base size and the editorial layer
 
@@ -121,8 +182,8 @@ overlays:
   border now has its own token, `--cirth-container-border-color`; if your
   CSS read `--cirth-card-border-color` to draw borders on other panels,
   read `--cirth-container-border-color` instead.
-- **Elevation tokens and flat overrides:** four levels
-  (`--cirth-elevation-1` to `--cirth-elevation-4`) and `--cirth-rim`
+- **Elevation tokens and flat overrides:** three levels
+  (`--cirth-elevation-1`, `--cirth-elevation-3` and `--cirth-elevation-4`) and `--cirth-rim`
   compose into cards, popovers and dialogs. `--cirth-modal-box-shadow` no
   longer aliases `--cirth-box-shadow`, so flattening every overlay requires
   setting the level tokens or setting both `--cirth-box-shadow` and
@@ -203,7 +264,7 @@ Plain, paste its declarations into your own stylesheet, after Cirth:
     --cirth-canvas: light-dark(oklch(97.8% 0 0deg), oklch(16.5% 0.006 264deg));
     --cirth-font-family-display: var(--cirth-font-family);
     --cirth-border-radius: var(--cirth-radius-xs);
-    --cirth-motion-state: var(--cirth-duration-fast);
+    --cirth-motion-state: 100ms;
   }
 
   @media (prefers-contrast: more) {
@@ -228,8 +289,7 @@ table rows (44px under a coarse pointer), headings 28/22/16/14/14px, 4px
 fields and menus, 8px badges, 12px outlined cards on
 `surface-container-low` with seamless bands, 28px dialogs on
 `surface-container-high` with 24px padding and seamless bands, pill
-standalone buttons (joined `.group` buttons keep 4px), outlined primary
-buttons in neutral `outline` stroke, tonal neutral buttons (`#e8def8` /
+standalone buttons (joined `.group` buttons keep 4px), tonal neutral buttons (`#e8def8` /
 `#4a4458`), 2px unchecked checkbox/radio and hollow switch borders, divided
 pill segmented controls with secondary-container selection and primary
 selection stroke, framed linear progress bars, crisp focus outlines with no
@@ -389,8 +449,8 @@ If your markup already uses any of these class names for other styles,
 rename them or adjust your selectors:
 
 - Layout and actions: `.actions` ([Actions](/layout/actions)), `.toolbar`
-  ([Toolbar](/layout/toolbar)), `.button` on links
-  ([Button](/content/button#a-link-drawn-as-a-button)), `.card`
+  ([Toolbar](/layout/toolbar)), `.button` on links and `<summary>`
+  ([Button](/content/button#a-link-drawn-as-a-button), [Accordion](/components/accordion)), `.card`
   ([Card](/components/card)).
 - Status and feedback: `.badge` ([Badge](/components/badge)), `.notice`
   ([Notices](/components/notice)).
@@ -410,7 +470,7 @@ rename them or adjust your selectors:
 - **Status colours and active accent text:** the default error input moves
   to red (`oklch(48.3% 0.167 26deg)` light, `oklch(80% 0.12 26deg)` dark)
   and light warning to amber (`oklch(55% 0.12 70deg)`). `--cirth-primary-active`
-  enforces a contrast floor so active links and outline/ghost controls stay
+  enforces a contrast floor so active links and ghost controls stay
   at least 4.5:1 on every surface, notices and dialogs included.
   [Colors](/colors).
 

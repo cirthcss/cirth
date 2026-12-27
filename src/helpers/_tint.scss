@@ -13,7 +13,7 @@
 // with the text; the edge is the family's border mixed into that fill, one
 // step per scheme for every family: a tint of the family, not a control
 // boundary, well under the invalid field's full status edge. Dark stops at
-// 40% so an outline or ghost label inside keeps 4.5:1 on hover
+// 40% so a ghost label inside keeps 4.5:1 on hover
 // (specs/page-notices.md, revision 2026-11-12).
 @mixin tinted(
   $surface,

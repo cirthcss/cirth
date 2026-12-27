@@ -363,6 +363,11 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
     display: block;
   }
 
+  ol,
+  ul {
+    flex-wrap: nowrap;
+  }
+
   // The item's padding is the link's, which the link's negative margin
   // cancels: an item is its link's row (specs/navigation-and-links.md).
   li {
@@ -550,7 +555,9 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
       }
     }
 
-    > summary:not([role]) {
+    $nav-plain-summary: if(sass($enable-classes): ":not(.button)"; else: "");
+
+    > summary#{$nav-plain-summary} {
       padding: var(--cirth-nav-link-spacing-vertical)
         var(--cirth-nav-link-spacing-horizontal);
       border-radius: var(
@@ -573,12 +580,16 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
 
 // Rows tile edge to edge, usually in a scrolling rail: a ring outside the
 // box would overlap the next row and be clipped by the rail.
+$nav-plain-summary-focus: if(
+  sass($enable-classes): "summary:not(.button)"; else: "summary"
+);
+
 #{$parent-selector}
   #{$stacked-nav}
   :is(
     a:not(#{$link-exclusions}),
     [role="link"],
-    summary:not([role])
+    #{$nav-plain-summary-focus}
   ):focus-visible {
   outline-offset: calc(var(--cirth-outline-width) * -1);
 
