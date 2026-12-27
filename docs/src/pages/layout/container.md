@@ -5,9 +5,10 @@ description: Center page content in a readable column with fluid gutters, or use
 
 # Container
 
-Use `.container` for a centered page or article whose content should stop at
-a readable maximum width. Use `.container-fluid` when the content should use
-all available width while keeping a gutter at each edge.
+Use `.container` as the standard page wrapper with fluid side gutters and
+`.breakout` support. Use `.container-fluid` when a region must always stay
+full-width even inside an [`.editorial`](/editorial) page or a layout that
+caps `--cirth-container-max-width`.
 
 Both classes are available in class-enabled builds. The classless build gives
 the page landmarks the container layout instead; see
@@ -40,10 +41,16 @@ breakpoints to learn.
 
 ## Choosing a container
 
+In the default application core, `--cirth-container-max-width` is `100%`, so
+`.container` and `.container-fluid` span the same width (with `.container`
+still supporting `.breakout` children). Their behaviour diverges as soon as
+`--cirth-container-max-width` is capped (for example, `60rem` in
+[`.editorial`](/editorial)):
+
 | Use | When |
 | --- | --- |
-| `.container` | Articles, settings pages, forms, and other content that becomes hard to read when lines are very long |
-| `.container-fluid` | Dashboards, data-heavy screens, and application shells that need the available width |
+| `.container` | Default page wrapper: fills the viewport in application screens, respects `--cirth-container-max-width` when capped (e.g. `.editorial`), and supports `.breakout` children |
+| `.container-fluid` | Regions inside a capped or `.editorial` page (such as wide dashboards, toolbars or data tables) that must ignore `--cirth-container-max-width` and stay full-width with gutters |
 
 Do not add a container only to style a small component. A container sets the
 main width of a region, not the appearance of its contents.

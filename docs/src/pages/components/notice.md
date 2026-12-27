@@ -55,7 +55,7 @@ links the family's colour.
 {% demo "notice-outcome" %}
 
 When a message offers a way to recover, put the action inside the message,
-at its own width. An outline button stays readable on every tinted
+at its own width. A `.secondary` button stays readable on every tinted
 background, also when it is hovered or pressed. A link is enough when
 recovering means going to another page.
 
@@ -119,7 +119,7 @@ and `--cirth-muted-border-color` for the neutral one, and for a severity its
 and `--cirth-error`, to change every message.
 
 Inside a message, the parts are 8px apart by default, a first heading is at
-the body size, and fields and outline buttons use the message's background.
+the body size, and form fields use the message's background.
 
 To check your own colours, this is how Cirth mixes the frame. The fill is
 the family's surface mixed into the card's surface: 75% in the light scheme

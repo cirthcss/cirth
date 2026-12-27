@@ -58,7 +58,7 @@ set them:
 | `--cirth-primary-text` | The accent as text: links and the current position. Its lightness is held at or under 0.52 in light and at or over 0.72 in dark, then its luminance capped so it reads 4.5:1 on every surface level for any accent. The default's and every preset's text stop at the first step |
 | `--cirth-primary-surface` | The fill of a primary button. The accent itself in light; a deeper step in dark, so a white label keeps 4.5:1 |
 | `--cirth-primary-border` | The edge of that fill |
-| `--cirth-primary-active` | Text while hovered, pressed, focused or current; darker in light, lighter in dark. Its luminance is capped in light and floored in dark, so an outline or ghost label still reads 4.5:1 over its hover and pressed washes, on notices and in dialogs |
+| `--cirth-primary-active` | Text while hovered, pressed, focused or current; darker in light, lighter in dark. Its luminance is capped in light and floored in dark, so a ghost label still reads 4.5:1 over its hover and pressed washes, on notices and in dialogs |
 | `--cirth-primary-surface-active` | The fill while pressed |
 | `--cirth-primary-border-active` | Its edge while pressed |
 | `--cirth-primary-underline` | A link's underline: the accent at 50% alpha |
@@ -110,7 +110,7 @@ hover, so it reads clearly on cards and dialogs while staying quieter than
 the primary action beside it. The contrast group is the fill with the most
 contrast.
 `.secondary` and `.contrast` on a button or a link choose its colour group;
-`.outline` and `.ghost` keep the group and remove the fill. See
+`.ghost` keeps the colour group and removes the fill and border. See
 [Button](/content/button).
 
 ## Surface levels
@@ -191,8 +191,8 @@ every component on it, or the component token to move one.
 
 ## Elevation
 
-Four elevation levels (`--cirth-elevation-1` to `--cirth-elevation-4`) and
-a top-edge highlight (`--cirth-rim`). Cards compose `--cirth-rim` with
+Three elevation levels (`--cirth-elevation-1`, `--cirth-elevation-3` and
+`--cirth-elevation-4`) and a top-edge highlight (`--cirth-rim`). Cards compose `--cirth-rim` with
 level 1; neutral popovers and select pickers compose `--cirth-rim` with
 level 3 (`--cirth-box-shadow`); dialogs compose `--cirth-rim` with level 4
 (`--cirth-modal-box-shadow`). Buttons stay off the elevation levels with a
@@ -277,7 +277,6 @@ Three families, each driving the same roles:
 | `--cirth-error` | The solid reading: a worst-band `<meter>` and error badges |
 | `--cirth-error-text` | `<del>`, status links in notices and tinted popovers, and status text on the page |
 | `--cirth-error-border` | An `[aria-invalid="true"]` field, and its focus ring |
-| `--cirth-error-active` | The edge of an outline `.danger` button while hovered or pressed |
 | `--cirth-error-surface` | The tint mixed into notices, badges and error popovers |
 
 `--cirth-success` and `--cirth-warning` have the same shape. The `.danger`

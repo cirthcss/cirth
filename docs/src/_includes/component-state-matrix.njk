@@ -20,9 +20,8 @@
 					<header><strong>One silhouette, ordered emphasis</strong></header>
 					<p><button type="button" data-state-button>Primary action</button></p>
 					<p>
-						<button class="secondary" type="button">Secondary</button>
+						<button class="secondary" type="button" data-state-secondary>Secondary</button>
 						<button class="contrast" type="button">Contrast</button>
-						<button class="outline" type="button" data-state-outline>Outline</button>
 						<button class="ghost" type="button" data-state-ghost>Ghost</button>
 						<button type="button" disabled data-state-disabled-button>Disabled</button>
 					</p>
@@ -41,7 +40,7 @@
 							<label>Date<input type="date" name="date" value="2026-08-30" /></label>
 							<label>Time<input type="time" name="time" value="14:32" /></label>
 						</div>
-						<div role="group">
+						<div class="group" role="group">
 							<input type="search" name="grouped-query" aria-label="Search release queue" placeholder="Search queue" />
 							<button type="button">Find</button>
 						</div>

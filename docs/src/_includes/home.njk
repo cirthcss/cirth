@@ -153,7 +153,7 @@ bodyClass: docs-home-page
 				<p class="docs-hero-lede">{{ hero.tagline }}</p>
 				<p class="docs-hero-actions">
 					{% for action in hero.actions %}
-						<a href="{{ action.link }}" class="button{% if action.theme != "brand" %} secondary outline{% endif %}">{{ action.text }}</a>
+						<a href="{{ action.link }}" class="button{% if action.theme != "brand" %} secondary{% endif %}">{{ action.text }}</a>
 					{% endfor %}
 				</p>
 				<div class="docs-hero-install docs-command">
@@ -411,7 +411,7 @@ bodyClass: docs-home-page
 			</div>
 			<p class="docs-hero-actions docs-close-actions" data-reveal data-reveal-delay="0.3">
 				<a href="/installation" class="button">Get started</a>
-				<a href="/docs/" class="button secondary outline">Read the documentation</a>
+				<a href="/docs/" class="button secondary">Read the documentation</a>
 			</p>
 		</div>
 	</section>

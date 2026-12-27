@@ -20,13 +20,13 @@ radius. It is not drawn as a pill.
 
 ## Search forms
 
-Put a site or application search in `<form role="search">` to create a search
-landmark, which screen-reader users can jump to. Cirth also draws that form
-as a joined field and button; [Group](/components/group#search-group) shows
-the full pattern.
+Put a site or application search in `<form class="group" role="search">` to
+create a search landmark and join the field and button into one row (in
+classless builds, `role="search"` joins them without `.group`).
+[Group](/components/group#search-group) shows the full pattern.
 
 ```html
-<form role="search" aria-label="Documentation">
+<form class="group" role="search" aria-label="Documentation">
   <label class="sr-only" for="docs-query">Search documentation</label>
   <input id="docs-query" type="search" name="q">
   <button type="submit">Search</button>

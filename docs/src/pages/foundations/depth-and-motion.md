@@ -8,8 +8,8 @@ description: Cirth's depth and motion foundations, elevation levels, rim light, 
 
 # Depth and motion
 
-Cirth models depth with four elevation levels (`--cirth-elevation-1` to
-`--cirth-elevation-4`), a top-edge highlight (`--cirth-rim`) composed onto
+Cirth models depth with three elevation levels (`--cirth-elevation-1`,
+`--cirth-elevation-3` and `--cirth-elevation-4`), a top-edge highlight (`--cirth-rim`) composed onto
 floating untinted surfaces, and translucent overlays
 (`--cirth-floating-background-mix` and `--cirth-floating-backdrop-filter`)
 for neutral popovers and select pickers. Cards float on level 1 over a
@@ -33,8 +33,8 @@ short fade instead of flashing.
 {{ specimens(foundations.depth, "Depth and motion tokens: sample, token and role, value") }}
 
 A modal dialog opened with `showModal()` and an open popover live in the
-browser's top layer, above every `z-index`; the stacking scale orders
-everything else. Under `prefers-contrast: more`, `forced-colors: active`
+browser's top layer, above every `z-index`; `--cirth-z-index-fixed` and
+`--cirth-z-index-modal` cover fixed headers and modal fallbacks. Under `prefers-contrast: more`, `forced-colors: active`
 and (where supported) `prefers-reduced-transparency: reduce`, floating
 panels become opaque without blur and recover visible borders. Print drops
 shadows, gradients and backdrop filters. Every
@@ -53,7 +53,6 @@ page mixes light and dark regions.
 :root,
 [data-theme] {
   --cirth-elevation-1: 0 0 0 transparent;
-  --cirth-elevation-2: 0 0 0 transparent;
   --cirth-elevation-3: 0 0 0 transparent;
   --cirth-elevation-4: 0 0 0 transparent;
   --cirth-rim: 0 0 0 transparent;
@@ -84,9 +83,9 @@ For quicker state transitions and no overshoot on overlays:
 `--cirth-ease-state`, so changing the state tokens updates every control
 transition built on it. Under `prefers-reduced-motion: reduce`, Cirth
 removes movement, zeroes control transitions and keeps a short opacity fade
-on dialogs and popovers. A busy spinner keeps moving because stopping it
-would suggest that nothing is happening; a `.skeleton` placeholder stops
-shimmering. Reduce your own animations yourself.
+on dialogs and popovers. A busy spinner pauses its rotation and stays visible
+as a static indicator; a `.skeleton` placeholder stops shimmering. Reduce
+your own animations yourself.
 
 ## Related pages
 

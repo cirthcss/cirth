@@ -17,9 +17,10 @@ and operating system.
 ## Native behavior and Cirth styling
 
 The browser provides the picker, the keyboard interaction and the value.
-Cirth gives the input the size and border of other fields, removes extra
-inner padding and rounds the colour swatch. It styles the swatch in WebKit,
-Chromium and Firefox, but not the picker window.
+Cirth gives the input a compact natural swatch width (`56px` at the default
+base, meeting the 44px touch target floor), the height and border of other
+fields, removes extra inner padding and rounds the colour swatch. It styles
+the swatch in WebKit, Chromium and Firefox, but not the picker window.
 
 ## Accessibility
 

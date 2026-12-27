@@ -38,8 +38,9 @@ A `<button>` inside a form submits it when `type` is missing. Add
 performs the action of a `type="button"` button.
 
 Cirth gives the same base style to `button`, to `input` elements of type
-`submit`, `reset` and `button`, to `[role="button"]`, to a link with
-[`.button`](#a-link-drawn-as-a-button) and to a file input's selector
+`submit`, `reset` and `button`, to `[role="button"]` (excluding `<summary>`),
+to links and disclosure summaries with [`.button`](#a-link-drawn-as-a-button)
+(see [Accordion](/components/accordion)) and to a file input's selector
 button.
 
 ## Several buttons together
@@ -61,13 +62,9 @@ a button's background, border and text (`--cirth-background-color`,
 | Class | Color group |
 | --- | --- |
 | *(none)* | Primary |
-| `.secondary` | Secondary |
+| `.secondary` | Secondary (bordered neutral surface) |
 | `.contrast` | Contrast |
 | `.danger` | Error, filled for a destructive action |
-| `.outline` | Primary, on the page surface |
-| `.outline.secondary` | Secondary, on the page surface |
-| `.outline.contrast` | Contrast, on the page surface |
-| `.outline.danger` | Error, on the page surface |
 | `.ghost` | Primary, no surface and no border |
 | `.ghost.secondary` | Secondary, no surface and no border |
 | `.ghost.contrast` | Contrast, no surface and no border |
@@ -83,26 +80,15 @@ white. Like the other colour modifiers,
 `.danger` is available only in class-enabled builds: the classless builds do
 not guess a button's purpose from its text.
 
-### Quiet variants
+### Quiet variant (`.ghost`)
 
-`.outline` and `.ghost` are the two quiet styles. They differ in one thing:
-whether the button has an opaque background.
-
-`.outline` has one. It paints the field surface
-(`--cirth-form-element-background-color`, falling back to
-`--cirth-surface`), so what is behind the button does not show through, and
-it draws a border. `.ghost` has no background and no border. It suits an
-icon button in a header or a toolbar, where a border would add one more
-line.
-
-On `:hover`, both tint their background with their colour group instead of
-becoming filled, so they stay quiet. `.ghost` mixes the tint toward
-`transparent`, so it shows over whatever is behind it (a card, a header, a
-popover). `.outline` is already opaque, so it mixes the tint toward the
-surface it paints (and `.outline.danger` uses `--cirth-error-surface`).
-
-A ghost button keeps a transparent border, so changing from one variant to
-the other never moves the layout.
+`.ghost` has no background and no border at rest. It suits an icon button or
+a low-emphasis action in a header, card or toolbar where a border would add
+one more line. On `:hover`, `.ghost` mixes a 12% wash of its colour group
+toward `transparent`, so it composites over whatever surface sits behind it
+(a card, a header or a popover), while keeping a transparent border so
+switching variants never shifts the layout. Use `.secondary` when a quiet
+action needs a visible border and opaque surface.
 
 In the classless builds, `[type="reset"]` and a file input's selector button
 get the secondary style automatically, because you cannot add `.secondary`
@@ -170,8 +156,8 @@ class-enabled builds, on an `<a>` with an `href`.
 {% demo "button-links" %}
 
 The link takes a button's size, colours, focus ring and press, and the
-modifiers above: `.secondary`, `.contrast`, `.danger`, `.outline` and
-`.ghost`. It stays a link: assistive technology announces it as a link,
+modifiers above: `.secondary`, `.contrast`, `.danger` and `.ghost`. It stays a
+link: assistive technology announces it as a link,
 Enter follows it, and the browser can show its address or open it in a new
 tab. Space does not follow a link; in most browsers it scrolls the page.
 
@@ -179,9 +165,9 @@ A link has no disabled state. Cirth does not draw `disabled` on a link, and
 a disabled `fieldset` does not stop it. To show that a destination is not
 available, remove the link or replace it with text, or use a
 `<button disabled>` when the control is an action. On a link with
-`aria-disabled="true"`, Cirth changes the cursor to `not-allowed` and
-removes the press movement; the link keeps its colours. Your application
-must still stop the navigation.
+`aria-disabled="true"`, Cirth applies the neutral disabled surface and label
+colours, removes the press movement and sets `cursor: not-allowed`. Your
+application must still stop the navigation.
 
 ## Common mistakes
 

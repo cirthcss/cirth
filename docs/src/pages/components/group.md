@@ -23,8 +23,10 @@ classless build, which has no `.group`, use an element that is not a
 ## Search group
 
 `role="search"` creates a search landmark, which screen-reader users can jump
-to. In every build, Cirth also joins the controls of a `role="search"`
-element.
+to. In class-enabled builds, pair it with `.group` (`<form class="group"
+role="search">`) to join the search input and submit button into one row. In
+the classless build, `[role="search"]` without a nested `<form>` joins its
+direct children automatically.
 
 {% demo "group-search" %}
 
@@ -37,8 +39,8 @@ the control radius, and the field inside it matches them.
 ## Text add-ons
 
 Direct `<span>` and `<output>` children (excluding `[hidden]`, and `.sr-only`
-in class-enabled builds) inside `.group`, `[role="group"]` (classless builds)
-or `[role="search"]` render as prefix or suffix add-ons: use `<span>` for
+in class-enabled builds) inside `.group` (or `[role="group"]` / `[role="search"]`
+in classless builds) render as prefix or suffix add-ons: use `<span>` for
 static units, currency symbols or URL schemes, and `<output>` for live
 computed values. They keep their natural content width (`flex: 0 0 auto`),
 match the adjacent control's height and border, use a recessed surface,

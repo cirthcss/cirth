@@ -52,12 +52,16 @@ In browsers that support `::details-content` and animating to an automatic
 size, Cirth adds a sliding transition. Without it, opening and closing still
 work. When the user asks for reduced motion, there is no transition.
 
+In class-enabled builds, add `.button` (and optional button variants such as
+`.secondary`) directly to `<summary>` when a disclosure should look like a
+full-width button while preserving native `<summary>` semantics.
+
 ## Accessibility
 
 - Write a summary that still makes sense when the panel is closed.
 - Do not place another interactive control inside `summary`.
-- Do not add `role="button"` or duplicate `aria-expanded` state to an ordinary
-  native summary.
+- Do not add `role="button"` or duplicate `aria-expanded` state to a native
+  `summary`; use `<summary class="button">` when button appearance is wanted.
 - Keep essential warnings visible if a reader might never open the disclosure.
 
 ## Tokens

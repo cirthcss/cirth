@@ -184,6 +184,7 @@ html {
 .docs-search-dialog > section {
   --cirth-block-spacing-horizontal: 0;
   --cirth-block-spacing-vertical: 0;
+  --cirth-modal-padding: 0;
   --cirth-card-sectioning-background-color: transparent;
 
   width: min(calc(100% - 2rem), 48rem);
@@ -557,7 +558,7 @@ html {
 /* Drawer */
 
 /* Drawer: the compact menu, a <dialog> anchored to the inline end. */
-.docs-drawer,
+.docs-drawer[open],
 .docs-drawer:modal {
   display: flex;
   justify-content: flex-end;
@@ -582,6 +583,7 @@ html {
 .docs-drawer > section {
   --cirth-block-spacing-horizontal: 0;
   --cirth-block-spacing-vertical: 0;
+  --cirth-modal-padding: 0;
   --cirth-card-sectioning-background-color: transparent;
 
   display: grid;
@@ -718,7 +720,7 @@ html {
 
   .docs-theme-icon-moon,
   [data-theme="dark"] .docs-theme-icon-sun {
-    transition-duration: var(--cirth-duration-fast);
+    transition-duration: var(--cirth-motion-press);
   }
 }
 
@@ -982,7 +984,7 @@ details.docs-toc-top {
   transform: translateY(var(--docs-toc-marker-y));
   transition:
     transform var(--docs-toc-marker-duration) var(--docs-toc-marker-ease),
-    opacity var(--cirth-duration-fast) var(--cirth-ease-out);
+    opacity var(--cirth-motion-state) var(--cirth-ease-out);
 }
 
 .docs-toc nav[data-toc-marker-ready] .docs-toc-marker {

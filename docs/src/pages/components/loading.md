@@ -18,11 +18,18 @@ when the operation finishes.
 
 ## Behavior
 
-Cirth adds `--cirth-icon-loading` before busy content that has text. An
-element with no text shows only the centred spinner, so give it an
-`aria-label`, as on the second button. The icon uses the current text colour,
-and a system colour in forced-colours mode (except on button-like inputs,
-where it is an image with a fixed colour).
+Cirth adds `--cirth-icon-loading` as a `::before` mask on busy actionable
+controls (`button`, `a`, `[role="button"]`, `summary`) and `:empty`
+containers (such as an empty `<section aria-busy="true" aria-label="…">`).
+Non-empty structural containers such as `<table>`, `<ul>` or a `<section>`
+holding existing content do not receive an injected spinner, so `aria-busy`
+never disrupts table or list layout. Keep `:empty` busy containers free of
+whitespace and child text (no newlines or spaces between the opening and
+closing tags) and name them with `aria-label`, as on the busy section above.
+An element with no text shows only the centred spinner, so give it an
+`aria-label`, as on the second button above. The icon uses the current text
+colour, and a system colour in forced-colours mode (except on button-like
+inputs, where it is an image with a fixed colour).
 
 Button-like `input` elements cannot show pseudo-elements, so they get the
 spinner as a background image (scheme-aware `--cirth-icon-loading` on

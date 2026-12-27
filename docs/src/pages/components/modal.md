@@ -117,7 +117,7 @@ the neutral button in every build, including the classless builds, so a
 Cancel button in a confirmation dialog does not compete with the primary
 confirming action even without `.secondary`. The header close icon
 (`.close` or `[rel="prev"]`) keeps its transparent icon presentation, and
-explicit variants such as `.danger` or `.outline` still win when added.
+explicit variants such as `.danger` or `.ghost` still win when added.
 
 ## Native browser behavior
 
@@ -193,6 +193,9 @@ operation and report its result.
 | Token | What it sets |
 | --- | --- |
 | `--cirth-modal-background-color` | Dialog card surface |
+| `--cirth-modal-sectioning-background-color` | Dialog header and footer band surface |
+| `--cirth-modal-border-radius` | Dialog card corner radius |
+| `--cirth-modal-padding` | Dialog card interior padding |
 | `--cirth-modal-box-shadow` | Dialog elevation |
 | `--cirth-modal-max-width` | Card width cap |
 | `--cirth-modal-overlay-background-color` | Viewport backdrop |
