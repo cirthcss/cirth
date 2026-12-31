@@ -238,7 +238,7 @@ $table-card-not-selection: "";
   $table-card-not-selection: ":not(.selection)";
 }
 
-$table-card: ":where(:has(#{$table-card-holds}):not(:has(> :not(header, footer, #{$table-card-body}, #{$unrendered-selector})#{$table-card-other}, > #{$table-card-rendered} ~ #{$table-card-rendered})))";
+$table-card: ":where(:not(dialog > *):has(#{$table-card-holds}):not(:has(> :not(header, footer, #{$table-card-body}, #{$unrendered-selector})#{$table-card-other}, > #{$table-card-rendered} ~ #{$table-card-rendered})))";
 $table-card-inner-radius: $band-radius;
 $table-card-row: "tr:not([hidden])";
 $table-card-last-row: "#{$table-card-row}:not(:has(~ #{$table-card-row}))";

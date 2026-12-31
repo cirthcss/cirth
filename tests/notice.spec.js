@@ -64,8 +64,8 @@ const measure = ({ fillPercent, edgePercent, scheme }) => {
 		const [high, low] = [luminance(rgb(a, underB)), luminance(rgb(b, underB))].sort((x, y) => y - x);
 		return (high + 0.05) / (low + 0.05);
 	};
-	/** @param {string} a @param {string} b */
-	const distance = (a, b) => Math.max(...rgb(a).map((value, index) => Math.abs(value - rgb(b)[index])));
+	/** @param {string} a @param {string} b @param {string} [under] */
+	const distance = (a, b, under) => Math.max(...rgb(a, under).map((value, index) => Math.abs(value - rgb(b)[index])));
 	const sides = ["top", "right", "bottom", "left"];
 	const probe = document.createElement("i");
 	document.body.append(probe);
@@ -116,7 +116,7 @@ const measure = ({ fillPercent, edgePercent, scheme }) => {
 				buttonText: button ? ratio(getComputedStyle(button).color, getComputedStyle(button).backgroundColor, style.backgroundColor) : null,
 				input: input ? ratio(getComputedStyle(input).borderTopColor, getComputedStyle(input).backgroundColor) : null,
 			},
-			inputFill: input ? distance(getComputedStyle(input).backgroundColor, style.backgroundColor) : null,
+			inputFill: input ? distance(getComputedStyle(input).backgroundColor, style.backgroundColor, style.backgroundColor) : null,
 		};
 	}
 	const invalid = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById("email")));

@@ -264,8 +264,8 @@ for (const scheme of ["light", "dark"]) {
 		expect(m.segmentMidBorderLeft).toBe(m.controlBorderColor);
 		expect(m.segmentedSelectedBorder).toBe(m.primaryColor);
 		expect(await contrast(page, m.cardBackground, m.segmentedSelectedBorder)).toBeGreaterThanOrEqual(3);
-		// Outlined field inside a card reads the card's --cirth-surface, not the canvas.
-		expect(m.cardFieldBackground, "outlined field matches host card surface").toBe(m.cardBackground);
+		// Outlined field inside a card is transparent (not IACVT initial) so the host card surface shows through.
+		expect(m.cardFieldBackground, "outlined field lets host card surface show through").toBe("transparent");
 		// Progress and range tracks keep >= 3:1 boundaries.
 		expect(m.progressBorder).toBe(m.controlBorderColor);
 		expect(m.rangeActiveBorder).toBe(m.controlBorderColor);
@@ -287,6 +287,58 @@ for (const scheme of ["light", "dark"]) {
 		expect(m.spacing).toBe(16);
 		expect(m.componentSpacing).toBe(16);
 		expect(m.paragraphGap).toBeCloseTo(16, 0);
+	});
+}
+
+for (const scheme of ["light", "dark"]) {
+	test(`Material, ${scheme}: range thumb border tracks host card and dialog surface without IACVT initial`, async ({
+		page,
+	}) => {
+		await page.emulateMedia({ colorScheme: /** @type {"light" | "dark"} */ (scheme) });
+		// Extract the exact compiled border declaration on the range thumb pseudo-element
+		// (getComputedStyle ignores ::-webkit-slider-thumb / ::-moz-range-thumb in Chromium/WebKit).
+		const thumbBorderMatch = core.match(
+			/::-webkit-slider-thumb\s*\{[^}]*?\bborder:\s*([^;]+);/,
+		);
+		expect(thumbBorderMatch, "compiled ::-webkit-slider-thumb border rule exists").not.toBeNull();
+		const thumbBorderValue = /** @type {RegExpMatchArray} */ (thumbBorderMatch)[1];
+		await setContent(
+			page,
+			`<html lang="en" data-theme="${scheme}"><head><style>${core}</style><style>${presets.material}</style></head><body>
+				<article id="card"><input id="r-card" type="range" value="50"></article>
+				<dialog id="dlg" open><section class="card" id="dlg-card"><input id="r-dlg" type="range" value="50"></section></dialog>
+			</body></html>`,
+		);
+		const m = await page.evaluate((borderDecl) => {
+			const rgb = (/** @type {string} */ color) => {
+				const c = document.createElement("canvas");
+				c.width = c.height = 1;
+				const g = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
+				g.fillStyle = color;
+				g.fillRect(0, 0, 1, 1);
+				return Array.from(g.getImageData(0, 0, 1, 1).data).join(",");
+			};
+			const evalBorderOn = (/** @type {Element} */ host) => {
+				const probe = document.createElement("span");
+				probe.style.border = borderDecl;
+				host.appendChild(probe);
+				const out = rgb(getComputedStyle(probe).borderTopColor);
+				probe.remove();
+				return out;
+			};
+			const card = /** @type {Element} */ (document.getElementById("card"));
+			const dlgCard = /** @type {Element} */ (document.getElementById("dlg-card"));
+			return {
+				cardBg: rgb(getComputedStyle(card).backgroundColor),
+				rCardThumbBorder: evalBorderOn(card),
+				dlgBg: rgb(getComputedStyle(dlgCard).backgroundColor),
+				rDlgThumbBorder: evalBorderOn(dlgCard),
+				rootToken: getComputedStyle(document.documentElement).getPropertyValue("--cirth-range-thumb-border-color").trim(),
+			};
+		}, thumbBorderValue);
+		expect(m.rootToken, "root token is valid color transparent, not IACVT initial").toBe("transparent");
+		expect(m.rCardThumbBorder, "range thumb border inside card matches card surface").toBe(m.cardBg);
+		expect(m.rDlgThumbBorder, "range thumb border inside dialog matches dialog surface").toBe(m.dlgBg);
 	});
 }
 

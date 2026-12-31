@@ -141,6 +141,18 @@ check("a failed or empty compression is an error, never a number", () => {
 	});
 });
 
+check("--breakdown reports per-module sizes and always exits 0", () => {
+	withDist((dir) => {
+		const result = spawnSync(process.execPath, [reporter, `--dist=${dir}`, "--breakdown"], {
+			encoding: "utf8",
+		});
+		assert.equal(result.status, 0, result.stderr);
+		assert.match(result.stdout, /Module breakdown/);
+		assert.match(result.stdout, /forms\/segmented/);
+		assert.match(result.stdout, /Information, not a limit/);
+	});
+});
+
 process.stdout.write(
 	checks.map((label) => `  ok  ${label}\n`).join("") +
 		`\n[@cirthcss/cirth] Size report verified: ${checks.length} checks passed.\n`,

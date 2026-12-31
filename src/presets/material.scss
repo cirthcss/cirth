@@ -210,7 +210,7 @@ $level3:
       );
       --cirth-button-box-shadow: 0 0 0 transparent;
       --cirth-button-hover-box-shadow: #{$level1};
-      --cirth-form-element-background-color: initial;
+      --cirth-form-element-background-color: transparent;
       --cirth-form-element-box-shadow: 0 0 0 transparent;
       --cirth-form-element-focus-color: var(--cirth-primary);
       --cirth-switch-background-color: light-dark(#e6e0e9, #36343b);
@@ -220,7 +220,7 @@ $level3:
       --cirth-switch-thumb-box-shadow: 0 0 0 transparent;
       --cirth-range-border-color: light-dark(#e8def8, #4a4458);
       --cirth-range-active-border-color: var(--cirth-form-element-border-color);
-      --cirth-range-thumb-border-color: initial;
+      --cirth-range-thumb-border-color: transparent;
       --cirth-range-thumb-color: var(--cirth-primary);
       --cirth-progress-background-color: light-dark(#e8def8, #4a4458);
       --cirth-progress-border-color: var(--cirth-form-element-border-color);

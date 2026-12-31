@@ -5,18 +5,18 @@
    * Pagination (.pagination, classes build only)
    */
 
-// A nav whose list holds page links: each page is a link (?page=2), so
-// changing page is the browser's navigation; a table paged by a script keeps
-// the look and does its own paging. The nav is named (aria-label), the
-// current page carries aria-current="page", an unavailable previous or next
-// page is an a without href, an ellipsis a span (specs/application-patterns.md).
+// A nav whose list holds page controls: each page is a link (?page=2) or a
+// button (client-side paging); the current page carries aria-current="page"
+// on a, button or span; an unavailable previous or next page is an a without
+// href or a disabled/aria-disabled button; an ellipsis is a span
+// (specs/application-patterns.md).
 
 /* cirth-component:start */
 
 @if $enable-classes {
   // Squares 32px tall at 14 to 16px of text (44px wherever any coarse
   // pointer exists), at least as wide as tall, 4px apart: geometry of one
-  // control, so the gap is an object of the base and belongs to the link
+  // control, so the gap is an object of the base and belongs to the item
   // after it (no dead space inside one control, D18).
   $page-size: metrics.base(32px);
   $page-gap: metrics.base(4px);
@@ -44,7 +44,7 @@
       }
     }
 
-    li > :is(a, span) {
+    li > :is(a, button, span) {
       --cirth-color: var(--cirth-ink);
       --cirth-text-decoration: none;
 
@@ -69,9 +69,29 @@
       }
     }
 
-    // The gap before a link is the link's: a press there opens it, and the
-    // hover never flickers along the row.
-    li + li > a::before {
+    // Reset button chrome so <button> page triggers match <a> geometry and
+    // flat surface without inheriting primary fill, shadow or press offset.
+    li > button {
+      --cirth-background-color: transparent;
+      --cirth-border-color: transparent;
+      --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-font-weight: var(--cirth-font-weight-regular);
+      --cirth-surface: inherit;
+
+      background-color: transparent;
+      background-image: none;
+      box-shadow: none;
+      font-weight: var(--cirth-font-weight);
+      translate: none;
+
+      &:active {
+        translate: none;
+      }
+    }
+
+    // The gap before a control is the control's: a press there activates it,
+    // and the hover never flickers along the row.
+    li + li > :is(a, button):where(:not([aria-busy="true"]))::before {
       position: absolute;
       inset-block: calc(var(--cirth-border-width) * -1);
       inset-inline-start: calc((#{$page-gap} + var(--cirth-border-width)) * -1);
@@ -80,12 +100,19 @@
     }
 
     // Under the pointer and focused a page keeps its ink: the wash and the
-    // ring are the signals, as on a stacked navigation's entry.
-    li > a:is(:hover, :focus, :active) {
+    // ring are the signals, as on a stacked navigation's entry. Keep
+    // --cirth-box-shadow clear rather than overriding box-shadow directly so
+    // the :focus-visible halo stays intact on <button> items.
+    li > :is(a, button):is(:hover, :focus, :active) {
       --cirth-color: var(--cirth-ink);
+      --cirth-background-color: transparent;
+      --cirth-border-color: transparent;
+      --cirth-box-shadow: 0 0 0 transparent;
+
+      background-image: none;
     }
 
-    a[href]:hover {
+    li > :is(a[href], button:not(:disabled, [aria-disabled="true"])):hover {
       background-color: color-mix(
         in oklab,
         var(--cirth-ink) 6%,
@@ -97,7 +124,7 @@
     // semibold, and an edge in the accent's text role, which holds 3:1 on a
     // card where the fill alone does not (D17). In forced colours it is the
     // one box in the row.
-    a[aria-current]:not([aria-current="false"]) {
+    li > :is(a, button, span)[aria-current]:not([aria-current="false"]) {
       --cirth-color: var(--cirth-ink-strong);
 
       border-color: var(--cirth-primary-text);
@@ -111,35 +138,42 @@
     }
 
     @media (forced-colors: active) {
-      li > :is(a, span):not([aria-current]:not([aria-current="false"])) {
+      li
+        > :is(a, button, span):not([aria-current]:not([aria-current="false"])) {
         border-color: Canvas;
       }
 
-      a[aria-current]:not([aria-current="false"]) {
+      li > :is(a, button, span)[aria-current]:not([aria-current="false"]) {
         border-color: CanvasText;
       }
     }
 
-    // Unavailable: a link without href, which assistive technology reads as
-    // text, drawn disabled and not focusable; its name is its content.
-    li > a:not([href]) {
+    // Unavailable: a link without href or a disabled/aria-disabled button,
+    // drawn disabled without button fill.
+    li > :is(a:not([href]), button:disabled, button[aria-disabled="true"]) {
       --cirth-color: var(--cirth-disabled-color);
 
-      pointer-events: none;
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--cirth-disabled-color);
 
       @media (forced-colors: active) {
         color: GrayText;
       }
     }
 
+    li > :is(a:not([href]), button:disabled) {
+      pointer-events: none;
+    }
+
     // An ellipsis: the size of a square, muted, not a control.
-    li > span {
+    li > span:not([aria-current]:not([aria-current="false"])) {
       --cirth-color: var(--cirth-muted-color);
     }
 
-    // A focused link paints above its neighbours, so its ring and halo are
+    // A focused control paints above its neighbours, so its ring and halo are
     // not covered.
-    a:focus-visible {
+    :is(a, button):focus-visible {
       z-index: 1;
     }
   }

@@ -1519,3 +1519,99 @@ for (const [name, css] of builds) {
 		}
 	});
 }
+
+// =========================================================================
+// Round 2 Sub-lotto A.3 (A1-08, A1-09/A2-01, A3-01)
+// =========================================================================
+
+test("R2 A1-08: dialog > article holding a table keeps modal padding and is excluded from $table-card", async ({
+	page,
+}) => {
+	const defaultCss = builds.find(([n]) => n === "default")?.[1] ?? "";
+	await setContent(
+		page,
+		`<style>${defaultCss}</style>
+		<dialog id="dlg">
+			<article id="modal-panel">
+				<header><h2>Records</h2></header>
+				<table><thead><tr><th>Name</th></tr></thead><tbody><tr><td>api</td></tr></tbody></table>
+			</article>
+		</dialog>`,
+	);
+	await page.locator("#dlg").evaluate((d) => /** @type {HTMLDialogElement} */ (d).showModal());
+	const m = await page.locator("#modal-panel").evaluate((el) => {
+		const s = getComputedStyle(el);
+		const hdr = getComputedStyle(/** @type {Element} */ (el.querySelector("header")));
+		return {
+			left: Number.parseFloat(s.paddingLeft),
+			top: Number.parseFloat(s.paddingTop),
+			hdrMarginLeft: Number.parseFloat(hdr.marginLeft),
+		};
+	});
+	expect(m.left, "dialog > article keeps modal horizontal padding").toBeGreaterThanOrEqual(16);
+	expect(m.top, "dialog > article keeps modal vertical padding").toBeGreaterThanOrEqual(16);
+	expect(m.hdrMarginLeft, "dialog > article > header keeps full-bleed negative margin instead of $table-card reset").toBeLessThan(0);
+});
+
+test("R2 A1-09 / A2-01: nav.pagination supports buttons, span aria-current, disabled buttons and [hidden]", async ({
+	page,
+}) => {
+	const defaultCss = builds.find(([n]) => n === "default")?.[1] ?? "";
+	await setContent(
+		page,
+		`<style>${defaultCss}</style><main class="container">
+			<nav class="pagination" aria-label="Pages"><ul>
+				<li><button id="prev-btn" type="button" disabled>‹</button></li>
+				<li><a id="p1-link" href="#1">1</a></li>
+				<li><button id="p1-btn" type="button">1</button></li>
+				<li><button id="p2-btn" type="button" aria-current="page">2</button></li>
+				<li><span id="p3-cur" aria-current="page">3</span></li>
+				<li><button id="hidden-btn" type="button" hidden>4</button></li>
+			</ul></nav>
+		</main>`,
+	);
+	const m = await page.evaluate(() => {
+		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+		const box = (/** @type {string} */ id) => /** @type {Element} */ (document.getElementById(id)).getBoundingClientRect();
+		return {
+			p1Bg: s("p1-btn").backgroundColor,
+			p1Shadow: s("p1-btn").boxShadow,
+			p1Weight: Number.parseInt(s("p1-btn").fontWeight, 10),
+			p1LinkWeight: Number.parseInt(s("p1-link").fontWeight, 10),
+			p1Height: box("p1-btn").height,
+			p2Bg: s("p2-btn").backgroundColor,
+			p2Border: s("p2-btn").borderTopColor,
+			p2Weight: Number.parseInt(s("p2-btn").fontWeight, 10),
+			p3Bg: s("p3-cur").backgroundColor,
+			p3Border: s("p3-cur").borderTopColor,
+			prevBg: s("prev-btn").backgroundColor,
+			hiddenDisplay: s("hidden-btn").display,
+		};
+	});
+	expect(m.p1Bg, "pagination button resets primary fill to transparent").toBe("rgba(0, 0, 0, 0)");
+	expect(m.p1Shadow, "pagination button drops button shadow").toBe("none");
+	expect(m.p1Weight, "pagination button matches anchor font weight (400)").toBe(m.p1LinkWeight);
+	expect(m.p1Height, "pagination button is 32px square").toBeCloseTo(32, 0);
+	expect(m.p2Bg, "current pagination button paints current tint").not.toBe("rgba(0, 0, 0, 0)");
+	expect(m.p2Border, "current pagination button paints accent border").not.toBe("rgba(0, 0, 0, 0)");
+	expect(m.p2Weight, "current pagination button is semibold").toBeGreaterThanOrEqual(600);
+	expect(m.p3Bg, "current pagination span matches current button tint").toBe(m.p2Bg);
+	expect(m.p3Border, "current pagination span matches current button border").toBe(m.p2Border);
+	expect(m.prevBg, "disabled pagination button keeps transparent fill").toBe("rgba(0, 0, 0, 0)");
+	expect(m.hiddenDisplay, "hidden pagination button stays display: none").toBe("none");
+});
+
+test("R2 A3-01: classless builds do not leak class-only badge or segmented tokens", () => {
+	const classlessCss = builds.find(([n]) => n === "classless")?.[1] ?? "";
+	for (const token of [
+		"--cirth-badge-border-radius",
+		"--cirth-segmented-divider-width",
+		"--cirth-segmented-background-color",
+		"--cirth-segmented-border-color",
+		"--cirth-segmented-selected-background-color",
+		"--cirth-segmented-selected-color",
+		"--cirth-segmented-selected-border-color",
+	]) {
+		expect(classlessCss, `classless build omits ${token}`).not.toContain(token);
+	}
+});

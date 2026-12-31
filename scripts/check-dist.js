@@ -915,6 +915,176 @@ for (const file of rootFiles) {
 	for (const violation of motionViolations(parseDist(file))) fail(file, violation);
 }
 
+// --- G-01: Classless token isolation ----------------------------------
+
+// Every custom property declared on root/scheme-scope in a classless build
+// must either be read via var() in the same file or belong to this explicit
+// allowlist of documented public scale and palette primitives. Class-only
+// component tokens (badge, segmented, grid) must stay behind @if $enable-classes.
+const CLASSLESS_PUBLIC_SCALE_ALLOWLIST = new Set([
+	"--cirth-border-width-0",
+	"--cirth-contrast-border",
+	"--cirth-contrast-border-active",
+	"--cirth-contrast-focus",
+	"--cirth-contrast-on-surface",
+	"--cirth-contrast-underline",
+	"--cirth-contrast-underline-active",
+	"--cirth-display-font-size",
+	"--cirth-display-font-weight",
+	"--cirth-duration-normal",
+	"--cirth-error-surface",
+	"--cirth-font-family-serif",
+	"--cirth-font-size-2xl",
+	"--cirth-font-size-3xl",
+	"--cirth-font-size-4xl",
+	"--cirth-font-size-5xl",
+	"--cirth-font-size-6xl",
+	"--cirth-font-size-7xl",
+	"--cirth-font-size-lg",
+	"--cirth-font-size-sm",
+	"--cirth-font-size-xl",
+	"--cirth-font-weight-bold",
+	"--cirth-font-weight-light",
+	"--cirth-line-height-loose",
+	"--cirth-line-height-none",
+	"--cirth-line-height-relaxed",
+	"--cirth-line-height-tight",
+	"--cirth-motion-glide",
+	"--cirth-radius-2xl",
+	"--cirth-radius-lg",
+	"--cirth-radius-none",
+	"--cirth-radius-xl",
+	"--cirth-radius-xs",
+	"--cirth-secondary-underline",
+	"--cirth-secondary-underline-active",
+	"--cirth-space-0",
+	"--cirth-space-10",
+	"--cirth-space-12",
+	"--cirth-space-16",
+	"--cirth-space-20",
+	"--cirth-space-24",
+	"--cirth-space-5",
+	"--cirth-space-6",
+	"--cirth-space-8",
+	"--cirth-success-surface",
+	"--cirth-table-row-stripped-background-color",
+	"--cirth-warning-border",
+	"--cirth-warning-surface",
+	"--cirth-warning-text",
+	"--cirth-z-index-fixed",
+]);
+
+for (const { name, classless } of rootBuilds) {
+	if (!classless) continue;
+	const file = `${name}.css`;
+	if (!fs.existsSync(path.join(distDir, file))) continue;
+	const root = parseDist(file);
+	/** @type {Set<string>} */
+	const rootDeclared = new Set();
+	/** @type {Set<string>} */
+	const readTokens = new Set();
+	walkStyleRules(root, (rule) => {
+		const isTopLevelRule = rule.parent?.type !== "rule";
+		let onThemeRoot = false;
+		if (isTopLevelRule) {
+			selectorParser((nodes) => {
+				onThemeRoot = nodes.nodes.some(isPresetSelectorNode);
+			}).processSync(rule.selector);
+		}
+		rule.each((node) => {
+			if (node.type !== "decl") return;
+			if (onThemeRoot && node.prop.startsWith(DEFAULT_PREFIX)) {
+				rootDeclared.add(node.prop);
+			}
+			for (const match of node.value.matchAll(/var\(\s*(--cirth-[a-z0-9-]+)/g)) {
+				readTokens.add(match[1]);
+			}
+		});
+	});
+	for (const token of rootDeclared) {
+		if (!readTokens.has(token) && !CLASSLESS_PUBLIC_SCALE_ALLOWLIST.has(token)) {
+			fail(
+				file,
+				`classless build declares unread root token \`${token}\` (guard with @if $enable-classes or document in allowlist).`,
+			);
+		}
+	}
+}
+
+// --- G-02: Prefixed @keyframes ----------------------------------------
+
+for (const file of allFiles) {
+	const filePath = path.join(distDir, file);
+	if (!fs.existsSync(filePath)) continue;
+	const root = parseDist(file);
+	root.walkAtRules(/keyframes$/i, (atRule) => {
+		const animName = atRule.params.trim();
+		if (!animName.startsWith("cirth-")) {
+			fail(file, `@${atRule.name} \`${animName}\` must start with \`cirth-\`.`);
+		}
+	});
+}
+
+// --- G-03: No `initial` on public root/preset tokens ------------------
+
+// Setting a public token to `initial` on a root or preset rule leaves it
+// invalid at computed-value time (IACVT) for any consumer reading it without
+// a fallback. Component-scoped slots (such as --cirth-surface-base on cards)
+// sit on component rules, not theme roots, and remain allowed.
+for (const file of allFiles) {
+	const filePath = path.join(distDir, file);
+	if (!fs.existsSync(filePath)) continue;
+	const root = parseDist(file);
+	walkStyleRules(root, (rule) => {
+		if (rule.parent?.type === "rule") return;
+		let onThemeRoot = false;
+		selectorParser((nodes) => {
+			onThemeRoot = nodes.nodes.some(isPresetSelectorNode);
+		}).processSync(rule.selector);
+		if (!onThemeRoot) return;
+		rule.each((node) => {
+			if (node.type !== "decl") return;
+			if (
+				node.prop.startsWith(DEFAULT_PREFIX) &&
+				node.value.trim().toLowerCase() === "initial"
+			) {
+				fail(
+					file,
+					`public root/preset token \`${node.prop}: initial\` on \`${rule.selector}\` causes IACVT for consumers.`,
+				);
+			}
+		});
+	});
+}
+
+// --- G-04: Preset scheme-roots specificity inside .cirth <= (0,1,0) ---
+
+for (const { name } of presets) {
+	const file = `${name}.css`;
+	if (!fs.existsSync(path.join(distDir, file))) continue;
+	const root = parseDist(file);
+	walkStyleRules(root, (rule) => {
+		selectorParser((nodes) => {
+			for (const selector of nodes.nodes) {
+				const combIndex = selector.nodes.findIndex((n) => n.type === "combinator");
+				if (combIndex === -1) continue;
+				const beforeComb = selector.nodes.slice(0, combIndex);
+				const startsWithScope = beforeComb.some(
+					(n) => n.type === "class" && n.value === scopeClass,
+				);
+				if (!startsWithScope) continue;
+				const spec = specificityOf(selector);
+				if (compareSpecificity(spec, [0, 1, 0]) > 0) {
+					fail(
+						file,
+						`preset selector \`${selector.toString().trim()}\` inside .${scopeClass} weighs (${spec.join(",")}), exceeding (0,1,0).`,
+					);
+				}
+			}
+		}).processSync(rule.selector);
+	});
+}
+
 // --- Report ----------------------------------------------------------
 
 if (failures.length > 0) {
@@ -930,9 +1100,9 @@ if (failures.length > 0) {
 console.log(
 	`✓ check-dist: ${allFiles.length} files parse and are non-empty; ` +
 		`every rule is in @layer ${layerName}, with no !important; ` +
-		`classless builds only expose .${EXCLUSION_CLASS}, scoped builds stay ` +
-		`inside .${scopeClass}, presets only touch custom properties, ` +
-		`opt-in layers stay inside their class; no ` +
+		`classless builds only expose .${EXCLUSION_CLASS} and isolate class-only tokens, scoped builds stay ` +
+		`inside .${scopeClass}, presets only touch custom properties (no initial, <= (0,1,0) inside .${scopeClass}), ` +
+		`opt-in layers stay inside their class; every @keyframes is cirth-prefixed; no ` +
 		`:is(), :where(), :not() or :has() is empty; every custom property ` +
 		`is under ${DEFAULT_PREFIX}; the hidden state outweighs every display; ` +
 		`a named duration only moves under prefers-reduced-motion: no-preference, and the motion check holds its own cases.`,
