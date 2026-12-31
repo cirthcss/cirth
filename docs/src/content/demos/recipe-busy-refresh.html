@@ -1,0 +1,59 @@
+<style>
+  /* Application CSS, not part of Cirth: keeps populated table rows
+     visible and high-contrast during a background refresh while pinning
+     an indeterminate progress bar flush along the card header edge. */
+  .app-busy-card {
+    position: relative;
+  }
+
+  .app-busy-progress {
+    display: block;
+    inline-size: calc(100% + var(--cirth-block-spacing-horizontal) * 2);
+    block-size: 0.25rem;
+    margin-block: calc(var(--cirth-block-spacing-vertical) * -1)
+      var(--cirth-space-3);
+    margin-inline: calc(var(--cirth-block-spacing-horizontal) * -1);
+    border: 0;
+    border-radius: 0;
+  }
+
+  @media (forced-colors: active) {
+    .app-busy-progress {
+      border-block: 1px solid CanvasText;
+    }
+  }
+
+  .app-busy-card [aria-busy="true"] tbody td {
+    color: var(--cirth-muted-color);
+  }
+</style>
+<section class="card app-busy-card" aria-labelledby="recipe-busy-heading">
+  <header class="toolbar">
+    <h3 id="recipe-busy-heading">Recent sync jobs</h3>
+    <button type="button" class="secondary" aria-busy="true">Refreshing</button>
+  </header>
+  <progress class="app-busy-progress" aria-label="Refreshing sync jobs"></progress>
+  <div class="overflow-auto" aria-busy="true">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Pipeline</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="numeric">Rows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">billing-ledger</th>
+          <td><span class="badge success">Synced</span></td>
+          <td class="numeric">14,280</td>
+        </tr>
+        <tr>
+          <th scope="row">inventory-feed</th>
+          <td><span class="badge warning">Updating</span></td>
+          <td class="numeric">8,912</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -118,4 +118,121 @@ description: Copyable application UI recipes built from Cirth's native HTML defa
 		</p>
 		{% demo "recipe-mobile-drawer" %}
 	</section>
+
+	<section id="collapsible-app-shell" aria-labelledby="recipe-collapsible-shell-heading">
+		<h2 id="recipe-collapsible-shell-heading">Collapsible app shell with mobile drawer</h2>
+		<p>
+			Combines a collapsible sidebar layout with an integrated modal navigation
+			drawer below <code>36rem</code> of container width. Your application
+			script toggles <code>data-collapsed</code> on the shell wrapper,
+			<code>inert</code> on the sidebar <code>&lt;aside&gt;</code>, and
+			<code>aria-expanded</code> on the toggle button.
+		</p>
+		{% demo "recipe-collapsible-shell" %}
+	</section>
+
+	<section id="copy-to-clipboard" aria-labelledby="recipe-copy-clipboard-heading">
+		<h2 id="recipe-copy-clipboard-heading">Copy-to-clipboard field</h2>
+		<p>
+			Joins a read-only input and a <code>.secondary</code> copy button inside
+			<a href="/components/group"><code>.group</code></a>. Wire the button to
+			<code>navigator.clipboard.writeText()</code> and announce confirmation in
+			the polite live region without shifting focus.
+		</p>
+		{% demo "recipe-copy-clipboard" %}
+	</section>
+
+	<section id="split-button" aria-labelledby="recipe-split-button-heading">
+		<h2 id="recipe-split-button-heading">Split button</h2>
+		<p>
+			Pairs a primary action button and a menu trigger inside
+			<a href="/components/group"><code>.group</code></a> (which draws a subtle
+			divider between adjacent solid buttons) with a native
+			<code>&lt;menu popover&gt;</code> for secondary actions.
+		</p>
+		{% demo "recipe-split-button" %}
+	</section>
+
+	<section id="popover-multi-filter" aria-labelledby="recipe-popover-filters-heading">
+		<h2 id="recipe-popover-filters-heading">Multi-filter checkbox panel</h2>
+		<p>
+			Places a native <code>&lt;fieldset&gt;</code> of checkboxes and footer
+			actions inside a light-dismiss
+			<a href="/components/popover"><code>[popover]</code></a> container,
+			keeping native keyboard and coarse-pointer targets intact.
+		</p>
+		{% demo "recipe-popover-filters" %}
+	</section>
+
+	<section id="tabular-description-list" aria-labelledby="recipe-tabular-dl-heading">
+		<h2 id="recipe-tabular-dl-heading">Tabular horizontal description list</h2>
+		<p>
+			Lays WHATWG <code>&lt;dl&gt;&lt;div&gt;</code> pairs out as divided
+			key-value rows from <code>32rem</code> up and stacks cleanly on narrow
+			viewports, suited to audit records, certificates and settings summaries.
+		</p>
+		{% demo "recipe-tabular-dl" %}
+	</section>
+
+	<section id="busy-refresh-region" aria-labelledby="recipe-busy-refresh-heading">
+		<h2 id="recipe-busy-refresh-heading">Busy refresh on populated cards and tables</h2>
+		<p>
+			Signals an in-flight background refresh on a populated table or card
+			without clearing existing rows: the updating table region sets
+			<code>aria-busy="true"</code>, the trigger button shows Cirth's inline
+			spinner, and an indeterminate
+			<a href="/components/progress"><code>&lt;progress&gt;</code></a> bar marks
+			the header edge while keeping cell contrast at WCAG AA.
+		</p>
+		{% demo "recipe-busy-refresh" %}
+	</section>
+
+	<section id="expandable-table-rows" aria-labelledby="recipe-expandable-rows-heading">
+		<h2 id="recipe-expandable-rows-heading">Expandable table rows</h2>
+		<p>
+			Uses native <a href="/components/accordion"><code>&lt;details&gt;</code></a>
+			directly inside table cells to reveal secondary payloads or error traces
+			inline without JavaScript disclosure logic. Cirth drops the standalone
+			bottom rule on cell-level disclosures so row dividers stay crisp.
+		</p>
+		{% demo "recipe-expandable-rows" %}
+	</section>
+
+	<section id="inspector-drawer" aria-labelledby="recipe-inspector-drawer-heading">
+		<h2 id="recipe-inspector-drawer-heading">Right-side inspector drawer</h2>
+		<p>
+			Pins a native modal <a href="/components/modal"><code>&lt;dialog&gt;</code></a>
+			to the inline-end edge for record inspection and secondary actions,
+			keeping Cirth's flex header, sticky footer and RTL slide transitions.
+		</p>
+		{% demo "recipe-inspector-drawer" %}
+	</section>
+
+	<section id="multi-step-stepper" aria-labelledby="recipe-stepper-heading">
+		<h2 id="recipe-stepper-heading">Multi-step progress stepper</h2>
+		<p>
+			Marks workflow progress with a named <code>&lt;nav&gt;</code> and an
+			ordered list where the active step carries <code>aria-current="step"</code>
+			and completed steps remain reachable links.
+		</p>
+		{% demo "recipe-stepper" %}
+	</section>
+
+	<section id="more-recipes" aria-labelledby="recipe-more-heading">
+		<h2 id="recipe-more-heading">More recipes across the docs</h2>
+		<p>
+			Several application recipes live alongside the component or layout they
+			build on:
+		</p>
+		<ul>
+			<li><a href="/forms/#labels-beside-their-fields">Side-by-side form labels</a> (two-column subgrid settings form with narrow-screen stacking)</li>
+			<li><a href="/layout/shell">Full-page application shell</a> (sticky sidebar, translucent top bar and responsive rail)</li>
+			<li><a href="/patterns/data-table#sticky-column-headings">Sticky table column headings</a> (scrollable data tables with locked headers and batch selection)</li>
+			<li><a href="/components/popover#toast-like-placement-application-recipe">Toast-like popover placement</a> (corner-pinned manual popovers with polite live regions)</li>
+			<li><a href="/patterns/outcomes">Action outcomes and feedback</a> (inline confirmations, warnings and recovery banners)</li>
+			<li><a href="/patterns/empty-states">Empty, loading and error states</a> (first-run views, skeletons and retry actions)</li>
+			<li><a href="/patterns/destructive-action">Destructive action confirmation</a> (modal confirmation flows with <code>.danger</code> actions)</li>
+			<li><a href="/patterns/form-errors">Form validation and error summaries</a> (accessible field errors and top-of-form summaries)</li>
+		</ul>
+	</section>
 </main>

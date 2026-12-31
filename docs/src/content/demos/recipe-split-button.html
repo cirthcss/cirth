@@ -1,0 +1,30 @@
+<style>
+  /* Application CSS, not part of Cirth: narrows the split trigger button
+     to a compact chevron target while keeping Cirth's .group divider and
+     44px coarse pointer floor. */
+  .app-split-button {
+    inline-size: fit-content;
+  }
+
+  .app-split-trigger {
+    padding-inline: var(--cirth-space-3);
+  }
+
+  @media (any-pointer: coarse) {
+    .app-split-trigger {
+      min-inline-size: 2.75rem;
+    }
+  }
+</style>
+<div class="group app-split-button">
+  <button type="button">Publish release</button>
+  <button type="button" class="app-split-trigger" aria-label="More publish actions" popovertarget="recipe-split-menu">
+    <span aria-hidden="true">&#9662;</span>
+  </button>
+</div>
+<menu id="recipe-split-menu" popover>
+  <li><button type="button" popovertarget="recipe-split-menu" popovertargetaction="hide">Save as draft</button></li>
+  <li><button type="button" popovertarget="recipe-split-menu" popovertargetaction="hide">Schedule release</button></li>
+  <li><hr></li>
+  <li><button type="button" popovertarget="recipe-split-menu" popovertargetaction="hide">Export release notes</button></li>
+</menu>

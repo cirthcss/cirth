@@ -1,0 +1,32 @@
+<style>
+  /* Application CSS, not part of Cirth: sizes the checkbox filter panel
+     inside a native [popover] while keeping Cirth's surface, border,
+     viewport gutter and elevation tokens. */
+  .app-filter-popover {
+    min-inline-size: min(16rem, 100% - var(--cirth-spacing) * 2);
+    max-inline-size: min(20rem, 100% - var(--cirth-spacing) * 2);
+  }
+
+  .app-filter-popover label:last-of-type {
+    margin-block-end: 0;
+  }
+</style>
+<button type="button" class="secondary" popovertarget="recipe-filter-popover">
+  Filter status (2)
+</button>
+<div id="recipe-filter-popover" popover class="app-filter-popover">
+  <form>
+    <fieldset>
+      <legend>Deployment status</legend>
+      <label><input type="checkbox" name="status" value="live" checked> Live</label>
+      <label><input type="checkbox" name="status" value="queued" checked> Queued</label>
+      <label><input type="checkbox" name="status" value="paused"> Paused</label>
+      <label><input type="checkbox" name="status" value="failed"> Failed</label>
+    </fieldset>
+    <footer class="actions">
+      <button type="reset" class="ghost">Reset</button>
+      <button type="button" popovertarget="recipe-filter-popover" popovertargetaction="hide">Close</button>
+      <button type="submit">Apply</button>
+    </footer>
+  </form>
+</div>

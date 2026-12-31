@@ -1,0 +1,214 @@
+<style>
+  /* Application CSS, not part of Cirth: a contained app shell with a
+     collapsible sidebar on wide viewports and a stacked modal drawer on
+     narrow viewports. In a full page, apply these grid rules to a root
+     wrapper and let the sidebar span 100dvh. */
+  .app-shell-demo {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-block-size: 16rem;
+    border: var(--cirth-border-width) solid var(--cirth-container-border-color);
+    border-radius: var(--cirth-card-border-radius);
+    overflow: hidden;
+    background-color: var(--cirth-canvas);
+  }
+
+  .app-shell-demo[data-collapsed] {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .app-shell-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    min-inline-size: 0;
+    padding: var(--cirth-space-3);
+    border-inline-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+    background-color: var(--cirth-surface);
+    overflow: hidden;
+  }
+
+  .app-shell-demo[data-collapsed] .app-shell-sidebar {
+    padding-inline: 0;
+    border-inline-end: 0;
+    visibility: hidden;
+  }
+
+  .app-shell-topbar {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cirth-space-3);
+    padding: var(--cirth-space-2) var(--cirth-space-4);
+    border-block-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+    background-color: var(--cirth-surface);
+  }
+
+  .app-shell-content {
+    grid-column: 2;
+    grid-row: 2;
+    min-inline-size: 0;
+    padding: var(--cirth-space-4);
+  }
+
+  .app-shell-drawer-trigger {
+    display: none;
+  }
+
+  @container (width < 36rem) {
+    .app-shell-demo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-shell-sidebar,
+    .app-shell-collapse-trigger {
+      display: none;
+    }
+
+    .app-shell-topbar,
+    .app-shell-content {
+      grid-column: 1;
+    }
+
+    .app-shell-drawer-trigger {
+      display: inline-flex;
+    }
+  }
+
+  dialog.app-shell-drawer:modal {
+    margin: 0;
+    margin-inline-end: auto;
+    width: min(20rem, calc(100% - 2rem));
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    --cirth-modal-border-radius: 0px;
+    --cirth-card-border-radius: 0px;
+  }
+
+  dialog.app-shell-drawer > .card {
+    height: 100%;
+    max-height: 100dvh;
+    border-radius: 0px;
+  }
+
+  dialog.app-shell-drawer nav,
+  dialog.app-shell-drawer nav ul {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  dialog.app-shell-drawer nav ul {
+    margin-inline: 0;
+  }
+
+  dialog.app-shell-drawer nav li {
+    display: block;
+    padding: var(--cirth-nav-link-spacing-vertical) 0;
+  }
+
+  dialog.app-shell-drawer nav li + li {
+    margin-block-start: 0.125rem;
+  }
+
+  dialog.app-shell-drawer nav a {
+    display: block;
+    margin-inline: 0;
+    border-radius: var(--cirth-nav-current-border-radius);
+  }
+
+  dialog.app-shell-drawer nav a[aria-current]:not([aria-current="false"]) {
+    border-block-end: 0;
+    border-inline-start: var(--cirth-nav-current-bar-width) solid
+      var(--cirth-nav-current-color);
+    padding-block-end: var(--cirth-nav-link-spacing-vertical);
+    padding-inline-start: calc(
+      var(--cirth-nav-link-spacing-horizontal) - var(--cirth-nav-current-bar-width)
+    );
+    border-radius: var(--cirth-nav-current-border-radius);
+    background-color: var(--cirth-nav-current-background-color);
+    color: var(--cirth-nav-current-color);
+    font-weight: var(--cirth-font-weight-semibold);
+  }
+
+  @media (forced-colors: active) {
+    dialog.app-shell-drawer nav a[aria-current]:not([aria-current="false"]) {
+      border-inline-start: 0.1875rem solid CanvasText;
+      padding-inline-start: calc(
+        var(--cirth-nav-link-spacing-horizontal) - 0.1875rem
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.app-shell-drawer:not([open]) > .card {
+      translate: -100% 0;
+      scale: 1;
+    }
+
+    dialog.app-shell-drawer[open] > .card {
+      @starting-style {
+        translate: -100% 0;
+        scale: 1;
+      }
+    }
+
+    dialog.app-shell-drawer:dir(rtl):not([open]) > .card {
+      translate: 100% 0;
+    }
+
+    dialog.app-shell-drawer:dir(rtl)[open] > .card {
+      @starting-style {
+        translate: 100% 0;
+      }
+    }
+  }
+</style>
+<div class="app-shell-demo" id="recipe-collapsible-shell">
+  <aside id="recipe-shell-sidebar" class="app-shell-sidebar" aria-label="Workspace sections">
+    <nav aria-label="Collapsible shell navigation">
+      <ul>
+        <li><a href="?shell=overview" aria-current="page">Overview</a></li>
+        <li><a href="?shell=services">Services</a></li>
+        <li><a href="?shell=incidents">Incidents</a></li>
+        <li><a href="?shell=settings">Settings</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <header class="app-shell-topbar">
+    <div class="actions">
+      <button type="button" class="secondary app-shell-collapse-trigger" aria-expanded="true" aria-controls="recipe-shell-sidebar">
+        Toggle sidebar
+      </button>
+      <button type="button" class="secondary app-shell-drawer-trigger" commandfor="recipe-shell-drawer" command="show-modal">
+        Menu
+      </button>
+      <strong>Operations</strong>
+    </div>
+    <span class="badge success">Healthy</span>
+  </header>
+  <div class="app-shell-content">
+    <h3>Overview</h3>
+    <p>Twelve services are running across two regions with no active incidents.</p>
+  </div>
+</div>
+<dialog id="recipe-shell-drawer" class="app-shell-drawer" closedby="any" aria-labelledby="recipe-shell-drawer-title">
+  <section class="card">
+    <header>
+      <h3 id="recipe-shell-drawer-title">Operations</h3>
+      <button type="button" class="close" aria-label="Close shell menu" commandfor="recipe-shell-drawer" command="close"></button>
+    </header>
+    <nav aria-label="Shell mobile drawer navigation">
+      <ul>
+        <li><a href="?shell=overview" aria-current="page">Overview</a></li>
+        <li><a href="?shell=services">Services</a></li>
+        <li><a href="?shell=incidents">Incidents</a></li>
+        <li><a href="?shell=settings">Settings</a></li>
+      </ul>
+    </nav>
+  </section>
+</dialog>

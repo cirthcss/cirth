@@ -1,0 +1,67 @@
+<style>
+  /* Application CSS, not part of Cirth: horizontal key-value rows with
+     hairline dividers that stack cleanly below 32rem. */
+  .app-tabular-dl {
+    margin: 0;
+    max-inline-size: none;
+  }
+
+  .app-tabular-dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cirth-space-1) var(--cirth-space-4);
+    margin: 0;
+    padding-block: var(--cirth-space-3);
+    border-block-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+  }
+
+  .app-tabular-dl > div:first-child {
+    padding-block-start: 0;
+  }
+
+  .app-tabular-dl > div:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .app-tabular-dl dt {
+    color: var(--cirth-muted-color);
+    font-size: var(--cirth-meta-font-size);
+    font-weight: var(--cirth-font-weight-medium);
+  }
+
+  .app-tabular-dl dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width >= 32rem) {
+    .app-tabular-dl > div {
+      grid-template-columns: minmax(9rem, 32%) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>
+<section class="card">
+  <header>
+    <h3>Certificate details</h3>
+  </header>
+  <dl class="app-tabular-dl">
+    <div>
+      <dt>Common name</dt>
+      <dd><code>api.example.com</code></dd>
+    </div>
+    <div>
+      <dt>Issuer</dt>
+      <dd>Internal Root CA v3</dd>
+    </div>
+    <div>
+      <dt>Serial</dt>
+      <dd><code>04:9A:71:C2:0F:E1</code></dd>
+    </div>
+    <div>
+      <dt>Valid until</dt>
+      <dd><time datetime="2027-06-15">2027-06-15</time> (166 days remaining)</dd>
+    </div>
+  </dl>
+</section>

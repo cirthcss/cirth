@@ -1,0 +1,94 @@
+<style>
+  /* Application CSS, not part of Cirth: lays an ordered list out as a
+     multi-step progress stepper that wraps cleanly on narrow screens. */
+  .app-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cirth-space-2) var(--cirth-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: app-step;
+  }
+
+  .app-stepper > li {
+    display: flex;
+    align-items: center;
+    gap: var(--cirth-space-2);
+    margin: 0;
+    padding: 0;
+    color: var(--cirth-muted-color);
+    font-size: var(--cirth-font-size-sm);
+    counter-increment: app-step;
+  }
+
+  .app-stepper > li > a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border-block-end: 0;
+  }
+
+  @media (any-pointer: coarse) {
+    .app-stepper > li > a {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  .app-stepper > li::before {
+    position: static;
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: var(--cirth-border-width) solid var(--cirth-container-border-color);
+    border-radius: var(--cirth-radius-pill);
+    background-color: var(--cirth-surface);
+    color: var(--cirth-ink-strong);
+    font-size: var(--cirth-meta-font-size);
+    font-weight: var(--cirth-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    content: counter(app-step);
+  }
+
+  .app-stepper > li[data-state="complete"]::before {
+    border-color: var(--cirth-success-border);
+    background-color: var(--cirth-success-surface);
+    color: var(--cirth-success-text);
+    content: "\2713";
+  }
+
+  .app-stepper > li:has([aria-current="step"]) {
+    color: var(--cirth-ink-strong);
+    font-weight: var(--cirth-font-weight-semibold);
+  }
+
+  .app-stepper > li:has([aria-current="step"])::before {
+    border-color: var(--cirth-primary-border);
+    background-color: var(--cirth-primary-surface);
+    color: var(--cirth-primary-on-surface);
+  }
+
+  @media (forced-colors: active) {
+    .app-stepper > li::before {
+      border-color: CanvasText;
+    }
+
+    .app-stepper > li:has([aria-current="step"])::before {
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>
+<nav aria-label="Onboarding steps">
+  <ol class="app-stepper">
+    <li data-state="complete"><a href="?step=account">Account<span class="sr-only"> (completed)</span></a></li>
+    <li data-state="complete"><a href="?step=workspace">Workspace<span class="sr-only"> (completed)</span></a></li>
+    <li><span aria-current="step">Billing</span></li>
+    <li><span>Confirmation</span></li>
+  </ol>
+</nav>

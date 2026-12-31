@@ -41,10 +41,23 @@ test.describe("recipes, examples and builds", () => {
 		await expect(main.locator('a[href="/patterns/"]').first()).toBeVisible();
 		await expect(main.locator('a[href="/reference/"]').first()).toBeVisible();
 		const demos = main.locator(".docs-demo");
-		await expect(demos).toHaveCount(8);
+		await expect(demos).toHaveCount(17);
 		await expect(main.locator("#page-header")).toBeVisible();
 		await expect(main.locator("#popover-command-menu")).toBeVisible();
 		await expect(main.locator("#mobile-drawer")).toBeVisible();
+		await expect(main.locator("#collapsible-app-shell")).toBeVisible();
+		await expect(main.locator("#copy-to-clipboard")).toBeVisible();
+		await expect(main.locator("#split-button")).toBeVisible();
+		await expect(main.locator("#popover-multi-filter")).toBeVisible();
+		await expect(main.locator("#tabular-description-list")).toBeVisible();
+		await expect(main.locator("#busy-refresh-region")).toBeVisible();
+		await expect(main.locator("#expandable-table-rows")).toBeVisible();
+		await expect(main.locator("#inspector-drawer")).toBeVisible();
+		await expect(main.locator("#multi-step-stepper")).toBeVisible();
+		await expect(main.locator('#more-recipes a[href="/forms/#labels-beside-their-fields"]')).toBeVisible();
+		await expect(main.locator('#more-recipes a[href="/patterns/data-table#sticky-column-headings"]')).toBeVisible();
+		await expect(main.locator('#more-recipes a[href="/components/popover#toast-like-placement-application-recipe"]')).toBeVisible();
+		await expect(main.locator('#more-recipes a[href="/patterns/empty-states"]')).toBeVisible();
 	});
 
 	test("the examples page announces the internal tool and where to follow it", async ({ page }) => {

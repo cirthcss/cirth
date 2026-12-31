@@ -1,0 +1,42 @@
+<style>
+  /* Application CSS, not part of Cirth: aligns inline detail panels
+     expanded inside table cells via native <details>. */
+  .app-expandable-table td details p {
+    margin-block: var(--cirth-space-2) 0;
+    color: var(--cirth-muted-color);
+    font-size: var(--cirth-font-size-sm);
+  }
+</style>
+<div class="overflow-auto">
+  <table class="app-expandable-table">
+    <thead>
+      <tr>
+        <th scope="col">Webhook event</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="numeric">Latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <details open>
+            <summary><code>invoice.paid</code></summary>
+            <p>Delivered to <code>https://hooks.example.com/billing</code> (HTTP 200, attempt 1 of 3).</p>
+          </details>
+        </td>
+        <td><span class="badge success">200 OK</span></td>
+        <td class="numeric">142 ms</td>
+      </tr>
+      <tr>
+        <td>
+          <details>
+            <summary><code>customer.updated</code></summary>
+            <p>Timed out after 5,000 ms; next retry scheduled in 2 minutes.</p>
+          </details>
+        </td>
+        <td><span class="badge error">504 Timeout</span></td>
+        <td class="numeric">5,004 ms</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

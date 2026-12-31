@@ -1,0 +1,101 @@
+<style>
+  /* Application CSS, not part of Cirth: pins a modal dialog to the
+     inline-end edge as a full-height record inspector drawer. */
+  dialog.app-inspector:modal {
+    margin: 0;
+    margin-inline-start: auto;
+    width: min(26rem, calc(100% - 2rem));
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    --cirth-modal-border-radius: 0px;
+    --cirth-card-border-radius: 0px;
+  }
+
+  dialog.app-inspector > article {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100dvh;
+    border-radius: 0px;
+  }
+
+  dialog.app-inspector > article > footer {
+    margin-block-start: auto;
+  }
+
+  dialog.app-inspector dl > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--cirth-space-2);
+    padding-block: var(--cirth-space-2);
+    border-block-end: var(--cirth-border-width) solid var(--cirth-muted-border-color);
+  }
+
+  dialog.app-inspector dl > div:last-child {
+    border-block-end: 0;
+  }
+
+  dialog.app-inspector dt {
+    color: var(--cirth-muted-color);
+    font-size: var(--cirth-meta-font-size);
+    font-weight: var(--cirth-font-weight-medium);
+  }
+
+  dialog.app-inspector dd {
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.app-inspector:not([open]) > article {
+      translate: 100% 0;
+      scale: 1;
+    }
+
+    dialog.app-inspector[open] > article {
+      @starting-style {
+        translate: 100% 0;
+        scale: 1;
+      }
+    }
+
+    dialog.app-inspector:dir(rtl):not([open]) > article {
+      translate: -100% 0;
+    }
+
+    dialog.app-inspector:dir(rtl)[open] > article {
+      @starting-style {
+        translate: -100% 0;
+      }
+    }
+  }
+</style>
+<button type="button" class="secondary" commandfor="recipe-inspector-drawer" command="show-modal">
+  Inspect deployment
+</button>
+<dialog id="recipe-inspector-drawer" class="app-inspector" closedby="any" aria-labelledby="recipe-inspector-title">
+  <article>
+    <header>
+      <h3 id="recipe-inspector-title">Deployment #482</h3>
+      <button type="button" class="close" aria-label="Close inspector" commandfor="recipe-inspector-drawer" command="close"></button>
+    </header>
+    <dl>
+      <div>
+        <dt>Service</dt>
+        <dd><code>checkout-api</code></dd>
+      </div>
+      <div>
+        <dt>Region</dt>
+        <dd>eu-west-1</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd><span class="badge success">Live</span></dd>
+      </div>
+    </dl>
+    <footer>
+      <button type="button" class="secondary" commandfor="recipe-inspector-drawer" command="close">Close</button>
+      <button type="button" class="danger">Roll back</button>
+    </footer>
+  </article>
+</dialog>

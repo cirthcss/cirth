@@ -1,0 +1,18 @@
+<style>
+  /* Application CSS, not part of Cirth: formats the read-only copy field
+     in monospace so URLs and tokens stay scannable inside .group. */
+  .app-copy-field {
+    max-inline-size: 32rem;
+  }
+
+  .app-copy-field input[readonly] {
+    font-family: var(--cirth-font-family-mono);
+    font-size: var(--cirth-font-size-sm);
+  }
+</style>
+<label for="recipe-webhook-url">Webhook endpoint</label>
+<div class="group app-copy-field">
+  <input id="recipe-webhook-url" type="text" readonly value="https://api.example.com/v2/webhooks/evt_9f8a2c">
+  <button type="button" class="secondary">Copy</button>
+</div>
+<p class="sr-only" aria-live="polite"></p>
