@@ -292,7 +292,63 @@
   --cirth-ins-color: var(--cirth-success-text);
   --cirth-del-color: var(--cirth-error-text);
 
-  // Depth composition and two-layer button shadows.
+  // Depth levels, rim and two-layer button shadows (specs/depth-and-light.md).
+  --cirth-elevation-1:
+    0 0 0 0.0625rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 5%),
+        oklch(100% 0 0deg / 12%)
+      ),
+    0 0.0625rem 0.125rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 6%),
+        transparent
+      ),
+    0 0.375rem 1rem -0.375rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 16%),
+        transparent
+      ),
+    0 0.125rem 0.375rem light-dark(transparent, oklch(0% 0 0deg / 40%));
+  --cirth-elevation-3:
+    0 0 0 0.0625rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 6%),
+        oklch(100% 0 0deg / 17%)
+      ),
+    0 0.25rem 0.5rem -0.125rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 8%),
+        transparent
+      ),
+    0 1rem 2rem -0.5rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 18%),
+        oklch(0% 0 0deg / 60%)
+      );
+  --cirth-elevation-4:
+    0 0 0 0.0625rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 6%),
+        oklch(100% 0 0deg / 17%)
+      ),
+    0 0.5rem 1rem -0.25rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 10%),
+        transparent
+      ),
+    0 2rem 4rem -1rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 32%),
+        oklch(0% 0 0deg / 80%)
+      );
+  --cirth-form-element-box-shadow:
+    inset 0 0.0938rem 0.125rem
+      light-dark(
+        oklch(from var(--cirth-canvas) 20% calc(c * 3.33) h / 9%),
+        transparent
+      ),
+    inset 0 0.0938rem 0.1875rem light-dark(transparent, oklch(0% 0 0deg / 42%));
   --cirth-rim: inset 0 0.0625rem 0
     light-dark(oklch(100% 0 0deg / 60%), oklch(100% 0 0deg / 6%));
   --cirth-floating-backdrop-filter: blur(1.25rem) saturate(1.6);

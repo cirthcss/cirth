@@ -1,34 +1,20 @@
-@use "../helpers/functions";
 @use "colors" as *;
+@use "icons";
 
 // Default: Dark scheme-specific tokens that cannot be collapsed into a
-// single light-dark() pair (see theme/_light.scss). Derived colour roles
-// live once in theme/_schemes.scss on selectors.scheme-scope.
+// single light-dark() pair (see theme/_light.scss). Elevations and derived
+// colour roles live once in theme/_schemes.scss on selectors.scheme-scope.
 @mixin theme {
   color-scheme: dark;
 
-  // Depth levels (2 layers in dark; specs/depth-and-light.md, D13).
-  --cirth-elevation-1:
-    0 0 0 0.0625rem oklch(100% 0 0deg / 12%),
-    0 0.125rem 0.375rem oklch(0% 0 0deg / 40%);
-  --cirth-elevation-3:
-    0 0 0 0.0625rem oklch(100% 0 0deg / 17%),
-    0 1rem 2rem -0.5rem oklch(0% 0 0deg / 60%);
-  --cirth-elevation-4:
-    0 0 0 0.0625rem oklch(100% 0 0deg / 17%),
-    0 2rem 4rem -1rem oklch(0% 0 0deg / 80%);
-
-  // Opaque floating panels in dark and deeper field well shade.
   --cirth-floating-background-mix: 100%;
-  --cirth-form-element-box-shadow: inset 0 0.0938rem 0.1875rem
-    oklch(0% 0 0deg / 42%);
 
   // Icons baked per scheme, as in theme/_light.scss.
-  --cirth-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-400)}' d='M17.134 9.09a1.27 1.27 0 0 1 1.767.035c.479.487.463 1.26-.035 1.728l-4.797 4.51a3.303 3.303 0 0 1-4.597-.09l-4.373-4.455a1.2 1.2 0 0 1 .036-1.727 1.27 1.27 0 0 1 1.766.035l4.374 4.454a.763.763 0 0 0 1.062.021z'/%3E%3C/svg%3E");
-  --cirth-icon-date: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-400)}' d='M19.563 3.75h-.688V2.375C18.875 1.55 18.325 1 17.5 1s-1.375.55-1.375 1.375V3.75h-8.25V2.375C7.875 1.55 7.325 1 6.5 1s-1.375.55-1.375 1.375V3.75h-.687A3.404 3.404 0 0 0 1 7.188v12.375A3.404 3.404 0 0 0 4.438 23h15.125A3.404 3.404 0 0 0 23 19.563V7.188a3.404 3.404 0 0 0-3.437-3.438m0 16.75H4.438c-.825 0-.938-.175-.938-1V9.25h17V19.5c0 .825-.113 1-.937 1'/%3E%3C/svg%3E");
-  --cirth-icon-time: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-400)}' fill-rule='evenodd' d='M12 0a12 12 0 1 1 0 24 12 12 0 0 1 0-24m0 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5' clip-rule='evenodd'/%3E%3Cpath fill='#{functions.display-rgb($neutral-400)}' d='M10.75 11.172V6.5a1.25 1.25 0 1 1 2.5 0v4.672c0 .199.08.39.22.53l2.914 2.914a1.25 1.25 0 0 1-1.768 1.768l-2.914-2.914a3.25 3.25 0 0 1-.952-2.298'/%3E%3C/svg%3E");
-  --cirth-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-400)}' fill-rule='evenodd' d='M10.429 1a9.429 9.429 0 0 1 7.445 15.207l4.782 4.78a1.179 1.179 0 1 1-1.667 1.668l-4.78-4.782a9.38 9.38 0 0 1-5.78 1.985 9.429 9.429 0 0 1 0-18.858m0 2.357a7.071 7.071 0 1 0 0 14.143 7.071 7.071 0 0 0 0-14.143' clip-rule='evenodd'/%3E%3C/svg%3E");
-  --cirth-icon-valid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($success-250)}' d='M20.04 5.2a1.25 1.25 0 0 1 1.92 1.6L11.854 18.92a3.25 3.25 0 0 1-5.036-.052l-4.795-6a1.25 1.25 0 0 1 1.954-1.56l4.794 5.999a.75.75 0 0 0 1.163.012z'/%3E%3C/svg%3E");
-  --cirth-icon-invalid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($error-250)}' d='M12 8c.265 0 .52.119.707.33.188.21.293.372.293.67v5c0 .298-.105.46-.293.67A.95.95 0 0 1 12 15a.95.95 0 0 1-.707-.33c-.188-.21-.293-.372-.293-.67V9c0-.298.105-.46.293-.67A.95.95 0 0 1 12 8M12.707 16.293a1 1 0 1 0-1.414 1.414 1 1 0 0 0 1.414-1.414'/%3E%3Cpath fill='#{functions.display-rgb($error-250)}' fill-rule='evenodd' d='M11.958 1c1.531 0 3.063.808 3.918 2.423L22.43 15.82c1.605 3.036-.358 6.82-3.654 6.999-4.497.243-9.003.243-13.5 0-3.313-.18-5.312-3.924-3.717-6.982l6.47-12.39A4.57 4.57 0 0 1 9.67 1.65 4.27 4.27 0 0 1 11.958 1m0 2.357c-.399 0-1.39.12-1.965 1.223L3.524 16.97a2.4 2.4 0 0 0 .006 2.279c.385.73 1.065 1.172 1.862 1.215 4.42.24 8.847.24 13.267 0a2.1 2.1 0 0 0 1.055-.348c.318-.21.578-.502.757-.848.19-.352.288-.748.288-1.152s-.099-.8-.288-1.152L13.917 4.57a2.26 2.26 0 0 0-.818-.893 2.1 2.1 0 0 0-1.14-.319' clip-rule='evenodd'/%3E%3C/svg%3E");
-  --cirth-icon-loading: url("data:image/svg+xml,%3Csvg fill='none' height='24' width='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cstyle%3Eg%7Banimation:r 2s linear infinite;transform-origin:center%7Dcircle%7Bstroke-dasharray:75,100;stroke-dashoffset:-5;animation:d 1.5s ease-in-out infinite;stroke-linecap:round%7D@media(prefers-reduced-motion:reduce)%7Bg,circle%7Banimation:none%7D%7D@keyframes r%7Bto%7Btransform:rotate(360deg)%7D%7D@keyframes d%7B0%25%7Bstroke-dasharray:1,100;stroke-dashoffset:0%7D50%25%7Bstroke-dasharray:44.5,100;stroke-dashoffset:-17.5%7Dto%7Bstroke-dasharray:44.5,100;stroke-dashoffset:-62%7D%7D%3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='#{functions.display-rgb($neutral-200)}' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E");
+  --cirth-icon-chevron: #{icons.chevron($neutral-400)};
+  --cirth-icon-date: #{icons.date($neutral-400)};
+  --cirth-icon-time: #{icons.time($neutral-400)};
+  --cirth-icon-search: #{icons.search($neutral-400)};
+  --cirth-icon-valid: #{icons.check($success-250)};
+  --cirth-icon-invalid: #{icons.invalid($error-250)};
+  --cirth-icon-loading: #{icons.loading($neutral-200)};
 }

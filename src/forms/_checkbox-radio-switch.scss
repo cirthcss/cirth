@@ -1,27 +1,15 @@
 @use "../config" as *;
-@use "../helpers/functions";
 @use "../helpers/metrics";
 
-// A checked mark's fill. In the light scheme the accent's surface; in the
-// dark one the accent itself, its luminance held between 0.17, which stands
-// 3:1 on the lightest surface a mark sits on (a menu or a dialog, 0.0206),
-// and 0.28, under which a white mark or thumb keeps 3:1 on it. The fill is
-// its own edge: a lighter edge around a dark fill read as a glow (D1,
-// specs/depth-and-light.md, amended 2026-12-11).
-@function mark-fill($light, $dark) {
-  @return light-dark(
-    #{$light},
-    #{functions.luminance-at-least(
-        functions.luminance-at-most($dark, 0.28),
-        0.17
-      )}
-  );
-}
-
-$mark-fill: mark-fill(var(--cirth-primary-surface), var(--cirth-primary));
-$mark-fill-hover: mark-fill(
-  var(--cirth-primary-surface-active),
-  var(--cirth-primary-surface-active)
+// A checked mark's fill follows --cirth-switch-checked-background-color across
+// the default theme and presets; hover shifts 10% away from the mark's own
+// on-surface ink so contrast never drops below rest (darkening fills under
+// white marks and lightening fills under dark marks such as Material Dark).
+$mark-fill: var(--cirth-switch-checked-background-color);
+$mark-fill-hover: color-mix(
+  in oklab,
+  var(--cirth-switch-checked-background-color) 90%,
+  oklch(from var(--cirth-primary-on-surface) calc(1 - l) 0 0deg)
 );
 
 /* cirth-component:start */
@@ -81,6 +69,24 @@ $choice-pad-coarse: calc((2.75rem - 1lh) / 2);
 @media (any-pointer: coarse) {
   #{$parent-selector} :is(#{$choice-label}) {
     padding-block: $choice-pad-coarse;
+  }
+
+  // Standalone checkboxes, radios and switches outside <label> expand their
+  // touch hit area to at least 44px without shifting surrounding layout
+  // (::after inset resolves from the padding box: 16px + 28px = 44px on
+  // checkboxes/radios; 12px + 32px = 44px height on switches).
+  #{$parent-selector} :is([type="checkbox"], [type="radio"]):not(label *) {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset: -0.875rem;
+      content: "";
+    }
+  }
+
+  #{$parent-selector} [type="checkbox"][role="switch"]:not(label *)::after {
+    inset-block: -1rem;
   }
 }
 
@@ -232,9 +238,13 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
     scale: none;
   }
 
-  &:disabled::before {
+  &:is(:disabled, [aria-disabled="true"])::before {
     background-color: var(--cirth-disabled-color);
   }
+}
+
+#{$parent-selector} :is(fieldset, form)[inert] [type="radio"]::before {
+  background-color: var(--cirth-disabled-color);
 }
 
 // Hover, for fine pointers: the edge moves toward the ink as a field's does
@@ -343,9 +353,15 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
 
   // The track takes the disabled wash (forms/_basics.scss) and the thumb
   // the disabled ink, since a white thumb would vanish on it.
-  &:disabled::before {
+  &:is(:disabled, [aria-disabled="true"])::before {
     background-color: var(--cirth-disabled-color);
   }
+}
+
+#{$parent-selector}
+  :is(fieldset, form)[inert]
+  [type="checkbox"][role="switch"]::before {
+  background-color: var(--cirth-disabled-color);
 }
 
 // The thumb travels with the theme's transition, so a preset's timing and
@@ -381,7 +397,7 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
       }
     }
 
-    &:disabled {
+    &:is(:disabled, [aria-disabled="true"]) {
       border-color: GrayText;
       background-color: Canvas;
 
@@ -390,7 +406,26 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
       }
     }
 
-    &:checked:disabled {
+    &:checked:is(:disabled, [aria-disabled="true"]) {
+      background-color: GrayText;
+
+      &::before {
+        background-color: Canvas;
+      }
+    }
+  }
+
+  #{$parent-selector}
+    :is(fieldset, form)[inert]
+    input[type="checkbox"][role="switch"] {
+    border-color: GrayText;
+    background-color: Canvas;
+
+    &::before {
+      background-color: GrayText;
+    }
+
+    &:checked {
       background-color: GrayText;
 
       &::before {
@@ -400,21 +435,42 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
   }
 }
 
-// Disabled marks stay flat and take the disabled ink: drawn in the
-// on-surface white, they would vanish into the disabled wash.
+// Disabled, aria-disabled and inert-container marks stay flat and take the
+// disabled ink: drawn in the on-surface white, they would vanish into the
+// disabled wash.
 #{$parent-selector}
-  :is([type="checkbox"]:not([role="switch"]), [type="radio"]):disabled {
+  :is([type="checkbox"]:not([role="switch"]), [type="radio"]):is(
+    :disabled,
+    [aria-disabled="true"]
+  ),
+#{$parent-selector}
+  :is(fieldset, form)[inert]
+  :is([type="checkbox"]:not([role="switch"]), [type="radio"]) {
   box-shadow: inset 0 0 0 var(--cirth-choice-border-width)
     var(--cirth-muted-border-color);
 }
 
-#{$parent-selector} [type="checkbox"]:not([role="switch"]):disabled::before {
+#{$parent-selector}
+  [type="checkbox"]:not([role="switch"]):is(
+    :disabled,
+    [aria-disabled="true"]
+  )::before,
+#{$parent-selector}
+  :is(fieldset, form)[inert]
+  [type="checkbox"]:not([role="switch"])::before {
   background-color: var(--cirth-disabled-color);
 }
 
 #{$parent-selector}
-  label:has(> :is([type="checkbox"], [type="radio"]):disabled),
-#{$parent-selector} :is([type="checkbox"], [type="radio"]):disabled + label {
+  label:has(
+    > :is([type="checkbox"], [type="radio"]):is(
+        :disabled,
+        [aria-disabled="true"]
+      )
+  ),
+#{$parent-selector}
+  :is([type="checkbox"], [type="radio"]):is(:disabled, [aria-disabled="true"])
+  + label {
   color: var(--cirth-disabled-color);
   cursor: default;
 
@@ -452,7 +508,13 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
 // A mark's edge is its ring, so the disabled separator edge goes there and
 // the band stays clear.
 #{$parent-selector}
-  input:is([type="checkbox"], [type="radio"]):not([role="switch"]):disabled {
+  input:is([type="checkbox"], [type="radio"]):not([role="switch"]):is(
+    :disabled,
+    [aria-disabled="true"]
+  ),
+#{$parent-selector}
+  :is(fieldset, form)[inert]
+  input:is([type="checkbox"], [type="radio"]):not([role="switch"]) {
   --cirth-border-color: var(--cirth-muted-border-color);
 
   border-color: #0000;
@@ -462,7 +524,9 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
   }
 }
 
-#{$parent-selector} [type="radio"]:checked:disabled {
+#{$parent-selector}
+  [type="radio"]:checked:is(:disabled, [aria-disabled="true"]),
+#{$parent-selector} :is(fieldset, form)[inert] [type="radio"]:checked {
   --cirth-border-color: var(--cirth-disabled-color);
 }
 
@@ -471,8 +535,17 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
 // vanished. It takes the system's disabled colour, after the disabled
 // rules above and at their weight (D2, specs/application-first-direction.md).
 @media (forced-colors: active) {
-  #{$parent-selector} [type="checkbox"]:not([role="switch"]):disabled::before,
-  #{$parent-selector} [type="radio"]:disabled::before {
+  #{$parent-selector}
+    [type="checkbox"]:not([role="switch"]):is(
+      :disabled,
+      [aria-disabled="true"]
+    )::before,
+  #{$parent-selector}
+    [type="radio"]:is(:disabled, [aria-disabled="true"])::before,
+  #{$parent-selector}
+    :is(fieldset, form)[inert]
+    [type="checkbox"]:not([role="switch"])::before,
+  #{$parent-selector} :is(fieldset, form)[inert] [type="radio"]::before {
     background-color: GrayText;
   }
 }

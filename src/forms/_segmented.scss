@@ -177,22 +177,12 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
         border-inline-start: $track-edge;
         border-start-start-radius: $track-radius;
         border-end-start-radius: $track-radius;
-
-        &::before {
-          border-start-start-radius: $chosen-radius;
-          border-end-start-radius: $chosen-radius;
-        }
       }
 
       &#{$last} {
         border-inline-end: $track-edge;
         border-start-end-radius: $track-radius;
         border-end-end-radius: $track-radius;
-
-        &::before {
-          border-start-end-radius: $chosen-radius;
-          border-end-end-radius: $chosen-radius;
-        }
       }
 
       // The radio covers its segment, unseen: still a native radio in the
@@ -218,8 +208,12 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
 
       // The chosen surface: raised on the track, with the control edge, so
       // the choice reads by its shape and edge as well as its tone, and on
-      // paper, where surfaces print transparent.
+      // paper, where surfaces print transparent. --cirth-border-radius on this
+      // leaf pseudo-element caches the column chosen radius once so the 7
+      // @container blocks below never repeat the full calc/min/max expression.
       &::before {
+        --cirth-border-radius: #{$column-chosen-radius};
+
         position: absolute;
         z-index: -1;
         inset: $inset;
@@ -241,6 +235,19 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
         transition: opacity var(--cirth-transition);
         transition-timing-function: $leaving-curve;
         transition-delay: $leaving-start;
+      }
+
+      // Row-mode end corners at :where() weight after &::before so they win in
+      // row mode while the column @container's single border-radius reset
+      // clears all four corners without repeating inner-radius longhands.
+      &:where(#{$first})::before {
+        border-start-start-radius: $chosen-radius;
+        border-end-start-radius: $chosen-radius;
+      }
+
+      &:where(#{$last})::before {
+        border-start-end-radius: $chosen-radius;
+        border-end-end-radius: $chosen-radius;
       }
 
       // The new choice is there at once, surface, edge and ink; only the
@@ -426,6 +433,8 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
       }
 
       &::before {
+        --cirth-border-radius: #{$column-chosen-radius};
+
         position: absolute;
 
         // Physical: top, right, bottom, left, each against the same side
@@ -445,12 +454,12 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
         z-index: -1;
       }
 
-      &:has(> #{$first} > [type="radio"]:checked)::before {
+      &:where(:has(> #{$first} > [type="radio"]:checked))::before {
         border-start-start-radius: $chosen-radius;
         border-end-start-radius: $chosen-radius;
       }
 
-      &:has(> #{$last} > [type="radio"]:checked)::before {
+      &:where(:has(> #{$last} > [type="radio"]:checked))::before {
         border-start-end-radius: $chosen-radius;
         border-end-end-radius: $chosen-radius;
       }
@@ -538,23 +547,19 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
 
         > label::before,
         &::before {
-          border-radius: $column-inner-radius;
+          border-radius: min(var(--cirth-border-radius), #{$inset} * 9999);
         }
 
         > label#{$first}::before,
         &:has(> #{$first} > [type="radio"]:checked)::before {
-          border-start-start-radius: $column-chosen-radius;
-          border-start-end-radius: $column-chosen-radius;
-          border-end-start-radius: $column-inner-radius;
-          border-end-end-radius: $column-inner-radius;
+          border-start-start-radius: var(--cirth-border-radius);
+          border-start-end-radius: var(--cirth-border-radius);
         }
 
         > label#{$last}::before,
         &:has(> #{$last} > [type="radio"]:checked)::before {
-          border-start-start-radius: $column-inner-radius;
-          border-start-end-radius: $column-inner-radius;
-          border-end-start-radius: $column-chosen-radius;
-          border-end-end-radius: $column-chosen-radius;
+          border-end-start-radius: var(--cirth-border-radius);
+          border-end-end-radius: var(--cirth-border-radius);
         }
       }
     }

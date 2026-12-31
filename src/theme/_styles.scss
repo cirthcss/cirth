@@ -1,7 +1,7 @@
 @use "../config" as *;
-@use "../helpers/functions";
 @use "../helpers/selectors";
 @use "colors" as *;
+@use "icons";
 
 /**
    * Styles
@@ -181,15 +181,15 @@
 
   // Checkbox marks, applied as masks (forms/_checkbox-radio-switch.scss).
   // Only the alpha channel is read, so the fill colour is inert.
-  --cirth-icon-checkbox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($white)}' d='M20.04 5.2a1.25 1.25 0 0 1 1.92 1.6L11.854 18.92a3.25 3.25 0 0 1-5.036-.052l-4.795-6a1.25 1.25 0 0 1 1.954-1.56l4.794 5.999a.75.75 0 0 0 1.163.012z'/%3E%3C/svg%3E");
-  --cirth-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($white)}' d='M20.958 13.5a.96.96 0 0 0 .737-.366c.195-.235.305-.553.305-.884 0-.332-.11-.65-.305-.884a.96.96 0 0 0-.737-.366H3.042a.96.96 0 0 0-.737.366A1.4 1.4 0 0 0 2 12.25c0 .332.11.65.305.884s.46.366.737.366z'/%3E%3C/svg%3E");
+  --cirth-icon-checkbox: #{icons.check($white)};
+  --cirth-icon-minus: #{icons.minus($white)};
 
   // The new-tab arrow, a mask on a 12 by 12 drawing area: the shape
   // alone, painted in the link's colour (content/_link.scss).
   --cirth-icon-external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 12 12' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 3.5h7v7M12.5 3.5l-9 9'/%3E%3C/svg%3E");
 
   // Close icon, masked as well (components/_modal.scss).
-  --cirth-icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'%3E%3Cpath fill='#{functions.display-rgb($neutral-400)}' d='M19.647 2.433a1.36 1.36 0 1 1 1.92 1.92L13.921 12l7.647 7.647a1.358 1.358 0 1 1-1.921 1.92L12 13.921l-7.647 7.647a1.358 1.358 0 1 1-1.92-1.921L10.079 12 2.433 4.353a1.359 1.359 0 1 1 1.92-1.92L12 10.079z'/%3E%3C/svg%3E");
+  --cirth-icon-close: #{icons.close($neutral-400)};
 }
 
 // Touch: wherever any coarse pointer exists (a phone, a tablet, a laptop

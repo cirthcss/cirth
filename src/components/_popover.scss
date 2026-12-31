@@ -202,42 +202,26 @@ $popover-menu-open: ":is(menu:is(#{$popover-selector}):not(dialog):popover-open,
       &:focus-visible {
         outline-offset: calc(var(--cirth-outline-width) * -1);
       }
-    }
 
-    @if $enable-classes {
-      > :is(
-          button,
-          [type="submit"],
-          [type="button"],
-          [type="reset"],
-          a[href],
-          #{$button-like-selector}
-        ).danger:not(:disabled, [aria-disabled="true"]) {
-        background-color: transparent;
-        border-color: transparent;
-        color: var(--cirth-error-text);
-
-        &:is(:hover, :active, :focus-visible) {
-          --cirth-surface: var(--cirth-error-surface);
-          --cirth-surface-base: initial;
-
-          background-color: var(--cirth-error-surface);
+      @if $enable-classes {
+        &.danger:not(:disabled, [aria-disabled="true"]) {
+          background-color: transparent;
+          border-color: transparent;
           color: var(--cirth-error-text);
+
+          &:is(:hover, :active, :focus-visible) {
+            --cirth-surface: var(--cirth-error-surface);
+            --cirth-surface-base: initial;
+
+            background-color: var(--cirth-error-surface);
+            color: var(--cirth-error-text);
+          }
         }
       }
-    }
 
-    // Disabled and forced-colors states come after .danger so disabled
-    // destructive items stay dimmed and forced-colors hover borders always
-    // frame enabled commands.
-    > :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      [type="reset"],
-      a[href],
-      #{$button-like-selector}
-    ) {
+      // Disabled and forced-colors states come after .danger so disabled
+      // destructive items stay dimmed and forced-colors hover borders always
+      // frame enabled commands.
       &:is(:disabled, [aria-disabled="true"]) {
         background-color: transparent;
         color: var(--cirth-disabled-color);

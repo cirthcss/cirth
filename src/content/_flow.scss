@@ -77,43 +77,27 @@ $in-other: "#{$parent-selector} :where(:not(body, #{$block-container}))";
 // Element, group, heading and section steps inside block containers, kept
 // contiguous so native CSS Nesting folds the shared container selector once.
 #{$in-block} {
-  // Element: a block after any block among its siblings; `~`, so a script,
-  // template or hidden input between two paragraphs keeps their space. In a
-  // block container a div is a block for whatever follows it and next to a
-  // block, and two divs are not apart: a run of field wrappers stays tight
-  // (specs/application-layout.md, question 2).
+  // Element: a block after any block among its siblings, a div after a block,
+  // or the first action after a block. `~`, so a script, template or hidden
+  // input between two paragraphs keeps their space.
   > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div})
     ~ :where(#{$flow-block}),
-  > :where(#{$flow-block}) + :where(#{$flow-div}) {
-    margin-block-start: var(--cirth-flow-element);
-  }
-
-  // The first action after a block. Only the first: the next button is on
-  // the same line.
+  > :where(#{$flow-block}) + :where(#{$flow-div}),
   > :where(#{$flow-block}, #{$flow-div}) + :where(#{$flow-button}) {
     margin-block-start: var(--cirth-flow-element);
   }
 
-  // Group: a fieldset, and whatever follows one.
-  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(fieldset),
+  // Group: a fieldset, whatever follows one, or an h3-h6 subheading.
+  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div})
+    ~ :where(fieldset, h3, h4, h5, h6),
   > :where(fieldset) + :where(#{$flow-block}, #{$flow-div}, #{$flow-button}) {
     margin-block-start: var(--cirth-flow-group);
   }
 
-  // A heading opens more than it closes: a section before h1 and h2, a group
-  // before the four below them.
-  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(h1, h2) {
-    margin-block-start: var(--cirth-flow-section);
-  }
-
+  // Section: h1, h2 and section open a new subject; top-level sections of
+  // <main> take the chapter step below.
   > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div})
-    ~ :where(h3, h4, h5, h6) {
-    margin-block-start: var(--cirth-flow-group);
-  }
-
-  // A section opens a new subject wherever it starts; the top-level ones of a
-  // page are its chapters (below).
-  > :where(#{$flow-block}, #{$flow-heading}, #{$flow-div}) ~ :where(section) {
+    ~ :where(h1, h2, section) {
     margin-block-start: var(--cirth-flow-section);
   }
 }

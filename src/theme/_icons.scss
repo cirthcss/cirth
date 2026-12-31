@@ -1,0 +1,74 @@
+@use "../helpers/functions";
+
+// Compact, single-source SVG data URIs shared across the light, dark,
+// increased-contrast and root theme modules. Moving fill onto <svg> and
+// merging multi-path shapes avoids repeating fill attributes and keeps each
+// scheme copy lean without changing icon geometry or contrast.
+
+@function svg($fill, $body) {
+  $color: functions.display-rgb($fill);
+
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='#{$color}'%3E#{$body}%3C/svg%3E");
+}
+
+@function chevron($color) {
+  @return svg(
+    $color,
+    "%3Cpath d='M17.1 9.1a1.3 1.3 0 0 1 1.8 0c.5.5.5 1.3 0 1.7l-4.8 4.5a3.3 3.3 0 0 1-4.6-.1L5.1 10.8a1.2 1.2 0 0 1 0-1.7 1.3 1.3 0 0 1 1.8 0l4.4 4.5a.8.8 0 0 0 1.1 0z'/%3E"
+  );
+}
+
+@function date($color) {
+  @return svg(
+    $color,
+    "%3Cpath d='M19.6 3.8h-.7V2.4c0-.8-.6-1.4-1.4-1.4s-1.4.6-1.4 1.4v1.4H7.9V2.4C7.9 1.6 7.3 1 6.5 1S5.1 1.6 5.1 2.4v1.4h-.7A3.4 3.4 0 0 0 1 7.2v12.4A3.4 3.4 0 0 0 4.4 23h15.2a3.4 3.4 0 0 0 3.4-3.4V7.2a3.4 3.4 0 0 0-3.4-3.4m0 16.7H4.4c-.8 0-.9-.2-.9-1V9.3h17v10.2c0 .8-.1 1-.9 1'/%3E"
+  );
+}
+
+@function time($color) {
+  @return svg(
+    $color,
+    "%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 1 0 24 12 12 0 0 1 0-24m0 2.3a9.8 9.8 0 1 0 0 19.5 9.8 9.8 0 0 0 0-19.5M10.8 11.2V6.5a1.3 1.3 0 1 1 2.5 0v4.7c0 .2.1.4.2.5l2.9 2.9a1.3 1.3 0 0 1-1.8 1.8l-2.9-2.9a3.3 3.3 0 0 1-1-2.3'/%3E"
+  );
+}
+
+@function search($color) {
+  @return svg(
+    $color,
+    "%3Cpath fill-rule='evenodd' d='M10.4 1a9.4 9.4 0 0 1 7.4 15.2l4.8 4.8a1.2 1.2 0 1 1-1.7 1.7l-4.8-4.8a9.4 9.4 0 0 1-5.8 2 9.4 9.4 0 0 1 0-18.9m0 2.4a7.1 7.1 0 1 0 0 14.1 7.1 7.1 0 0 0 0-14.1'/%3E"
+  );
+}
+
+@function check($color) {
+  @return svg(
+    $color,
+    "%3Cpath d='M20 5.2a1.3 1.3 0 0 1 1.9 1.6L11.9 18.9a3.3 3.3 0 0 1-5-.1l-4.8-6a1.3 1.3 0 0 1 2-1.6l4.8 6a.8.8 0 0 0 1.2 0z'/%3E"
+  );
+}
+
+@function invalid($color) {
+  @return svg(
+    $color,
+    "%3Cpath fill-rule='evenodd' d='M12 8c.3 0 .5.1.7.3.2.2.3.4.3.7v5c0 .3-.1.5-.3.7a1 1 0 0 1-1.4 0c-.2-.2-.3-.4-.3-.7V9c0-.3.1-.5.3-.7.2-.2.4-.3.7-.3m.7 8.3a1 1 0 1 0-1.4 1.4 1 1 0 0 0 1.4-1.4M12 1c1.5 0 3.1.8 3.9 2.4l6.5 12.4c1.6 3-.4 6.8-3.7 7-4.5.2-9 .2-13.5 0-3.3-.2-5.3-3.9-3.7-7L8 3.4A4.5 4.5 0 0 1 12 1m0 2.4c-.4 0-1.4.1-2 1.2L3.5 17a2.4 2.4 0 0 0 0 2.3c.4.7 1.1 1.2 1.9 1.2 4.4.2 8.8.2 13.3 0a2.3 2.3 0 0 0 1.8-1.2c.4-.7.4-1.6 0-2.3L13.9 4.6a2.1 2.1 0 0 0-2-1.2'/%3E"
+  );
+}
+
+@function minus($color) {
+  @return svg(
+    $color,
+    "%3Cpath d='M21 13.5a1 1 0 0 0 1-1.3c0-.7-.4-1.2-1-1.2H3c-.6 0-1 .5-1 1.2s.4 1.3 1 1.3z'/%3E"
+  );
+}
+
+@function close($color) {
+  @return svg(
+    $color,
+    "%3Cpath d='M19.6 2.4a1.4 1.4 0 1 1 2 2L13.9 12l7.7 7.6a1.4 1.4 0 1 1-2 2L12 13.9l-7.6 7.7a1.4 1.4 0 1 1-2-2L10.1 12 2.4 4.4a1.4 1.4 0 1 1 2-2L12 10.1z'/%3E"
+  );
+}
+
+@function loading($color) {
+  $stroke: functions.display-rgb($color);
+
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cstyle%3Eg%7Banimation:r 2s linear infinite;transform-origin:50%25%7Dcircle%7Bstroke-dasharray:75,100;stroke-dashoffset:-5;animation:d 1.5s ease-in-out infinite;stroke-linecap:round%7D@media(prefers-reduced-motion:reduce)%7Bg,circle%7Banimation:none%7D%7D@keyframes r%7Bto%7Btransform:rotate(360deg)%7D%7D@keyframes d%7B0%25%7Bstroke-dasharray:1,100;stroke-dashoffset:0%7D50%25%7Bstroke-dasharray:45,100;stroke-dashoffset:-17.5%7Dto%7Bstroke-dasharray:45,100;stroke-dashoffset:-62%7D%7D%3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' stroke='#{$stroke}' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E");
+}
