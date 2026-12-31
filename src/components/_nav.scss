@@ -101,6 +101,11 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
       // so a one-character label needs the floor itself, 24px whatever the
       // base (specs/nav-link-target-size.md, specs/base-size.md).
       min-inline-size: 1.5rem;
+
+      @media (any-pointer: coarse) {
+        min-inline-size: 2.75rem;
+      }
+
       border-block-end: var(--cirth-border-width-2) solid transparent;
       border-radius: var(--cirth-border-radius);
 
@@ -131,6 +136,7 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
     // Groups and search forms size to their content and sit on the nav's
     // rhythm (upstream #699).
     #{$group-selector},
+    search,
     [role="search"] {
       width: auto;
       margin-block: 0;
@@ -556,18 +562,23 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
 
 // Rows tile edge to edge, usually in a scrolling rail: a ring outside the
 // box would overlap the next row and be clipped by the rail.
-$nav-plain-summary-focus: if(
-  sass($enable-classes): "summary:not(.button)"; else: "summary"
-);
-
 #{$parent-selector}
   #{$stacked-nav}
-  :is(
-    a:not(#{$link-exclusions}),
-    [role="link"],
-    #{$nav-plain-summary-focus}
-  ):focus-visible {
+  :is(a:not(#{$link-exclusions}), [role="link"], summary):focus-visible {
   outline-offset: calc(var(--cirth-outline-width) * -1);
+
+  // A filled button-styled summary paints an opaque fill that can match
+  // --cirth-primary-focus; use currentColor (>= 4.5:1 on-surface ink) for
+  // its inset ring and restore Highlight in forced colours.
+  @if $enable-classes {
+    &.button:not(.secondary, .ghost) {
+      outline-color: currentColor;
+
+      @media (forced-colors: active) {
+        outline-color: Highlight;
+      }
+    }
+  }
 
   // The current entry's ring lies inside its bar when the bar is shown, and
   // flush inside the pill when the bar is 0px (specs/material-fidelity.md).

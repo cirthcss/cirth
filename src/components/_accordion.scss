@@ -166,6 +166,12 @@ $plain-summary: if(sass($enable-classes): ":not(.button)"; else: "");
     // whatever its last child is.
     padding-block-end: var(--cirth-space-4);
   }
+
+  @if $enable-classes {
+    &:has(> summary.button):not([open]) {
+      border-block-end: 0;
+    }
+  }
 }
 
 // Opening and closing as a slide, where ::details-content exists (outside

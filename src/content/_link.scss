@@ -102,10 +102,13 @@ $visited-exceptions: $visited-class-exceptions +
   --cirth-color: inherit;
 }
 
-// A link drawn as a button is a box on the line, so its padding sizes the
-// line as a native button's does.
-#{$parent-selector} a:is(#{$button-like-selector}) {
-  display: inline-block;
+// A link drawn as a button is an inline-flex box on the line, so its padding
+// and alignment match a native button while :where() keeps [hidden] winning.
+#{$parent-selector} :where(a:is(#{$button-like-selector})) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cirth-space-2);
 }
 
 // A link that opens a new tab says so with an arrow after its last word: a

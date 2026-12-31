@@ -28,9 +28,11 @@
 
 /* cirth-component:start */
 
-#{$parent-selector} img {
+#{$parent-selector} :is(img, video, canvas, iframe) {
   max-width: 100%;
+}
 
+#{$parent-selector} :is(img, video) {
   // A height attribute given alone stays in effect (upstream #513); with
   // both attributes, height: auto keeps their aspect ratio on downscale.
   &:where(:not([height]), [width][height]) {

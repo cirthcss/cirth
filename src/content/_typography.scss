@@ -106,7 +106,7 @@ $measure-items: "li:not(:has(> :is(#{$measure-row-control})))";
   text-wrap: pretty;
 }
 
-#{$parent-selector} :is(output, time) {
+#{$parent-selector} :is(output, time, data) {
   font-variant-numeric: tabular-nums;
 }
 

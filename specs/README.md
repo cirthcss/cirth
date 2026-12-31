@@ -252,6 +252,8 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Remove `.outline` button variants](remove-outline-buttons.md) | Branch implementation `docs/recipes-page`, unreleased; breaking removal of `.outline` and `--cirth-button-outline-border-color` |
 | [Semantic selector cleanup, editorial boundary and compact color input](semantic-and-editorial-cleanup.md) | Branch implementation `docs/recipes-page`, unreleased; breaking cleanup of `summary[role="button"]`, `[role="search"]`, `[aria-busy="true"]`, editorial boundary and color input |
 | [Token namespace cleanup, preset hook promotion, motion unification and small font step](token-and-preset-cleanup.md) | Branch implementation `docs/recipes-page`, unreleased; breaking removal of 10 dead tokens and 6 unused motion primitives, promotion of 19 preset hooks |
+| [Dialog header flex, form-wrapped bands, group refinements and form invalid/inert states](dialog-card-group-and-form-states.md) | Branch implementation (`docs/recipes-page`, unreleased); Round 2 B.1 flex dialog header, form-wrapped dialog/card bands, `.group` refinements, token-based `form:has(:user-invalid)` and `fieldset[inert]`/`form[inert]` |
+| [Residual native HTML coverage, scroll focus insets, coarse touch targets and DTCG transition export](native-html-and-touch-coverage-b2.md) | Branch implementation (`docs/recipes-page`, unreleased); Round 2 B.2 inset scroll focus, 44px coarse targets, `input[type="image"|"file"|"submit"]`, `select[size]`, `popovertargetaction="hide"`, responsive media, `<data>`, `a.button` flex, `th.numeric > .sort` and DTCG `transition` |
 
 ## The evidence ledger
 

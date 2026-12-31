@@ -452,8 +452,14 @@ test("the card and table borders keep a neutral hue in every theme", async ({
 			document.body.append(probe);
 			/** @param {string} token */
 			const hueOf = (token) => {
+				probe.style.color = `oklch(from var(${token}) l c h)`;
+				const raw = getComputedStyle(probe).color;
+				const rawParts = raw.match(/-?[\d.]+/g) ?? [];
+				const chroma = Number.parseFloat(rawParts[1] ?? "0");
+				if (chroma < 0.001) return null;
 				probe.style.color = `oklch(from var(${token}) 50% 0.2 h)`;
 				const used = getComputedStyle(probe).color;
+				if (/\bnone\)/.test(used)) return null;
 				const parts = used.match(/-?[\d.]+/g) ?? [];
 				return Number.parseFloat(parts[2] ?? "NaN");
 			};
@@ -470,8 +476,10 @@ test("the card and table borders keep a neutral hue in every theme", async ({
 		});
 
 		// Within 15deg of the neutral the border is derived from. The old
-		// value missed by 59.5deg.
+		// value missed by 59.5deg. Achromatic borders (chroma < 0.001, such as
+		// Metro's pure greys) have no hue to rotate.
 		for (const key of /** @type {const} */ (["card", "table"])) {
+			if (hues[key] === null || hues.field === null) continue;
 			const delta = Math.abs(((hues[key] - hues.field + 540) % 360) - 180);
 			expect(
 				delta,

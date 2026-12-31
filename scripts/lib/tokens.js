@@ -927,11 +927,10 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
       if (!(error instanceof Unsupported)) throw error;
     }
 
-    // DTCG lets a composite value refer to other tokens, so a shadow
-    // built from `var()`s keeps those references too. A layer that is
-    // itself a `var()` referencing another shadow token (e.g.
-    // `var(--cirth-rim), var(--cirth-elevation-1)`) expands into the
-    // composed layer list with its CSS kept under $extensions.
+    // DTCG lets a composite value refer to other tokens, so a transition
+    // shorthand (`<duration> <timingFunction>` or `<duration> <timingFunction>
+    // <delay>`) exports as W3C DTCG `$type: "transition"` keeping its
+    // duration and cubicBezier aliases intact.
     /** @param {string} part @param {string} type */
     const referenceTo = (part, type) => {
       const reference = functionCall(part);
@@ -939,6 +938,33 @@ const convertScheme = (declared, prefix = DEFAULT_PREFIX) => {
       const target = env.variable(reference.args);
       return tokenOf(target).$type === type ? `{${target}}` : null;
     };
+    if (name === "transition" || name.endsWith("-transition")) {
+      const parts = splitTopLevel(css, " ");
+      if (parts.length === 2 || parts.length === 3) {
+        const durMatch = parts[0].match(/^(\d*\.?\d+)(ms|s)$/);
+        const durValue =
+          referenceTo(parts[0], "duration") ??
+          (durMatch
+            ? { value: Number.parseFloat(durMatch[1]), unit: durMatch[2] }
+            : null);
+        const easeValue =
+          referenceTo(parts[1], "cubicBezier") ?? cubicBezier(parts[1]);
+        const delayMatch = parts[2]?.match(/^(\d*\.?\d+)(ms|s)$/);
+        const delayValue = parts[2]
+          ? (referenceTo(parts[2], "duration") ??
+            (delayMatch
+              ? { value: Number.parseFloat(delayMatch[1]), unit: delayMatch[2] }
+              : null))
+          : { value: 0, unit: "ms" };
+        if (durValue && easeValue && delayValue) {
+          return token("transition", {
+            duration: durValue,
+            delay: delayValue,
+            timingFunction: easeValue,
+          });
+        }
+      }
+    }
     let expandedShadow = false;
     const shadows = splitTopLevel(css, ",").flatMap((layer) => {
       const reference = functionCall(layer);

@@ -37,6 +37,7 @@ const TYPES = new Set([
 	"cubicBezier",
 	"number",
 	"shadow",
+	"transition",
 ]);
 
 /** @type {string[]} */
@@ -146,6 +147,7 @@ if (documents.light && documents.dark) {
 		["card-box-shadow", "shadow"],
 		["modal-box-shadow", "shadow"],
 		["popover-box-shadow", "shadow"],
+		["transition", "transition"],
 	])) {
 		for (const scheme of tokenSchemes) {
 			const token = documents[scheme][name];

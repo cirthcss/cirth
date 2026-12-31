@@ -495,10 +495,16 @@ $cell-compact-child: $cell-control;
     }
   }
 
-  // On .numeric columns, align the heading's inline-end edge with the
-  // numbers below it while the chevron stays centred inside the 12px padding.
+  // A numeric heading aligns its label flush with the numbers below, so the
+  // sort chevrons move to the inline-start padding instead of colliding with
+  // or offsetting the end-aligned label.
   #{$parent-selector} #{$sort-heading}.numeric > :is(a, button).sort {
-    padding-inline-end: var(--cirth-space-3);
+    padding-inline: calc(var(--cirth-space-3) + 1.125em) var(--cirth-space-3);
+
+    &::before,
+    &::after {
+      inset-inline: calc(var(--cirth-space-3) * 0.5 - 0.4375em / 2) auto;
+    }
   }
 
   // Sorted: one chevron, centred.
@@ -650,6 +656,67 @@ $cell-compact-child: $cell-control;
   margin-inline-start: #{metrics.base(4px)};
   color: var(--cirth-muted-color);
   font-size: var(--cirth-meta-font-size);
+}
+
+// Disclosures inside table cells sit flush inside the cell rhythm without
+// duplicating the table's row divider.
+#{$parent-selector} :is(th, td) > details {
+  border-block-end: 0;
+
+  &[open] {
+    padding-block-end: 0;
+  }
+
+  > summary {
+    padding-block: var(--cirth-space-1);
+  }
+}
+
+// Focusable controls inside horizontally scrollable tables draw their focus
+// ring inside their border box so the scroll container never clips it.
+$table-scroller: if(
+  sass($enable-classes): ".overflow-auto, figure:has(> table)";
+    else: "figure:has(> table)"
+);
+
+#{$parent-selector}
+  :is(#{$table-scroller})
+  :is(th, td)
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-offset: calc(var(--cirth-outline-width) * -1);
+}
+
+// Filled buttons inside scrollable tables paint an opaque surface that can
+// match --cirth-primary-focus (1:1 in Material and Metro); switch their inset
+// focus ring to currentColor (the guaranteed >= 4.5:1 on-surface ink).
+$table-neutral-button: "[type='reset'], [command='close'], [command='request-close'], [command='hide-popover'], [popovertargetaction='hide']";
+$table-filled-button: if(
+  sass($enable-classes):
+    ":is(button, input:is([type='submit'], [type='button']), #{$button-like-selector}):not(.secondary, .ghost, .sort, #{$table-neutral-button})";
+    else:
+    ":is(button, input:is([type='submit'], [type='button']), #{$button-like-selector}):not(#{$table-neutral-button})"
+);
+
+#{$parent-selector}
+  :is(#{$table-scroller})
+  :is(th, td)
+  #{$table-filled-button}:focus-visible {
+  outline-color: currentColor;
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}
+
+// Under coarse pointers, direct cell links meet the 44px target height at
+// :where() weight so native [hidden] always wins.
+@media (any-pointer: coarse) {
+  #{$parent-selector}
+    :where(tbody > tr > :is(th, td) > a:not(#{$button-like-selector})) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
 }
 
 /* cirth-component:end */

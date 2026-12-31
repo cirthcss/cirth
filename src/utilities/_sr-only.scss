@@ -44,9 +44,17 @@
       --cirth-surface-base: initial;
 
       z-index: var(--cirth-z-index-fixed);
+      border: var(--cirth-border-width)
+        solid
+        var(--cirth-container-border-color);
       border-radius: var(--cirth-border-radius);
       background-color: var(--cirth-canvas);
+      box-shadow: var(--cirth-box-shadow);
       color: var(--cirth-ink);
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
     }
   }
 }

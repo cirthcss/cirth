@@ -84,8 +84,9 @@ A filter panel can contain an ordinary form:
 
 These remain a list of buttons and links, and a form. The `popover` attribute
 does not turn their contents into an ARIA menu or dialog. Outside a command
-`<menu>`, a `<button command="hide-popover">` receives the neutral secondary
-button treatment automatically in every build.
+`<menu>`, `<button command="hide-popover">` and
+`<button popovertargetaction="hide">` receive the neutral secondary button
+treatment automatically in every build.
 
 ## Popover modes and status families
 

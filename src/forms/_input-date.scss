@@ -95,7 +95,7 @@ $icon-width: var(--cirth-font-size-md);
       ) {
       &:is([type="date"], [type="datetime-local"]) {
         color: transparent;
-        -webkit-text-fill-color: var(--cirth-form-element-color);
+        -webkit-text-fill-color: var(--cirth-color);
 
         &:disabled {
           -webkit-text-fill-color: var(--cirth-disabled-color);

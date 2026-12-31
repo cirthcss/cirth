@@ -27,9 +27,19 @@ const trim = (value) => String(Math.round(value * 10000) / 10000);
  *
  * @param {string} type
  * @param {any} value
+ * @param {Record<string, any>} [document]
+ * @returns {string | null}
  */
-const format = (type, value) => {
+const format = (type, value, document) => {
 	if (value === null || value === undefined) return null;
+	/** @param {any} part @param {string} fallbackType @returns {string | null} */
+	const resolvePart = (part, fallbackType) => {
+		if (typeof part === "string" && /^\{[a-z0-9-]+\}$/.test(part) && document) {
+			const target = document[part.slice(1, -1)];
+			if (target) return format(target.$type, target.$value, document);
+		}
+		return format(fallbackType, part, document);
+	};
 	switch (type) {
 		case "color": {
 			const alpha = value.alpha ?? 1;
@@ -46,6 +56,12 @@ const format = (type, value) => {
 			return Array.isArray(value) ? value[0] + (value.length > 1 ? ", …" : "") : String(value);
 		case "cubicBezier":
 			return `cubic-bezier(${value.join(", ")})`;
+		case "transition": {
+			const dur = resolvePart(value.duration, "duration");
+			const ease = resolvePart(value.timingFunction, "cubicBezier");
+			const delay = value.delay && value.delay.value ? ` ${resolvePart(value.delay, "duration")}` : "";
+			return `${dur} ${ease}${delay}`;
+		}
 		case "shadow": {
 			const layers = Array.isArray(value) ? value : [value];
 			const visible = layers.filter((layer) => (layer.color?.alpha ?? 1) > 0);
@@ -105,7 +121,7 @@ const readScheme = (root, scheme) => {
 				if (!current) return { value: null, alias, css: null };
 				continue;
 			}
-			return { value: format(current.$type, raw), alias, css: token.$extensions?.["com.github.cirthcss"]?.css ?? null };
+			return { value: format(current.$type, raw, document), alias, css: token.$extensions?.["com.github.cirthcss"]?.css ?? null };
 		}
 		return { value: null, alias, css: null };
 	};

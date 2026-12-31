@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/metrics";
 
 /* cirth-component:start */
 
@@ -6,15 +7,11 @@
    * Input type file
    */
 
-// 1. Room for the focus outline, which the input's forced overflow would
-//    otherwise clip.
-
 #{$parent-selector} [type="file"] {
   --cirth-color: var(--cirth-muted-color);
 
-  margin-inline-start: calc(var(--cirth-outline-width) * -1); // 1
+  min-block-size: metrics.$control-block-size;
   padding: calc(var(--cirth-form-element-spacing-vertical) * 0.5) 0;
-  padding-inline-start: var(--cirth-outline-width); // 1
   border: 0;
   border-radius: 0;
   background: none;

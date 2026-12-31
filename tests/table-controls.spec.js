@@ -65,6 +65,9 @@ const look = (page, selector) =>
 			boxShadow: style.boxShadow,
 			opacity: style.opacity,
 			outlineStyle: style.outlineStyle,
+			outlineWidth: style.outlineWidth,
+			outlineColor: style.outlineColor,
+			outlineOffset: Number.parseFloat(style.outlineOffset),
 			outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} ${style.outlineOffset}`,
 			backgroundColor: style.backgroundColor,
 			marginBottom: Number.parseFloat(style.marginBottom),
@@ -156,8 +159,13 @@ test("every state looks the same inside the table as outside it", async ({ page 
 	const focusedInside = await look(page, field);
 	await page.locator("#ref-number").focus();
 	const focusedOutside = await look(page, "#ref-number");
-	// Focus is an outline since specs/control-emphasis.md.
-	expect(focusedInside.outline).toBe(focusedOutside.outline);
+	// Focus is an outline since specs/control-emphasis.md; inside a horizontal
+	// scroll container (.overflow-auto), the ring draws inset so the scroller
+	// never clips it (specs/native-html-and-touch-coverage-b2.md).
+	expect(focusedInside.outlineStyle).toBe(focusedOutside.outlineStyle);
+	expect(focusedInside.outlineWidth).toBe(focusedOutside.outlineWidth);
+	expect(focusedInside.outlineColor).toBe(focusedOutside.outlineColor);
+	expect(focusedInside.outlineOffset).toBeLessThan(0);
 	expect(focusedInside.outlineStyle).toBe("solid");
 });
 
