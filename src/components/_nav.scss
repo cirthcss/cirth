@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/functions";
 @use "../helpers/metrics";
 
 // The breadcrumb's two entry points; the class only in the classes build.
@@ -45,17 +46,11 @@ $breadcrumb-selector: '[aria-label="breadcrumb"]';
 
   ol,
   ul {
+    flex-wrap: wrap;
     align-items: center;
     margin-block: 0;
     padding: 0;
     list-style: none;
-
-    // Standalone horizontal navs wrap on narrow viewports (WCAG 1.4.10)
-    // with enough vertical padding so wrapped coarse-pointer rows stay
-    // clear of each other.
-    @media (width < 48rem) {
-      flex-wrap: wrap;
-    }
 
     &:first-of-type {
       margin-inline-start: calc(
@@ -274,10 +269,8 @@ $navbar-selector: "header:not(:is(article, aside, dialog, figure, li, nav, secti
   flex-wrap: wrap;
   align-items: center;
 
-  @media (width < 48rem) {
-    :is(ol, ul) {
-      flex-wrap: wrap;
-    }
+  :is(ol, ul) {
+    flex-wrap: wrap;
   }
 
   // Chrome carries position by contrast, not by the accent, which belongs
@@ -381,15 +374,9 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
     // cycle on the link itself: opaque when the theme paints a pill fill
     // (Material), or the inherited --cirth-surface when transparent.
     &:has(> #{$stacked-link}[aria-current]:not([aria-current="false"])) {
-      --cirth-background-color: oklab(
-        from
-          color-mix(
-            in oklab,
-            var(--cirth-nav-current-background-color) 99.9%,
-            var(--cirth-surface) 0.1%
-          )
-          l a b / 100%
-      );
+      --cirth-background-color: #{functions.over-surface(
+          "var(--cirth-nav-current-background-color)"
+        )};
     }
 
     // A card link keeps the card's box and edge. An entry has no edge of
@@ -402,10 +389,7 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
       position: relative;
       padding-block-end: var(--cirth-nav-link-spacing-vertical);
       border-block-end: 0;
-      border-radius: var(
-        --cirth-nav-current-border-radius,
-        var(--cirth-border-radius)
-      );
+      border-radius: var(--cirth-nav-current-border-radius);
 
       &:hover {
         background-color: color-mix(
@@ -437,10 +421,7 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
         --cirth-surface: var(--cirth-background-color);
         --cirth-surface-base: initial;
 
-        border-radius: var(
-          --cirth-nav-current-border-radius,
-          var(--cirth-border-radius)
-        );
+        border-radius: var(--cirth-nav-current-border-radius);
         background-color: var(--cirth-nav-current-background-color);
         font-weight: var(--cirth-font-weight-semibold);
 
@@ -509,8 +490,8 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
   :is(li, details) > :is(ol, ul):is(:first-of-type, *) {
     margin-block-start: $stacked-gap;
     margin-inline-start: var(--cirth-nav-link-spacing-horizontal);
-    border-inline-start: var(--cirth-nav-rail-width, var(--cirth-border-width))
-      solid var(--cirth-muted-border-color);
+    border-inline-start: var(--cirth-nav-rail-width) solid
+      var(--cirth-muted-border-color);
 
     // Forced colours would paint the rail and the bar in one colour: the
     // rail steps back, so the bar is the one full-contrast line.
@@ -519,9 +500,7 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
     }
 
     > li > #{$stacked-link}[aria-current]:not([aria-current="false"])::after {
-      inset-inline-start: calc(
-        var(--cirth-nav-rail-width, var(--cirth-border-width)) * -1
-      );
+      inset-inline-start: calc(var(--cirth-nav-rail-width) * -1);
     }
   }
 
@@ -560,10 +539,7 @@ $stacked-link: "a:where(:not(#{$link-exclusions}))";
     > summary#{$nav-plain-summary} {
       padding: var(--cirth-nav-link-spacing-vertical)
         var(--cirth-nav-link-spacing-horizontal);
-      border-radius: var(
-        --cirth-nav-current-border-radius,
-        var(--cirth-border-radius)
-      );
+      border-radius: var(--cirth-nav-current-border-radius);
       color: inherit;
 
       &:hover {

@@ -38,7 +38,10 @@
   // --cirth-contrast-text, which is maximum-contrast ink.
   --cirth-ink: light-dark(#{$neutral-750}, #{$neutral-200});
 
-  // Text color
+  // Text color: declared on the root (not scheme-scope) so a consumer's
+  // :root { --cirth-color: ... } override reaches into forced [data-theme]
+  // subtrees, while the default light-dark() ink still re-evaluates inside
+  // each subtree's color-scheme.
   --cirth-color: var(--cirth-ink);
 
   // Muted ink: metadata, placeholders, the quietest text that still has to
@@ -79,21 +82,6 @@
   );
   --cirth-secondary-active: light-dark(#{$neutral-750}, #{$neutral-200});
 
-  // The secondary button is tonal: a wash of the page ink over whatever it
-  // sits on, translucent so it composites over a card, a band or a dialog,
-  // and never competes with the primary fill (specs/control-emphasis.md).
-  --cirth-secondary-surface: oklch(from var(--cirth-ink) l c h / 9%);
-  --cirth-secondary-surface-active: oklch(from var(--cirth-ink) l c h / 14%);
-
-  // Focus colours are the family's opaque text role, which keeps 4.5:1 on
-  // every surface level, so the ring keeps 3:1 wherever it is drawn.
-  --cirth-secondary-focus: var(--cirth-secondary-text);
-
-  // Disabled is a state, not a transparency: a faint wash of the ink and a
-  // label at half of it, whatever the variant was.
-  --cirth-disabled-surface: oklch(from var(--cirth-ink) l c h / 6%);
-  --cirth-disabled-color: oklch(from var(--cirth-ink) l c h / 50%);
-
   // Contrast colors
   --cirth-contrast-text: light-dark(#{$neutral-900}, #{$neutral-100});
   --cirth-contrast-surface: light-dark(#{$neutral-900}, #{$neutral-50});
@@ -103,7 +91,6 @@
   );
   --cirth-contrast-active: light-dark(#{$black}, #{$white});
   --cirth-contrast-surface-active: light-dark(#{$black}, #{$white});
-  --cirth-contrast-focus: var(--cirth-contrast-text);
   --cirth-contrast-on-surface: light-dark(#{$white}, #{$black});
 
   // Visited links: the accent drained to zero chroma, so a followed link
@@ -120,17 +107,7 @@
   // size, where the strong ink would not tell them from bold text, so they
   // take the body ink.
   --cirth-ink-strong: light-dark(#{$neutral-900}, #{$neutral-50});
-  --cirth-h1-color: var(--cirth-ink-strong);
-  --cirth-h2-color: var(--cirth-ink-strong);
-  --cirth-h3-color: var(--cirth-ink-strong);
-  --cirth-h4-color: var(--cirth-ink-strong);
-  --cirth-h5-color: var(--cirth-ink);
-  --cirth-h6-color: var(--cirth-ink);
   --cirth-mark-color: light-dark(#{$neutral-950}, #{$white});
-
-  // Code is content, so it takes the body ink; the code face says what it
-  // is. Its surface, the recessed level, is derived in the scheme mixins.
-  --cirth-code-color: var(--cirth-ink);
 
   // Form elements
   --cirth-form-element-selected-background-color: light-dark(

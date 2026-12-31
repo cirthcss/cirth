@@ -52,13 +52,9 @@
       --cirth-surface: var(--cirth-modal-background-color);
       --cirth-surface-base: initial;
 
-      padding: var(--cirth-modal-padding, var(--cirth-block-spacing-vertical))
-        var(--cirth-modal-padding, var(--cirth-block-spacing-horizontal));
+      padding: var(--cirth-modal-padding);
       border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-      border-radius: var(
-        --cirth-modal-border-radius,
-        var(--cirth-card-border-radius)
-      );
+      border-radius: var(--cirth-modal-border-radius);
       background: var(--cirth-modal-background-color);
       box-shadow: var(--cirth-card-box-shadow);
 
@@ -92,13 +88,9 @@
       --cirth-surface: var(--cirth-modal-background-color);
       --cirth-surface-base: initial;
 
-      padding: var(--cirth-modal-padding, var(--cirth-block-spacing-vertical))
-        var(--cirth-modal-padding, var(--cirth-block-spacing-horizontal));
+      padding: var(--cirth-modal-padding);
       border: var(--cirth-border-width) solid var(--cirth-card-border-color);
-      border-radius: var(
-        --cirth-modal-border-radius,
-        var(--cirth-card-border-radius)
-      );
+      border-radius: var(--cirth-modal-border-radius);
       background: var(--cirth-modal-background-color);
       box-shadow: var(--cirth-modal-box-shadow);
       overflow: auto;
@@ -126,24 +118,15 @@
     --cirth-surface: var(--cirth-modal-background-color);
     --cirth-surface-base: initial;
 
-    $modal-pad-v: var(
-      --cirth-modal-padding,
-      var(--cirth-block-spacing-vertical)
-    );
-    $modal-pad-h: var(
-      --cirth-modal-padding,
-      var(--cirth-block-spacing-horizontal)
-    );
+    $modal-pad-v: var(--cirth-modal-padding);
+    $modal-pad-h: var(--cirth-modal-padding);
     $modal-band-radius: metrics.nested-radius(
-      var(--cirth-modal-border-radius, var(--cirth-card-border-radius)),
+      var(--cirth-modal-border-radius),
       var(--cirth-border-width)
     );
 
     padding: #{$modal-pad-v} #{$modal-pad-h};
-    border-radius: var(
-      --cirth-modal-border-radius,
-      var(--cirth-card-border-radius)
-    );
+    border-radius: var(--cirth-modal-border-radius);
     background: var(--cirth-modal-background-color);
     box-shadow: var(--cirth-modal-box-shadow);
 

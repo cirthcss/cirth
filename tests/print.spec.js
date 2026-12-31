@@ -335,3 +335,71 @@ test("the print visibility classes are class-build utilities only", () => {
 	}
 	expect(read("dist/cirth.scoped.css")).toContain(".cirth .print-only");
 });
+
+// G-07: Shadow DOM dark :host, open popovers, bare modal dialogs and button states flatten in print
+test("G-07: print flattens Shadow DOM dark :host, open popovers, bare modal dialogs, aria-disabled and aria-pressed", async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: "dark", media: "print" });
+	await setContent(
+		page,
+		`<html lang="en" data-theme="dark"><head><style>${css}</style></head><body>
+			<div id="host" data-theme="dark"></div>
+			<div id="pop" popover class="warning"><p>Notice <a id="pop-link" href="#">More</a></p></div>
+			<dialog id="bare"><p>Bare modal</p></dialog>
+			<button id="ad" type="button" aria-disabled="true">Locked</button>
+			<button id="pr" type="button" class="ghost" aria-pressed="true">Pinned</button>
+			<input id="busy-sub" type="submit" value="Save" aria-busy="true">
+			<table class="striped"><tbody><tr><td id="st-cell">Row 1</td></tr></tbody></table>
+		</body></html>`,
+	);
+	const m = await page.evaluate(([sheet]) => {
+		const host = /** @type {HTMLElement} */ (document.getElementById("host"));
+		const shadow = host.attachShadow({ mode: "open" });
+		shadow.innerHTML = `<style>${sheet}</style><article id="sc"><p id="sp">Shadow</p></article>`;
+		const pop = /** @type {HTMLElement} */ (document.getElementById("pop"));
+		pop.showPopover();
+		const popBg = getComputedStyle(pop).backgroundColor;
+		const popOverflow = getComputedStyle(pop).overflow;
+		const popLink = getComputedStyle(/** @type {Element} */ (document.getElementById("pop-link"))).color;
+		pop.hidePopover();
+		const bare = /** @type {HTMLDialogElement} */ (document.getElementById("bare"));
+		bare.showModal();
+		// Measure computed --cirth-surface on striped row cell via a probe child background
+		const probe = document.createElement("span");
+		probe.style.backgroundColor = "var(--cirth-surface)";
+		/** @type {Element} */ (document.getElementById("st-cell")).appendChild(probe);
+		const stripedSurface = getComputedStyle(probe).backgroundColor;
+		const busySub = getComputedStyle(/** @type {Element} */ (document.getElementById("busy-sub")));
+		return {
+			shadowInk: getComputedStyle(/** @type {Element} */ (shadow.getElementById("sp"))).color,
+			shadowCardBg: getComputedStyle(/** @type {Element} */ (shadow.getElementById("sc"))).backgroundColor,
+			popBg,
+			popOverflow,
+			popLink,
+			bareOverflow: getComputedStyle(bare).overflow,
+			bareBg: getComputedStyle(bare).backgroundColor,
+			adBg: getComputedStyle(/** @type {Element} */ (document.getElementById("ad"))).backgroundColor,
+			adBorderStyle: getComputedStyle(/** @type {Element} */ (document.getElementById("ad"))).borderTopStyle,
+			prBg: getComputedStyle(/** @type {Element} */ (document.getElementById("pr"))).backgroundColor,
+			prBorderWidth: Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.getElementById("pr"))).borderTopWidth),
+			stripedSurface,
+			busySubBgImage: busySub.backgroundImage,
+			busySubAnim: busySub.animationName,
+		};
+	}, [css]);
+	expect(contrastRatio(m.shadowInk, "rgb(255, 255, 255)"), "Shadow DOM dark ink prints black").toBeGreaterThan(15);
+	expect(parseColor(m.shadowCardBg).alpha, "Shadow DOM dark card flattens").toBe(0);
+	expect(parseColor(m.popBg).alpha, "open popover flattens").toBe(0);
+	expect(m.popOverflow).toBe("visible");
+	expect(contrastRatio(m.popLink, "rgb(255, 255, 255)"), "popover link prints black").toBeGreaterThan(15);
+	expect(m.bareOverflow).toBe("visible");
+	expect(parseColor(m.bareBg).alpha, "bare modal dialog flattens").toBe(0);
+	expect(parseColor(m.adBg).alpha, "aria-disabled button flattens").toBe(0);
+	expect(m.adBorderStyle).toBe("dashed");
+	expect(parseColor(m.prBg).alpha, "aria-pressed button flattens").toBe(0);
+	expect(m.prBorderWidth).toBeGreaterThanOrEqual(2);
+	expect(contrastRatio("rgb(0, 0, 0)", m.stripedSurface), "printed table.striped --cirth-surface resolves to white, not black").toBeGreaterThan(15);
+	expect(m.busySubBgImage, "printed busy submit input drops conic-gradient spinner").toBe("none");
+	expect(m.busySubAnim, "printed busy submit input drops animation").toBe("none");
+});

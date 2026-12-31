@@ -67,7 +67,10 @@
 
   // Enabled if forced with data-theme="dark". A shadow host is reached from
   // inside its tree only through :host(), so a themed host has its own
-  // branch (specs/shadow-host-theme.md).
+  // branch (specs/shadow-host-theme.md). In scoped builds, an ancestor
+  // [data-theme] in the light DOM also themes wrappers that set no scheme of
+  // their own at (0,1,0), placed after auto-dark so forced light beats auto
+  // dark while presets on `.cirth` still win on source order.
 
   @if $parent-selector == "" {
     :where([data-theme="dark"]),
@@ -75,12 +78,32 @@
       @include meta.apply($dark);
     }
   } @else {
+    :where([data-theme="light"]) #{$parent-selector}:where(:not([data-theme])) {
+      @include meta.apply($light);
+    }
+
     #{$parent-selector}:where([data-theme="dark"]),
     #{$parent-selector} :where([data-theme="dark"]),
+    :where([data-theme="dark"])
+      #{$parent-selector}:where(
+        :not([data-theme], [data-theme="dark"] [data-theme="light"] *)
+      ),
     :host(:where([data-theme="dark"]))
       #{$parent-selector}:where(:not([data-theme])) {
       @include meta.apply($dark);
     }
+  }
+}
+
+// Forced-scheme subtrees repaint their inherited text ink from their own
+// resolved --cirth-color instead of inheriting the outer document's ink.
+@if $parent-selector == "" {
+  :where([data-theme]) {
+    color: var(--cirth-color);
+  }
+} @else {
+  #{$parent-selector} :where([data-theme]) {
+    color: var(--cirth-color);
   }
 }
 
@@ -89,6 +112,25 @@
    */
 
 @include selectors.scheme-scope {
+  // Scheme-dependent surface, ink and control aliases derived from
+  // --cirth-canvas, --cirth-ink, --cirth-ink-strong and the progress tokens.
+  --cirth-background-color: var(--cirth-canvas);
+  --cirth-surface: var(--cirth-canvas);
+  --cirth-secondary-surface: oklch(from var(--cirth-ink) l c h / 9%);
+  --cirth-secondary-surface-active: oklch(from var(--cirth-ink) l c h / 14%);
+  --cirth-secondary-focus: var(--cirth-secondary-text);
+  --cirth-disabled-surface: oklch(from var(--cirth-ink) l c h / 6%);
+  --cirth-disabled-color: oklch(from var(--cirth-ink) l c h / 50%);
+  --cirth-contrast-focus: var(--cirth-contrast-text);
+  --cirth-h1-color: var(--cirth-ink-strong);
+  --cirth-h2-color: var(--cirth-ink-strong);
+  --cirth-h3-color: var(--cirth-ink-strong);
+  --cirth-h4-color: var(--cirth-ink-strong);
+  --cirth-h5-color: var(--cirth-ink);
+  --cirth-h6-color: var(--cirth-ink);
+  --cirth-code-color: var(--cirth-ink);
+  --cirth-popover-color: var(--cirth-ink);
+
   // Status roles derived from --cirth-error, --cirth-success and --cirth-warning.
   --cirth-error-text: light-dark(
     color-mix(in oklch, var(--cirth-error) 65.9%, black),
@@ -209,17 +251,20 @@
   --cirth-progress-border-color: var(--cirth-form-element-border-color);
   --cirth-progress-background-color: var(--cirth-surface-recessed);
   --cirth-range-border-color: var(--cirth-surface-recessed);
-  --cirth-range-active-border-color: var(--cirth-container-border-color);
-  --cirth-segmented-background-color: var(--cirth-surface-recessed);
-  --cirth-segmented-border-color: var(--cirth-muted-border-color);
-  --cirth-segmented-selected-background-color: light-dark(
-    var(--cirth-surface-raised),
-    oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
-  );
-  --cirth-segmented-selected-color: var(--cirth-ink-strong);
-  --cirth-segmented-selected-border-color: var(
-    --cirth-form-element-border-color
-  );
+  --cirth-range-active-border-color: var(--cirth-form-element-border-color);
+
+  @if $enable-classes {
+    --cirth-segmented-background-color: var(--cirth-surface-recessed);
+    --cirth-segmented-border-color: var(--cirth-form-element-border-color);
+    --cirth-segmented-selected-background-color: light-dark(
+      var(--cirth-surface-raised),
+      oklch(from var(--cirth-surface-raised) calc(l + 0.07) c h)
+    );
+    --cirth-segmented-selected-color: var(--cirth-ink-strong);
+    --cirth-segmented-selected-border-color: var(
+      --cirth-form-element-border-color
+    );
+  }
 
   // Secondary and contrast buttons/links.
   --cirth-button-secondary-background-color: light-dark(
@@ -339,6 +384,8 @@
         var(--cirth-opacity-overlay)
       )}
   );
+  --cirth-meter-background-color: var(--cirth-progress-background-color);
+  --cirth-meter-border-color: var(--cirth-progress-border-color);
   --cirth-meter-optimum-color: var(--cirth-success);
   --cirth-meter-suboptimum-color: var(--cirth-warning);
   --cirth-meter-even-less-good-color: var(--cirth-error);

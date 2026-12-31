@@ -40,6 +40,9 @@
 
       // Painted over whatever it lands on, so it brings the page's canvas and
       // ink, roles no component rebinds; above sticky chrome, below a modal.
+      --cirth-surface: var(--cirth-canvas);
+      --cirth-surface-base: initial;
+
       z-index: var(--cirth-z-index-fixed);
       border-radius: var(--cirth-border-radius);
       background-color: var(--cirth-canvas);

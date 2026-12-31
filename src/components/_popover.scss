@@ -56,10 +56,7 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
     border: var(--cirth-border-width) solid var(--cirth-popover-border-color);
 
     // A container on the overlay level, defaulting to the card radius.
-    border-radius: var(
-      --cirth-popover-border-radius,
-      var(--cirth-card-border-radius)
-    );
+    border-radius: var(--cirth-popover-border-radius);
 
     // Translucent: the opaque colour its contents read as their surface,
     // at the floating share over what is beneath, blurred; opaque Canvas in
@@ -117,7 +114,7 @@ $popover-selector: '[popover=""], [popover="auto"], [popover="hint"]';
 // zero list bullets, full-width start-aligned command rows and subtle dividers.
 $menu-inset: metrics.base(4px);
 $menu-row-radius: metrics.nested-radius(
-  var(--cirth-popover-border-radius, var(--cirth-card-border-radius)),
+  var(--cirth-popover-border-radius),
   calc(#{$menu-inset} + var(--cirth-border-width)),
   var(--cirth-border-radius)
 );
@@ -221,6 +218,9 @@ $popover-menu-open: ":is(menu:is(#{$popover-selector}):not(dialog):popover-open,
         color: var(--cirth-error-text);
 
         &:is(:hover, :active, :focus-visible) {
+          --cirth-surface: var(--cirth-error-surface);
+          --cirth-surface-base: initial;
+
           background-color: var(--cirth-error-surface);
           color: var(--cirth-error-text);
         }

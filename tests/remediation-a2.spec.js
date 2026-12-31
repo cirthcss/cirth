@@ -495,3 +495,223 @@ test("Lotto A reviewer regressions: select option:disabled label, validated inpu
 	expect(printCheck.cardBg, "Material preset dark subtree card flattens in print").toBe("rgba(0, 0, 0, 0)");
 	expect(printCheck.pRgb, "Material preset dark subtree text prints black").toEqual([0, 0, 0]);
 });
+
+// =========================================================================
+// Round 2 Sub-lotto A.2 (2026-12-27)
+// =========================================================================
+
+// R2 A1-05: print resets :root/:host (Shadow DOM dark), [popover], bare dialog:modal, aria-disabled & aria-pressed buttons
+test("R2 A1-05: print flattens Shadow DOM dark :host, open popovers, bare modal dialogs, and aria-disabled/aria-pressed buttons", async ({
+	page,
+}) => {
+	await page.emulateMedia({ media: "print", colorScheme: "dark" });
+	await setContent(
+		page,
+		`<html lang="en" data-theme="dark"><head><style>${css}</style></head><body>
+			<div id="host" data-theme="dark"></div>
+			<div id="pop-n" popover><p>Neutral popover</p></div>
+			<div id="pop-e" popover class="error"><p>Error popover <a id="pop-e-link" href="#">Details</a></p></div>
+			<dialog id="bare-dlg"><p>Bare modal</p></dialog>
+			<button id="btn-ad" type="button" aria-disabled="true">Unavailable</button>
+			<button id="btn-pr" type="button" class="secondary" aria-pressed="true">Active toggle</button>
+		</body></html>`,
+	);
+	const m = await page.evaluate(([sheet]) => {
+		const canvas = document.createElement("canvas");
+		canvas.width = canvas.height = 1;
+		const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d", { willReadFrequently: true }));
+		const rgba = (/** @type {string} */ c) => {
+			g.clearRect(0, 0, 1, 1);
+			g.fillStyle = c;
+			g.fillRect(0, 0, 1, 1);
+			return [...g.getImageData(0, 0, 1, 1).data];
+		};
+
+		// Shadow DOM dark host
+		const host = /** @type {HTMLElement} */ (document.getElementById("host"));
+		const shadow = host.attachShadow({ mode: "open" });
+		shadow.innerHTML = `<style>${sheet}</style><article id="sc"><p id="sp">Shadow text</p></article>`;
+		const sp = /** @type {Element} */ (shadow.getElementById("sp"));
+		const sc = /** @type {Element} */ (shadow.getElementById("sc"));
+
+		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+		// Measure each top-layer overlay while it is open (opening the next auto
+		// popover or modal dialog light-dismisses the previous auto popover).
+		const popN = /** @type {HTMLElement} */ (document.getElementById("pop-n"));
+		popN.showPopover();
+		const popNPos = s("pop-n").position;
+		const popNOverflow = s("pop-n").overflow;
+		const popNShadow = s("pop-n").boxShadow;
+		const popNBgAlpha = rgba(s("pop-n").backgroundColor)[3];
+		popN.hidePopover();
+
+		const popE = /** @type {HTMLElement} */ (document.getElementById("pop-e"));
+		popE.showPopover();
+		const popEPos = s("pop-e").position;
+		const popEOverflow = s("pop-e").overflow;
+		const popEBgAlpha = rgba(s("pop-e").backgroundColor)[3];
+		const popEInk = rgba(s("pop-e-link").color);
+		popE.hidePopover();
+
+		/** @type {HTMLDialogElement} */ (document.getElementById("bare-dlg")).showModal();
+
+		return {
+			shadowInk: rgba(getComputedStyle(sp).color),
+			shadowCardBgAlpha: rgba(getComputedStyle(sc).backgroundColor)[3],
+			popNPos,
+			popNOverflow,
+			popNShadow,
+			popNBgAlpha,
+			popEPos,
+			popEOverflow,
+			popEBgAlpha,
+			popEInk,
+			bareOverflow: s("bare-dlg").overflow,
+			bareBgAlpha: rgba(s("bare-dlg").backgroundColor)[3],
+			adBgAlpha: rgba(s("btn-ad").backgroundColor)[3],
+			adBorderStyle: s("btn-ad").borderTopStyle,
+			prBgAlpha: rgba(s("btn-pr").backgroundColor)[3],
+			prBorderWidth: Number.parseFloat(s("btn-pr").borderTopWidth),
+			prInk: rgba(s("btn-pr").color),
+		};
+	}, [css]);
+
+	expect(m.shadowInk.slice(0, 3), "Shadow DOM dark text prints black").toEqual([0, 0, 0]);
+	expect(m.shadowCardBgAlpha, "Shadow DOM dark card flattens in print").toBe(0);
+	// Top-layer spec coerces specified position: static to computed absolute
+	expect(m.popNPos, "neutral popover releases fixed positioning in print").not.toBe("fixed");
+	expect(m.popNOverflow, "neutral popover expands overflow in print").toBe("visible");
+	expect(m.popNShadow, "neutral popover drops shadow in print").toBe("none");
+	expect(m.popNBgAlpha, "neutral popover background flattens in print").toBe(0);
+	expect(m.popEPos, "error popover releases fixed positioning in print").not.toBe("fixed");
+	expect(m.popEOverflow, "error popover expands overflow in print").toBe("visible");
+	expect(m.popEBgAlpha, "error popover background flattens in print").toBe(0);
+	expect(m.popEInk.slice(0, 3), "error popover link prints black").toEqual([0, 0, 0]);
+	expect(m.bareOverflow, "bare dialog:modal sets overflow: visible in print").toBe("visible");
+	expect(m.bareBgAlpha, "bare dialog:modal flattens in print").toBe(0);
+	expect(m.adBgAlpha, "aria-disabled button flattens in print").toBe(0);
+	expect(m.adBorderStyle, "aria-disabled button uses dashed border in print").toBe("dashed");
+	expect(m.prBgAlpha, "aria-pressed button flattens in print").toBe(0);
+	expect(m.prBorderWidth, "aria-pressed button keeps 2px border cue in print").toBeGreaterThanOrEqual(2);
+	expect(m.prInk.slice(0, 3), "aria-pressed button prints black ink").toEqual([0, 0, 0]);
+});
+
+// R2 A1-13: cirth.scoped.css respects light DOM ancestor [data-theme] and preset scheme-roots uses .cirth :where([data-theme])
+test("R2 A1-13: scoped build follows ancestor [data-theme] in light DOM and preset scheme-roots stays (0,1,0) inside .cirth", async ({
+	page,
+}) => {
+	expect(materialCss).not.toMatch(/\.cirth\s+\[data-theme\]/);
+	expect(metroCss).not.toMatch(/\.cirth\s+\[data-theme\]/);
+	expect(materialCss).toContain(".cirth :where([data-theme])");
+
+	await page.emulateMedia({ colorScheme: "light" });
+	await setContent(
+		page,
+		`<html lang="en" data-theme="dark"><head><style>${scopedCss}</style><style>${metroCss}</style></head><body>
+			<div class="cirth"><article id="card"><p id="p">Dark scoped</p></article></div>
+		</body></html>`,
+	);
+	const darkRes = await page.evaluate(() => {
+		const card = /** @type {Element} */ (document.getElementById("card"));
+		return {
+			scheme: getComputedStyle(card).colorScheme,
+			bg: getComputedStyle(card).backgroundColor,
+			shadow: getComputedStyle(card).boxShadow,
+		};
+	});
+	expect(darkRes.scheme).toBe("dark");
+	expect(darkRes.bg, "Metro dark card background applies inside ancestor data-theme=dark").toBe("rgb(0, 0, 0)");
+	expect(darkRes.shadow, "Metro flat shadow beats scoped ancestor dark at equal specificity").toMatch(/^(none|rgba\(0, 0, 0, 0\) 0px 0px 0px 0px)$/);
+
+	// Symmetric light override under OS dark preference
+	await page.emulateMedia({ colorScheme: "dark" });
+	await setContent(
+		page,
+		`<html lang="en" data-theme="light"><head><style>${scopedCss}</style></head><body>
+			<div class="cirth"><article id="card"><p id="p">Light scoped</p></article></div>
+		</body></html>`,
+	);
+	const lightScheme = await page.locator("#card").evaluate((el) => getComputedStyle(el).colorScheme);
+	expect(lightScheme).toBe("light");
+});
+
+// R2 A1-19: [data-theme] text color, scheme-scope derived tokens, surface republish, dynamic striped & semi-transparent nav
+test("R2 A1-19: [data-theme] sets color, derived tokens re-evaluate, surfaces republish, and striped/nav handle arbitrary alpha", async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: "light" });
+	await setContent(
+		page,
+		`<html lang="en" data-theme="light"><head><style>${css}</style><style>
+			.custom-stripe { --cirth-table-row-stripped-background-color: rgb(0 0 0 / 20%); }
+			.semi-nav { --cirth-nav-current-background-color: rgb(180 0 120 / 12%); }
+		</style></head><body>
+			<section data-theme="dark" id="dark-sub"><p id="dark-p">Light ink on dark subtree</p></section>
+			<fieldset class="segmented"><legend>Mode</legend>
+				<label id="seg-on"><input type="radio" name="s" checked> Active</label>
+				<label id="seg-off"><input type="radio" name="s"> Idle</label>
+			</fieldset>
+			<button id="filled-btn" type="button">Filled</button>
+			<button id="ghost-btn" type="button" class="ghost">Ghost</button>
+			<a id="skip" href="#main" class="sr-only sr-only-focusable">Skip</a>
+			<table class="striped custom-stripe"><tbody><tr><td id="st-odd">Odd</td></tr><tr><td id="st-even">Even</td></tr></tbody></table>
+			<aside class="semi-nav"><nav><ul><li><a id="semi-cur" href="#" aria-current="page">Current</a></li></ul></nav></aside>
+		</body></html>`,
+	);
+	await page.locator("#skip").focus();
+	const m = await page.evaluate(() => {
+		const canvas = document.createElement("canvas");
+		canvas.width = canvas.height = 1;
+		const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d", { willReadFrequently: true }));
+		const rgb = (/** @type {string} */ c) => {
+			g.clearRect(0, 0, 1, 1);
+			g.fillStyle = c;
+			g.fillRect(0, 0, 1, 1);
+			return [...g.getImageData(0, 0, 1, 1).data];
+		};
+		const surf = (/** @type {string} */ id) => {
+			const p = document.createElement("i");
+			p.style.color = "var(--cirth-surface)";
+			/** @type {Element} */ (document.getElementById(id)).append(p);
+			const c = getComputedStyle(p).color;
+			p.remove();
+			return rgb(c);
+		};
+		const bodyInk = rgb(getComputedStyle(document.body).color);
+		const darkSubInk = rgb(getComputedStyle(/** @type {Element} */ (document.getElementById("dark-p"))).color);
+		return {
+			bodyInk,
+			darkSubInk,
+			segOnSurf: surf("seg-on"),
+			segOffSurf: surf("seg-off"),
+			btnSurf: surf("filled-btn"),
+			btnBg: rgb(getComputedStyle(/** @type {Element} */ (document.getElementById("filled-btn"))).backgroundColor),
+			ghostSurf: surf("ghost-btn"),
+			canvasRgb: rgb(getComputedStyle(document.documentElement).backgroundColor),
+			skipSurf: surf("skip"),
+			stOddSurf: surf("st-odd"),
+			stEvenSurf: surf("st-even"),
+			semiNavSurf: surf("semi-cur"),
+		};
+	});
+	// Dark subtree ink is light (> 180) vs light body ink (< 80)
+	expect(m.darkSubInk[0], "dark subtree p paints light ink").toBeGreaterThan(180);
+	expect(m.bodyInk[0], "light body paints dark ink").toBeLessThan(80);
+	expect(m.segOnSurf, "checked segmented label republishes selected surface").not.toEqual(m.segOffSurf);
+	expect(m.btnSurf, "filled button republishes its painted background as --cirth-surface").toEqual(m.btnBg);
+	expect(m.ghostSurf, "ghost button keeps inherited surface").toEqual(m.canvasRgb);
+	expect(m.skipSurf, "focused .sr-only-focusable republishes canvas surface").toEqual(m.canvasRgb);
+	// 20% black stripe over light canvas drops luminance noticeably more than 3.75% (~48 units vs ~10 units)
+	expect(m.stEvenSurf[0] - m.stOddSurf[0], "table.striped follows actual 20% alpha instead of hardcoded 3.75%").toBeGreaterThan(30);
+	// Semi-transparent 12% nav pill stays light tint (green channel > 190, NOT solid dark magenta ~0!)
+	expect(m.semiNavSurf[1], "semi-transparent nav current background stays a soft tint, not solid").toBeGreaterThan(190);
+});
+
+// R2 A1-24 & A3-06: prefixed progress keyframes and dead rules removed
+test("R2 A1-24 & A3-06: progress keyframes carry cirth- prefix and dead rules are removed", () => {
+	expect(css).toContain("@keyframes cirth-progress-indeterminate");
+	expect(css).not.toMatch(/@keyframes\s+progress-indeterminate\b/);
+	expect(css).not.toContain("font-weight: bolder");
+	const rmBlock = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+	expect(rmBlock.slice(0, 400)).not.toContain('*:not([aria-busy="true"])');
+});

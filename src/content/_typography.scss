@@ -13,13 +13,6 @@
 
 // ––––––––––––––––––––
 
-// Add the correct font weight in Chrome, Edge, and Safari
-
-#{$parent-selector} b,
-#{$parent-selector} strong {
-  font-weight: bolder;
-}
-
 // Prevent `sub` and `sup` elements from affecting the line height in all browsers
 
 #{$parent-selector} sub,
@@ -49,10 +42,7 @@
 // keeps the heading's weight.
 
 #{$parent-selector} :is(b, strong) {
-  font-weight: max(
-    var(--cirth-font-weight-semibold),
-    var(--cirth-font-weight, 400)
-  );
+  font-weight: max(var(--cirth-font-weight-semibold), var(--cirth-font-weight));
 }
 
 // No flow element carries a margin of its own: the space between two of

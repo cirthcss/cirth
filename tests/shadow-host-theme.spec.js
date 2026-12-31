@@ -129,3 +129,15 @@ test("a preset follows a themed shadow host", async ({ page }) => {
 	await mount(page, css, "dark", content(false, null));
 	expect(await appearance(page, true)).toEqual(expected);
 });
+
+// G-09: light-DOM ancestor [data-theme] themes scoped .cirth wrappers without
+// beating a preset loaded afterwards.
+for (const hostTheme of /** @type {const} */ (["light", "dark"])) {
+	test(`G-09: scoped build follows light-DOM ancestor [data-theme="${hostTheme}"]`, async ({ page }) => {
+		const css = read("dist/cirth.scoped.css");
+		await page.emulateMedia({ colorScheme: hostTheme === "light" ? "dark" : "light" });
+		await setContent(page, `<html lang="en" data-theme="${hostTheme}"><head><style>${css}</style></head><body>${content(true, null)}</body></html>`);
+		const actual = await appearance(page, false);
+		expect(actual.colorScheme).toBe(hostTheme);
+	});
+}

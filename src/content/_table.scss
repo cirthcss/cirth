@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/functions";
 @use "../helpers/metrics";
 
 /**
@@ -260,14 +261,9 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
         tr:nth-child(odd):not(
           :has(> td.selection > label > [type="checkbox"]:checked)
         ) {
-        --cirth-surface-base: color-mix(
-          in srgb,
-          rgb(
-              from var(--cirth-table-row-stripped-background-color) r g b / 100%
-            )
-            3.75%,
-          var(--cirth-surface)
-        );
+        --cirth-surface-base: #{functions.over-surface(
+            "var(--cirth-table-row-stripped-background-color)"
+          )};
 
         > :is(th, td) {
           --cirth-surface: var(--cirth-surface-base);

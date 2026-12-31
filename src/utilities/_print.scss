@@ -45,10 +45,10 @@ $print-root-selector: "body";
     }
   }
 
-  $print-roots: '#{$parent-selector} :where([data-theme="dark"]), #{$parent-selector} :where([data-theme="light"]), #{$print-root-selector}';
+  $print-roots: ':root, :host, :where([data-theme="dark"]), :where([data-theme="light"]), #{$print-root-selector}';
 
   @if $parent-selector != "" {
-    $print-roots: "#{$print-root-selector}#{$print-root-selector}, #{$print-roots}";
+    $print-roots: '#{$print-root-selector}#{$print-root-selector}, #{$parent-selector} :where([data-theme="dark"]), #{$parent-selector} :where([data-theme="light"]), :host(:where([data-theme])) #{$parent-selector}:where(:not([data-theme])), #{$print-root-selector}';
   }
 
   #{$print-roots} {
@@ -61,6 +61,8 @@ $print-root-selector: "body";
     --cirth-ink: var(--cirth-print-color);
     --cirth-ink-strong: var(--cirth-print-color);
     --cirth-color: var(--cirth-print-color);
+    --cirth-background-color: transparent;
+    --cirth-surface: #{$white};
     --cirth-h1-color: var(--cirth-print-color);
     --cirth-h2-color: var(--cirth-print-color);
     --cirth-h3-color: var(--cirth-print-color);
@@ -70,6 +72,7 @@ $print-root-selector: "body";
     --cirth-code-color: var(--cirth-print-color);
     --cirth-code-kbd-color: var(--cirth-print-color);
     --cirth-form-element-color: var(--cirth-print-color);
+    --cirth-popover-color: var(--cirth-print-color);
 
     // Muted stays muted, one rung up.
     --cirth-muted-color: var(--cirth-print-muted-color);
@@ -100,7 +103,9 @@ $print-root-selector: "body";
     // Every hairline and field edge derives from these two.
     --cirth-muted-border-color: var(--cirth-print-border-color);
     --cirth-form-element-border-color: var(--cirth-print-border-color);
+    --cirth-container-border-color: var(--cirth-print-border-color);
     --cirth-progress-border-color: var(--cirth-print-border-color);
+    --cirth-popover-border-color: var(--cirth-print-border-color);
 
     // Surfaces flatten: no levels, rim, volume or glass, and a card keeps
     // an edge on paper.
@@ -122,14 +127,19 @@ $print-root-selector: "body";
     --cirth-surface-raised: transparent;
     --cirth-surface-overlay: transparent;
     --cirth-card-background-color: transparent;
+    --cirth-popover-background-color: transparent;
     --cirth-modal-background-color: transparent;
     --cirth-card-sectioning-background-color: transparent;
     --cirth-modal-sectioning-background-color: transparent;
-    --cirth-segmented-background-color: transparent;
-    --cirth-segmented-border-color: var(--cirth-print-border-color);
-    --cirth-segmented-selected-background-color: transparent;
-    --cirth-segmented-selected-color: var(--cirth-print-color);
-    --cirth-segmented-selected-border-color: var(--cirth-print-color);
+
+    @if $enable-classes {
+      --cirth-segmented-background-color: transparent;
+      --cirth-segmented-border-color: var(--cirth-print-border-color);
+      --cirth-segmented-selected-background-color: transparent;
+      --cirth-segmented-selected-color: var(--cirth-print-color);
+      --cirth-segmented-selected-border-color: var(--cirth-print-color);
+    }
+
     --cirth-code-background-color: transparent;
     --cirth-code-kbd-background-color: transparent;
     --cirth-form-element-background-color: transparent;
@@ -215,6 +225,73 @@ $print-root-selector: "body";
     color: var(--cirth-print-color);
   }
 
+  // Disabled and aria-disabled controls print with a dashed border and muted
+  // ink instead of retaining a screen disabled fill.
+  #{$parent-selector}
+    :is(
+      button,
+      [type="submit"],
+      [type="reset"],
+      [type="button"],
+      #{$button-like-selector}
+    ):is(:disabled, [aria-disabled="true"]) {
+    border-style: dashed;
+    border-color: var(--cirth-print-border-color);
+    background: none;
+    box-shadow: none;
+    color: var(--cirth-print-muted-color);
+  }
+
+  // Pressed toggles print flat with a heavier ink border and semibold text so
+  // the pressed state remains legible on paper.
+  #{$parent-selector}
+    :is(
+      button,
+      [type="button"],
+      #{$button-like-selector}
+    )[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
+    border-width: var(--cirth-border-width-2);
+    border-color: var(--cirth-print-color);
+    background: none;
+    box-shadow: none;
+    color: var(--cirth-print-color);
+    font-weight: var(--cirth-font-weight-semibold);
+  }
+
+  @if $enable-classes {
+    #{$parent-selector}
+      :is(
+        button,
+        [type="button"],
+        #{$button-like-selector}
+      )[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]):is(
+        .secondary,
+        .ghost,
+        .contrast,
+        .danger
+      ) {
+      border-width: var(--cirth-border-width-2);
+      border-color: var(--cirth-print-color);
+      background: none;
+      box-shadow: none;
+      color: var(--cirth-print-color);
+    }
+  }
+
+  #{$parent-selector}
+    :is(
+      button,
+      [type="button"],
+      #{$button-like-selector}
+    )[aria-pressed="true"]:is(:disabled, [aria-disabled="true"]) {
+    border-style: dashed;
+    border-width: var(--cirth-border-width-2);
+    border-color: var(--cirth-print-border-color);
+    background: none;
+    box-shadow: none;
+    color: var(--cirth-print-muted-color);
+  }
+
   // Paint that is the content opts back in: a checked box, a switch, a
   // meter or progress fill, a highlight.
 
@@ -268,26 +345,70 @@ $print-root-selector: "body";
     }
   }
 
-  // An open dialog (modal or non-modal) prints where it sits in the flow
-  // instead of covering the first page, and sticky bands unstick for print.
+  // Open popovers print flat in document flow instead of staying fixed over
+  // the page or keeping tinted/blurred overlay fills.
+  $print-popover: '[popover=""], [popover="auto"], [popover="hint"]';
+
+  @if $enable-classes {
+    $print-popover: '#{$print-popover}, [popover="manual"]:where(.success, .warning, .error)';
+  }
+
+  #{$parent-selector} :is(#{$print-popover}):not(dialog):popover-open {
+    position: static;
+    max-width: none;
+    max-block-size: none;
+    overflow: visible;
+    border-color: var(--cirth-print-border-color);
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    color: var(--cirth-print-color);
+  }
+
+  @if $enable-classes {
+    #{$parent-selector}
+      :is(#{$print-popover}):not(dialog):popover-open:is(
+        .success,
+        .warning,
+        .error
+      ) {
+      border-color: var(--cirth-print-border-color);
+      background: none;
+      color: var(--cirth-print-color);
+
+      a:not(#{$link-exclusions}) {
+        color: var(--cirth-print-color);
+      }
+    }
+  }
+
+  // An open dialog (modal or non-modal, bare or wrapped in a card) prints
+  // where it sits in the flow instead of covering the first page, and sticky
+  // bands unstick for print.
 
   #{$parent-selector} dialog,
-  #{$parent-selector} dialog:modal {
+  #{$parent-selector} dialog:modal,
+  #{$parent-selector} dialog:modal:not(:has(> #{$card-selector})) {
     position: static;
     width: auto;
     min-width: 0;
     max-width: none;
     min-height: 0;
     max-height: none;
+    overflow: visible;
+    border-color: var(--cirth-print-border-color);
+    background: none;
     backdrop-filter: none;
+    box-shadow: none;
+    color: var(--cirth-print-color);
+  }
 
-    > #{$card-selector} {
-      max-height: none;
-      overflow: visible;
+  #{$parent-selector} dialog > #{$card-selector} {
+    max-height: none;
+    overflow: visible;
 
-      > :is(header, footer) {
-        position: static;
-      }
+    > :is(header, footer) {
+      position: static;
     }
   }
 

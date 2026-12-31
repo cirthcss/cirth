@@ -21,9 +21,9 @@
 // 5. Neutralize the transition token so control interiors follow (see below)
 
 @media (prefers-reduced-motion: reduce) {
-  #{$parent-selector} *:not([aria-busy="true"]),
-  #{$parent-selector} :not([aria-busy="true"])::before,
-  #{$parent-selector} :not([aria-busy="true"])::after {
+  #{$parent-selector} *,
+  #{$parent-selector} ::before,
+  #{$parent-selector} ::after {
     background-attachment: initial; // 2
     animation-duration: 1ms; // 1
     animation-delay: -1ms; // 1

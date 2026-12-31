@@ -135,7 +135,7 @@ test.describe("motion allowed", () => {
 
 	test("an indeterminate progress bar loops", async ({ page }) => {
 		await setContent(page, `<style>${css}</style>${markup}`);
-		expect(await page.locator("#loop").evaluate((element) => element.getAnimations().map((animation) => /** @type {CSSAnimation} */ (animation).animationName))).toEqual(["progress-indeterminate"]);
+		expect(await page.locator("#loop").evaluate((element) => element.getAnimations().map((animation) => /** @type {CSSAnimation} */ (animation).animationName))).toEqual(["cirth-progress-indeterminate"]);
 	});
 
 	test("the focus ring is there at once: no transition names the outline", async ({ page, browserName }) => {

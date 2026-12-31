@@ -33,7 +33,7 @@ $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form)))
   flex-wrap: wrap;
   width: 100%;
   border-radius: var(--cirth-border-radius);
-  box-shadow: var(--cirth-group-box-shadow, 0 0 0 rgb(0 0 0 / 0%));
+  box-shadow: var(--cirth-group-box-shadow);
   vertical-align: middle;
   transition: box-shadow var(--cirth-transition);
 

@@ -38,7 +38,11 @@
   // code) are capped so they never read as circles.
   --cirth-border-radius: var(--cirth-radius-md);
   --cirth-button-border-radius: var(--cirth-border-radius);
-  --cirth-badge-border-radius: var(--cirth-radius-pill);
+
+  @if $enable-classes {
+    --cirth-badge-border-radius: var(--cirth-radius-pill);
+  }
+
   --cirth-card-border-radius: calc(var(--cirth-border-radius) * 1.5);
   --cirth-popover-border-radius: var(--cirth-card-border-radius);
   --cirth-modal-border-radius: var(--cirth-card-border-radius);
@@ -61,7 +65,11 @@
   --cirth-form-element-border-width: var(--cirth-border-width);
   --cirth-choice-border-width: var(--cirth-form-element-border-width);
   --cirth-switch-border-width: 0.1875rem;
-  --cirth-segmented-divider-width: 0px;
+
+  @if $enable-classes {
+    --cirth-segmented-divider-width: 0px;
+  }
+
   --cirth-outline-width: var(--cirth-border-width-2);
 
   // A pressed raised button lands the press offset below its rest; under
@@ -74,18 +82,6 @@
   // --cirth-focus-halo-width (0px removes the halo while keeping the ring).
   --cirth-outline-offset: var(--cirth-outline-width);
   --cirth-focus-halo-width: 0.375rem;
-
-  // The page surface slot, which components rebind (a button paints its
-  // fill through it). It copies an unresolved light-dark() pair, so it
-  // answers to the scheme in force wherever it is used.
-  --cirth-background-color: var(--cirth-canvas);
-
-  // The surface level an element sits on, inherited: the canvas here, and
-  // rebound by every container that paints a level of its own (a card, its
-  // bands, a dialog, a popover, a select's picker). A control paints it, so a field
-  // in a card is the card's colour and its edge alone marks it. A container
-  // of your own that paints a background sets this to the same colour.
-  --cirth-surface: var(--cirth-canvas);
 
   // Motion (specs/motion-system.md): durations by size and direction, an
   // entrance that decelerates, an exit that accelerates, a state curve and
@@ -170,17 +166,6 @@
   // Group (role="group")
   --cirth-group-box-shadow: 0 0 0 rgb(0 0 0 / 0%);
 
-  // Meter (<meter>): progress's frame, so the two read as a pair and
-  // retheming one rethemes both. The value colours are a meter's own and
-  // depend on the scheme (theme/_light.scss).
-  --cirth-meter-background-color: var(--cirth-progress-background-color);
-  --cirth-meter-border-color: var(--cirth-progress-border-color);
-
-  // Popover ([popover]). Background and border alias the overlay level and
-  // the container edge in the scheme mixins, so they re-resolve inside
-  // forced-scheme subtrees.
-  --cirth-popover-color: var(--cirth-ink);
-
   // Modal (<dialog>), range thumb and navigation markers.
   --cirth-modal-padding: var(--cirth-space-4);
   --cirth-modal-overlay-backdrop-filter: blur(0.375rem);
@@ -243,14 +228,6 @@
   // Link
   a {
     --cirth-text-decoration: underline;
-
-    // Secondary & Contrast
-    @if $enable-classes {
-      &.secondary,
-      &.contrast {
-        --cirth-text-decoration: underline;
-      }
-    }
   }
 
   // Typography

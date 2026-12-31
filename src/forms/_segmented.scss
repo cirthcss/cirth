@@ -247,6 +247,9 @@ $column-inner-radius: min(#{$column-chosen-radius}, #{$inset} * 9999);
       // option it replaces moves. A transition takes the duration of the
       // state it ends in, so the arriving state has none.
       &:has(:checked) {
+        --cirth-surface: var(--cirth-segmented-selected-background-color);
+        --cirth-surface-base: initial;
+
         color: var(--cirth-segmented-selected-color);
         transition-duration: 0s;
         transition-delay: 0s;

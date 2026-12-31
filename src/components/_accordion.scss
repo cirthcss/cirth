@@ -43,9 +43,7 @@ $plain-summary: if(sass($enable-classes): ":not(.button)"; else: "");
       // centred on the first line at any type size or line-height.
       width: 1em;
       height: 1lh;
-      margin-inline-start: calc(
-        var(--cirth-spacing, var(--cirth-space-4)) * 0.5
-      );
+      margin-inline-start: calc(var(--cirth-spacing) * 0.5);
       float: right;
 
       // Closed, the chevron points at what opening reveals; open, it turns
@@ -142,9 +140,7 @@ $plain-summary: if(sass($enable-classes): ":not(.button)"; else: "");
 
 // A resting disclosure is a rule, not a box: a divider on the details
 // itself separates closed rows and, open, follows the revealed content.
-$surface-details: "details";
-
-#{$parent-selector} #{$surface-details} {
+#{$parent-selector} details {
   border-block-end: var(--cirth-border-width) solid
     var(--cirth-muted-border-color);
 
@@ -175,11 +171,10 @@ $surface-details: "details";
 // Opening and closing as a slide, where ::details-content exists (outside
 // the Browserslist floor, so a pure enhancement). interpolate-size makes
 // `auto` animatable, and content-visibility with allow-discrete keeps the
-// panel rendered for the length of the close. Dropdowns are excluded: their
-// menu is positioned, not in flow.
+// panel rendered for the length of the close.
 @media (prefers-reduced-motion: no-preference) {
   @supports (interpolate-size: allow-keywords) and selector(::details-content) {
-    #{$parent-selector} #{$surface-details} {
+    #{$parent-selector} details {
       &::details-content {
         block-size: 0;
         overflow: hidden;

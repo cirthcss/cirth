@@ -111,9 +111,7 @@ $choice-pad-coarse: calc((2.75rem - 1lh) / 2);
   border: 0.125rem solid #0000;
   background-clip: padding-box;
   box-shadow:
-    inset 0 0 0
-      var(--cirth-choice-border-width, var(--cirth-form-element-border-width))
-      var(--cirth-border-color),
+    inset 0 0 0 var(--cirth-choice-border-width) var(--cirth-border-color),
     var(--cirth-form-element-box-shadow);
   vertical-align: middle;
   cursor: pointer;
@@ -136,8 +134,7 @@ $choice-pad-coarse: calc((2.75rem - 1lh) / 2);
     --cirth-background-color: #{$mark-fill};
     --cirth-border-color: var(--cirth-background-color);
 
-    box-shadow: inset 0 0 0
-      var(--cirth-choice-border-width, var(--cirth-form-element-border-width))
+    box-shadow: inset 0 0 0 var(--cirth-choice-border-width)
       var(--cirth-border-color);
   }
 
@@ -407,8 +404,7 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
 // on-surface white, they would vanish into the disabled wash.
 #{$parent-selector}
   :is([type="checkbox"]:not([role="switch"]), [type="radio"]):disabled {
-  box-shadow: inset 0 0 0
-    var(--cirth-choice-border-width, var(--cirth-form-element-border-width))
+  box-shadow: inset 0 0 0 var(--cirth-choice-border-width)
     var(--cirth-muted-border-color);
 }
 
@@ -444,9 +440,7 @@ $choice-alone: "label:where(:has(> [type='checkbox'], > [type='radio'])):only-ch
   // The halo every focused control draws, around the mark's own edge
   // (specs/depth-and-light.md).
   box-shadow:
-    inset 0 0 0
-      var(--cirth-choice-border-width, var(--cirth-form-element-border-width))
-      var(--cirth-border-color),
+    inset 0 0 0 var(--cirth-choice-border-width) var(--cirth-border-color),
     0 0 0 var(--cirth-focus-halo-width)
       color-mix(
         in oklab,

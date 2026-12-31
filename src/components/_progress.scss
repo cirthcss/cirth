@@ -102,7 +102,7 @@
           var(--cirth-progress-background-color) 30%
         )
         top left / 150% 150% no-repeat;
-      animation: progress-indeterminate 1s linear infinite;
+      animation: cirth-progress-indeterminate 1s linear infinite;
 
       &:dir(rtl) {
         animation-direction: reverse;
@@ -118,7 +118,7 @@
 
 /* cirth-component:end */
 
-@keyframes progress-indeterminate {
+@keyframes cirth-progress-indeterminate {
   0% {
     background-position: 200% 0;
   }
