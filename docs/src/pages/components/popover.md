@@ -224,7 +224,7 @@ do not match popovers, unless you want to move the panel.
 | `--cirth-popover-color` | Text colour |
 | `--cirth-popover-box-shadow` | Overlay elevation |
 | `--cirth-popover-max-width` | Width cap |
-| `--cirth-card-border-radius` | Surface radius |
+| `--cirth-popover-border-radius` | Surface radius (defaults to `--cirth-card-border-radius`) |
 
 ## Common mistakes
 

@@ -245,6 +245,13 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Native links with button presentation](button-like-links.md) | Branch implementation `075b7f0dc`, unreleased; one presentation utility, native link semantics |
 | [Choice presentation and interaction motion](choice-presentation-and-motion.md) | Branch implementation `075b7f0dc`, unreleased; segmented track, thresholds, switch state and reduced motion |
 | [Native hidden state](native-hidden-state.md) | Branch implementation `075b7f0dc`, unreleased; internal cascade defects and legacy ARIA exception |
+| [Non-modal dialogs, native backdrop and scrollable dialog bodies](dialog-non-modal-and-scroll.md) | Branch implementation `docs/recipes-page`, unreleased; non-modal `<dialog open>`, `dialog::backdrop`, scrollable body |
+| [Text add-ons in `.group`](group-addons.md) | Branch implementation `docs/recipes-page`, unreleased; `span` and `output` prefix/suffix add-ons in `.group` |
+| [Native HTML coverage for application screens](native-html-coverage-b2.md) | Branch implementation `docs/recipes-page`, unreleased; compact table cell actions, wrapped-label helpers, `dl > div`, toggle buttons, container-aware search, `tfoot` / multi-row `thead` |
+| [Native command menus with `<menu>` in `[popover]`](popover-menu.md) | Branch implementation `docs/recipes-page`, unreleased; native `<menu>` command rows inside `[popover]` |
+| [Remove `.outline` button variants](remove-outline-buttons.md) | Branch implementation `docs/recipes-page`, unreleased; breaking removal of `.outline` and `--cirth-button-outline-border-color` |
+| [Semantic selector cleanup, editorial boundary and compact color input](semantic-and-editorial-cleanup.md) | Branch implementation `docs/recipes-page`, unreleased; breaking cleanup of `summary[role="button"]`, `[role="search"]`, `[aria-busy="true"]`, editorial boundary and color input |
+| [Token namespace cleanup, preset hook promotion, motion unification and small font step](token-and-preset-cleanup.md) | Branch implementation `docs/recipes-page`, unreleased; breaking removal of 10 dead tokens and 6 unused motion primitives, promotion of 19 preset hooks |
 
 ## The evidence ledger
 

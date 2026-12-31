@@ -124,9 +124,11 @@ widgets and stronger isolation with Shadow DOM. The
 - Declarative `command` and `commandfor` controls have a newer browser
   support floor than Cirth itself. The [Dialog](/components/modal) page
   provides progressive-enhancement guidance.
-- Cirth styles popovers that are not `dialog` elements only in the standard
-  `auto` and `hint` modes. A `popover="manual"` needs its own styles in your
-  application.
+- Cirth styles popovers that are not `dialog` elements in the `auto` and
+  `hint` modes across all builds, and styles `popover="manual"` when it
+  carries a status class (`.success`, `.warning` or `.error`) in
+  class-enabled builds. A bare `popover="manual"` stays unstyled so your
+  application can own its chrome.
 
 Each of these limits applies only to its feature. They are not
 requirements for every page that uses Cirth; the linked component page gives

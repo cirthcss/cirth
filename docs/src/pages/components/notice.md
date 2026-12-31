@@ -121,10 +121,11 @@ and `--cirth-error`, to change every message.
 Inside a message, the parts are 8px apart by default, a first heading is at
 the body size, and form fields use the message's background.
 
-To check your own colours, this is how Cirth mixes the frame. The fill is
-the family's surface mixed into the card's surface: 75% in the light scheme
-and 40% in the dark scheme. The border is the family's border mixed into
-that fill: 60% in light and 45% in dark. With the default colours, the fill
+To check your own colours, this is how Cirth mixes the frame. In the light
+scheme, the fill is the family's surface mixed 50% into `--cirth-canvas` and
+darkened by 0.012 in OKLCH lightness; in the dark scheme, it is the family's
+surface mixed 40% into the card's surface. The border is the family's border
+mixed into that fill: 55% in light and 45% in dark. With the default colours, the fill
 has a contrast of 1.05–1.14:1 against a light page and the border 2–3.5:1;
 on the fill, a link has 7:1 or more and an icon 3.6:1 or more. An invalid
 field's border stays at least twice as strong as a message's. These are

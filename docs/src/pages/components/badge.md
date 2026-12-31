@@ -47,8 +47,10 @@ word.
   page, a card, a dialog, a selected or a striped row. It blends into each
   and keeps its hue, and its text keeps a contrast of 4.5:1 or more in
   every preset and scheme.
-- Cirth has no pill-shaped buttons, so a badge does not look like a
-  button. It has no hover style, no pointer cursor and no focus.
+- A badge is passive: it has no hover style, no pointer cursor and no focus.
+  In the default theme, buttons take `--cirth-border-radius` while badges
+  take `--cirth-radius-pill`; in the Material preset, buttons are pill-shaped
+  and badges are compact 8px chips so the two remain distinct.
 - In print it becomes an outlined label in the print text colour.
 - In forced colours the fill disappears; the border and the text stay.
 

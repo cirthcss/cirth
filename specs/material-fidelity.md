@@ -68,6 +68,16 @@ benefit, compatibility, DTCG token export, test and documentation cost:
 
 ## Contract
 
+### Fidelity and accessibility precedence (maintainer decision, 2026-12-27)
+
+Cirth follows Material 3 to roughly 95% visual fidelity, and fixing any
+WCAG 2.2 AA accessibility or contrast defect always takes precedence over
+literal M3 token values. Where a literal M3 surface, border or token fails
+WCAG 2.2 AA contrast (`>= 4.5:1` for text, `>= 3:1` for UI components and
+states), `prefers-contrast: more`, `forced-colors: active`, or valid token
+composition (no `initial` IACVT traps on public tokens), the preset adapts
+that token to satisfy accessibility first.
+
 Once approved and implemented:
 
 ### Core token layer (default theme visually identical)
@@ -115,16 +125,20 @@ Using only the core tokens above and existing tokens, `material` sets:
   curved ends). Fields keep a crisp smaller corner (`--cirth-border-radius`:
   either `var(--cirth-radius-sm)` 4px with explicit `--cirth-card-border-radius: 0.75rem`
   12px, or kept at `var(--cirth-radius-lg)` 8px; see Open question 1).
-- **Outlined fields and primary slider (amended 2026-12-24 and 2026-12-25,
-  maintainer):** fields reset `--cirth-form-element-background-color: initial`
-  (so each control resolves its container's `--cirth-surface` inside cards,
-  popovers and dialogs) with `--cirth-form-element-box-shadow: 0 0 0 transparent`
-  and take the primary accent as their focus ring
+- **Outlined fields and primary slider (amended 2026-12-24, 2026-12-25 and
+  2026-12-27, maintainer):** fields set
+  `--cirth-form-element-background-color: transparent` (amended from `initial`
+  on 2026-12-27 to avoid IACVT in consumers while letting every host surface
+  show through inside cards, popovers and dialogs) with
+  `--cirth-form-element-box-shadow: 0 0 0 transparent` and take the primary
+  accent as their focus ring
   (`--cirth-form-element-focus-color: var(--cirth-primary)`). `[type="range"]`
   uses the primary handle (`--cirth-range-thumb-color: var(--cirth-primary)`)
-  with `--cirth-range-thumb-border-color: initial` (dynamic `--cirth-surface`
-  cutout) on the tinted track (`light-dark(#e8def8, #4a4458)`) framed by
-  `--cirth-range-active-border-color: var(--cirth-form-element-border-color)`
+  with `--cirth-range-thumb-border-color: transparent` (amended from `initial`
+  on 2026-12-27; `src/forms/_input-range.scss` resolves transparent thumb
+  borders against the host element's local `--cirth-surface` via
+  `functions.over-surface()`) on the tinted track (`light-dark(#e8def8, #4a4458)`)
+  framed by `--cirth-range-active-border-color: var(--cirth-form-element-border-color)`
   (>= 3:1 extent contrast). Filled text fields (top-only corners, bottom-only
   indicator bar and internal floating labels) stay recorded as limits outside
   token-only presets.

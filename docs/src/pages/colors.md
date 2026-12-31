@@ -176,13 +176,12 @@ canvas at the root, and a new value in every container that paints a level
 picker, a selected row). In the default theme, fields paint
 `--cirth-form-element-background-color` (the raised level in light and the
 recessed level in dark); setting `--cirth-form-element-background-color:
-initial` makes fields fall back to `--cirth-surface` so they take the level
-of the element that holds them. State tints (such as a notice, a selected
+transparent` lets every host surface show through without leaving the token
+invalid at computed-value time. State tints (such as a notice, a selected
 row or a striped row) also record the untinted surface beneath them in
 `--cirth-surface-base`, so a `.badge` mixes into that base and keeps its
 hue and 4.5:1 contrast. If you paint a container of your own, set
-`--cirth-surface` on it to the same colour, and badges (and fields with
-`initial` background) inside follow.
+`--cirth-surface` on it to the same colour, and badges inside follow.
 
 Component tokens alias a level: `--cirth-card-background-color` is the
 raised level, `--cirth-code-background-color` the recessed one, and the

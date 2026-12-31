@@ -38,14 +38,14 @@ Every addition styles standard HTML elements or ARIA state attributes already au
    - `output` joins `$flow-block` in `content/_flow.scss`.
    - `button[command="hide-popover"]` joins `$close-command` and `$group-neutral` in `content/_button.scss`, taking the neutral secondary treatment alongside `command="close"` and `command="request-close"`.
    - Toggle buttons with `aria-pressed="true"` (`:is(button, [type="button"], #{$button-like-selector})[aria-pressed="true"]:not(:disabled, [aria-disabled="true"])`) show a distinct active pressed state that holds through `:hover`, `:active` and `:focus`:
-     - On `.secondary`, `.outline`, `.ghost` and their compound variants: filled `--cirth-primary-surface` (`--cirth-primary-surface-active` on hover/focus/active) with `--cirth-primary-on-surface` ink, semibold weight and subtle inset ring highlight (`>= 4.5:1` contrast).
+     - On `.secondary`, `.ghost` and their compound variants: filled `--cirth-primary-surface` (`--cirth-primary-surface-active` on hover/focus/active) with `--cirth-primary-on-surface` ink, semibold weight and subtle inset ring highlight (`>= 4.5:1` contrast); `.ghost.contrast` and `.ghost.danger` use their own semantic color roles when pressed.
      - On primary, filled `.contrast` and filled `.danger` buttons: their active fill with semibold weight and an inset `2px` ring highlight.
      - Under `forced-colors: active`: `background-color: Highlight; border-color: Highlight; color: HighlightText;`.
 5. **Container-aware `<search><form>` and disclosure composition:**
    - `:is(search, [role="search"]):has(> form):not(:is(nav, .toolbar, .actions, .row) > *)` (or `:not(:is(nav) > *)` in classless builds) establishes a named `container: cirth-search / inline-size;` so `@container cirth-search (width < 48rem)` and `(width < 22rem)` wrap filter forms inside narrow cards or sidebars while keeping flex-row search bars (such as `.toolbar > search`) at their intrinsic content width.
    - `details + details` inside block containers resets `margin-block-start: 0` so consecutive disclosures share a single divider rhythm.
-   - `aside nav` / `details nav` (`$stacked-nav`) removes double padding on `li:has(> details)`, aligns `details > summary:not([role])` with sidebar links (matching hover wash and border radius), and extends nested list indentation and the guide rail to `details > :is(ol, ul)`.
-   - Standalone horizontal `nav > :is(ol, ul)` wraps under `@media (width < 48rem)` so narrow screens never overflow horizontally.
+   - `aside nav` / `details nav` (`$stacked-nav`) removes double padding on `li:has(> details)`, aligns `details > summary:not(.button)` with sidebar links (matching hover wash and border radius), and extends nested list indentation and the guide rail to `details > :is(ol, ul)`.
+   - Standalone horizontal `nav > :is(ol, ul)` enables `flex-wrap: wrap` so narrow viewports and 200% text-only zoom never overflow horizontally.
 6. **Table footer, multi-row header borders and `.sort` chevron clearance:**
    - `tfoot > tr:first-child > :is(th, td)` draws a top border in `--cirth-container-border-color`, and the final rendered `tbody` row above a visible `tfoot` sets `border-bottom-color: var(--cirth-container-border-color)` so the stronger boundary renders visibly under `border-collapse: collapse`.
    - Only `thead > tr:last-child > :is(th, td)` draws the heavier `--cirth-container-border-color` bottom border; earlier rows in a multi-row `thead` keep `--cirth-table-border-color`.

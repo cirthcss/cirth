@@ -3,7 +3,7 @@
      in two columns from 36rem up and stacks into one column below. */
   .app-detail-list {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--cirth-space-4);
     max-inline-size: none;
   }
@@ -28,6 +28,10 @@
     margin-inline-start: 0;
     margin-block-start: var(--cirth-space-1);
     font-variant-numeric: tabular-nums;
+  }
+
+  .app-detail-list dd:last-child {
+    margin-block-end: 0;
   }
 </style>
 <section class="card">

@@ -24,4 +24,39 @@ system they set in [Foundations](/foundations/).
   <li><a href="{{ item.link }}">{{ group.text + " overview" if item.text == "Overview" else item.text }}</a></li>
 {%- endfor %}
 </ul>
+{%- if group.text == "Layout and composition" %}
+
+<table>
+  <caption>Choosing a layout primitive</caption>
+  <thead>
+    <tr>
+      <th scope="col">Primitive</th>
+      <th scope="col">Use when</th>
+      <th scope="col">Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/layout/grid"><code>.grid</code></a></td>
+      <td>Placing a collection of cards, tiles or panels into aligned columns</td>
+      <td>Auto-fit CSS grid with <code>--cirth-grid-min-column</code> (256px) and <code>--cirth-grid-max-columns</code> (3 by default); items stretch to equal row height</td>
+    </tr>
+    <tr>
+      <td><a href="/layout/row"><code>.row</code></a></td>
+      <td>Laying out form fields or controls in equal-width lines that fill every wrapped row</td>
+      <td>Flex row where each child grows from <code>--cirth-row-min-column</code> (192px) and wraps to fill the line cleanly when space runs out</td>
+    </tr>
+    <tr>
+      <td><a href="/layout/actions"><code>.actions</code></a></td>
+      <td>Grouping buttons or links at their natural label width</td>
+      <td>Flex row with 8px gap, start-aligned, wrapping onto new lines without stretching buttons</td>
+    </tr>
+    <tr>
+      <td><a href="/layout/toolbar"><code>.toolbar</code></a></td>
+      <td>Placing a heading or count at the start and controls or filters at the end</td>
+      <td>Flex bar with <code>justify-content: space-between</code>, wrapping cleanly when content exceeds the line</td>
+    </tr>
+  </tbody>
+</table>
+{%- endif %}
 {%- endif %}{% endfor %}

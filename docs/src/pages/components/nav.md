@@ -200,7 +200,12 @@ stop keyboard users from activating a link with `aria-disabled`.
 | `--cirth-nav-element-spacing-vertical`, `--cirth-nav-element-spacing-horizontal` | Item rhythm and bar gutter |
 | `--cirth-nav-link-spacing-vertical`, `--cirth-nav-link-spacing-horizontal` | Link padding |
 | `--cirth-nav-breadcrumb-divider` | Breadcrumb separator content |
-| `--cirth-primary-text` | The accent text colour, shared with links. In a nav: the stacked nav's current bar and `svg` icon, the bottom edge of the current item in a horizontal nav outside the page header, and the breadcrumb's links |
+| `--cirth-nav-current-color` | Text and indicator colour of the current stacked-nav entry (defaults to `--cirth-primary-text`) |
+| `--cirth-nav-current-background-color` | Fill behind the current stacked-nav entry (`transparent` in the default theme; tonal pill in Material) |
+| `--cirth-nav-current-border-radius` | Corner radius of the current stacked-nav entry and sidebar link wash |
+| `--cirth-nav-current-bar-width` | Thickness of the inline-start indicator bar on the current stacked-nav entry (`0.1875rem` by default; `0px` in Material) |
+| `--cirth-nav-rail-width` | Thickness of the vertical guide rail beside nested sidebar lists (`var(--cirth-border-width)`, `0.0625rem` by default; `0px` in Material) |
+| `--cirth-primary-text` | The accent text colour, shared with links. In a nav: the default current-entry colour, the bottom edge of the current item in a horizontal nav outside the page header, and the breadcrumb's links |
 
 ## Common mistakes
 

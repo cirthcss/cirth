@@ -18,6 +18,16 @@ local tokens below and `src/presets/material.scss`.
 
 ## Contract
 
+### Fidelity and accessibility precedence (maintainer decision, 2026-12-27)
+
+Cirth follows Material 3 to roughly 95% visual fidelity, and fixing any
+WCAG 2.2 AA accessibility or contrast defect always takes precedence over
+literal M3 token values. Where a literal M3 color, border or state fails
+text contrast (`>= 4.5:1`), non-text UI contrast (`>= 3:1`), forced-colors
+visibility, or high-contrast parity (`prefers-contrast: more`), the preset
+adapts the token to satisfy WCAG 2.2 AA while preserving the recognizable
+character of the theme.
+
 ### Loading
 
 `dist/presets/material.css` and `.min.css`, exported as

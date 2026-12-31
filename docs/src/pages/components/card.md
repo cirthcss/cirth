@@ -195,9 +195,9 @@ they are placed:
 
 | Arrangement | Markup | Result |
 | --- | --- | --- |
-| Natural width | A `<footer>` of commands, or `<div class="actions">` anywhere else | Each button is as wide as its label, 8px from the next by default. When a line is full, the next button starts a new line 8px below. On a 309px card, the footer band is about 77px tall |
+| Natural width | A `<footer>` of commands, or `<div class="actions">` anywhere else | Each button is as wide as its label, 8px from the next by default. When a line is full, the next button starts a new line 8px below. On a 309px card at default application density, a single-line footer band is about 61px tall |
 | Equal width | `<p class="row">` | Each button starts at 12rem and grows. Two buttons share a line at equal widths when the row has room for both, plus the gap between them (16px by default) |
-| Stacked | The same row, narrower than two 12rem buttons and the gap | One full-width button on each line, 16px apart by default. On a 309px card, the footer band is about 137px tall |
+| Stacked | The same row, narrower than two 12rem buttons and the gap | One full-width button on each line, 16px apart by default. On a 309px card at default application density, a two-button footer band is about 113px tall |
 
 Put one primary button first, then a secondary one. For a third, quieter
 action, use a `ghost` button or a link. Use `.row` only when the actions
@@ -268,9 +268,10 @@ then ends where its content ends:
 
 A card whose body is one table does not need padding of its own, because
 the cells already inset their text. When the only children of a card that
-the browser renders are an optional `header`, one table (or one
-`.overflow-auto` region that holds only the table) and an optional `footer`,
-Cirth removes the card's padding.
+the browser renders are an optional `header`, one table (or one `<figure>`
+with a table and optional `<figcaption>`, or one `.overflow-auto` region
+that holds only the table) and an optional `footer`, Cirth removes the
+card's padding.
 The rows reach from one inner edge to the other. The header, the footer and
 a caption start their text where the cells do, and the footer's border is
 the only line under the last row.
@@ -293,8 +294,9 @@ the only line under the last row.
   row follows the edge.
 - **Which element.** Use `article` when the table is self-contained
   content, and `section.card` or `div.card` otherwise. The classless builds
-  recognize an `article` with a direct table; `.card` and `.overflow-auto`
-  need a class-enabled build.
+  recognize an `article` with a direct table or with a `<figure>` holding
+  a table (and optional `<figcaption>`); `.card` and `.overflow-auto` need
+  a class-enabled build.
 - **Bands.** The header and the footer keep their vertical padding and
   their background, and take the cells' horizontal padding (16px by
   default), so the title, the first column

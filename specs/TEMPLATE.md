@@ -74,6 +74,11 @@ reads as inevitable, and gets reopened by the next person who thinks of one.
 ## Acceptance
 
 - [ ] The scope outcome follows good native defaults, few composition primitives and application recipes; any new core API has evidence of general need.
+- [ ] Class-only tokens and print resets are guarded behind `@if $enable-classes` so they never leak into `dist/cirth.classless.css`.
+- [ ] `@media print`, Shadow DOM `:host`, and scoped `[data-theme]` subtrees flatten and remain legible.
+- [ ] `forced-colors: active` and `any-pointer: coarse` (44px target floor) are verified.
+- [ ] This spec is indexed in `specs/README.md`.
+- [ ] Every added or retained public `:root` token has a documented, concrete consumer customization use case.
 - [ ] <Observable condition, checkable by someone who did not write the change.>
 - [ ] <Verification command or fixture, named.>
 - [ ] <Documentation or migration note, named by file.>

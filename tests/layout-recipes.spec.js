@@ -293,7 +293,7 @@ test("side labels (long labels, 320px, text spacing): a label wraps instead of p
 });
 
 for (const [name, markup] of [["short labels", sideLabels], ["long labels", longLabels]]) {
-	for (const width of [1440, 390]) {
+	for (const width of [1440, 600]) {
 		test(`side labels (${name}, ${width}px): one column of labels, one of fields, 12px and a group step apart`, async ({ browser }) => {
 			const { context, page } = await open(browser, { width }, `<main class="container">${markup}</main>`);
 			const m = await page.evaluate(() => {
@@ -321,4 +321,27 @@ for (const [name, markup] of [["short labels", sideLabels], ["long labels", long
 			await context.close();
 		});
 	}
+
+	test(`side labels (${name}, 390px): stacks labels above full-width fields below 36rem`, async ({ browser }) => {
+		const { context, page } = await open(browser, { width: 390 }, `<main class="container">${markup}</main>`);
+		const m = await page.evaluate(() => {
+			const form = /** @type {Element} */ (document.querySelector(".app-side-labels"));
+			const formBox = form.getBoundingClientRect();
+			const pairs = [...form.querySelectorAll(":scope > label:not(:has(> [type=checkbox]))")].map((l) => {
+				const field = /** @type {Element} */ (l.querySelector("input, select, textarea"));
+				const range = document.createRange();
+				range.selectNodeContents(l);
+				range.setEndBefore(field);
+				return { labelBottom: range.getBoundingClientRect().bottom, fieldTop: field.getBoundingClientRect().top, fieldWidth: field.getBoundingClientRect().width, fieldLeft: field.getBoundingClientRect().left };
+			});
+			return { formWidth: formBox.width, formLeft: formBox.left, pairs, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+		});
+		for (const p of m.pairs) {
+			expect(p.fieldTop, "field sits below its label on narrow viewport").toBeGreaterThanOrEqual(p.labelBottom - 1);
+			expect(p.fieldLeft, "field starts at form inline-start").toBeCloseTo(m.formLeft, 0);
+			expect(p.fieldWidth, "field takes full form width").toBeCloseTo(m.formWidth, 0);
+		}
+		expect(m.overflow).toBe(0);
+		await context.close();
+	});
 }

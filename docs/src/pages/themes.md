@@ -75,10 +75,10 @@ its two values cannot get out of step.
 
 ### `data-theme` in scoped builds
 
-The normal builds follow `data-theme` on any ancestor. The scoped builds look
-for the attribute on `.cirth` or inside it, because their selectors cannot
-depend on the page around them. Copy the host page's choice onto the
-wrapper:
+The normal builds follow `data-theme` on any ancestor. The scoped builds
+also follow a light-DOM ancestor `data-theme` whenever `.cirth` sets no
+`data-theme` of its own. Placing `data-theme` on `.cirth` (or on an element
+inside it) overrides the host page for that region:
 
 ```html
 <div class="cirth" data-theme="dark">…</div>

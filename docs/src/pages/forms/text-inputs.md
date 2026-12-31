@@ -127,7 +127,7 @@ the 14px default text size.
 
 | Token | What it sets |
 | --- | --- |
-| `--cirth-form-element-background-color` | Field fill (raised in light, recessed in dark by default; set to `initial` to inherit `--cirth-surface`) |
+| `--cirth-form-element-background-color` | Field fill (raised in light, recessed in dark by default; set to `transparent` so the host surface shows through) |
 | `--cirth-form-element-border-color` | Border at rest |
 | `--cirth-form-element-color` | Entered text |
 | `--cirth-form-element-placeholder-color` | Placeholder text |

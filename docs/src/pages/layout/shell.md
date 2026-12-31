@@ -108,9 +108,12 @@ the markup.
   placeholder). A visible label sits above its field; in a `.toolbar` the
   title beside the filter sits on the fields' text. In the classless build
   `.sr-only` does not exist and every label shows.
-- The filter takes its narrow layout under 48rem of viewport, not of the
-  work area: beside the sidebar, between 48rem and about 56rem, the work
-  area is narrow and the filter still uses its wide layout.
+- Standalone filter forms wrapped in `<search><form>` respond to their
+  own container width (`@container cirth-search (width < 48rem)`), so a
+  filter inside a narrow work area or sidebar wraps even on a wide viewport.
+  A `<search>` placed directly inside `.toolbar`, `nav`, `.actions` or
+  `.row` (`nav` in classless builds) stays at its intrinsic row width
+  instead of becoming a size container.
 - In the narrow row, the items' boxes start at the work area's edge, and
   their text is inset by their padding.
 - The bar's height at narrow widths is computed from its padding and the

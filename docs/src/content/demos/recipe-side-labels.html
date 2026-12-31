@@ -1,42 +1,51 @@
 <style>
-  /* Application CSS, not part of Cirth: labels beside their fields. The
-     longest label sizes the first column, up to 40% of the form, where a
-     longer one wraps, so no breakpoint is needed; each label places its
-     text and its field on the form's two columns. */
+  /* Application CSS, not part of Cirth: labels beside their fields from
+     36rem up, falling back to stacked labels on narrow viewports so fields
+     keep full width at 320px. Above 36rem, the longest label sizes the first
+     column up to 40% of the form and each label places its text and field on
+     the form's two columns via subgrid. */
   .app-side-labels {
     display: grid;
-    grid-template-columns: fit-content(40%) minmax(0, 1fr);
-    gap: var(--cirth-flow-group) calc(var(--cirth-spacing) * 0.75);
-    align-items: baseline;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cirth-flow-group);
   }
 
-  /* The grid owns the space between its rows: a group step, as between
-     two sets of fields, and three quarters of the spacing between a label
-     and its field. */
   .app-side-labels > * {
     margin-block: 0;
   }
 
-  .app-side-labels > label:not(:has(> [type="checkbox"], > [type="radio"])) {
-    display: grid;
-    grid-column: 1 / -1;
-    max-inline-size: none;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-  }
-
-  .app-side-labels
-    > label:not(:has(> [type="checkbox"], > [type="radio"]))
-    > :is(input, select, textarea) {
-    margin-block: 0;
-  }
-
-  /* Help text, options and the actions take the field column. */
-  .app-side-labels > label > small,
-  .app-side-labels > label:has(> [type="checkbox"], > [type="radio"]),
   .app-side-labels > :is(button, .actions) {
-    grid-column: 2;
     justify-self: start;
+  }
+
+  @media (width >= 36rem) {
+    .app-side-labels {
+      grid-template-columns: fit-content(40%) minmax(0, 1fr);
+      gap: var(--cirth-flow-group) calc(var(--cirth-spacing) * 0.75);
+      align-items: baseline;
+    }
+
+    .app-side-labels > label:not(:has(> [type="checkbox"], > [type="radio"])) {
+      display: grid;
+      grid-column: 1 / -1;
+      max-inline-size: none;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+    }
+
+    .app-side-labels
+      > label:not(:has(> [type="checkbox"], > [type="radio"]))
+      > :is(input, select, textarea) {
+      margin-block: 0;
+    }
+
+    /* Help text, options and the actions take the field column. */
+    .app-side-labels > label > small,
+    .app-side-labels > label:has(> [type="checkbox"], > [type="radio"]),
+    .app-side-labels > :is(button, .actions) {
+      grid-column: 2;
+      justify-self: start;
+    }
   }
 </style>
 <form class="app-side-labels" method="post" action="/settings/profile">

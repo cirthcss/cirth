@@ -108,19 +108,20 @@ Keyboards and assistive technology follow the order of the HTML.
 ### Labels beside their fields
 
 A wide settings form can put its labels beside its fields. This is a
-recipe: the CSS in the example is application CSS, not part of Cirth. The
-longest label sizes the first column, up to 40% of the form, where a longer
-label wraps, so the form needs no breakpoint;
-each label lays out its text and its field on the form's two columns with
-`subgrid`, and help text, options and the button take the field column.
+recipe: the CSS in the example is application CSS, not part of Cirth. Below
+`36rem`, labels stack above their fields so inputs keep the full width on
+narrow screens; from `36rem` up, the longest label sizes the first column
+(capped at 40% of the form), each label lays out its text and its field on
+the form's two columns with `subgrid`, and help text, options and the button
+take the field column.
 
 {% demo "recipe-side-labels" %}
 
 The form is a grid that owns its gaps, three quarters of `--cirth-spacing`
 between a label and its field (12px) and the group step between rows
-(24px), so it removes its children's margins. Keep labels
-short: a long label widens the first column for every row, and on a
-narrow screen a label of more than 40% of the form wraps.
+(24px), so it removes its children's margins. Keep labels short: at `36rem`
+and wider, a long label widens the first column for every row (and wraps
+past 40% of the form).
 
 ## Accessibility
 
@@ -154,7 +155,7 @@ narrow screen a label of more than 40% of the form wraps.
 
 | Token | What it sets |
 | --- | --- |
-| `--cirth-form-element-background-color` | Field fill (raised in light, recessed in dark by default; set to `initial` to inherit the current `--cirth-surface`) |
+| `--cirth-form-element-background-color` | Field fill (raised in light, recessed in dark by default; set to `transparent` so the current host surface shows through) |
 | `--cirth-form-element-border-color` | Field edge |
 | `--cirth-form-element-color` | Entered text |
 | `--cirth-form-element-placeholder-color` | Placeholder text |

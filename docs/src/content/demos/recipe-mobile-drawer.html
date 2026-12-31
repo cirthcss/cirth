@@ -9,14 +9,31 @@
     max-width: none;
     height: 100dvh;
     max-height: 100dvh;
-    --cirth-modal-border-radius: 0;
-    --cirth-card-border-radius: 0;
+    --cirth-modal-border-radius: 0px;
+    --cirth-card-border-radius: 0px;
   }
 
   dialog.app-drawer > .card {
     height: 100%;
     max-height: 100dvh;
-    border-radius: 0;
+    border-radius: 0px;
+  }
+
+  dialog.app-drawer > .card > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cirth-spacing);
+  }
+
+  dialog.app-drawer > .card > header > h3 {
+    margin: 0;
+  }
+
+  dialog.app-drawer > .card > header > .close {
+    float: none;
+    margin: 0;
+    order: 1;
   }
 
   dialog.app-drawer nav,
@@ -32,12 +49,40 @@
 
   dialog.app-drawer nav li {
     display: block;
-    padding-inline: 0;
+    padding: var(--cirth-nav-link-spacing-vertical) 0;
+  }
+
+  dialog.app-drawer nav li + li {
+    margin-block-start: 0.125rem;
   }
 
   dialog.app-drawer nav a {
     display: block;
     margin-inline: 0;
+    border-radius: var(--cirth-nav-current-border-radius);
+  }
+
+  dialog.app-drawer nav a[aria-current]:not([aria-current="false"]) {
+    border-block-end: 0;
+    border-inline-start: var(--cirth-nav-current-bar-width) solid
+      var(--cirth-nav-current-color);
+    padding-block-end: var(--cirth-nav-link-spacing-vertical);
+    padding-inline-start: calc(
+      var(--cirth-nav-link-spacing-horizontal) - var(--cirth-nav-current-bar-width)
+    );
+    border-radius: var(--cirth-nav-current-border-radius);
+    background-color: var(--cirth-nav-current-background-color);
+    color: var(--cirth-nav-current-color);
+    font-weight: var(--cirth-font-weight-semibold);
+  }
+
+  @media (forced-colors: active) {
+    dialog.app-drawer nav a[aria-current]:not([aria-current="false"]) {
+      border-inline-start: 0.1875rem solid CanvasText;
+      padding-inline-start: calc(
+        var(--cirth-nav-link-spacing-horizontal) - 0.1875rem
+      );
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

@@ -48,10 +48,14 @@ up in columns.
 
 {% demo "description-list-row" %}
 
-Cirth puts **no** margin on that `div`, on purpose. A margin there would
-move every pair after the first out of line with the first, and you would
-have to remove it before using the `div` in a layout. Cirth styles the
-elements inside the `div` either way.
+Cirth puts **no** margin on that `div` itself, on purpose. A top or bottom
+margin on the `div` would move every pair after the first out of line with
+the first inside `.row`, `.grid` or a custom CSS grid. Outside `.row` and
+`.grid`, Cirth separates consecutive `dl > div` groups by adding
+`--cirth-flow-line` as `margin-block-end` on each group's last `<dd>` (except
+the final group), so stacked WHATWG `<dl><div>` lists read like bare
+`dd + dt`. If you give `<dl>` your own grid class, reset
+`dd:last-child { margin-block-end: 0; }` so grid cells stay flush.
 
 For the same reason, Cirth gives `<dl>` no grid of its own. A metrics panel
 is a composition (`.grid` or [`.row`](/layout/row) with a `<dl>`), not a

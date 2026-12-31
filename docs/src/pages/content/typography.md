@@ -116,8 +116,9 @@ item belongs in `<li>`:
 ```
 
 Browsers expose the list type and item count to assistive technology. Cirth
-uses square bullets for unordered lists, adds one line of space between items,
-and keeps nested lists visually attached to their parent item.
+keeps the browser's default disc markers for unordered lists, adds one line
+of space between items, and keeps nested lists visually attached to their
+parent item.
 
 Do not replace a list with paragraphs that start with typed hyphens or numbers.
 That text lacks list structure and will not renumber automatically.

@@ -69,8 +69,10 @@ element or on an element inside it, not on one above it.
 | Display size, `--cirth-display-font-size`, which no element takes by default | 40 to 64px | 48 to 68px |
 
 Fields and buttons follow the text, so they are 42px tall instead of 36px;
-wherever a coarse pointer exists they are at least 44px, as everywhere. Colours,
-corners, shadows, motion and the insets of cards and dialogs do not change.
+wherever a coarse pointer exists they are at least 44px, as everywhere. The
+layer also enables `text-rendering: optimizeLegibility` for long-form prose.
+Colours, corners, shadows, motion and the insets of cards and dialogs do not
+change.
 
 ## With a preset
 

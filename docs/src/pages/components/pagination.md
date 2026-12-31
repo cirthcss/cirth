@@ -6,11 +6,12 @@ searchTerms: pagination pager pages page numbers
 
 # Pagination
 
-Use `nav.pagination` around a list of page links when a table or list spans
-multiple pages. Each page is a real link (`?page=2`), so browser navigation,
-bookmarks and history work without JavaScript; a client-paged table keeps
-the same markup and handles clicks in application code. The class is
-available in class-enabled builds only.
+Use `nav.pagination` around a list of page controls when a table or list
+spans multiple pages. Prefer real links (`?page=2`) so browser navigation,
+bookmarks and history work without JavaScript; client-paged tables can also
+use `<button type="button">` triggers or `<span aria-current="page">` for
+the active page with identical square geometry. The class is available in
+class-enabled builds only.
 
 {% demo "pagination" %}
 
@@ -19,23 +20,25 @@ available in class-enabled builds only.
 - **Named landmark:** give `<nav class="pagination">` an `aria-label` (for
   example `"Deployments pages"`) so screen-reader users can tell it apart
   from site navigation.
-- **Current page:** mark the active link with `aria-current="page"`. Cirth
-  applies an accent tint, semibold strong ink and a 1px border in the accent
-  text role (at least 3:1 against a card in light and dark schemes, and
-  `CanvasText` in forced colours).
+- **Current page:** mark the active link, `<button>` or `<span>` with
+  `aria-current="page"`. Cirth applies an accent tint, semibold strong ink
+  and a 1px border in the accent text role (at least 3:1 against a card in
+  light and dark schemes, and `CanvasText` in forced colours).
 - **Previous and next names:** put the accessible name in the content with
   `.sr-only` and hide the decorative chevron with `aria-hidden="true"`:
   `<span aria-hidden="true">‹</span><span class="sr-only">Previous page</span>`.
   Do not put `aria-label` on an `<a>` without `href`, because a link without
   `href` has a generic role and must not carry an `aria-label`.
-- **Unavailable step:** render an unavailable Previous or Next step as an
-  `<a>` without `href`, or omit it altogether. Cirth draws an `<a>` without
-  `href` in the disabled colour (`GrayText` in forced colours), disables
-  pointer events and leaves it out of the tab order. Note that an `<a>`
-  without `href` holding `.sr-only` text exposes static text rather than a
-  disabled control; omitting the unavailable step is the clearer choice
-  when you do not need a fixed placeholder slot. Test pagination
-  announcements with real screen readers.
+- **Unavailable step:** render an unavailable Previous or Next step as a
+  disabled `<button type="button" disabled>`, an `<a>` without `href`, or
+  omit it altogether. Cirth draws an `<a>` without `href` and a `disabled`
+  or `aria-disabled="true"` button in the disabled colour (`GrayText` in
+  forced colours), strips button fill and disables pointer events on
+  natively disabled controls. Note that an `<a>` without `href` holding
+  `.sr-only` text exposes static text rather than a disabled control;
+  omitting the unavailable step or using a disabled button is clearer when
+  you need a fixed slot. Test pagination announcements with real screen
+  readers.
 - **Ellipsis:** use a `<span>…</span>` inside an `<li>` for skipped page
   ranges. Cirth sizes it to match a page square in the muted ink.
 
