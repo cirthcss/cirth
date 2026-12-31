@@ -300,27 +300,35 @@ test("the submit control waits for the reader before it dims", async ({
 	// if it were disabled, which is exactly what it looked like on the home
 	// page's hero demo. The fields in the same form already waited for
 	// :user-invalid before showing anything; the button now waits with
-	// them.
+	// them, swapping tokens instead of applying filter: grayscale(1).
 	const submit = page.locator("#submit");
-	const filter = () =>
-		submit.evaluate((element) => getComputedStyle(element).filter);
+	const state = () =>
+		submit.evaluate((element) => {
+			const s = getComputedStyle(element);
+			return { bg: s.backgroundColor, filter: s.filter };
+		});
 
 	expect(
 		await page.locator("#validation-form").evaluate((form) => form.matches(":invalid")),
 		"the fixture form must actually be invalid, or this proves nothing",
 	).toBe(true);
-	expect(await filter(), "untouched").toBe("none");
+	const untouched = await state();
+	expect(untouched.filter, "untouched has no filter").toBe("none");
 
 	// Leaving a field invalid is the interaction that earns the feedback.
 	await page.locator("#form-email").fill("not-an-email");
 	await submit.focus();
 	await expect
-		.poll(filter, { message: "after leaving a field invalid" })
-		.toBe("grayscale(1)");
+		.poll(async () => (await state()).bg, { message: "after leaving a field invalid, submit swaps fill" })
+		.not.toBe(untouched.bg);
+	expect((await state()).filter, "token swap avoids filter stacking context").toBe("none");
 
 	// And it is given back the moment the form is satisfiable again.
 	await page.locator("#form-email").fill("ada@example.com");
 	await page.locator("#required-select").selectOption("one");
 	await submit.focus();
-	await expect.poll(filter, { message: "after fixing it" }).toBe("none");
+	await submit.blur();
+	await expect
+		.poll(async () => (await state()).bg, { message: "after fixing it, primary fill returns" })
+		.toBe(untouched.bg);
 });

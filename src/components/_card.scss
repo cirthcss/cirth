@@ -14,6 +14,9 @@ $band-radius: metrics.nested-radius(
   var(--cirth-card-border-radius),
   var(--cirth-border-width)
 );
+$card-header: "> header, > :where(form:only-child) > header";
+$card-footer: "> footer, > :where(form:only-child) > footer";
+$card-band: "> :is(header, footer), > :where(form:only-child) > :is(header, footer)";
 
 #{$parent-selector} #{$card-selector} {
   // The raised level, rebound as the surface its contents sit on.
@@ -31,26 +34,17 @@ $band-radius: metrics.nested-radius(
     border-color: CanvasText;
   }
 
+  // A sole <form> wrapping the card's bands fills the card width so its
+  // header and footer reach the edges without hitting the 640px form measure.
+  > form:only-child {
+    max-inline-size: none;
+    margin-block: 0;
+  }
+
   // A heading in a header or footer band is not document flow: it sits on
   // the band's padding, or a line under an eyebrow before it, instead of
   // opening a section step.
-  > :is(header, footer) :is(h1, h2, h3, h4, h5, h6) {
-    margin-top: 0;
-  }
-
-  > :is(header, footer) > * + :is(h1, h2, h3, h4, h5, h6) {
-    margin-top: var(--cirth-flow-line);
-  }
-
-  // A paragraph right after the band's heading is its subtitle: the muted
-  // ink, 2px under the title (specs/density-and-metrics.md).
-  > header > :is(h1, h2, h3, h4, h5, h6) + p {
-    margin-top: 0.125rem;
-    color: var(--cirth-muted-color);
-  }
-
-  > header,
-  > footer {
+  #{$card-band} {
     --cirth-surface: var(--cirth-card-sectioning-background-color);
     --cirth-surface-base: initial;
 
@@ -61,26 +55,43 @@ $band-radius: metrics.nested-radius(
     padding: calc(var(--cirth-block-spacing-vertical) * 0.75)
       var(--cirth-block-spacing-horizontal);
     background-color: var(--cirth-card-sectioning-background-color);
+
+    :is(h1, h2, h3, h4, h5, h6) {
+      margin-top: 0;
+    }
+
+    > * + :is(h1, h2, h3, h4, h5, h6) {
+      margin-top: var(--cirth-flow-line);
+    }
+
+    // A nav in a band, a pager or a set of views, wraps inside the band
+    // rather than running past the card (WCAG 1.4.10).
+    :where(nav) > :where(ol, ul) {
+      flex-wrap: wrap;
+    }
   }
 
-  // A nav in a band, a pager or a set of views, wraps inside the band
-  // rather than running past the card (WCAG 1.4.10).
-  > :is(header, footer) :where(nav) > :where(ol, ul) {
-    flex-wrap: wrap;
-  }
-
-  > header {
+  #{$card-header} {
     margin-top: calc(var(--cirth-block-spacing-vertical) * -1);
     margin-bottom: var(--cirth-block-spacing-vertical);
     border-top-right-radius: $band-radius;
     border-top-left-radius: $band-radius;
+
+    // A paragraph right after the band's heading is its subtitle: the muted
+    // ink, 2px under the title (specs/density-and-metrics.md).
+    > :is(h1, h2, h3, h4, h5, h6) + p {
+      margin-top: 0.125rem;
+      color: var(--cirth-muted-color);
+    }
   }
 
   // A header that holds only a figure of an image (media, unlike a bare
   // logo or icon) shows it at the card's edges: no band around it, its top
   // corners clipped to the card's inner corners. A caption keeps the card's
   // inline padding, in line with the text below.
-  > header:has(> figure:only-child > :is(img, picture)) {
+  > header:where(:has(> figure:only-child > :is(img, picture))),
+  > :where(form:only-child)
+    > header:where(:has(> figure:only-child > :is(img, picture))) {
     padding: 0;
     overflow: clip;
 
@@ -95,7 +106,7 @@ $band-radius: metrics.nested-radius(
     }
   }
 
-  > footer {
+  #{$card-footer} {
     margin-top: var(--cirth-block-spacing-vertical);
     margin-bottom: calc(var(--cirth-block-spacing-vertical) * -1);
     border-top: var(--cirth-border-width) solid var(--cirth-card-border-color);
@@ -187,6 +198,10 @@ $command-footer: ":where(:has(> :is(#{$footer-command}, form)):not(:has(> :not(#
 
 #{$parent-selector}
   #{$card-selector}:where(:not(dialog > *))
+  > footer#{$command-footer},
+#{$parent-selector}
+  #{$card-selector}:where(:not(dialog > *))
+  > :where(form:only-child)
   > footer#{$command-footer} {
   &,
   > :where(form) {
@@ -274,8 +289,14 @@ $table-card-table: "&:is(table), > table";
           padding-inline-start: var(--cirth-block-spacing-horizontal);
         }
 
-        thead > tr > th:first-child > :is(a, button).sort {
+        thead > tr > th:first-child:not(.numeric) > :is(a, button).sort {
           padding-inline-start: var(--cirth-block-spacing-horizontal);
+        }
+
+        thead > tr > th:first-child.numeric > :is(a, button).sort {
+          padding-inline-start: calc(
+            var(--cirth-block-spacing-horizontal) + 1.125em
+          );
         }
 
         :is(th, td):last-child:not(:has(> :is(a, button).sort)) {

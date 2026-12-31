@@ -58,15 +58,33 @@ for (const [name, build] of Object.entries(builds)) {
 				panels.push(
 					await page.evaluate((dialog) => {
 						const panel = /** @type {HTMLElement} */ (document.querySelector(`#${dialog} > *`));
+						const header = /** @type {HTMLElement} */ (panel.querySelector("header"));
+						const title = /** @type {HTMLElement} */ (header.querySelector("h2"));
+						const closeEl = /** @type {HTMLElement} */ (panel.querySelector(".close"));
 						const style = getComputedStyle(panel);
-						const close = getComputedStyle(/** @type {Element} */ (panel.querySelector(".close")));
-						return { width: panel.getBoundingClientRect().width, maxHeight: style.maxHeight, background: style.backgroundColor, shadow: style.boxShadow, overflow: style.overflowY, float: close.float };
+						const headerStyle = getComputedStyle(header);
+						const close = getComputedStyle(closeEl);
+						return {
+							width: panel.getBoundingClientRect().width,
+							maxHeight: style.maxHeight,
+							background: style.backgroundColor,
+							shadow: style.boxShadow,
+							overflow: style.overflowY,
+							headerDisplay: headerStyle.display,
+							float: close.float,
+							closeAtEnd:
+								document.documentElement.dir === "rtl"
+									? closeEl.getBoundingClientRect().right <= title.getBoundingClientRect().left + 1
+									: closeEl.getBoundingClientRect().left >= title.getBoundingClientRect().right - 1,
+						};
 					}, id),
 				);
 				await page.evaluate((dialog) => /** @type {HTMLDialogElement} */ (document.getElementById(dialog)).close(), id);
 			}
 			expect(panels[1], dir).toEqual(panels[0]);
-			expect(panels[1].float, dir).toBe(dir === "rtl" ? "left" : "right");
+			expect(panels[1].headerDisplay, dir).toBe("flex");
+			expect(panels[1].float, dir).toBe("none");
+			expect(panels[1].closeAtEnd, dir).toBe(true);
 		}
 		await page.emulateMedia({ media: "print" });
 		await page.evaluate(() => /** @type {HTMLDialogElement} */ (document.getElementById("s")).show());

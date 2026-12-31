@@ -388,7 +388,8 @@ $print-root-selector: "body";
 
   #{$parent-selector} dialog,
   #{$parent-selector} dialog:modal,
-  #{$parent-selector} dialog:modal:not(:has(> #{$card-selector})) {
+  #{$parent-selector}
+    dialog:modal:not(:has(> :is(#{$card-selector}, form:only-child))) {
     position: static;
     width: auto;
     min-width: 0;
@@ -403,11 +404,12 @@ $print-root-selector: "body";
     color: var(--cirth-print-color);
   }
 
-  #{$parent-selector} dialog > #{$card-selector} {
+  #{$parent-selector} dialog > :is(#{$card-selector}, form:only-child) {
     max-height: none;
     overflow: visible;
 
-    > :is(header, footer) {
+    > :is(header, footer),
+    > form:only-child > :is(header, footer) {
       position: static;
     }
   }

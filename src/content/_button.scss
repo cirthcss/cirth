@@ -214,7 +214,7 @@ $no-move: "#{$group-focus-parent} > *, dialog [rel='prev'], summary";
 // button in every build, the native attribute its only opt-in, so a
 // confirmation written without classes keeps one emphasis
 // (specs/classless-applications.md).
-$close-command: 'button:is([command="close"], [command="request-close"], [command="hide-popover"])';
+$close-command: 'button:is([command="close"], [command="request-close"], [command="hide-popover"], [popovertargetaction="hide"])';
 
 @if $enable-classes {
   // Secondary
@@ -459,10 +459,10 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
 
 // The neutral button in a group takes the field's edge, so the joint is one
 // line between two controls of the same kind.
-$group-neutral: "[type='reset'], :where(button):is([command='close'], [command='request-close'], [command='hide-popover'])";
+$group-neutral: "[type='reset'], :where(button):is([command='close'], [command='request-close'], [command='hide-popover'], [popovertargetaction='hide'])";
 
 @if $enable-classes {
-  $group-neutral: ".secondary, [type='reset'], :where(button:not(.danger, .contrast, .ghost)):is([command='close'], [command='request-close'], [command='hide-popover'])";
+  $group-neutral: ".secondary, [type='reset'], :where(button:not(.danger, .contrast, .ghost)):is([command='close'], [command='request-close'], [command='hide-popover'], [popovertargetaction='hide'])";
 }
 
 #{$parent-selector} #{$group-focus-parent} > :is(#{$group-neutral}) {
@@ -714,17 +714,38 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
   }
 }
 
-// The submit control of a form the reader has left invalid is drained of
-// colour but stays clickable, so a submit attempt still surfaces the
-// browser's own validation messages. grayscale(), not opacity, keeps every
-// contrast ratio (WCAG 1.4.3). :user-invalid, like the fields
-// (forms/_basics.scss), so an untouched form with required fields does not
-// start grey.
+// The explicit submit control of a form the reader has left invalid swaps to
+// muted neutral tokens without filter (avoiding stacking-context traps while
+// keeping >= 4.5:1 text contrast across all themes) and stays clickable so a
+// submit attempt still surfaces native validation messages. Restricted to
+// explicit [type="submit"] so untyped action buttons do not change appearance.
 
 #{$parent-selector}
   form:has(:user-invalid)
-  :is(button:not([type="button"], [type="reset"]), [type="submit"]) {
-  filter: grayscale(1);
+  :is(button[type="submit"], input[type="submit"]):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  --cirth-background-color: var(--cirth-surface-raised);
+  --cirth-border-color: var(--cirth-form-element-border-color);
+  --cirth-color: var(--cirth-muted-color);
+  --cirth-surface: var(--cirth-background-color);
+  --cirth-box-shadow: 0 0 0 transparent;
+
+  &:is(:hover, :active, :focus) {
+    --cirth-background-color: color-mix(
+      in oklab,
+      var(--cirth-surface-raised),
+      var(--cirth-ink) 6%
+    );
+    --cirth-color: var(--cirth-ink-strong);
+  }
+
+  @media (forced-colors: active) {
+    border-style: dashed;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
 }
 
 /* cirth-component:end */

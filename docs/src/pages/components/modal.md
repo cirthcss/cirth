@@ -27,15 +27,16 @@ supports `closedby` (Cirth does not polyfill it). A non-modal `<dialog open>`
 renders in normal document flow without covering the page. When a tall
 dialog's content exceeds the viewport height, the panel scrolls internally
 while its `header` and `footer` bands stay pinned on viewports at least
-`22rem` tall.
+`30rem` tall. You can also wrap the dialog's header, body and footer inside a
+single `<form>` (either `<dialog><form method="dialog">` or inside
+`section.card` / `article`) without resorting to `form="id"`.
 
 The panel is a `section` with `.card` because its `header` and `footer`
 must belong to it: inside a plain `div` they would count as the page's
 banner and contentinfo landmarks, announced inside the dialog. An unnamed
-section adds nothing to the accessibility tree. `article` remains supported,
-and is the right element when the dialog shows a self-contained item, such
-as a preview of a post; it is also the only panel in the classless builds,
-which have no `.card`.
+section adds nothing to the accessibility tree. `article` remains supported, and is the right element when the dialog shows
+a self-contained item, such as a preview of a post; alongside a direct
+`<form>`, it is the panel element in classless builds, which have no `.card`.
 
 ## In the browser
 
@@ -141,13 +142,19 @@ panel (`--cirth-modal-max-width`, 43.75rem by default) and paints the dimmed
 overlay on `dialog::backdrop`. A non-modal `<dialog open>` renders in normal
 document flow with card elevation and no backdrop. The panel is never taller
 than the viewport; long content scrolls inside it while `header` and `footer`
-bands stay pinned on viewports at least `22rem` tall, with
-`scroll-padding-block` keeping focused controls clear of both bands.
+bands stay pinned on viewports at least `30rem` tall, with
+`scroll-padding-block` (`6rem`) keeping focused controls clear of both bands.
 
-A footer that holds only actions, forms or a [line of actions](/layout/actions)
-places them on one line at the end of the band, 8px apart by default, and
-wraps them with the same gap when the dialog is narrow. A footer that also
-holds text keeps the normal block flow.
+The header band uses a flex row, so place `<button class="close">` after the
+heading in DOM and screen-reader order (existing markup that places `.close`
+first stays aligned at the inline end). A direct subtitle `<p>` following
+the heading wraps onto the next row under the title; an `<hgroup>` keeps the
+title and subtitle together beside the close button.
+
+A footer that holds only actions, plain `a[href]` links, forms or a
+[line of actions](/layout/actions) places them on one line at the end of the
+band, 8px apart by default, and wraps them with the same gap when the dialog
+is narrow. A footer that also holds text keeps the normal block flow.
 
 A header control with `.close` becomes a close icon. The classless builds,
 which have no classes, recognise `rel="prev"` on it instead; `rel` is not a

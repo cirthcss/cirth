@@ -19,23 +19,6 @@
     border-radius: 0px;
   }
 
-  dialog.app-drawer > .card > header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--cirth-spacing);
-  }
-
-  dialog.app-drawer > .card > header > h3 {
-    margin: 0;
-  }
-
-  dialog.app-drawer > .card > header > .close {
-    float: none;
-    margin: 0;
-    order: 1;
-  }
-
   dialog.app-drawer nav,
   dialog.app-drawer nav ul {
     display: flex;
@@ -115,8 +98,8 @@
 <dialog id="app-nav-drawer" class="app-drawer" closedby="any" aria-labelledby="drawer-title">
   <section class="card">
     <header>
-      <button type="button" class="close" aria-label="Close navigation" commandfor="app-nav-drawer" command="close"></button>
       <h3 id="drawer-title">Workspace</h3>
+      <button type="button" class="close" aria-label="Close navigation" commandfor="app-nav-drawer" command="close"></button>
     </header>
     <nav aria-label="Workspace navigation">
       <ul>

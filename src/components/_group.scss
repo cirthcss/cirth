@@ -45,9 +45,11 @@ $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form)))
     margin-block: var(--cirth-flow-line) 0;
   }
 
+  $group-button: 'button, [type="submit"], [type="reset"], [type="button"], #{$button-like-selector}';
+
   > #{$visible-group-item},
-  input:not([hidden], [type="checkbox"], [type="hidden"], [type="radio"]),
-  select:not([hidden]) {
+  > input:not([hidden], [type="checkbox"], [type="hidden"], [type="radio"]),
+  > select:not([hidden]) {
     position: relative;
     flex: 1 1 auto;
     min-inline-size: 0;
@@ -60,6 +62,21 @@ $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form)))
     // the row evenly. Color inputs keep their compact swatch width.
     &:is(input:not([type="color"]), select, textarea) {
       flex: 99 1 0%;
+    }
+
+    &:is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="hidden"],
+        [type="submit"],
+        [type="reset"],
+        [type="button"],
+        [type="color"]
+      ),
+      textarea
+    ) {
+      min-inline-size: min(100%, 8rem);
     }
 
     &[type="color"] {
@@ -77,6 +94,12 @@ $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form)))
       border-end-end-radius: 0;
     }
 
+    // Lift invalid fields above resting sibling borders so error strokes stay
+    // intact on shared -1px seams, below :hover (2) and :focus-visible (3).
+    &:is([aria-invalid="true"], :user-invalid:where(:not([aria-invalid]))) {
+      z-index: 1;
+    }
+
     &:hover {
       z-index: 2;
     }
@@ -89,15 +112,30 @@ $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form)))
     // Filled buttons sit on dark/accent fills where an inset outline drops
     // below 3:1 contrast (WCAG 1.4.11 / 2.4.7). Elevated at z-index: 3, an
     // outset focus ring stays visible against the surrounding surface.
-    &:is(
-        button,
-        [type="submit"],
-        [type="reset"],
-        [type="button"],
-        #{$button-like-selector}
-      ):is(:focus, :focus-visible) {
+    &:is(#{$group-button}):is(:focus, :focus-visible) {
       outline-offset: var(--cirth-outline-offset);
     }
+  }
+
+  // When paired beside a text input or textarea, a <select> sizes to its own
+  // option label instead of splitting the row evenly with the text field.
+  &:has(
+      > :is(
+        input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="hidden"],
+          [type="submit"],
+          [type="reset"],
+          [type="button"],
+          [type="color"]
+        ),
+        textarea
+      )
+    )
+    > select:not([hidden]) {
+    flex: 0 1 auto;
+    width: auto;
   }
 
   // Static text add-ons (prefixes, suffixes, units, computed outputs) share
@@ -145,31 +183,55 @@ $group-container: '#{$parent-selector} [role="search"]:where(:not(:has(> form)))
     }
   }
 
-  :is(button, select):not(:nth-child(1 of #{$visible-group-item})),
-  :is(
-    [type="submit"],
-    [type="reset"],
-    [type="button"],
-    #{$button-like-selector}
-  ):not(:nth-child(1 of #{$visible-group-item})),
-  input:not([type="checkbox"], [type="radio"]):not(
+  > :is(button, select):not(:nth-child(1 of #{$visible-group-item})),
+  > :is(
+      [type="submit"],
+      [type="reset"],
+      [type="button"],
+      #{$button-like-selector}
+    ):not(:nth-child(1 of #{$visible-group-item})),
+  > input:not([type="checkbox"], [type="radio"]):not(
       :nth-child(1 of #{$visible-group-item})
     ) {
     margin-inline-start: calc(var(--cirth-form-element-border-width) * -1);
   }
 
-  button,
-  :is(
-    [type="submit"],
-    [type="reset"],
-    [type="button"],
-    #{$button-like-selector}
-  ) {
+  > :is(#{$group-button}) {
     // A joined button shares the group's own radius, matching the fields
     // beside it and the group's focus outline (specs/material-fidelity.md).
     --cirth-button-border-radius: var(--cirth-border-radius);
 
     width: auto;
+  }
+
+  // Adjacent filled buttons (split buttons) draw a subtle seam derived from
+  // their own ink so two identical fills stay visually distinct.
+  $group-neutral-exclude: "[type='reset'], [command='close'], [command='request-close'], [command='hide-popover'], [popovertargetaction='hide']";
+  $filled-group-button: if(
+    sass($enable-classes):
+      ":is(#{$group-button}):not(.secondary, .ghost, #{$group-neutral-exclude}, :disabled, [aria-disabled='true'])";
+      else:
+      ":is(#{$group-button}):not(#{$group-neutral-exclude}, :disabled, [aria-disabled='true'])"
+  );
+
+  > #{$filled-group-button} + #{$filled-group-button} {
+    border-inline-start-color: color-mix(
+      in oklab,
+      currentColor 25%,
+      transparent
+    );
+
+    @media (forced-colors: active) {
+      border-inline-start-color: ButtonText;
+    }
+  }
+
+  @if $enable-classes {
+    > :is(#{$group-button}).ghost:not(:disabled, [aria-disabled="true"]) {
+      --cirth-border-color: var(--cirth-form-element-border-color);
+
+      border-color: var(--cirth-border-color);
+    }
   }
 
   // Focus stays on the active member itself (lifted to z-index: 3 above)

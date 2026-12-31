@@ -109,26 +109,30 @@ to them.
   colours frame the active button in `Highlight` / `HighlightText`. Your
   application is responsible for toggling `aria-pressed` in response to clicks
   or keyboard activation.
-* `button[command="close"]`, `button[command="request-close"]` and
-  `button[command="hide-popover"]` receive the neutral secondary presentation
-  automatically in every build.
+* `button[command="close"]`, `button[command="request-close"]`,
+  `button[command="hide-popover"]` and `button[popovertargetaction="hide"]`
+  receive the neutral secondary presentation automatically in every build.
 * `[disabled]` and `[aria-disabled="true"]` give every variant the same
   neutral state: the `--cirth-disabled-surface` wash and the
   `--cirth-disabled-color` label, with no opacity and no accent. `[disabled]`
   also removes pointer events; `[aria-disabled="true"]` keeps the control
   focusable with `cursor: not-allowed` so your application can explain why
   the action is unavailable.
-* After the reader leaves a field invalid (`:user-invalid`), the form's
-  submit button (`[type="submit"]`, or a `button` without `type`, which
-  submits by default) loses its colour (`filter: grayscale(1)`). It stays
-  **operable**: Cirth does not disable it or remove pointer events. A
-  disabled submit button cannot be activated, so it cannot show the
-  browser's validation messages, and screen-reader users get no reason why
-  nothing happens. An operable button lets a click or Enter show the
-  browser's message, such as "Please fill in this field", without
-  JavaScript. A required field that the reader has not touched yet does not
-  match `:user-invalid`, so the button keeps its colour until the reader
-  changes a field and leaves it invalid, or tries to submit the form.
+* After the reader leaves a field invalid (`:user-invalid`), explicit submit
+  buttons (`button[type="submit"]` and `input[type="submit"]`) switch to
+  muted neutral tokens (`--cirth-surface-raised`,
+  `--cirth-form-element-border-color` and `--cirth-muted-color`, without a
+  CSS `filter` stacking context, keeping `>= 4.5:1` contrast and drawing a
+  dashed `ButtonText` border in forced colours). Untyped `<button>` elements
+  are unaffected. The submit button stays **operable**: Cirth does not
+  disable it or remove pointer events. A disabled submit button cannot be
+  activated, so it cannot show the browser's validation messages, and
+  screen-reader users get no reason why nothing happens. An operable button
+  lets a click or Enter show the browser's message, such as "Please fill in
+  this field", without JavaScript. A required field that the reader has not
+  touched yet does not match `:user-invalid`, so the button keeps its
+  primary fill until the reader changes a field and leaves it invalid, or
+  tries to submit the form.
 * Combine with [Loading](/components/loading) (`aria-busy="true"`) to show a
   spinner while a button's action is pending. Add the native `disabled`
   property separately if the action must not run twice.

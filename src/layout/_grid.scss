@@ -51,11 +51,24 @@
     // align-items reaches every card
     // (specs/card-collections-and-page-intro.md).
 
-    & > :where(#{$card-selector}:has(> footer):not([hidden])) {
+    &
+      > :where(
+        #{$card-selector}:has(> footer, > form:only-child > footer):not(
+            [hidden]
+          )
+      ) {
       display: flex;
       flex-direction: column;
 
+      & > :where(form:only-child:has(> footer)) {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+      }
+
+      & > :where(:has(+ footer), :has(+ :is(#{$unrendered-selector}) + footer)),
       &
+        > :where(form:only-child)
         > :where(
           :has(+ footer),
           :has(+ :is(#{$unrendered-selector}) + footer)

@@ -14,6 +14,11 @@
 // Chromium-only, so elsewhere the close is instant. The timings are in the
 // motion blocks at the end of this file (specs/motion-system.md).
 
+$modal-panel: "#{$card-selector}, :where(form:only-child)";
+$modal-header: "> header, > :where(form:only-child) > header";
+$modal-footer: "> footer, > :where(form:only-child) > footer";
+$modal-band: "> :is(header, footer), > :where(form:only-child) > :is(header, footer)";
+
 #{$parent-selector} dialog {
   opacity: 0;
   position: static;
@@ -40,15 +45,15 @@
   // viewport-blocking overlay and uses card elevation rather than overlay
   // elevation-4.
   &[open]:not(:modal) {
-    &:has(> #{$card-selector}) {
+    &:has(> :is(#{$modal-panel})) {
       width: min(100%, var(--cirth-modal-max-width));
 
-      > #{$card-selector} {
+      > :is(#{$modal-panel}) {
         box-shadow: var(--cirth-card-box-shadow);
       }
     }
 
-    &:not(:has(> #{$card-selector})) {
+    &:not(:has(> :is(#{$modal-panel}))) {
       --cirth-surface: var(--cirth-modal-background-color);
       --cirth-surface-base: initial;
 
@@ -67,8 +72,8 @@
   // Modal dialog: sized to its panel in the top layer so clicks outside the
   // panel land on ::backdrop and preserve native closedby="any" light-dismiss
   // (specs/dialog-non-modal-and-scroll.md). Bare modal dialogs without an
-  // inner card/article paint the modal panel directly so text never sits
-  // directly on the dark ::backdrop.
+  // inner card/article or direct form:only-child paint the modal panel
+  // directly so text never sits directly on the dark ::backdrop.
   &:modal {
     display: block;
     z-index: var(--cirth-z-index-modal);
@@ -84,7 +89,7 @@
     margin: auto;
     overflow: visible;
 
-    &:not(:has(> #{$card-selector})) {
+    &:not(:has(> :is(#{$modal-panel}))) {
       --cirth-surface: var(--cirth-modal-background-color);
       --cirth-surface-base: initial;
 
@@ -111,10 +116,21 @@
     }
   }
 
+  // Direct form:only-child panel (for example <dialog><form method="dialog">)
+  // does not inherit _card.scss's border, so it declares its own frame here.
+  > form:only-child {
+    max-inline-size: none;
+    border: var(--cirth-border-width) solid var(--cirth-card-border-color);
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
   // The overlay level, applied directly on the modal panel without rebinding
   // card background, card shadow or block-spacing tokens, so nested cards
   // inside a dialog keep their own card surface, elevation-1 shadow and padding.
-  > #{$card-selector} {
+  > :is(#{$modal-panel}) {
     --cirth-surface: var(--cirth-modal-background-color);
     --cirth-surface-base: initial;
 
@@ -130,10 +146,14 @@
     background: var(--cirth-modal-background-color);
     box-shadow: var(--cirth-modal-box-shadow);
 
+    > form:only-child {
+      max-inline-size: none;
+      margin-block: 0;
+    }
+
     // On screen only: in print the bands flatten with every surface
     // (utilities/_print.scss).
-    > header,
-    > footer {
+    #{$modal-band} {
       margin-inline: calc(#{$modal-pad-h} * -1);
       padding-inline: #{$modal-pad-h};
 
@@ -165,14 +185,21 @@
 
     // dvh follows mobile Safari's collapsing URL bar, so the footer stays
     // reachable (upstream #514). scroll-padding keeps keyboard-focused
-    // controls clear of sticky header and footer bands (WCAG 2.4.11).
+    // controls clear of sticky header and footer bands, including wrapped
+    // footers (WCAG 2.4.11).
     max-height: calc(100dvh - var(--cirth-spacing) * 2);
     margin: 0;
     overflow: auto;
-    scroll-padding-block: 4.5rem;
+    scroll-padding-block: 6rem;
 
-    > header {
-      @media (height >= 22rem) {
+    #{$modal-header} {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.125rem var(--cirth-spacing);
+
+      @media (height >= 30rem) {
         position: sticky;
         z-index: 2;
         inset-block-start: calc(#{$modal-pad-v} * -1);
@@ -195,27 +222,32 @@
         margin-block: 0;
       }
 
-      #{$close-selector} {
-        // The offset taken back out, so the enlarged target grows around
-        // the icon instead of pushing it down and inward.
-        // Centred on the title's line box (an h2, 22 on 28px,
-        // theme/_styles.scss), not on a line of control text (D8,
-        // specs/density-and-metrics.md).
-        margin: calc(#{$close-offset} * -1);
-        margin-block: calc(
-          (var(--cirth-h2-font-size) * 28 / 22 - #{$button-block-size}) / 2
-        );
-        margin-inline-start: var(--cirth-spacing);
-        float: right;
+      > :is(h1, h2, h3, h4, h5, h6, hgroup) {
+        flex: 1 1 0%;
+        min-inline-size: 0;
+      }
 
-        &:dir(rtl) {
-          float: left;
-        }
+      > :is(h1, h2, h3, h4, h5, h6) ~ p {
+        flex: 1 0 100%;
+        order: 2;
+        color: var(--cirth-muted-color);
+      }
+
+      > #{$close-selector} {
+        // Negative margins absorb the invisible touch-target growth around the
+        // md icon so the flex row centers the icon on the title line without
+        // float or hardcoded heading metrics. order: 1 keeps legacy .close-first
+        // markup aligned at the inline end while letting new markup place .close
+        // after the title in DOM and screen-reader order.
+        flex: 0 0 auto;
+        order: 1;
+        margin-block: calc(#{$close-offset} * -1);
+        margin-inline: auto calc(#{$close-offset} * -1);
       }
     }
 
-    > footer {
-      @media (height >= 22rem) {
+    #{$modal-footer} {
+      @media (height >= 30rem) {
         position: sticky;
         z-index: 2;
         inset-block-end: calc(#{$modal-pad-v} * -1);
@@ -235,10 +267,10 @@
       }
     }
 
-    // A line of actions (layout/_actions.scss) is a member of the footer
-    // like a button; inside it the line's own gap spaces the actions
-    // (specs/natural-width-actions.md).
-    $footer-member: "button, [type='submit'], [type='reset'], [type='button'], #{$button-like-selector}, form";
+    // A line of actions (layout/_actions.scss) and plain links with href join
+    // buttons and forms as members of a command dialog footer
+    // (specs/natural-width-actions.md, specs/dialog-card-group-and-form-states.md).
+    $footer-member: "button, [type='submit'], [type='reset'], [type='button'], a[href], #{$button-like-selector}, form";
     $footer-own-spacing: "";
 
     @if $enable-classes {
@@ -246,7 +278,7 @@
       $footer-own-spacing: ", .actions *";
     }
 
-    > footer {
+    #{$modal-footer} {
       text-align: end;
 
       // Footer actions share one line, spaced by the inline margin alone.
@@ -255,20 +287,19 @@
         [type="submit"],
         [type="reset"],
         [type="button"],
+        a[href],
         #{$button-like-selector}
       ) {
         margin-block: 0;
 
-        &:not(:first-of-type#{$footer-own-spacing}) {
+        &:where(:not(:first-of-type#{$footer-own-spacing})) {
           margin-inline-start: calc(var(--cirth-spacing) * 0.5);
         }
       }
 
-      // A footer of nothing but actions, a submit button in a
-      // method="dialog" form among them, is one line that wraps with a
-      // gap; the form would otherwise drop its button onto a line of its
-      // own (specs/dialog-footer-actions.md).
-      &:not(:has(> :not(#{$footer-member}))) {
+      // A footer of nothing but actions, links or method="dialog" forms is
+      // one line that wraps with a gap (specs/dialog-footer-actions.md).
+      &:where(:not(:has(> :not(#{$footer-member})))) {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -286,9 +317,16 @@
           [type="submit"],
           [type="reset"],
           [type="button"],
+          a[href],
           #{$button-like-selector}
         ) {
           margin-inline-start: 0;
+        }
+
+        > :where(a:not(#{$link-exclusions})) {
+          display: inline-flex;
+          align-items: center;
+          min-block-size: metrics.$control-block-size;
         }
       }
 
@@ -409,7 +447,7 @@
         overlay var(--cirth-motion-large-out) allow-discrete;
     }
 
-    > #{$card-selector} {
+    > :is(#{$modal-panel}) {
       opacity: 0;
       transition:
         opacity var(--cirth-motion-large-out) var(--cirth-ease-exit),
@@ -417,7 +455,7 @@
         scale var(--cirth-motion-large-out) var(--cirth-ease-exit);
     }
 
-    &:not([open]) > #{$card-selector} {
+    &:not([open]) > :is(#{$modal-panel}) {
       translate: 0 0.25rem;
       scale: 0.97;
     }
@@ -440,7 +478,7 @@
         }
       }
 
-      > #{$card-selector} {
+      > :is(#{$modal-panel}) {
         opacity: 1;
         transition:
           opacity var(--cirth-motion-small-in) var(--cirth-ease-enter),

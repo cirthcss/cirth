@@ -105,7 +105,16 @@ $helper-previous-tags: "input, select, textarea, fieldset, label, legend";
 // A one-line field is exactly the control height.
 
 #{$parent-selector}
-  input:not([type="checkbox"], [type="radio"], [type="range"]) {
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="file"],
+    [type="image"],
+    [type="submit"],
+    [type="reset"],
+    [type="button"]
+  ) {
   height: metrics.$control-block-size;
 }
 
@@ -167,7 +176,13 @@ $helper-previous-tags: "input, select, textarea, fieldset, label, legend";
 // out of the full-width default.
 
 #{$parent-selector}
-  input:not([type="checkbox"], [type="radio"], [type="color"], [size]),
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="color"],
+    [type="image"],
+    [size]
+  ),
 #{$parent-selector} select,
 #{$parent-selector} textarea {
   width: 100%;
@@ -192,7 +207,13 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
 // Reset appearance (Not Checkboxes, Radios, Range and File)
 
 #{$parent-selector}
-  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="file"],
+    [type="image"]
+  ),
 #{$parent-selector} select,
 #{$parent-selector} textarea {
   appearance: none;
@@ -205,7 +226,7 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
 // A field paints the surface level it sits on (--cirth-surface), so its
 // edge alone marks it as a control. Setting
 // --cirth-form-element-background-color gives every field a fill.
-#{$parent-selector} input,
+#{$parent-selector} input:where(:not([type="image"])),
 #{$parent-selector} select,
 #{$parent-selector} textarea {
   --cirth-background-color: var(
@@ -257,6 +278,18 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
   --cirth-box-shadow: var(--cirth-form-element-box-shadow);
 }
 
+#{$parent-selector} input[type="image"] {
+  --cirth-box-shadow: 0 0 0 transparent;
+
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
 // Read-only is a state: a dashed frame stays legible without colour and
 // distinct from disabled.
 #{$parent-selector} :where(input, textarea)[readonly] {
@@ -293,7 +326,14 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
       [readonly]
     ),
   #{$parent-selector} :where(select, textarea):not([readonly]) {
-    &:hover:not(:active, :focus, :disabled, [aria-invalid], :user-invalid) {
+    &:hover:not(
+        :active,
+        :focus,
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid],
+        :user-invalid
+      ) {
       --cirth-border-color: color-mix(
         in oklch,
         var(--cirth-form-element-border-color) 65%,
@@ -365,14 +405,13 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
     [type="reset"],
     [type="range"],
     [type="file"]
-  ):disabled,
-#{$parent-selector} select:disabled,
-#{$parent-selector} textarea:disabled {
+  ):is(:disabled, [aria-disabled="true"]),
+#{$parent-selector}
+  :is(select, textarea):is(:disabled, [aria-disabled="true"]) {
   border-color: var(--cirth-muted-border-color);
   background-color: var(--cirth-disabled-surface);
   color: var(--cirth-disabled-color);
   opacity: 1;
-  pointer-events: none;
 
   @media (forced-colors: active) {
     border-color: GrayText;
@@ -380,7 +419,36 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
   }
 }
 
-#{$parent-selector} label:has(:is(input, select, textarea):disabled),
+#{$parent-selector}
+  input:not(
+    [type="submit"],
+    [type="button"],
+    [type="reset"],
+    [type="range"],
+    [type="file"]
+  ):disabled,
+#{$parent-selector} :is(select, textarea):disabled {
+  pointer-events: none;
+}
+
+#{$parent-selector}
+  input:not(
+    [type="submit"],
+    [type="button"],
+    [type="reset"],
+    [type="range"],
+    [type="file"]
+  )[aria-disabled="true"],
+#{$parent-selector} :is(select, textarea)[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+#{$parent-selector}
+  label:has(:is(input, select, textarea):is(:disabled, [aria-disabled="true"])),
+#{$parent-selector}
+  label:has(
+    + :is(input, select, textarea):is(:disabled, [aria-disabled="true"])
+  ),
 #{$parent-selector} label[aria-disabled="true"],
 #{$parent-selector} fieldset[disabled] > legend:not(:has(:enabled)) {
   color: var(--cirth-disabled-color);
@@ -393,6 +461,57 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
 
 #{$parent-selector} label[aria-disabled="true"] {
   pointer-events: none;
+}
+
+// Scoped inactive cue for inert form containers only (never global [inert],
+// which would dim entire pages behind custom modal dialogs).
+#{$parent-selector} :is(fieldset, form)[inert] {
+  legend,
+  label {
+    color: var(--cirth-disabled-color);
+
+    @media (forced-colors: active) {
+      color: GrayText;
+    }
+  }
+
+  :is(
+    input:not(
+      [type="submit"],
+      [type="button"],
+      [type="reset"],
+      [type="range"],
+      [type="file"],
+      [type="image"]
+    ),
+    select,
+    textarea
+  ) {
+    border-color: var(--cirth-muted-border-color);
+    background-color: var(--cirth-disabled-surface);
+    color: var(--cirth-disabled-color);
+
+    @media (forced-colors: active) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  :is(
+    button,
+    input:is([type="submit"], [type="button"], [type="reset"]),
+    #{$button-like-selector}
+  ) {
+    --cirth-background-color: var(--cirth-disabled-surface);
+    --cirth-border-color: var(--cirth-muted-border-color);
+    --cirth-color: var(--cirth-disabled-color);
+    --cirth-box-shadow: 0 0 0 transparent;
+
+    @media (forced-colors: active) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
 }
 
 // Validity
@@ -491,7 +610,7 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
 // Select
 
 #{$parent-selector} select {
-  &:not([multiple], [size]) {
+  &:not([multiple], [size]:not([size="1"])) {
     padding-inline: var(--cirth-form-element-spacing-horizontal)
       calc(var(--cirth-form-element-spacing-horizontal) + #{metrics.base(24px)});
     background-image: var(--cirth-icon-chevron);
@@ -510,7 +629,7 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
     }
   }
 
-  &[multiple] {
+  &:is([multiple], [size]:not([size="1"])) {
     padding: var(--cirth-space-1);
 
     option {
@@ -521,6 +640,8 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
       font-size: var(--cirth-font-size-md);
 
       @media (any-pointer: coarse) {
+        min-block-size: 2.75rem;
+        padding-block: var(--cirth-space-2);
         font-size: max(var(--cirth-font-size-md), 16px);
       }
 
