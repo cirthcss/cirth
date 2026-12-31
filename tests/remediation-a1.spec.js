@@ -585,3 +585,381 @@ test("A1-30: aria-disabled buttons, disabled labels/legends, and range thumb red
 	const beforeScale = css.slice(Math.max(0, scaleIdx - 400), scaleIdx);
 	expect(beforeScale).toContain("prefers-reduced-motion: no-preference");
 });
+
+// =========================================================================
+// Round 2 Sub-lotto A.1 (2026-12-27)
+// =========================================================================
+
+// R2 A1-01: Default resting range track border & fieldset.segmented border >= 3:1
+test("R2 A1-01: Default resting range track and fieldset.segmented borders clear 3:1", async ({
+	page,
+}) => {
+	for (const scheme of /** @type {const} */ (["light", "dark"])) {
+		await page.emulateMedia({ colorScheme: scheme });
+		await setContent(
+			page,
+			`<html lang="en" data-theme="${scheme}"><head><style>${css}</style></head><body>
+				<main class="container">
+					<input id="r" type="range" value="50" aria-label="Level">
+					<fieldset class="segmented" id="seg"><legend>Mode</legend>
+						<label id="seg-lbl"><input type="radio" name="m" checked> One</label>
+						<label><input type="radio" name="m"> Two</label>
+					</fieldset>
+				</main>
+			</body></html>`,
+		);
+		const colors = await page.evaluate(() => {
+			const resolve = (/** @type {string} */ token) => {
+				const p = document.createElement("i");
+				p.style.color = `var(${token})`;
+				document.body.append(p);
+				const c = getComputedStyle(p).color;
+				p.remove();
+				return c;
+			};
+			return {
+				canvas: resolve("--cirth-canvas"),
+				card: resolve("--cirth-card-background-color"),
+				rangeBorder: resolve("--cirth-range-active-border-color"),
+				segBorder: resolve("--cirth-segmented-border-color"),
+				controlBorder: resolve("--cirth-form-element-border-color"),
+			};
+		});
+		expect(colors.rangeBorder, `${scheme} range resting border aligns with control border`).toBe(colors.controlBorder);
+		expect(colors.segBorder, `${scheme} segmented resting border aligns with control border`).toBe(colors.controlBorder);
+		expect(await paintedContrast(page, colors.rangeBorder, colors.canvas), `${scheme} range border vs canvas >= 3:1`).toBeGreaterThanOrEqual(3);
+		expect(await paintedContrast(page, colors.rangeBorder, colors.card), `${scheme} range border vs card >= 3:1`).toBeGreaterThanOrEqual(3);
+		expect(await paintedContrast(page, colors.segBorder, colors.canvas), `${scheme} segmented border vs canvas >= 3:1`).toBeGreaterThanOrEqual(3);
+		expect(await paintedContrast(page, colors.segBorder, colors.card), `${scheme} segmented border vs card >= 3:1`).toBeGreaterThanOrEqual(3);
+	}
+});
+
+// R2 A1-02: <fieldset disabled><legend><button> stays interactive per HTML §4.10.16
+test("R2 A1-02: controls inside first legend of disabled fieldset remain enabled and interactive", async ({
+	page,
+}) => {
+	await setContent(
+		page,
+		`<style>${css}</style><main class="container">
+			<button id="ref-enabled" type="button">Enabled</button>
+			<fieldset disabled>
+				<legend>
+					Section
+					<button id="leg-btn" type="button">Unlock</button>
+					<span id="leg-role" role="button" tabindex="0">Toggle</span>
+				</legend>
+				<button id="body-btn" type="button">Inside</button>
+				<span id="body-role" role="button" tabindex="0">Inside role</span>
+			</fieldset>
+		</main>`,
+	);
+	const m = await page.evaluate(() => {
+		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+		return {
+			refBg: s("ref-enabled").backgroundColor,
+			legBg: s("leg-btn").backgroundColor,
+			legPtr: s("leg-btn").pointerEvents,
+			legRolePtr: s("leg-role").pointerEvents,
+			bodyBg: s("body-btn").backgroundColor,
+			bodyPtr: s("body-btn").pointerEvents,
+			bodyRolePtr: s("body-role").pointerEvents,
+		};
+	});
+	expect(m.legBg, "legend button keeps enabled fill").toBe(m.refBg);
+	expect(m.legPtr, "legend button keeps pointer-events").not.toBe("none");
+	expect(m.legRolePtr, "legend role=button keeps pointer-events").not.toBe("none");
+	expect(m.bodyBg, "body button in disabled fieldset is disabled").not.toBe(m.refBg);
+	expect(m.bodyPtr, "body button has pointer-events: none").toBe("none");
+	expect(m.bodyRolePtr, "body role=button has pointer-events: none").toBe("none");
+});
+
+// R2 A1-03: input[type=submit|button][aria-busy=true] in Material Dark, aria-disabled exclusion, forced-colors
+test("R2 A1-03: input button aria-busy spinner clears contrast in Material Dark, excludes aria-disabled, and adapts to forced-colors", async ({
+	page,
+	browserName,
+}) => {
+	await page.emulateMedia({ colorScheme: "dark" });
+	await setContent(
+		page,
+		`<html lang="en" data-theme="dark"><head><style>${css}</style><style>${presets.material}</style></head><body>
+			<main class="container">
+				<input id="mat-sub" type="submit" value="Save" aria-busy="true">
+				<input id="mat-dis" type="submit" value="Save" aria-disabled="true" aria-busy="true">
+				<input id="mat-nat-dis" type="submit" value="Save" disabled aria-busy="true">
+				<input id="mat-sec-pr" type="button" class="secondary" value="Pinned" aria-pressed="true" aria-busy="true">
+			</main>
+		</body></html>`,
+	);
+	const m = await page.evaluate(() => {
+		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+		return {
+			subBgImage: s("mat-sub").backgroundImage,
+			disBgImage: s("mat-dis").backgroundImage,
+			natDisBgImage: s("mat-nat-dis").backgroundImage,
+			secPrBgImage: s("mat-sec-pr").backgroundImage,
+			subColor: s("mat-sub").color,
+			subBg: s("mat-sub").backgroundColor,
+		};
+	});
+	// Filled input button spinner derives from currentColor (not hardcoded white SVG)
+	expect(m.subBgImage, "Material Dark submit spinner uses currentColor gradient, not white SVG").toContain("conic-gradient");
+	expect(m.secPrBgImage, "pressed .secondary input button uses currentColor gradient over primary fill").toContain("conic-gradient");
+	expect(await paintedContrast(page, m.subColor, m.subBg), "Material Dark submit text/spinner color >= 4.5:1").toBeGreaterThanOrEqual(4.5);
+	// aria-disabled="true" matches :disabled spinner treatment instead of white-on-fill
+	expect(m.disBgImage, "aria-disabled input button uses same spinner as :disabled").toBe(m.natDisBgImage);
+
+	if (browserName !== "webkit") {
+		await page.emulateMedia({ forcedColors: "active" });
+		const fc = await page.locator("#mat-sub").evaluate((el) => {
+			const s = getComputedStyle(el);
+			return { bgImage: s.backgroundImage, borderStyle: s.borderTopStyle };
+		});
+		expect(fc.bgImage, "forced-colors drops un-recolorable background-image spinner").toBe("none");
+		expect(fc.borderStyle, "forced-colors shows dashed busy border cue").toBe("dashed");
+	}
+});
+
+// R2 A1-04: code, samp, var inherit color inside button, a, h1..h4, .notice
+test("R2 A1-04: inline code, samp and var inherit surrounding color inside button, a, headings and .notice", async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: "light" });
+	await setContent(
+		page,
+		`<html lang="en" data-theme="light"><head><style>${css}</style></head><body>
+			<main class="container">
+				<button id="b" type="button">Run <code id="b-code">npm test</code> <samp id="b-samp">ok</samp> <var id="b-var">x</var></button>
+				<p><a id="a" href="#">Inspect <code id="a-code">dist/</code></a></p>
+				<h2 id="h2">Heading <code id="h2-code">foo()</code></h2>
+				<div class="notice error" id="n"><p>Invalid <code id="n-code">NODE_ENV</code></p></div>
+			</main>
+		</body></html>`,
+	);
+	const pairs = [
+		["b", "b-code"],
+		["b", "b-samp"],
+		["b", "b-var"],
+		["a", "a-code"],
+		["h2", "h2-code"],
+		["n", "n-code"],
+	];
+	const res = await page.evaluate((list) => {
+		const c = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id))).color;
+		const btnBg = getComputedStyle(/** @type {Element} */ (document.getElementById("b"))).backgroundColor;
+		return {
+			btnBg,
+			pairs: list.map(([parent, child]) => ({ parent, child, parentColor: c(parent), childColor: c(child) })),
+		};
+	}, pairs);
+	for (const p of res.pairs) {
+		expect(p.childColor, `#${p.child} inherits #${p.parent} color`).toBe(p.parentColor);
+	}
+	expect(
+		await paintedContrast(page, res.pairs[0].childColor, res.btnBg),
+		"<code> inside primary button clears 4.5:1",
+	).toBeGreaterThanOrEqual(4.5);
+
+	// Also verify <code> inside Metro Light checked segmented label and .badge clears 4.5:1
+	await setContent(
+		page,
+		`<html lang="en" data-theme="light"><head><style>${css}</style><style>${presets.metro}</style></head><body>
+			<main class="container">
+				<fieldset class="segmented">
+					<label id="seg-lbl"><input type="radio" name="s" checked><code id="seg-code">v2</code></label>
+					<label><input type="radio" name="s">v1</label>
+				</fieldset>
+				<span class="badge error" id="bdg">Err <code id="bdg-code">E42</code></span>
+			</main>
+		</body></html>`,
+	);
+	const extra = await page.evaluate(() => {
+		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+		return {
+			segColor: s("seg-code").color,
+			segBg: s("seg-lbl").backgroundColor,
+			bdgColor: s("bdg-code").color,
+			bdgParentColor: s("bdg").color,
+		};
+	});
+	expect(await paintedContrast(page, extra.segColor, extra.segBg), "Metro Light segmented checked <code> clears 4.5:1").toBeGreaterThanOrEqual(4.5);
+	expect(extra.bdgColor, "<code> inside .badge inherits badge ink").toBe(extra.bdgParentColor);
+});
+
+// R2 A1-07: forced-colors active on select::picker-icon, picker options, search and validation icons
+test.describe("R2 A1-07: forced-colors active form controls", () => {
+	test.use({ contextOptions: { forcedColors: "active" } });
+
+	test("select chevron, picker options, search input and validated inputs adapt cleanly to forced-colors", async ({
+		page,
+		browserName,
+	}) => {
+		test.skip(browserName === "webkit", "WebKit emulation keeps author colours");
+		await setContent(
+			page,
+			`<style>${css}</style><main class="container">
+				<select id="sel"><option value="a">Alpha</option><option value="b" disabled>Beta</option></select>
+				<input id="srch" type="search" value="query">
+				<input id="srch-inv" type="search" aria-invalid="true" value="bad query">
+				<input id="inv" type="text" aria-invalid="true" value="bad">
+				<input id="plain" type="text" value="ok">
+				<button id="p-dis" type="button" aria-pressed="true" disabled>Locked</button>
+			</main>`,
+		);
+		const m = await page.evaluate(() => {
+			const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+			const supportsBaseSelect = CSS.supports("appearance", "base-select");
+			return {
+				supportsBaseSelect,
+				selBg: s("sel").backgroundImage,
+				pickerIconDisplay: getComputedStyle(/** @type {Element} */ (document.getElementById("sel")), "::picker-icon").display,
+				srchBg: s("srch").backgroundImage,
+				srchInvBg: s("srch-inv").backgroundImage,
+				srchPadStart: s("srch").paddingInlineStart,
+				plainPadStart: s("plain").paddingInlineStart,
+				invBg: s("inv").backgroundImage,
+				invPadEnd: s("inv").paddingInlineEnd,
+				plainPadEnd: s("plain").paddingInlineEnd,
+				pDisBorderWidth: Number.parseFloat(s("p-dis").borderTopWidth),
+				pDisBorderStyle: s("p-dis").borderTopStyle,
+			};
+		});
+		expect(m.selBg, "select drops baked SVG chevron in forced-colors").toBe("none");
+		if (m.supportsBaseSelect) {
+			expect(m.pickerIconDisplay, "base-select ::picker-icon is not hidden in forced-colors").not.toBe("none");
+		}
+		expect(m.srchBg, "search input drops baked SVG icon in forced-colors").toBe("none");
+		expect(m.srchInvBg, "invalid search input drops both baked SVG icons in forced-colors").toBe("none");
+		expect(m.srchPadStart, "search input drops dead icon padding in forced-colors").toBe(m.plainPadStart);
+		expect(m.invBg, "invalid input drops baked SVG icon in forced-colors").toBe("none");
+		expect(m.invPadEnd, "invalid input drops dead icon padding in forced-colors").toBe(m.plainPadEnd);
+		expect(m.pDisBorderStyle, "disabled pressed toggle uses double border in forced-colors").toBe("double");
+		expect(m.pDisBorderWidth, "disabled pressed double border is >= 3px so two lines render").toBeGreaterThanOrEqual(3);
+		// Verify compiled CSS rules for picker option :hover/:disabled in forced-colors
+		expect(css).toMatch(/forced-colors:\s*active[\s\S]*?highlighttext/i);
+		expect(css).toMatch(/forced-colors:\s*active[\s\S]*?option:disabled[\s\S]*?graytext|option[\s\S]*?:disabled[\s\S]*?forced-colors:\s*active[\s\S]*?graytext/i);
+	});
+});
+
+// R2 A1-14: button[aria-pressed="true"] keeps focus halo via --cirth-box-shadow, preserves .ghost.danger/.contrast roles, and signals :disabled
+test("R2 A1-14: pressed toggle preserves focus halo, ghost.danger/contrast roles, and disabled cue", async ({
+	page,
+}) => {
+	await setContent(
+		page,
+		`<style>${css}</style><main class="container">
+			<button id="p-pri" type="button" aria-pressed="true">Primary</button>
+			<button id="p-gd" type="button" class="ghost danger" aria-pressed="true">Danger</button>
+			<button id="p-gc" type="button" class="ghost contrast" aria-pressed="true">Contrast</button>
+			<button id="ref-d" type="button" class="danger">Ref Danger</button>
+			<button id="ref-c" type="button" class="contrast">Ref Contrast</button>
+			<button id="p-dis" type="button" aria-pressed="true" disabled>Pressed disabled</button>
+			<button id="u-dis" type="button" disabled>Unpressed disabled</button>
+		</main>`,
+	);
+	await page.keyboard.press("Tab");
+	const priLoc = page.locator("#p-pri");
+	if (!(await priLoc.evaluate((el) => el === document.activeElement))) {
+		await priLoc.focus();
+	}
+	const m = await page.evaluate(() => {
+		const s = (/** @type {string} */ id) => getComputedStyle(/** @type {Element} */ (document.getElementById(id)));
+		return {
+			priFocusVisible: /** @type {Element} */ (document.getElementById("p-pri")).matches(":focus-visible"),
+			priBoxShadow: s("p-pri").boxShadow,
+			priTokenShadow: s("p-pri").getPropertyValue("--cirth-box-shadow").trim(),
+			gdBg: s("p-gd").backgroundColor,
+			refDBg: s("ref-d").backgroundColor,
+			gcBg: s("p-gc").backgroundColor,
+			refCBg: s("ref-c").backgroundColor,
+			pDisShadow: s("p-dis").boxShadow,
+			uDisShadow: s("u-dis").boxShadow,
+			pDisWeight: Number.parseInt(s("p-dis").fontWeight, 10),
+		};
+	});
+	expect(m.priTokenShadow, "pressed inset ring lives in --cirth-box-shadow").toContain("inset");
+	if (m.priFocusVisible) {
+		// Box shadow combines inset ring AND focus halo (6px outer ring)
+		expect(m.priBoxShadow, "focused pressed button keeps inset ring").toContain("inset");
+		expect(m.priBoxShadow, "focused pressed button includes focus halo layer").toMatch(/inset\s*,|,\s*.*inset/);
+	}
+	expect(m.gdBg, "pressed .ghost.danger uses danger fill, not primary").toBe(m.refDBg);
+	expect(m.gcBg, "pressed .ghost.contrast uses contrast fill, not primary").toBe(m.refCBg);
+	expect(m.pDisWeight, "disabled pressed button keeps semibold weight").toBeGreaterThanOrEqual(600);
+	expect(m.pDisShadow, "disabled pressed button differs visually from unpressed disabled").not.toBe(m.uDisShadow);
+});
+
+// R2 A1-15: button.danger stays red with achromatic primary and in Material Dark prefers-contrast: more
+test("R2 A1-15: button.danger keeps red chroma with achromatic primary and Material Dark high contrast", async ({
+	page,
+}) => {
+	const readRedness = async () =>
+		page.locator("#d").evaluate((el) => {
+			const s = getComputedStyle(el);
+			const canvas = document.createElement("canvas");
+			canvas.width = canvas.height = 1;
+			const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+			g.fillStyle = s.backgroundColor;
+			g.fillRect(0, 0, 1, 1);
+			const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+			return { r, g: gr, b, fg: s.color, bg: s.backgroundColor };
+		});
+
+	// 1. Achromatic primary
+	await setContent(
+		page,
+		`<style>${css}</style><style>:root { --cirth-primary: oklch(0.45 0 0); }</style>
+		<button id="d" type="button" class="danger">Delete</button>`,
+	);
+	const achr = await readRedness();
+	expect(achr.r - achr.g, "achromatic primary danger button is visibly red (R >> G)").toBeGreaterThan(60);
+	expect(await paintedContrast(page, achr.fg, achr.bg), "achromatic danger contrast >= 4.5:1").toBeGreaterThanOrEqual(4.5);
+
+	// 2. Material Dark prefers-contrast: more
+	if (await reportsContrastMore(page)) {
+		await page.emulateMedia({ colorScheme: "dark", contrast: "more" });
+		await setContent(
+			page,
+			`<html lang="en" data-theme="dark"><head><style>${css}</style><style>${presets.material}</style></head><body>
+				<button id="d" type="button" class="danger">Delete</button>
+			</body></html>`,
+		);
+		const matHc = await readRedness();
+		expect(matHc.r - matHc.g, "Material Dark HC danger button stays visibly red (R - G > 40)").toBeGreaterThan(40);
+		expect(await paintedContrast(page, matHc.fg, matHc.bg), "Material Dark HC danger contrast >= 7:1").toBeGreaterThanOrEqual(7);
+	}
+});
+
+// R2 A1-22: RTL select[multiple] option:checked & .skeleton shimmer, horizontal nav wrap on 200% text zoom, textarea 1lh
+test("R2 A1-22: RTL select[multiple] & skeleton shimmer, horizontal nav wraps at 200% text zoom, textarea uses 1lh", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await setContent(
+		page,
+		`<html lang="en" dir="rtl"><head><style>${css}</style><style>html { font-size: 200%; }</style></head><body>
+			<header class="container"><nav aria-label="Main"><ul>
+				<li><a href="#1">Dashboard</a></li><li><a href="#2">Deployments</a></li>
+				<li><a href="#3">Environments</a></li><li><a href="#4">Audit History</a></li>
+				<li><a href="#5">Integrations</a></li><li><a href="#6">Organization Settings</a></li>
+			</ul></nav></header>
+			<main class="container">
+				<select id="ms" multiple><option id="opt-c" selected>One</option><option>Two</option></select>
+				<div id="sk" class="skeleton">Loading placeholder</div>
+			</main>
+		</body></html>`,
+	);
+	const m = await page.evaluate(() => ({
+		optShadow: getComputedStyle(/** @type {Element} */ (document.getElementById("opt-c"))).boxShadow,
+		skDir: getComputedStyle(/** @type {Element} */ (document.getElementById("sk"))).animationDirection,
+		navWrap: getComputedStyle(/** @type {Element} */ (document.querySelector("header nav ul"))).flexWrap,
+		overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+	}));
+	expect(m.optShadow, "RTL select[multiple] option:checked flips inset bar to right").toMatch(/inset -[0-9.]+px|-[0-9.]+px 0px 0px.*inset/);
+	expect(m.skDir, "RTL skeleton shimmer reverses animation direction").toBe("reverse");
+	expect(m.navWrap, "horizontal nav wraps at desktop width under 200% text zoom").toBe("wrap");
+	expect(m.overflow, "no horizontal overflow at 1280px with 200% text zoom").toBeLessThanOrEqual(0);
+	// Textarea validation icon height uses 1lh instead of font-size * line-height
+	expect(css).toContain("background-size: var(--cirth-font-size-md) calc(1lh +");
+	expect(css).not.toContain("var(--cirth-font-size-md) * var(--cirth-line-height)");
+});

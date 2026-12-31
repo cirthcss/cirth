@@ -33,12 +33,6 @@
   font-family: inherit;
 }
 
-// Prevent overflow of the container in all browsers (opinionated)
-
-#{$parent-selector} pre {
-  overflow: auto;
-}
-
 // Cirth
 
 // ––––––––––––––––––––
@@ -126,7 +120,7 @@ $kbd-pad: metrics.base(2px);
   border-radius: var(--cirth-card-border-radius);
   background: var(--cirth-code-background-color);
   line-height: initial;
-  overflow-x: auto;
+  overflow: auto;
 
   // A scrolling listing needs `tabindex="0"` to be keyboard operable, so it
   // ships with the framework's focus ring, like .overflow-auto.
@@ -151,6 +145,19 @@ $kbd-pad: metrics.base(2px);
   font-style: italic;
   font-size: max(0.875em, var(--cirth-font-size-xs));
   font-family: var(--cirth-font-family);
+}
+
+// Inline code inside controls, links, headings, highlights, badges,
+// segmented options and notices inherits the surrounding ink so it keeps
+// contrast on coloured fills and status tints.
+$code-inherit-parents: "button, a, h1, h2, h3, h4, h5, h6, summary, mark, [role='button']";
+
+@if $enable-classes {
+  $code-inherit-parents: "#{$code-inherit-parents}, .notice, .badge, fieldset.segmented > label";
+}
+
+#{$parent-selector} :is(#{$code-inherit-parents}) :is(code, samp, var) {
+  color: inherit;
 }
 
 /* cirth-component:end */

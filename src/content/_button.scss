@@ -50,7 +50,9 @@ $any-button: 'button, [type="submit"], [type="reset"], [type="button"], #{$butto
   --cirth-background-color: var(--cirth-primary-surface);
   --cirth-border-color: var(--cirth-primary-border);
   --cirth-color: var(--cirth-primary-on-surface);
-  --cirth-box-shadow: var(--cirth-button-box-shadow, 0 0 0 rgb(0 0 0 / 0%));
+  --cirth-box-shadow: var(--cirth-button-box-shadow);
+  --cirth-surface: var(--cirth-background-color);
+  --cirth-surface-base: initial;
 
   // A control sizes to its label but never past its container, so a long
   // unbroken label wraps instead of overflowing (gh#75).
@@ -65,14 +67,11 @@ $any-button: 'button, [type="submit"], [type="reset"], [type="button"], #{$butto
     var(--cirth-form-element-spacing-horizontal) +
       max(
         0px,
-        min(
-            var(--cirth-button-border-radius, var(--cirth-border-radius)),
-            0.5lh
-          ) - var(--cirth-radius-md)
+        min(var(--cirth-button-border-radius), 0.5lh) - var(--cirth-radius-md)
       )
   );
   border: var(--cirth-form-element-border-width) solid var(--cirth-border-color);
-  border-radius: var(--cirth-button-border-radius, var(--cirth-border-radius));
+  border-radius: var(--cirth-button-border-radius);
   outline: none;
   background-color: var(--cirth-background-color);
 
@@ -124,7 +123,7 @@ $pressed-exempt: "[disabled], [aria-disabled='true'], #{$group-focus-parent} > *
     [type="button"],
     #{$button-like-selector}
   ):active:not(#{$pressed-exempt}) {
-  --cirth-box-shadow: var(--cirth-button-box-shadow, 0 0 0 transparent);
+  --cirth-box-shadow: var(--cirth-button-box-shadow);
 }
 
 // Movement is supporting feedback, never the state itself, and only when
@@ -180,10 +179,7 @@ $no-move: "#{$group-focus-parent} > *, dialog [rel='prev'], summary";
 %button-active {
   --cirth-background-color: var(--cirth-primary-surface-active);
   --cirth-border-color: var(--cirth-primary-border-active);
-  --cirth-box-shadow: var(
-    --cirth-button-hover-box-shadow,
-    0 0 0 rgb(0 0 0 / 0%)
-  );
+  --cirth-box-shadow: var(--cirth-button-hover-box-shadow);
   --cirth-color: var(--cirth-primary-on-surface);
 }
 
@@ -303,14 +299,14 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
       #{$button-like-selector}
     ).danger {
     --cirth-background-color: oklch(
-      from var(--cirth-primary-surface) calc(l - 0.04) c 25deg
+      from var(--cirth-primary-surface) calc(l - 0.04) max(c, 0.14) 25deg
     );
     --cirth-border-color: var(--cirth-background-color);
     --cirth-color: var(--cirth-danger-on-surface);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-background-color: oklch(
-        from var(--cirth-primary-surface) calc(l - 0.09) c 25deg
+        from var(--cirth-primary-surface) calc(l - 0.09) max(c, 0.14) 25deg
       );
       --cirth-border-color: var(--cirth-background-color);
       --cirth-color: var(--cirth-danger-on-surface);
@@ -330,6 +326,7 @@ $close-command: 'button:is([command="close"], [command="request-close"], [comman
     --cirth-background-color: transparent;
     --cirth-color: var(--cirth-primary-text);
     --cirth-border-color: transparent;
+    --cirth-surface: inherit;
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
       --cirth-background-color: color-mix(
@@ -487,15 +484,17 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
     --cirth-background-color: var(--cirth-primary-surface-active);
     --cirth-border-color: var(--cirth-primary-border-active);
     --cirth-color: var(--cirth-primary-on-surface);
-
-    box-shadow: inset 0 0 0 var(--cirth-border-width-2)
+    --cirth-box-shadow: inset 0 0 0 var(--cirth-border-width-2)
       color-mix(in oklab, var(--cirth-primary-on-surface) 35%, transparent);
+
     font-weight: var(--cirth-font-weight-semibold);
   }
 
   @media (forced-colors: active) {
     &,
     &:is(:hover, :active, :focus) {
+      --cirth-box-shadow: 0 0 0 transparent;
+
       border-color: Highlight;
       background-color: Highlight;
       box-shadow: none;
@@ -506,14 +505,13 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
 
 @if $enable-classes {
   // Neutral and quiet variants switch to the filled primary surface when
-  // toggled on; the hover/focus rule weighs (0, 5, 0) after compound quiet
-  // hover/focus rules so pressed state never flashes back to unpressed.
+  // toggled on; writing the inset ring into --cirth-box-shadow preserves the
+  // focus halo on :focus-visible.
   #{$parent-selector} #{$pressed-button}:is(.secondary, .ghost) {
     --cirth-background-color: var(--cirth-primary-surface);
     --cirth-border-color: var(--cirth-primary-border);
     --cirth-color: var(--cirth-primary-on-surface);
-
-    box-shadow: inset
+    --cirth-box-shadow: inset
       0
       0
       0
@@ -524,10 +522,16 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
       --cirth-background-color: var(--cirth-primary-surface-active);
       --cirth-border-color: var(--cirth-primary-border-active);
       --cirth-color: var(--cirth-primary-on-surface);
+      --cirth-box-shadow: inset
+        0
+        0
+        0
+        var(--cirth-border-width-2)
+        color-mix(in oklab, var(--cirth-primary-on-surface) 35%, transparent);
     }
   }
 
-  // Filled .contrast and .danger toggles keep their own semantic hue while
+  // Filled and quiet .contrast toggles keep the contrast semantic role while
   // pressed instead of switching to the primary accent.
   #{$parent-selector} #{$pressed-button}.contrast:not(.ghost) {
     &,
@@ -535,8 +539,7 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
       --cirth-background-color: var(--cirth-contrast-surface-active);
       --cirth-border-color: var(--cirth-contrast-border-active);
       --cirth-color: var(--cirth-contrast-on-surface);
-
-      box-shadow: inset
+      --cirth-box-shadow: inset
         0
         0
         0
@@ -545,16 +548,69 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
     }
   }
 
+  #{$parent-selector} #{$pressed-button}.ghost.contrast {
+    --cirth-background-color: var(--cirth-contrast-surface);
+    --cirth-border-color: var(--cirth-contrast-border);
+    --cirth-color: var(--cirth-contrast-on-surface);
+    --cirth-box-shadow: inset
+      0
+      0
+      0
+      var(--cirth-border-width-2)
+      color-mix(in oklab, var(--cirth-contrast-on-surface) 25%, transparent);
+
+    &:is(:hover, :active, :focus) {
+      --cirth-background-color: var(--cirth-contrast-surface-active);
+      --cirth-border-color: var(--cirth-contrast-border-active);
+      --cirth-color: var(--cirth-contrast-on-surface);
+      --cirth-box-shadow: inset
+        0
+        0
+        0
+        var(--cirth-border-width-2)
+        color-mix(in oklab, var(--cirth-contrast-on-surface) 35%, transparent);
+    }
+  }
+
+  // Filled and quiet .danger toggles keep the danger semantic role while
+  // pressed instead of switching to the primary accent.
   #{$parent-selector} #{$pressed-button}.danger:not(.ghost) {
     &,
     &:is(:hover, :active, :focus) {
       --cirth-background-color: oklch(
-        from var(--cirth-primary-surface) calc(l - 0.09) c 25deg
+        from var(--cirth-primary-surface) calc(l - 0.09) max(c, 0.14) 25deg
       );
       --cirth-border-color: var(--cirth-background-color);
       --cirth-color: var(--cirth-danger-on-surface);
+      --cirth-box-shadow: inset
+        0
+        0
+        0
+        var(--cirth-border-width-2)
+        color-mix(in oklab, var(--cirth-danger-on-surface) 35%, transparent);
+    }
+  }
 
-      box-shadow: inset
+  #{$parent-selector} #{$pressed-button}.ghost.danger {
+    --cirth-background-color: oklch(
+      from var(--cirth-primary-surface) calc(l - 0.04) max(c, 0.14) 25deg
+    );
+    --cirth-border-color: var(--cirth-background-color);
+    --cirth-color: var(--cirth-danger-on-surface);
+    --cirth-box-shadow: inset
+      0
+      0
+      0
+      var(--cirth-border-width-2)
+      color-mix(in oklab, var(--cirth-danger-on-surface) 25%, transparent);
+
+    &:is(:hover, :active, :focus) {
+      --cirth-background-color: oklch(
+        from var(--cirth-primary-surface) calc(l - 0.09) max(c, 0.14) 25deg
+      );
+      --cirth-border-color: var(--cirth-background-color);
+      --cirth-color: var(--cirth-danger-on-surface);
+      --cirth-box-shadow: inset
         0
         0
         0
@@ -566,20 +622,16 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
 
 // Button [disabled]
 // A state, not a transparency: every variant becomes the same neutral wash
-// with its label at half the ink, and keeps its geometry. The variants set
-// their slots at a higher weight, so the paint itself is set here, at the
-// weight of the base rule and later in the sheet. A link drawn with
-// `.button` is not listed: a link has no disabled state, and a disabled
+// with its label at half the ink, and keeps its geometry. Native controls use
+// :disabled so controls inside <fieldset disabled><legend:first-of-type> stay
+// interactive per HTML Living Standard §4.10.16; fieldset[disabled] applies
+// only to non-native [role="button"] outside the first legend. A link drawn
+// with `.button` is not listed: a link has no disabled state, and a disabled
 // fieldset does not stop it navigating (specs/button-like-links.md).
 
 #{$parent-selector}
-  :where(
-    button,
-    [type="submit"],
-    [type="reset"],
-    [type="button"],
-    [role="button"]
-  )[disabled],
+  :where(button, [type="submit"], [type="reset"], [type="button"]):disabled,
+#{$parent-selector} :where([role="button"])[disabled],
 #{$parent-selector}
   :is(
     button,
@@ -590,13 +642,11 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
   )[aria-disabled="true"],
 #{$parent-selector}
   :where(fieldset[disabled])
-  :is(
-    button,
-    [type="submit"],
-    [type="button"],
-    [type="reset"],
-    [role="button"]
-  ) {
+  > :not(legend:first-of-type)
+  [role="button"],
+#{$parent-selector}
+  :where(fieldset[disabled])
+  > [role="button"]:not(legend:first-of-type) {
   // Flat: a disabled control is not raised (specs/depth-and-light.md).
   // Resetting --cirth-box-shadow ensures focusable aria-disabled buttons do
   // not pick up --cirth-button-hover-box-shadow on :focus-visible.
@@ -619,22 +669,15 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
 }
 
 #{$parent-selector}
-  :where(
-    button,
-    [type="submit"],
-    [type="reset"],
-    [type="button"],
-    [role="button"]
-  )[disabled],
+  :where(button, [type="submit"], [type="reset"], [type="button"]):disabled,
+#{$parent-selector} :where([role="button"])[disabled],
 #{$parent-selector}
   :where(fieldset[disabled])
-  :is(
-    button,
-    [type="submit"],
-    [type="button"],
-    [type="reset"],
-    [role="button"]
-  ) {
+  > :not(legend:first-of-type)
+  [role="button"],
+#{$parent-selector}
+  :where(fieldset[disabled])
+  > [role="button"]:not(legend:first-of-type) {
   pointer-events: none;
 }
 
@@ -647,6 +690,28 @@ $pressed-button: ':is(button, [type="button"], #{$button-like-selector})[aria-pr
     #{$button-like-selector}
   )[aria-disabled="true"] {
   cursor: not-allowed;
+}
+
+// Keep a visible pressed cue on disabled toggle buttons so pressed and
+// unpressed disabled controls remain distinguishable.
+#{$parent-selector}
+  :is(
+    button,
+    [type="button"],
+    #{$button-like-selector}
+  )[aria-pressed="true"]:is(:disabled, [aria-disabled="true"]) {
+  --cirth-box-shadow: inset 0 0 0 var(--cirth-border-width-2)
+    var(--cirth-disabled-color);
+
+  box-shadow: var(--cirth-box-shadow);
+  font-weight: var(--cirth-font-weight-semibold);
+
+  @media (forced-colors: active) {
+    border-width: 0.1875rem;
+    border-style: double;
+    border-color: GrayText;
+    box-shadow: none;
+  }
 }
 
 // The submit control of a form the reader has left invalid is drained of

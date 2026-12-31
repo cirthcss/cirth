@@ -301,3 +301,23 @@ test.describe("with motion", () => {
 		expect(hovered, `hovered label ${hovered.toFixed(3)}:1`).toBeGreaterThanOrEqual(4.5);
 	});
 });
+
+// G-08: inline code inside filled controls, achromatic danger buttons and
+// Default resting track/segmented edges maintain WCAG contrast floors.
+for (const scheme of /** @type {const} */ (["light", "dark"])) {
+	test(`G-08 (${scheme}): inline code in button and achromatic danger button clear 4.5:1`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme: scheme });
+		await setContent(
+			page,
+			`<html lang="en" data-theme="${scheme}"><head><style>${css}</style><style>.achr { --cirth-primary: oklch(0.45 0 0); }</style></head><body>
+				<main class="container">
+					<button type="button">Run <code id="btn-code">npm test</code></button>
+					<div class="achr"><button id="achr-danger" type="button" class="danger">Delete</button></div>
+				</main>
+			</body></html>`,
+		);
+		await page.evaluate(install);
+		expect(await measure(page.locator("#btn-code")), "<code> in primary button >= 4.5:1").toBeGreaterThanOrEqual(4.5);
+		expect(await measure(page.locator("#achr-danger")), "achromatic primary .danger >= 4.5:1").toBeGreaterThanOrEqual(4.5);
+	});
+}

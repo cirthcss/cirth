@@ -1,16 +1,4 @@
 @use "../config" as *;
-@use "../helpers/functions";
-@use "../theme/colors" as *;
-
-// Input buttons cannot render ::before masks, so filled input buttons use
-// high-contrast white or dark spinners while secondary/reset/quiet/disabled
-// inputs read scheme-aware --cirth-icon-loading.
-@function loading-svg($color) {
-  @return url("data:image/svg+xml,%3Csvg fill='none' height='24' width='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cstyle%3Eg%7Banimation:r 2s linear infinite;transform-origin:center%7Dcircle%7Bstroke-dasharray:75,100;stroke-dashoffset:-5;animation:d 1.5s ease-in-out infinite;stroke-linecap:round%7D@media(prefers-reduced-motion:reduce)%7Bg,circle%7Banimation:none%7D%7D@keyframes r%7Bto%7Btransform:rotate(360deg)%7D%7D@keyframes d%7B0%25%7Bstroke-dasharray:1,100;stroke-dashoffset:0%7D50%25%7Bstroke-dasharray:44.5,100;stroke-dashoffset:-17.5%7Dto%7Bstroke-dasharray:44.5,100;stroke-dashoffset:-62%7D%7D%3C/style%3E%3Cg%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='#{functions.display-rgb($color)}' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-$icon-loading-on-fill: loading-svg($white);
-$icon-loading-dark: loading-svg($neutral-900);
 
 /* cirth-component:start */
 
@@ -94,92 +82,116 @@ $icon-loading-dark: loading-svg($neutral-900);
 // image at the line start (upstream #693); a mask would clip the whole
 // control.
 
+$busy-input-inline-start: calc(
+  var(--cirth-form-element-spacing-horizontal) +
+    max(0px, min(var(--cirth-button-border-radius), 1em) - var(--cirth-space-2))
+);
+
 #{$parent-selector} input:is([type="submit"], [type="button"], [type="reset"]) {
   &[aria-busy="true"] {
     padding-inline-start: calc(
-      var(--cirth-form-element-spacing-horizontal) + 1em +
-        var(--cirth-spacing) * 0.5
+      #{$busy-input-inline-start} + 1em + var(--cirth-spacing) * 0.5
     );
     background-image: var(--cirth-icon-loading);
-    background-position: center left
-      var(--cirth-form-element-spacing-horizontal);
-    background-size: 1em auto;
+    background-position: center left #{$busy-input-inline-start};
+    background-size: 1em 1em;
     background-repeat: no-repeat;
 
     &:dir(rtl) {
-      background-position: center right
-        var(--cirth-form-element-spacing-horizontal);
+      background-position: center right #{$busy-input-inline-start};
+    }
+
+    // Forced colours cannot recolour baked SVG data-URI strokes or gradient
+    // backgrounds reliably: drop the image and extra padding and signal busy
+    // state with a dashed system-colour border instead.
+    @media (forced-colors: active) {
+      padding-inline-start: $busy-input-inline-start;
+      border-style: dashed;
+      background-image: none;
+      animation: none;
+    }
+
+    @media print {
+      padding-inline-start: $busy-input-inline-start;
+      background-image: none;
+      animation: none;
     }
   }
 }
 
-$filled-input-button: 'input:is([type="submit"], [type="button"]):not(:disabled)';
+// Filled input buttons (primary, .danger, .contrast, and pressed .secondary
+// or .ghost toggles) always paint an opaque --cirth-background-color and a
+// high-contrast currentColor label, including light-fill dark schemes such
+// as Material Dark. Drawing the ring with a radial mask over a conic
+// gradient tracks currentColor automatically across all themes, presets,
+// nested [data-theme] subtrees and shadow roots.
+$filled-input-button: 'input:is([type="submit"], [type="button"]):not(:disabled, [aria-disabled="true"])';
 
 @if $enable-classes {
-  $filled-input-button: 'input:is([type="submit"], [type="button"]):not(.secondary, .ghost, .contrast, :disabled)';
+  $filled-input-button: 'input:is([type="submit"], [type="button"]):not(.secondary:not([aria-pressed="true"]), .ghost:not([aria-pressed="true"]), :disabled, [aria-disabled="true"])';
+}
+
+@function busy-ring($angle) {
+  @return (
+    radial-gradient(
+      closest-side,
+      var(--cirth-background-color) 62%,
+      transparent 65% 94%,
+      var(--cirth-background-color) 97%
+    ),
+    conic-gradient(
+      from #{$angle},
+      transparent 0deg 90deg,
+      currentColor 90deg 360deg
+    )
+  );
 }
 
 #{$parent-selector} #{$filled-input-button}[aria-busy="true"] {
-  background-image: $icon-loading-on-fill;
-}
+  background-image: busy-ring(0deg);
 
-@if $enable-classes {
-  $contrast-busy-input: 'input:is([type="submit"], [type="button"]).contrast:not(.ghost, :disabled)[aria-busy="true"]';
-
-  #{$parent-selector} #{$contrast-busy-input} {
-    background-image: $icon-loading-on-fill;
-
-    @media (prefers-color-scheme: dark) {
-      background-image: $icon-loading-dark;
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: cirth-busy-input 0.8s steps(1) infinite;
   }
 
-  // Match forced data-theme subtrees and themed shadow hosts in both
-  // unscoped and scoped builds, preserving nested dark-in-light and
-  // light-in-dark precedence.
-  @if $parent-selector == "" {
-    :where([data-theme="dark"])
-      #{$contrast-busy-input}:not(
-        :where([data-theme="dark"]) [data-theme="light"] *
-      ),
-    :host(:where([data-theme="dark"]))
-      #{$contrast-busy-input}:not([data-theme="light"] *) {
-      background-image: $icon-loading-dark;
+  @media (forced-colors: active), print {
+    background-image: none;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes cirth-busy-input {
+    0% {
+      background-image: busy-ring(0deg);
     }
 
-    :where([data-theme="light"])
-      #{$contrast-busy-input}:not(
-        :where([data-theme="light"]) [data-theme="dark"] *
-      ),
-    :host(:where([data-theme="light"]))
-      #{$contrast-busy-input}:not([data-theme="dark"] *) {
-      background-image: $icon-loading-on-fill;
-    }
-  } @else {
-    #{$parent-selector}:where([data-theme="dark"])
-      #{$contrast-busy-input}:not([data-theme="light"] *),
-    #{$parent-selector}
-      :where([data-theme="dark"])
-      #{$contrast-busy-input}:not(
-        :where([data-theme="dark"]) [data-theme="light"] *
-      ),
-    :host(:where([data-theme="dark"]))
-      #{$parent-selector}:where(:not([data-theme]))
-      #{$contrast-busy-input}:not([data-theme="light"] *) {
-      background-image: $icon-loading-dark;
+    12.5% {
+      background-image: busy-ring(45deg);
     }
 
-    #{$parent-selector}:where([data-theme="light"])
-      #{$contrast-busy-input}:not([data-theme="dark"] *),
-    #{$parent-selector}
-      :where([data-theme="light"])
-      #{$contrast-busy-input}:not(
-        :where([data-theme="light"]) [data-theme="dark"] *
-      ),
-    :host(:where([data-theme="light"]))
-      #{$parent-selector}:where(:not([data-theme]))
-      #{$contrast-busy-input}:not([data-theme="dark"] *) {
-      background-image: $icon-loading-on-fill;
+    25% {
+      background-image: busy-ring(90deg);
+    }
+
+    37.5% {
+      background-image: busy-ring(135deg);
+    }
+
+    50% {
+      background-image: busy-ring(180deg);
+    }
+
+    62.5% {
+      background-image: busy-ring(225deg);
+    }
+
+    75% {
+      background-image: busy-ring(270deg);
+    }
+
+    87.5% {
+      background-image: busy-ring(315deg);
     }
   }
 }

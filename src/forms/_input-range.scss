@@ -1,4 +1,5 @@
 @use "../config" as *;
+@use "../helpers/functions";
 @use "../helpers/metrics";
 
 /* cirth-component:start */
@@ -33,7 +34,7 @@ $border-thumb: var(--cirth-border-width-2);
   height: $height-thumb;
   margin-top: calc((#{$height-track} - #{$height-thumb}) / 2);
   border: $border-thumb solid
-    var(--cirth-range-thumb-border-color, var(--cirth-surface));
+    #{functions.over-surface(var(--cirth-range-thumb-border-color))};
   border-radius: min(
     calc(var(--cirth-border-radius) * 9999),
     var(--cirth-radius-pill)
@@ -87,7 +88,11 @@ $border-thumb: var(--cirth-border-width-2);
 
   &:active,
   &:focus-within {
-    --cirth-range-active-border-color: var(--cirth-form-element-border-color);
+    --cirth-range-active-border-color: color-mix(
+      in oklch,
+      var(--cirth-form-element-border-color) 65%,
+      var(--cirth-ink)
+    );
     --cirth-range-thumb-color: var(--cirth-range-thumb-active-color);
     --cirth-range-thumb-border-color: var(--cirth-range-thumb-active-color);
   }

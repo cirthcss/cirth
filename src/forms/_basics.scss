@@ -138,7 +138,7 @@ $helper-previous-tags: "input, select, textarea, fieldset, label, legend";
 #{$parent-selector} fieldset legend {
   display: block;
   color: var(--cirth-color);
-  font-weight: var(--cirth-form-label-font-weight, var(--cirth-font-weight));
+  font-weight: var(--cirth-form-label-font-weight);
   letter-spacing: calc(var(--cirth-tracking-optical) * (1rem - 1em));
 }
 
@@ -437,14 +437,26 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
       &:dir(rtl) {
         background-position: center left #{metrics.base(12px)};
       }
+
+      @media (forced-colors: active) {
+        padding-inline-end: var(--cirth-form-element-spacing-horizontal);
+      }
     }
 
     &:where(#{$valid-explicit}) {
       background-image: var(--cirth-icon-valid);
+
+      @media (forced-colors: active) {
+        background-image: none;
+      }
     }
 
     &:where(#{$invalid-any}) {
       background-image: var(--cirth-icon-invalid);
+
+      @media (forced-colors: active) {
+        background-image: none;
+      }
     }
   }
 
@@ -490,6 +502,12 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
     &:dir(rtl) {
       background-position: center left #{metrics.base(12px)};
     }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+      padding-inline-end: var(--cirth-form-element-spacing-horizontal);
+      background-image: none;
+    }
   }
 
   &[multiple] {
@@ -513,10 +531,18 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
         color: var(--cirth-form-element-color);
         font-weight: var(--cirth-font-weight-semibold);
 
+        &:dir(rtl) {
+          box-shadow: inset calc(var(--cirth-border-width-2) * -1) 0 0
+            var(--cirth-primary-text);
+        }
+
         @media (forced-colors: active) {
-          background: Highlight;
-          box-shadow: none;
-          color: HighlightText;
+          &,
+          &:dir(rtl) {
+            background: Highlight;
+            box-shadow: none;
+            color: HighlightText;
+          }
         }
       }
     }
@@ -543,7 +569,7 @@ $validation-any: "[aria-invalid], #{$invalid-native}";
 
 $picker-inset: metrics.base(4px);
 $picker-row-radius: metrics.nested-radius(
-  var(--cirth-popover-border-radius, var(--cirth-card-border-radius)),
+  var(--cirth-popover-border-radius),
   calc(#{$picker-inset} + var(--cirth-border-width)),
   var(--cirth-border-radius)
 );
@@ -558,9 +584,13 @@ $picker-row-radius: metrics.nested-radius(
       align-items: center;
       appearance: base-select;
 
-      // The chevron is the field's background image.
-      &::picker-icon {
-        display: none;
+      // The chevron is the field's background image when author colours apply;
+      // in forced-colors the background image is dropped and the native
+      // ::picker-icon stays visible in CanvasText.
+      @media (forced-colors: none) {
+        &::picker-icon {
+          display: none;
+        }
       }
 
       &::picker(select) {
@@ -575,10 +605,7 @@ $picker-row-radius: metrics.nested-radius(
         overflow-y: auto;
         border: var(--cirth-border-width) solid
           var(--cirth-popover-border-color);
-        border-radius: var(
-          --cirth-popover-border-radius,
-          var(--cirth-card-border-radius)
-        );
+        border-radius: var(--cirth-popover-border-radius);
         background-color: color-mix(
           in oklab,
           var(--cirth-popover-background-color)
@@ -618,8 +645,13 @@ $picker-row-radius: metrics.nested-radius(
           font-size: max(var(--cirth-font-size-md), 16px);
         }
 
-        &:is(:hover, :focus-visible) {
+        &:is(:hover, :focus-visible):not(:disabled) {
           background-color: var(--cirth-secondary-surface);
+
+          @media (forced-colors: active) {
+            background-color: Highlight;
+            color: HighlightText;
+          }
         }
 
         &:focus-visible {
@@ -635,10 +667,18 @@ $picker-row-radius: metrics.nested-radius(
           order: 1;
           margin-inline-start: auto;
           color: var(--cirth-primary-text);
+
+          @media (forced-colors: active) {
+            color: currentColor;
+          }
         }
 
         &:disabled {
           color: var(--cirth-disabled-color);
+
+          @media (forced-colors: active) {
+            color: GrayText;
+          }
         }
       }
 
@@ -735,8 +775,7 @@ $picker-row-radius: metrics.nested-radius(
 
   &:is(#{$validation-any}) {
     $icon-height: calc(
-      var(--cirth-font-size-md) * var(--cirth-line-height) +
-        var(--cirth-form-element-spacing-vertical) * 2 +
+      1lh + var(--cirth-form-element-spacing-vertical) * 2 +
         (var(--cirth-form-element-border-width) * 2)
     );
 

@@ -51,6 +51,18 @@ $-luminance: "(0.2126 * #{$-linear-r} + 0.7152 * #{$-linear-g} + 0.0722 * #{$-li
   );
 }
 
+// Composites a foreground colour (transparent, translucent or opaque) over
+// the inherited --cirth-surface into an opaque Oklab colour without
+// hardcoding its alpha. Scaling alpha by 0.01 / max(1 - alpha, 0.01) before a
+// 99% / 1% mix matches Porter-Duff source-over across alpha in [0, 1].
+@function over-surface($foreground) {
+  @return string.unquote(
+    "oklab(from color-mix(in oklab, " +
+      "oklab(from #{$foreground} l a b / calc(alpha * 0.01 / max(1 - alpha, 0.01))) 99%, " +
+      "var(--cirth-surface) 1%) l a b / 100%)"
+  );
+}
+
 @function luminance-at-least($origin, $min) {
   $mix: "max(0, (#{$min} - #{$-luminance}) / max(1 - #{$-luminance}, 0.0001))";
 

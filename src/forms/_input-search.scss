@@ -45,8 +45,16 @@
       background-image: var(--cirth-icon-search), var(--cirth-icon-valid);
     }
 
-    &:is([aria-invalid="true"], :user-invalid:not([aria-invalid])) {
+    &:is([aria-invalid="true"], :user-invalid:where(:not([aria-invalid]))) {
       background-image: var(--cirth-icon-search), var(--cirth-icon-invalid);
+    }
+
+    @media (forced-colors: active) {
+      &,
+      &:is([aria-invalid], :user-invalid) {
+        padding-inline: var(--cirth-form-element-spacing-horizontal);
+        background-image: none;
+      }
     }
   }
 }

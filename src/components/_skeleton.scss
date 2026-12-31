@@ -76,12 +76,6 @@
     }
   }
 
-  // One indicator: a busy region holding placeholders draws no spinner,
-  // and so no generated box in a table or a list (components/_loading.scss).
-  #{$parent-selector} [aria-busy="true"]:has(.skeleton)::before {
-    content: none;
-  }
-
   // A lighter band crosses each placeholder every 1.5s; under reduced
   // motion the placeholder stays still.
   @media (prefers-reduced-motion: no-preference) {
@@ -100,6 +94,10 @@
       background-size: 50% 100%;
       background-repeat: no-repeat;
       animation: cirth-skeleton-shimmer 1.5s linear infinite;
+
+      &:dir(rtl) {
+        animation-direction: reverse;
+      }
     }
   }
 

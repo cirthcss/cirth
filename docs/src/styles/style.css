@@ -67,6 +67,7 @@ html {
 
 .docs-header-start-group {
   min-width: 0;
+  flex-wrap: nowrap;
   justify-content: flex-start;
 }
 
