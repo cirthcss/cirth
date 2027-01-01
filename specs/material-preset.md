@@ -71,6 +71,7 @@ Derived roles, set on the theme roots and on every `[data-theme]` element
 | `--cirth-floating-backdrop-filter`, `--cirth-floating-background-mix` | `none`, `100%` (2026-12-10) | opaque menus and popovers |
 | `--cirth-card-border-color` (amended 2026-12-20) | `var(--cirth-muted-border-color)`; the container edge from 2026-12-10 | an outlined card in outline-variant, on Cirth's raised level. A first build also put the card on the canvas and its bands on the card's colour, withdrawn the same day ([application presets](application-presets.md), scope review) |
 | `--cirth-button-box-shadow` (amended 2026-12-20) | `0 0 0 1px light-dark(rgb(29 27 32 / 12%), transparent)`; `0 0 0 transparent` from 2026-12-10 | a faint on-surface ring at rest in light, so a neutral button reads as a button |
+| `--cirth-button-secondary-border-color` (amended 2026-12-31, accessibility precedence) | `var(--cirth-form-element-border-color)` (`#79747e` / `#938f99`) | M3 `outline` stroke framing tonal neutral buttons (`#e8def8` / `#4a4458`) so `.secondary` holds >= 3:1 edge contrast on light (`#ece6f0`, 3.70:1) and dark (`#2b2930`, 4.41:1) dialog panels |
 | `--cirth-popover-border-color` (added 2026-12-20) | `transparent`; under `prefers-contrast: more` `var(--cirth-card-border-color)` | menus and popovers without an outline, as M3 draws them, on Cirth's overlay level; the edge returns with more contrast. A first build also tinted them `#f3edf7` / `#211f26`, withdrawn the same day |
 
 Everything else:
@@ -101,6 +102,7 @@ not set: they derive from the Cirth canvas, edges and primary.
 
 Under `prefers-contrast: more`, the preset sets primary
 `#381e72` / `#f6edff`, primary label `#fff` / `#000`, ink `#000` / `#fff`,
+muted text `#322f37` / `#e6e0e9` (>= 10:1 AAA on canvas, cards and dialogs),
 secondary text `#332d41` / `#f6edff`, control edge `#322f37` / `#f5eefa`,
 separator edge `#49454f` / `#cac4d0`, and error
 `#601410` in light. The dark error keeps its base value: the danger fill is a

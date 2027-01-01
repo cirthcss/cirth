@@ -484,7 +484,11 @@ const pairFloors = {
 /** @param {import("@playwright/test").Page} page */
 const measureNamedPairs = async (page) => {
 	const canvas = await pageBackground(page);
-	const fieldBackground = await styleOf(page, "field", "background-color");
+	const rawFieldBackground = await styleOf(page, "field", "background-color");
+	const fieldBackground =
+		rawFieldBackground === "rgba(0, 0, 0, 0)" || rawFieldBackground === "transparent"
+			? canvas
+			: rawFieldBackground;
 
 	return {
 		accent: contrastRatio(await styleOf(page, "link", "color"), canvas),

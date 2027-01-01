@@ -274,8 +274,10 @@ for (const scheme of ["light", "dark"]) {
 		// in dark, where a popover in a dialog shares the panel's level.
 		if (scheme === "light") expect(m.popoverBorder).toBe("transparent");
 		else expect(m.popoverBorder).toBe(m.cardBorderPainted);
-		// Tonal neutral button replaces the resting ring.
+		// Tonal neutral button keeps M3 fill with M3 outline border (>= 3:1 against light and dark dialogs).
 		expect(m.secondaryBackground).toBe(scheme === "light" ? "rgb(232, 222, 248)" : "rgb(74, 68, 88)");
+		expect(m.secondaryBorder, "Material .secondary keeps M3 outline border for >= 3:1 dialog separation").toBe(m.controlBorderColor);
+		expect(await contrast(page, m.dialogBackground, m.secondaryBorder), `Material ${scheme} .secondary border vs dialog >= 3:1`).toBeGreaterThanOrEqual(3);
 		expect(m.secondaryRing).toMatch(/^(rgba\(0, 0, 0, 0\)|transparent) 0px 0px 0px 0px$|0px 0px 0px 0px (rgba\(0, 0, 0, 0\)|transparent)/);
 		// Active stacked-nav pill without the 3px side bar or nested guide rail on screen.
 		expect(m.navCurrentBg).toBe(scheme === "light" ? "rgb(232, 222, 248)" : "rgb(74, 68, 88)");
@@ -350,6 +352,35 @@ test("Material, forced-colors: active stacked-nav restores its 3px side bar", as
 		expect(m.navCurrentBarWidth).toBe(3);
 	});
 });
+
+for (const scheme of ["light", "dark"]) {
+	test(`Material, ${scheme}, prefers-contrast: more: --cirth-muted-color clears 7:1 AAA on canvas, cards and dialogs`, async ({ browser }) => {
+		await inContext(browser, { colorScheme: /** @type {"light" | "dark"} */ (scheme), contrast: "more" }, async (page) => {
+			await setContent(page, doc({ preset: "material", scheme }));
+			const supported = await page.evaluate(() => matchMedia("(prefers-contrast: more)").matches);
+			test.skip(!supported, "this engine does not emulate prefers-contrast: more");
+			const colors = await page.evaluate(() => {
+				const probe = document.createElement("i");
+				document.body.append(probe);
+				const c = (/** @type {string} */ name) => {
+					probe.style.color = `var(${name})`;
+					return getComputedStyle(probe).color;
+				};
+				const out = {
+					muted: c("--cirth-muted-color"),
+					canvas: c("--cirth-canvas"),
+					card: c("--cirth-card-background-color"),
+					dialog: c("--cirth-modal-background-color"),
+				};
+				probe.remove();
+				return out;
+			});
+			expect(await contrast(page, colors.canvas, colors.muted), `Material ${scheme} HC muted vs canvas >= 7:1`).toBeGreaterThanOrEqual(7);
+			expect(await contrast(page, colors.card, colors.muted), `Material ${scheme} HC muted vs card >= 7:1`).toBeGreaterThanOrEqual(7);
+			expect(await contrast(page, colors.dialog, colors.muted), `Material ${scheme} HC muted vs dialog >= 7:1`).toBeGreaterThanOrEqual(7);
+		});
+	});
+}
 
 test("Material: no press movement, a shadow under the pointer, emphasized motion", async ({ page }) => {
 	await setContent(page, doc({ preset: "material" }));
@@ -516,7 +547,7 @@ test("Metro, any coarse pointer: 2px controls reach 44px", async ({ browser }) =
 	});
 });
 
-test("Core and presets: modal radius does not leak to nested cards/pre, headerless close stays unclipped, data-theme nav re-resolves and border-width-0 stays valid", async ({ page }) => {
+test("Core and presets: modal radius does not leak to nested cards/pre, headerless close stays unclipped, data-theme nav re-resolves and 0px form border stays valid", async ({ page }) => {
 	const html = `<html lang="en" data-theme="light"><head><style>${core}</style><style>${presets.material}</style></head><body>
 		<aside data-theme="dark" id="dark-aside" style="background: var(--cirth-canvas)">
 			<nav aria-label="Dark sidebar"><ul><li><a id="dark-nav-current" href="#a" aria-current="page">Dark item</a></li></ul></nav>
@@ -526,7 +557,7 @@ test("Core and presets: modal radius does not leak to nested cards/pre, headerle
 			<article id="inner-card"><p>Inner card</p></article>
 			<pre id="inner-pre"><code>const x = 1;</code></pre>
 		</section></dialog>
-		<div id="zero-border" style="--cirth-form-element-border-width: var(--cirth-border-width-0)">
+		<div id="zero-border" style="--cirth-form-element-border-width: 0px">
 			<button type="button" id="zero-btn">Borderless</button>
 		</div>
 	</body></html>`;
@@ -555,7 +586,7 @@ test("Core and presets: modal radius does not leak to nested cards/pre, headerle
 	expect(res.closePadLeft, "headerless close button has 0 padding").toBe(0);
 	expect(res.closeTopInsidePanel, "headerless close button is not clipped above panel").toBeGreaterThanOrEqual(0);
 	expect(await contrast(page, res.darkNavBg, res.darkNavColor), "dark subtree nav current holds >= 4.5:1").toBeGreaterThanOrEqual(4.5);
-	expect(res.zeroBtnHeight, "border-width-0 does not cause IACVT").toBeGreaterThanOrEqual(34);
+	expect(res.zeroBtnHeight, "0px form border does not cause IACVT").toBeGreaterThanOrEqual(34);
 	expect(res.zeroBtnPadInline).toBeGreaterThanOrEqual(10);
 });
 

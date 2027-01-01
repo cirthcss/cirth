@@ -157,6 +157,17 @@ Using only the core tokens above and existing tokens, `material` sets:
     var(--cirth-modal-background-color)`). `select::picker` option hover
     reads `--cirth-secondary-surface` so seamless card bands keep picker
     hover visible.
+  - **Tonal neutral buttons with M3 outline border (amended 2026-12-31,
+    accessibility precedence):** `--cirth-button-secondary-background-color`
+    keeps M3's tonal fill (`light-dark(#e8def8, #4a4458)`) while
+    `--cirth-button-secondary-border-color` uses M3's `outline` token
+    (`var(--cirth-form-element-border-color)`, `#79747e` / `#938f99`) so
+    neutral buttons keep >= 3:1 edge separation on light (`#ece6f0`, 3.70:1)
+    and dark (`#2b2930`, 4.41:1) dialog panels instead of collapsing to 1.06:1.
+  - **Increased contrast muted text (amended 2026-12-31):** under
+    `prefers-contrast: more`, `--cirth-muted-color` aligns to
+    `light-dark(#322f37, #e6e0e9)` so muted captions, help text and table
+    column heads hold >= 10:1 AAA contrast on canvas, cards and dialogs.
   - Outlined primary buttons read `--cirth-button-outline-border-color:
     var(--cirth-form-element-border-color)` (neutral outline stroke with
     primary violet label).

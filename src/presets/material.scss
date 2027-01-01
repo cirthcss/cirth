@@ -109,11 +109,11 @@ $level3:
     // 2px, buttons and segmented groups full pills, and modal dialog panels
     // 28px with 24px insets (specs/material-fidelity.md).
     --cirth-border-radius: var(--cirth-radius-sm);
-    --cirth-card-border-radius: 0.75rem;
+    --cirth-card-border-radius: var(--cirth-radius-xl);
     --cirth-popover-border-radius: var(--cirth-radius-sm);
     --cirth-badge-border-radius: var(--cirth-radius-lg);
     --cirth-button-border-radius: var(--cirth-radius-pill);
-    --cirth-checkbox-border-radius: 0.125rem;
+    --cirth-checkbox-border-radius: var(--cirth-radius-xs);
     --cirth-choice-border-width: var(--cirth-border-width-2);
     --cirth-switch-border-width: var(--cirth-border-width-2);
     --cirth-segmented-divider-width: var(--cirth-border-width);
@@ -154,7 +154,7 @@ $level3:
     // exits. Its springs have no CSS form, so the spring is the entrance
     // curve, without overshoot (specs/motion-system.md). A pressed button
     // does not move.
-    --cirth-motion-state: var(--cirth-duration-normal);
+    --cirth-motion-state: 200ms;
     --cirth-motion-small-in: 300ms;
     --cirth-motion-small-out: 150ms;
     --cirth-motion-large-in: 500ms;
@@ -239,6 +239,9 @@ $level3:
       );
 
       // Tonal neutral buttons and active stacked-navigation label ink.
+      // M3's outline token (--cirth-form-element-border-color) frames the tonal
+      // fill so .secondary keeps >= 3:1 boundary contrast on light (#ece6f0)
+      // and dark (#2b2930) dialog panels (specs/material-fidelity.md).
       --cirth-button-secondary-background-color: light-dark(#e8def8, #4a4458);
       --cirth-button-secondary-color: light-dark(#1d192b, #e8def8);
       --cirth-button-secondary-hover-background-color: color-mix(
@@ -246,7 +249,9 @@ $level3:
         var(--cirth-button-secondary-color) 8%,
         var(--cirth-button-secondary-background-color)
       );
-      --cirth-button-secondary-border-color: transparent;
+      --cirth-button-secondary-border-color: var(
+        --cirth-form-element-border-color
+      );
       --cirth-nav-current-color: light-dark(#1d192b, #e8def8);
 
       // The filled button is the primary itself in both schemes, with M3's
@@ -293,6 +298,7 @@ $level3:
       @include selectors.theme-roots {
         --cirth-primary: light-dark(#381e72, #f6edff);
         --cirth-ink: light-dark(#000, #fff);
+        --cirth-muted-color: light-dark(#322f37, #e6e0e9);
         --cirth-secondary-text: light-dark(#332d41, #f6edff);
         --cirth-secondary-underline: var(--cirth-secondary-text);
         --cirth-error: light-dark(#601410, #f2b8b5);
