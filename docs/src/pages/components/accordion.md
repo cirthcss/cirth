@@ -69,8 +69,7 @@ full-width button while preserving native `<summary>` semantics.
 | Token | What it sets |
 | --- | --- |
 | `--cirth-icon-chevron` | Disclosure marker |
-| `--cirth-accordion-close-summary-color` | Closed summary text |
-| `--cirth-accordion-open-summary-color` | Open summary text |
+| `--cirth-accordion-summary-color` | Summary text (closed and open) |
 | `--cirth-accordion-active-summary-color` | Hovered or focused summary text |
 | `--cirth-muted-border-color` | Divider |
 

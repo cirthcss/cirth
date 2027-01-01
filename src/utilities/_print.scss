@@ -138,12 +138,12 @@ $print-root-selector: "body";
       --cirth-segmented-selected-background-color: transparent;
       --cirth-segmented-selected-color: var(--cirth-print-color);
       --cirth-segmented-selected-border-color: var(--cirth-print-color);
+      --cirth-table-row-striped-background-color: transparent;
     }
 
     --cirth-code-background-color: transparent;
     --cirth-code-kbd-background-color: transparent;
     --cirth-form-element-background-color: transparent;
-    --cirth-table-row-stripped-background-color: transparent;
     --cirth-modal-overlay-background-color: transparent;
 
     // A conventional pale highlight, so relevance survives on paper.

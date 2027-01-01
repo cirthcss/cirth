@@ -250,7 +250,7 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
     &.striped {
       tbody tr:nth-child(odd) th,
       tbody tr:nth-child(odd) td {
-        background-color: var(--cirth-table-row-stripped-background-color);
+        background-color: var(--cirth-table-row-striped-background-color);
       }
 
       // A badge or control on a stripe mixes into the stripe: the row records
@@ -262,7 +262,7 @@ $table-scroller: "figure:has(> table):not(:has(> :not(table, figcaption)))";
           :has(> td.selection > label > [type="checkbox"]:checked)
         ) {
         --cirth-surface-base: #{functions.over-surface(
-            "var(--cirth-table-row-stripped-background-color)"
+            "var(--cirth-table-row-striped-background-color)"
           )};
 
         > :is(th, td) {

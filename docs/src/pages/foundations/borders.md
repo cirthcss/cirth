@@ -24,7 +24,7 @@ roles of their own, described under [Edges](/colors#edges).
 {{ specimens(foundations.borders, "Border and radius tokens: sample, token and role, value") }}
 
 The radius scale runs from `--cirth-radius-none` to `--cirth-radius-pill`
-and the border-width scale from `--cirth-border-width-0` to
+and the border-width scale from `--cirth-border-width-1` to
 `--cirth-border-width-4`. Every
 [border token](/tokens#borders-radii-and-outlines) is in the reference.
 

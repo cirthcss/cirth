@@ -75,7 +75,7 @@ identifies the row: it uses the strong text colour at the medium weight, so
 it stands out from the values.
 
 The main table tokens are `--cirth-table-border-color` and
-`--cirth-table-row-stripped-background-color`.
+`--cirth-table-row-striped-background-color`.
 
 An empty table keeps its native semantics. Say that a list is empty in a
 paragraph outside the table rather than in a row that is not a record; the

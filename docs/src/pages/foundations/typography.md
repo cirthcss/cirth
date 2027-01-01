@@ -34,7 +34,7 @@ from `--cirth-h1-font-size` (26px) down through `h2` (22px), `h3` (20px),
 Each heading level reads its own token into `--cirth-font-size`, so a
 preset or theme can adjust the ladder without overriding element selectors.
 The size scale runs from `--cirth-font-size-xs` (12px) to
-`--cirth-font-size-7xl` (56px). Every text size keeps its ratio to
+`--cirth-font-size-4xl` (32px). Every text size keeps its ratio to
 `--cirth-base-size`; objects and spacing keep their designed pixels between
 14px and 16px and scale outside that range. Every
 [typography token](/tokens#typography) is in the reference.

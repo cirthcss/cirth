@@ -963,7 +963,7 @@ details.docs-toc-top {
   --docs-toc-marker-color: var(--cirth-primary-text);
   --docs-toc-marker-height: 1.125rem;
   --docs-toc-marker-y: 0px;
-  --docs-toc-marker-duration: var(--cirth-duration-normal);
+  --docs-toc-marker-duration: var(--cirth-motion-state);
   --docs-toc-marker-ease: cubic-bezier(0, 1, 0.5, 1);
 
   position: relative;
@@ -985,7 +985,7 @@ details.docs-toc-top {
   transform: translateY(var(--docs-toc-marker-y));
   transition:
     transform var(--docs-toc-marker-duration) var(--docs-toc-marker-ease),
-    opacity var(--cirth-motion-state) var(--cirth-ease-out);
+    opacity var(--cirth-motion-state) var(--cirth-ease-state);
 }
 
 .docs-toc nav[data-toc-marker-ready] .docs-toc-marker {

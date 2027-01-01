@@ -74,7 +74,7 @@
     li > button {
       --cirth-background-color: transparent;
       --cirth-border-color: transparent;
-      --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-control-box-shadow: 0 0 0 transparent;
       --cirth-font-weight: var(--cirth-font-weight-regular);
       --cirth-surface: inherit;
 
@@ -101,13 +101,13 @@
 
     // Under the pointer and focused a page keeps its ink: the wash and the
     // ring are the signals, as on a stacked navigation's entry. Keep
-    // --cirth-box-shadow clear rather than overriding box-shadow directly so
+    // --cirth-control-box-shadow clear rather than overriding box-shadow directly so
     // the :focus-visible halo stays intact on <button> items.
     li > :is(a, button):is(:hover, :focus, :active) {
       --cirth-color: var(--cirth-ink);
       --cirth-background-color: transparent;
       --cirth-border-color: transparent;
-      --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-control-box-shadow: 0 0 0 transparent;
 
       background-image: none;
     }

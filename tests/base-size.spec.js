@@ -26,8 +26,8 @@ const text = {
 	"--cirth-font-size-xs": 12,
 	"--cirth-font-size-sm": 13,
 	"--cirth-font-size-md": 14,
-	"--cirth-font-size-lg": 18,
-	"--cirth-font-size-7xl": 56,
+	"--cirth-font-size-lg": 16,
+	"--cirth-font-size-4xl": 32,
 	"--cirth-label-font-size": 13,
 	"--cirth-meta-font-size": 12,
 	"--cirth-h1-font-size": 26,
@@ -40,7 +40,7 @@ const text = {
 const objects = {
 	"--cirth-space-1": 4,
 	"--cirth-space-3": 12,
-	"--cirth-space-24": 96,
+	"--cirth-space-16": 64,
 	"--cirth-spacing": 16,
 	"--cirth-flow-group": 24,
 	"--cirth-flow-chapter": 32,
@@ -163,7 +163,7 @@ test("the DTCG export resolves each derived size at the default base and keeps i
 		expect(tokens["base-size"].$value, scheme).toEqual({ value: 0.875, unit: "rem" });
 		expect(tokens["base-unit"], scheme).toBeUndefined();
 		expect(tokens["font-size-md"].$value, scheme).toBe("{base-size}");
-		expect(tokens["font-size-lg"].$value, scheme).toEqual({ value: 1.125, unit: "rem" });
+		expect(tokens["font-size-lg"].$value, scheme).toEqual({ value: 1, unit: "rem" });
 		expect(tokens["space-3"].$value, scheme).toEqual({ value: 0.75, unit: "rem" });
 		expect(tokens["space-3"].$extensions["com.github.cirthcss"].css, scheme).toBe("calc(var(--cirth-component-spacing) * 12 / 16)");
 		expect(tokens["component-spacing"].$value, scheme).toEqual({ value: 1, unit: "rem" });

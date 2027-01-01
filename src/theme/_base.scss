@@ -29,6 +29,7 @@
 // the size of running text, up to h1, the display continuing it, the rhythm
 // and the row of a page to read.
 $application: (
+  "lg": 16px,
   "label": 13px,
   "meta": 12px,
   "h1": 26px,
@@ -49,6 +50,7 @@ $application: (
   "table-head-wrap": nowrap,
 );
 $editorial: (
+  "lg": 18px,
   "label": 14px,
   "meta": 13px,
   "h1": 40px,
@@ -89,8 +91,6 @@ $editorial: (
   --cirth-space-10: calc(var(--cirth-component-spacing) * 40 / 16);
   --cirth-space-12: calc(var(--cirth-component-spacing) * 48 / 16);
   --cirth-space-16: calc(var(--cirth-component-spacing) * 64 / 16);
-  --cirth-space-20: calc(var(--cirth-component-spacing) * 80 / 16);
-  --cirth-space-24: calc(var(--cirth-component-spacing) * 96 / 16);
   --cirth-flow-line: calc(var(--cirth-spacing) * 0.5);
   --cirth-flow-element: var(--cirth-spacing);
 
@@ -112,14 +112,11 @@ $editorial: (
   --cirth-font-size-xs: #{metrics.text(12px, $reference)};
   --cirth-font-size-sm: #{metrics.text(13px, $reference)};
   --cirth-font-size-md: var(--cirth-base-size);
-  --cirth-font-size-lg: #{metrics.text(18px, $reference)};
+  --cirth-font-size-lg: #{metrics.text(map.get($layer, "lg"), $reference)};
   --cirth-font-size-xl: #{metrics.text(20px, $reference)};
   --cirth-font-size-2xl: #{metrics.text(24px, $reference)};
   --cirth-font-size-3xl: #{metrics.text(28px, $reference)};
   --cirth-font-size-4xl: #{metrics.text(32px, $reference)};
-  --cirth-font-size-5xl: #{metrics.text(36px, $reference)};
-  --cirth-font-size-6xl: #{metrics.text(44px, $reference)};
-  --cirth-font-size-7xl: #{metrics.text(56px, $reference)};
 
   // Roles that are not steps of the scale (theme/_styles.scss names their
   // weights): a fluid display size, the label and the meta sizes.
@@ -141,7 +138,6 @@ $editorial: (
   --cirth-h4-font-size: #{metrics.text(map.get($layer, "h4"), $reference)};
   --cirth-h5-font-size: #{metrics.text(map.get($layer, "h5"), $reference)};
   --cirth-h6-font-size: var(--cirth-base-size);
-  --cirth-space-0: 0;
 
   // Two knobs, each 16px at the default and an object of the base, so the
   // base still moves everything. --cirth-component-spacing is the space

@@ -13,7 +13,6 @@
   --cirth-font-family-sans:
     system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, Helvetica, Arial,
     "Helvetica Neue", sans-serif, var(--cirth-font-family-emoji);
-  --cirth-font-family-serif: Georgia, Cambria, "Times New Roman", Times, serif;
   --cirth-font-family-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
     monospace, var(--cirth-font-family-emoji);
@@ -41,12 +40,10 @@
   --cirth-tracking-optical: 0.025;
 
   // Line heights
-  --cirth-line-height-none: 1;
   --cirth-line-height-tight: 1.125;
   --cirth-line-height-snug: 1.25;
   --cirth-line-height-normal: 1.5;
   --cirth-line-height-relaxed: 1.625;
-  --cirth-line-height-loose: 2;
 
   // Radius scale
   // 0px (a length, not unitless 0) so calc() and min()/max() formulas that
@@ -61,17 +58,13 @@
   --cirth-radius-pill: 9999px;
 
   // Stroke widths: one ladder for borders and outlines. The role tokens in
-  // theme/_styles.scss pick the step each use gets. 0px (a length, not
-  // unitless 0) keeps calc() control height formulas valid when set to zero.
-  --cirth-border-width-0: 0px;
+  // theme/_styles.scss pick the step each use gets.
   --cirth-border-width-1: 0.0625rem;
   --cirth-border-width-2: 0.125rem;
   --cirth-border-width-4: 0.25rem;
 
   // Motion
   --cirth-duration-instant: 0ms;
-  --cirth-duration-normal: 200ms;
-  --cirth-ease-out: cubic-bezier(0, 0, 0.2, 1);
 
   // Opacity
   --cirth-opacity-overlay: 0.75;

@@ -511,7 +511,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .docs-aurora {
-    animation: docs-aurora-settle 1400ms var(--cirth-ease-out) both;
+    animation: docs-aurora-settle 1400ms var(--cirth-ease-enter) both;
   }
 }
 

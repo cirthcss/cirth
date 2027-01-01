@@ -84,7 +84,6 @@ navigation always identifies which control in the group has focus.
 
 | Token | What it sets |
 | --- | --- |
-| `--cirth-group-box-shadow` | Group shadow |
 | `--cirth-border-radius` | Outer corners |
 | `--cirth-primary-focus` | Default group focus ring |
 

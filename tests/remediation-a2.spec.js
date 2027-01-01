@@ -462,7 +462,7 @@ test("Lotto A reviewer regressions: select option:disabled label, validated inpu
 	expect(grpOffset, ".group focused member keeps inset focus outline").toBeLessThanOrEqual(0);
 
 	await page.locator("#aria-dis-btn").focus();
-	const ariaDisShadow = await page.locator("#aria-dis-btn").evaluate((el) => getComputedStyle(el).getPropertyValue("--cirth-box-shadow").trim());
+	const ariaDisShadow = await page.locator("#aria-dis-btn").evaluate((el) => getComputedStyle(el).getPropertyValue("--cirth-control-box-shadow").trim());
 	expect(ariaDisShadow, "focused aria-disabled button keeps flat shadow").toBe("0 0 0 transparent");
 
 	// 3. .ghost.secondary gets ButtonText border in forced-colors
@@ -643,7 +643,7 @@ test("R2 A1-19: [data-theme] sets color, derived tokens re-evaluate, surfaces re
 	await setContent(
 		page,
 		`<html lang="en" data-theme="light"><head><style>${css}</style><style>
-			.custom-stripe { --cirth-table-row-stripped-background-color: rgb(0 0 0 / 20%); }
+			.custom-stripe { --cirth-table-row-striped-background-color: rgb(0 0 0 / 20%); }
 			.semi-nav { --cirth-nav-current-background-color: rgb(180 0 120 / 12%); }
 		</style></head><body>
 			<section data-theme="dark" id="dark-sub"><p id="dark-p">Light ink on dark subtree</p></section>

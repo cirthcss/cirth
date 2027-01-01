@@ -14,7 +14,7 @@
    - `ul li { list-style: square; }` forced square bullets across every unordered list in the core, including lists inside application menus and cards.
    - `text-rendering: optimizeLegibility` on `html` ran kerning/ligature shaping on every cell of large application tables.
    - `--cirth-blockquote-border-color` and `--cirth-blockquote-footer-color` were single-use aliases of `--cirth-muted-border-color` and `--cirth-muted-color`.
-   - Evaluation of `--cirth-font-family-serif`, `--cirth-display-font-size` and `--cirth-display-font-weight`: these remain actively consumed by shipped presets (`material`, `metro`) and core foundation specimens, so they stay on `:root`.
+   - Evaluation of `--cirth-font-family-serif`, `--cirth-display-font-size` and `--cirth-display-font-weight`: amended by [token-surface-and-legacy-hooks-cleanup.md](token-surface-and-legacy-hooks-cleanup.md) (2026-12-31). Core and `.editorial` rules do not read any of the three; `material` and `metro` only override `--cirth-display-font-size` and `--cirth-display-font-weight` for consumer display headings (used on the docs home hero), whereas `--cirth-font-family-serif` has zero readers or preset overrides and is removed in Lotto C.2.
 4. **Full-width color input and native list controls:** `input[type="color"]` inherited `width: 100%`, stretching a colour swatch to `640px` across forms. `select[multiple]` lacked option padding and strong selected-state cues, and `optgroup` inside `select::picker(select)` did not reset option font size and weight.
 5. **`.container-fluid` documentation clarity:** With `--cirth-container-max-width: 100%` in the application core, `.container` and `.container-fluid` share the same full-width track outside `.editorial`; `docs/src/pages/layout/container.md` still described `.container` as capped by default.
 
@@ -46,7 +46,7 @@
 - Remove `ul li { list-style: square; }` from `src/content/_typography.scss` so unordered lists in the core keep standard browser markers (`disc`, nested `circle`, `square`).
 - Move `text-rendering: optimizeLegibility` from `src/layout/_document.scss` to `.editorial` in `src/cirth.editorial.scss` (and permit `text-rendering` alongside `font-size` and `line-height` directly on `.editorial` in `scripts/check-dist.js`).
 - Remove the single-use alias tokens `--cirth-blockquote-border-color` and `--cirth-blockquote-footer-color` from `src/theme/_schemes.scss` and read `--cirth-muted-border-color` and `--cirth-muted-color` directly in `src/content/_typography.scss`.
-- Keep `--cirth-font-family-serif`, `--cirth-display-font-size` and `--cirth-display-font-weight` on `:root` because presets and foundation pages consume them directly.
+- Retain `--cirth-display-font-size` and `--cirth-display-font-weight` on `:root` as consumer hero/display tokens tuned by presets (`material`, `metro`) and `.editorial`; remove `--cirth-font-family-serif` in [token-surface-and-legacy-hooks-cleanup.md](token-surface-and-legacy-hooks-cleanup.md).
 
 ### 4. Compact `input[type="color"]`, `select[multiple]` and `optgroup`
 

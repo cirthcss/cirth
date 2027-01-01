@@ -254,6 +254,7 @@ For a file with unreleased revisions, consult its header and dated ledgers.
 | [Token namespace cleanup, preset hook promotion, motion unification and small font step](token-and-preset-cleanup.md) | Branch implementation `docs/recipes-page`, unreleased; breaking removal of 10 dead tokens and 6 unused motion primitives, promotion of 19 preset hooks |
 | [Dialog header flex, form-wrapped bands, group refinements and form invalid/inert states](dialog-card-group-and-form-states.md) | Branch implementation (`docs/recipes-page`, unreleased); Round 2 B.1 flex dialog header, form-wrapped dialog/card bands, `.group` refinements, token-based `form:has(:user-invalid)` and `fieldset[inert]`/`form[inert]` |
 | [Residual native HTML coverage, scroll focus insets, coarse touch targets and DTCG transition export](native-html-and-touch-coverage-b2.md) | Branch implementation (`docs/recipes-page`, unreleased); Round 2 B.2 inset scroll focus, 44px coarse targets, `input[type="image"|"file"|"submit"]`, `select[size]`, `popovertargetaction="hide"`, responsive media, `<data>`, `a.button` flex, `th.numeric > .sort` and DTCG `transition` |
+| [Token surface cleanup, control shadow slot separation and legacy ARIA/HTML hook removal](token-surface-and-legacy-hooks-cleanup.md) | Branch implementation (`docs/recipes-page`, unreleased); 💥 breaking change; Round 2 C.2/C.3 dead token removal, `--cirth-control-box-shadow` slot separation, accordion/table token cleanup, `label[aria-disabled="true"]` and `button[rel="prev"]` removal |
 
 ## The evidence ledger
 

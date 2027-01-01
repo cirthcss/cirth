@@ -381,10 +381,14 @@
 
   // Table and key cap tokens.
   --cirth-table-border-color: var(--cirth-muted-border-color);
-  --cirth-table-row-stripped-background-color: #{color.change(
-      $neutral-500,
-      $alpha: 0.0375
-    )};
+
+  @if $enable-classes {
+    --cirth-table-row-striped-background-color: #{color.change(
+        $neutral-500,
+        $alpha: 0.0375
+      )};
+  }
+
   --cirth-code-kbd-background-color: var(--cirth-surface-raised);
   --cirth-code-kbd-color: var(--cirth-ink-strong);
 
@@ -428,8 +432,7 @@
 
   // Accordion, modal backdrop, meter and progress.
   --cirth-accordion-active-summary-color: var(--cirth-primary-active);
-  --cirth-accordion-close-summary-color: var(--cirth-ink);
-  --cirth-accordion-open-summary-color: var(--cirth-ink);
+  --cirth-accordion-summary-color: var(--cirth-ink);
   --cirth-modal-overlay-background-color: light-dark(
     #{functions.with-var-alpha(
         $neutral-950,

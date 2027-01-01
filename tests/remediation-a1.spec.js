@@ -840,7 +840,7 @@ test.describe("R2 A1-07: forced-colors active form controls", () => {
 	});
 });
 
-// R2 A1-14: button[aria-pressed="true"] keeps focus halo via --cirth-box-shadow, preserves .ghost.danger/.contrast roles, and signals :disabled
+// R2 A1-14: button[aria-pressed="true"] keeps focus halo via --cirth-control-box-shadow, preserves .ghost.danger/.contrast roles, and signals :disabled
 test("R2 A1-14: pressed toggle preserves focus halo, ghost.danger/contrast roles, and disabled cue", async ({
 	page,
 }) => {
@@ -866,7 +866,7 @@ test("R2 A1-14: pressed toggle preserves focus halo, ghost.danger/contrast roles
 		return {
 			priFocusVisible: /** @type {Element} */ (document.getElementById("p-pri")).matches(":focus-visible"),
 			priBoxShadow: s("p-pri").boxShadow,
-			priTokenShadow: s("p-pri").getPropertyValue("--cirth-box-shadow").trim(),
+			priTokenShadow: s("p-pri").getPropertyValue("--cirth-control-box-shadow").trim(),
 			gdBg: s("p-gd").backgroundColor,
 			refDBg: s("ref-d").backgroundColor,
 			gcBg: s("p-gc").backgroundColor,
@@ -876,7 +876,7 @@ test("R2 A1-14: pressed toggle preserves focus halo, ghost.danger/contrast roles
 			pDisWeight: Number.parseInt(s("p-dis").fontWeight, 10),
 		};
 	});
-	expect(m.priTokenShadow, "pressed inset ring lives in --cirth-box-shadow").toContain("inset");
+	expect(m.priTokenShadow, "pressed inset ring lives in --cirth-control-box-shadow").toContain("inset");
 	if (m.priFocusVisible) {
 		// Box shadow combines inset ring AND focus halo (6px outer ring)
 		expect(m.priBoxShadow, "focused pressed button keeps inset ring").toContain("inset");

@@ -36,6 +36,6 @@
     //    track and thumb), which cannot be listed without one engine
     //    dropping the whole selector. The token inherits into them, and
     //    into every transition built from it, a consumer's included.
-    --cirth-transition: var(--cirth-duration-instant) var(--cirth-ease-out); // 5
+    --cirth-transition: var(--cirth-duration-instant) var(--cirth-ease-state); // 5
   }
 }

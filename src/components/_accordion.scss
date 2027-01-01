@@ -23,7 +23,7 @@ $plain-summary: if(sass($enable-classes): ":not(.button)"; else: "");
     }
 
     &#{$plain-summary} {
-      color: var(--cirth-accordion-close-summary-color);
+      color: var(--cirth-accordion-summary-color);
     }
 
     // Reset marker
@@ -124,12 +124,6 @@ $plain-summary: if(sass($enable-classes): ":not(.button)"; else: "");
       // Half a step of margin on top of the summary's padding opens the
       // panel exactly one flow step below the trigger's text.
       margin-bottom: var(--cirth-flow-line);
-
-      &#{$plain-summary} {
-        &:not(:focus, :hover) {
-          color: var(--cirth-accordion-open-summary-color);
-        }
-      }
 
       &::after {
         transform: rotate(180deg);

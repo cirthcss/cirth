@@ -33,6 +33,7 @@ Check these breaking removals and selector changes first:
   [heading tokens (`--cirth-h1-font-size`)](#heading-tokens),
   [spacing knobs and `--cirth-container-max-width`](#spacing-knobs-container-width-and-flow),
   [token cleanup, motion scale and `--cirth-font-size-sm`](#token-cleanup-motion-scale-and-small-font-step),
+  [token surface cleanup, Material accessibility and legacy hooks](#token-surface-cleanup-material-accessibility-and-legacy-hooks),
   [semantic selectors, editorial defaults and color input](#semantic-selectors-editorial-defaults-and-color-input),
   [application density and `.editorial`](#application-density-base-size-and-the-editorial-layer).
 
@@ -77,6 +78,36 @@ or `scheme-roots` and exported in `dist/tokens/*.tokens.json`.
 | `--cirth-font-size-sm` (`14px` → `13px`) | Use `--cirth-font-size-md` where `14px` is wanted |
 
 [Token reference](/tokens).
+
+### Token surface cleanup, Material accessibility and legacy hooks
+
+Dead or unused root scale tokens, redundant aliases and invalid ARIA or HTML
+selectors are removed, `--cirth-font-size-lg` fills the 16px step between
+`md` (14px) and `xl` (20px), control shadows move to their own local slot
+`--cirth-control-box-shadow`, and the Material preset adds an accessible
+outline border on neutral buttons and AAA muted ink under
+`prefers-contrast: more`:
+
+| Removed or changed | Replacement |
+| --- | --- |
+| `--cirth-font-family-serif` | Set a serif stack in application CSS or `--cirth-font-family-display` |
+| `--cirth-font-size-5xl`, `-6xl`, `-7xl` | `--cirth-display-font-size` or `--cirth-font-size-4xl` |
+| `--cirth-font-size-lg` (`18px` → `16px`) | Use `--cirth-h4-font-size` or `1.125rem` where `18px` is wanted |
+| `--cirth-line-height-none`, `--cirth-line-height-loose` | `1` and `2` directly in CSS |
+| `--cirth-space-0`, `--cirth-space-20`, `--cirth-space-24` | `0`, `5rem` / `6rem` or `--cirth-space-16` |
+| `--cirth-border-width-0` | `0px` (with a unit so `calc()` stays valid) |
+| `--cirth-duration-normal`, `--cirth-ease-out` | `--cirth-motion-state`, `--cirth-ease-enter` or `--cirth-ease-state` |
+| `--cirth-group-box-shadow` | Removed; `.group` uses focus outlines instead of a separate group shadow |
+| `--cirth-accordion-close-summary-color`, `--cirth-accordion-open-summary-color` | `--cirth-accordion-summary-color` |
+| `--cirth-table-row-stripped-background-color` | `--cirth-table-row-striped-background-color` (classes builds only) |
+| Local `--cirth-box-shadow` slot on buttons and inputs | `--cirth-control-box-shadow`; `--cirth-box-shadow` stays free for container elevation inheritance |
+| Validation helper text reading `--cirth-ins-color` / `--cirth-del-color` | Reads `--cirth-success-text` / `--cirth-error-text` (keeps `--cirth-ins-color` / `--cirth-del-color` for `<ins>` / `<del>`) |
+| `label[aria-disabled="true"]` | Put `aria-disabled="true"` (or `disabled`) on the input, select or textarea; Cirth styles the enclosing or preceding `label` automatically via `:has()` |
+| `<button rel="prev">` in dialog headers | Use `<button type="button" class="close" aria-label="Close">` in classes builds, or an empty `<button type="button" command="close" aria-label="Close"></button>` with no whitespace or child nodes between the tags in classless builds (`a[rel="prev"]` remains supported) |
+| Material neutral buttons (`.secondary`, `[type="reset"]`, `command="close"`) | Now carry a 1px outline border (`--cirth-form-element-border-color`, ≥ 3.7:1 on Material Light dialogs) |
+| Material `prefers-contrast: more` muted text | `--cirth-muted-color` aligns to `light-dark(#322f37, #e6e0e9)` (≥ 10:1 AAA on canvas, cards and dialogs) |
+
+[Token reference](/tokens), [Presets](/presets), [Dialog](/components/modal).
 
 ### Semantic selectors, editorial defaults and color input
 
@@ -135,7 +166,7 @@ to 16px text:
 - `--cirth-spacing` controls **flow rhythm** between blocks, `.grid` gaps
   and landmark/section padding. It no longer reads `--cirth-space-4`.
 - `--cirth-component-spacing` drives the **space scale** (`--cirth-space-1`
-  to `--cirth-space-24`) and component interiors (cards, dialogs, notices,
+  to `--cirth-space-16`) and component interiors (cards, dialogs, notices,
   popovers, table cells).
 
 If you set `--cirth-space-4` to move page rhythm, set `--cirth-spacing`

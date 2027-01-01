@@ -105,7 +105,7 @@ a role when the thing it names is exactly what you need to change.
 
 Scales provide reusable steps such as `--cirth-space-*`,
 `--cirth-radius-*`, `--cirth-font-size-*`,
-`--cirth-border-width-*` and `--cirth-duration-*`.
+`--cirth-border-width-*` and `--cirth-line-height-*`.
 
 Prefer a role built on the scale when the change has a meaning. For
 example, set `--cirth-modal-max-width` for the width of dialogs. Use a scale
@@ -116,7 +116,7 @@ step directly when you define a new pattern in your application.
 Slots are values that each component sets for itself, such as its text
 colour or its background. Examples include `--cirth-color`,
 `--cirth-background-color`, `--cirth-border-color`, `--cirth-font-size` and
-`--cirth-box-shadow`.
+`--cirth-control-box-shadow`.
 
 Setting `--cirth-color` on `:root` changes the default body text, but a
 heading or a button can give that slot its own value. Use
@@ -231,7 +231,7 @@ Two inputs set the spacing, each 16px by default and derived from the
   `blockquote`.
 - `--cirth-component-spacing` is the space inside components: the padding
   of a card, a dialog, a popover, a notice or a table cell, and the gaps
-  inside them. The spacing scale, `--cirth-space-1` to `-24`, is made of
+  inside them. The spacing scale, `--cirth-space-1` to `-16`, is made of
   quarters of it, so a component that reads the scale follows it.
 
 Neither changes the size of a control, a table row or a checkbox: those go

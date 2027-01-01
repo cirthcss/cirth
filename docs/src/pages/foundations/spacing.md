@@ -18,7 +18,7 @@ that range:
   siblings in a block container takes a top margin chosen by their
   relation.
 - **`--cirth-component-spacing`** drives the **space scale**
-  (`--cirth-space-1` to `--cirth-space-24`, in quarters of the knob) and
+  (`--cirth-space-1` to `--cirth-space-16`, in quarters of the knob) and
   the space **inside components**: card insets, dialog and notice padding,
   popover padding and table cell side padding.
 

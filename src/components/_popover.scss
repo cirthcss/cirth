@@ -162,7 +162,7 @@ $popover-menu-open: ":is(menu:is(#{$popover-selector}):not(dialog):popover-open,
     ) {
       --cirth-background-color: transparent;
       --cirth-border-color: transparent;
-      --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-control-box-shadow: 0 0 0 transparent;
       --cirth-color: var(--cirth-popover-color);
 
       align-items: center;

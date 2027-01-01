@@ -97,7 +97,7 @@ errors that arrive later.
 | `--cirth-form-element-invalid-focus-color` | Invalid focus ring |
 | `--cirth-form-element-valid-border-color` | Valid edge |
 | `--cirth-form-element-valid-focus-color` | Valid focus ring |
-| `--cirth-del-color`, `--cirth-ins-color` | Adjacent help text in each explicit state |
+| `--cirth-error-text`, `--cirth-success-text` | Adjacent help text in each explicit state |
 | `--cirth-icon-invalid`, `--cirth-icon-valid` | State icons |
 | `--cirth-disabled-surface`, `--cirth-disabled-color` | Disabled surface and text |
 

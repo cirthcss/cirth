@@ -64,7 +64,7 @@ module.exports = {
 	]),
 	spacing: withKinds([
 		{ token: "--cirth-spacing", sample: "space", meaning: "The rhythm knob, 16px by default.", context: "The flow steps between blocks, grid gaps and the padding of landmarks and sections. Changing it does not change padding inside components or control targets." },
-		{ token: "--cirth-component-spacing", sample: "space", meaning: "The component spacing knob, 16px by default.", context: "Drives the space scale (--cirth-space-1 to -24) and the padding inside cards, dialogs, popovers, notices and table cells, without moving flow rhythm or control heights." },
+		{ token: "--cirth-component-spacing", sample: "space", meaning: "The component spacing knob, 16px by default.", context: "Drives the space scale (--cirth-space-1 to -16) and the padding inside cards, dialogs, popovers, notices and table cells, without moving flow rhythm or control heights." },
 		{ token: "--cirth-flow-line", sample: "space", meaning: "Binds a thing to what belongs to it.", context: "A label and its field, a field and its help text, a heading and what follows it." },
 		{ token: "--cirth-flow-element", sample: "space", meaning: "Separates two things of one kind.", context: "Two blocks: paragraphs, lists, tables, fields." },
 		{ token: "--cirth-flow-group", sample: "space", meaning: "Separates sets of things.", context: "A block and an h3 to h6, a fieldset and its neighbours, two articles." },
