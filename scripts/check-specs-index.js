@@ -58,9 +58,13 @@ const forbiddenPatterns = [
 		pattern: /list-style(?:-type)?:\s*square\b|square bullets?\b/i,
 	},
 	{
+		label: "removed `label[aria-disabled=\"true\"]` or invalid `button[rel=\"prev\"]` hook",
+		pattern: /label\[aria-disabled=["']true["']\]|<label\s+[^>]*aria-disabled=["']true["']|button\[rel=["']prev["']\]|<button\s+[^>]*rel=["']prev["']/,
+	},
+	{
 		label: "removed legacy token",
 		pattern:
-			/--cirth-(?:blockquote-border-color|blockquote-footer-color|elevation-2|typography-spacing-vertical|secondary-border(?:-active)?|table-sticky-inset|error-active|success-active|warning-active)\b/,
+			/--cirth-(?:blockquote-border-color|blockquote-footer-color|elevation-2|typography-spacing-vertical|secondary-border(?:-active)?|table-sticky-inset|error-active|success-active|warning-active|border-width-0|duration-normal|ease-out|group-box-shadow|font-family-serif|space-0|space-20|space-24|font-size-[567]xl|line-height-none|line-height-loose|accordion-(?:close|open)-summary-color|table-row-stripped-background-color)\b/,
 	},
 ];
 

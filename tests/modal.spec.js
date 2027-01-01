@@ -315,7 +315,7 @@ test("the close button is a full-size target around a small icon", async ({
 		<dialog id="sheet" open>
 			<article>
 				<header>
-					<button id="close" aria-label="Close" rel="prev"></button>
+					<button id="close" type="button" aria-label="Close" command="close"></button>
 					<strong id="title">Confirm</strong>
 				</header>
 				<p id="body">Body copy.</p>
@@ -361,7 +361,7 @@ for (const [label, extra] of /** @type {const} */ ([
 		await setContent(page,
 			`<html dir="${dir}"><head><style>${css}</style><style>${extra}</style></head><body>
 			<dialog id="sheet"><article id="panel">
-				<header><button id="close" aria-label="Close" rel="prev"></button><h2>Confirm</h2></header>
+				<header><button id="close" type="button" aria-label="Close" command="close"></button><h2>Confirm</h2></header>
 				<p>Body copy.</p>
 			</article></dialog></body></html>`,
 		);

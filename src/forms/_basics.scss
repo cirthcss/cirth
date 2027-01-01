@@ -237,13 +237,13 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
   --cirth-color: var(--cirth-form-element-color);
 
   // A zero shadow, not none: the focus halo composes onto it.
-  --cirth-box-shadow: 0 0 0 transparent;
+  --cirth-control-box-shadow: 0 0 0 transparent;
 
   border: var(--cirth-form-element-border-width) solid var(--cirth-border-color);
   border-radius: var(--cirth-border-radius);
   outline: none;
   background-color: var(--cirth-background-color);
-  box-shadow: var(--cirth-box-shadow);
+  box-shadow: var(--cirth-control-box-shadow);
   color: var(--cirth-color);
   font-weight: var(--cirth-font-weight);
 
@@ -275,11 +275,11 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
   ),
 #{$parent-selector} select,
 #{$parent-selector} textarea {
-  --cirth-box-shadow: var(--cirth-form-element-box-shadow);
+  --cirth-control-box-shadow: var(--cirth-form-element-box-shadow);
 }
 
 #{$parent-selector} input[type="image"] {
-  --cirth-box-shadow: 0 0 0 transparent;
+  --cirth-control-box-shadow: 0 0 0 transparent;
 
   width: auto;
   height: auto;
@@ -380,7 +380,7 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
 #{$parent-selector} :where(select, textarea):not(#{$group-focus-parent} > *) {
   &:focus-visible {
     box-shadow:
-      var(--cirth-box-shadow),
+      var(--cirth-control-box-shadow),
       0 0 0 var(--cirth-focus-halo-width)
         color-mix(
           in oklab,
@@ -449,7 +449,6 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
   label:has(
     + :is(input, select, textarea):is(:disabled, [aria-disabled="true"])
   ),
-#{$parent-selector} label[aria-disabled="true"],
 #{$parent-selector} fieldset[disabled] > legend:not(:has(:enabled)) {
   color: var(--cirth-disabled-color);
   cursor: default;
@@ -457,10 +456,6 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
   @media (forced-colors: active) {
     color: GrayText;
   }
-}
-
-#{$parent-selector} label[aria-disabled="true"] {
-  pointer-events: none;
 }
 
 // Scoped inactive cue for inert form containers only (never global [inert],
@@ -505,7 +500,7 @@ $measure-wide-form: ":is(search, [role='search']) > *, dialog *, :has(table, art
     --cirth-background-color: var(--cirth-disabled-surface);
     --cirth-border-color: var(--cirth-muted-border-color);
     --cirth-color: var(--cirth-disabled-color);
-    --cirth-box-shadow: 0 0 0 transparent;
+    --cirth-control-box-shadow: 0 0 0 transparent;
 
     @media (forced-colors: active) {
       border-color: GrayText;
@@ -927,13 +922,13 @@ $picker-row-radius: metrics.nested-radius(
 
   &:is(#{$valid-explicit}) {
     + small {
-      color: var(--cirth-ins-color);
+      color: var(--cirth-success-text);
     }
   }
 
   &:is(#{$invalid-any}) {
     + small {
-      color: var(--cirth-del-color);
+      color: var(--cirth-error-text);
     }
   }
 }
@@ -943,11 +938,11 @@ $picker-row-radius: metrics.nested-radius(
 }
 
 #{$parent-selector} label:has(:is(#{$valid-explicit})) + small {
-  color: var(--cirth-ins-color);
+  color: var(--cirth-success-text);
 }
 
 #{$parent-selector} label:has(:is(#{$invalid-any})) + small {
-  color: var(--cirth-del-color);
+  color: var(--cirth-error-text);
 }
 
 // A field sits 6px under the text of its label, inside the label or after

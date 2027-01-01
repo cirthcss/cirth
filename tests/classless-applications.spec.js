@@ -23,7 +23,7 @@ const builds = [
 	["classless scoped", read("cirth.classless.scoped.css"), (markup) => `<div class="cirth">${markup}</div>`],
 ];
 
-const confirmation = `<dialog id="d" open><article><header><h2>Roll back?</h2><button type="button" id="x" rel="prev" commandfor="d" command="close" aria-label="Close"></button></header><p>Version 2.8.0 replaces 2.8.1.</p>
+const confirmation = `<dialog id="d" open><article><header><h2>Roll back?</h2><button type="button" id="x" commandfor="d" command="close" aria-label="Close"></button></header><p>Version 2.8.0 replaces 2.8.1.</p>
 	<footer><button type="button" id="cancel" commandfor="d" command="request-close">Cancel</button>
 	<button type="button" id="close" commandfor="d" command="close">Close</button>
 	<button type="button" id="disabled-close" commandfor="d" command="close" disabled>Locked</button>

@@ -117,7 +117,8 @@ A button with `command="close"` or `command="request-close"` is drawn as
 the neutral button in every build, including the classless builds, so a
 Cancel button in a confirmation dialog does not compete with the primary
 confirming action even without `.secondary`. The header close icon
-(`.close` or `[rel="prev"]`) keeps its transparent icon presentation, and
+(`.close`, an empty `button` with `command="close"` or `command="request-close"`,
+or `a[rel="prev"]`) keeps its transparent icon presentation, and
 explicit variants such as `.danger` or `.ghost` still win when added.
 
 ## Native browser behavior
@@ -157,9 +158,14 @@ band, 8px apart by default, and wraps them with the same gap when the dialog
 is narrow. A footer that also holds text keeps the normal block flow.
 
 A header control with `.close` becomes a close icon. The classless builds,
-which have no classes, recognise `rel="prev"` on it instead; `rel` is not a
-valid attribute of `button`, so use `.close` wherever classes exist. The icon
-still needs an accessible label and a real close action.
+which have no classes, recognise an empty `button` with `command="close"`
+or `command="request-close"` (or a link `a[rel="prev"]`) as the close icon,
+leaving labelled close buttons in the footer styled as neutral buttons. Write
+the classless close button with no whitespace or child nodes between its tags
+(`<button type="button" command="close" aria-label="Close"></button>`), because
+CSS `:empty` does not match spaces or line breaks; give it an accessible name
+with `aria-label` (or `aria-labelledby`) and a real close action. In
+class-enabled builds, `.close` does not depend on `:empty`.
 
 The unscoped builds (default and classless) stop the page from scrolling
 with `html:has(dialog:modal)`: `:modal` limits this to a dialog that is really

@@ -168,10 +168,10 @@ $modal-band: "> :is(header, footer), > :where(form:only-child) > :is(header, foo
       }
     }
 
-    $close-selector: ":is(a, button)[rel=prev]";
+    $close-selector: 'button:empty:where(:is([command="close"], [command="request-close"])), a[rel="prev"]';
 
     @if $enable-classes {
-      $close-selector: ".close, :is(a, button)[rel=prev]";
+      $close-selector: '.close, button:empty:where(:is([command="close"], [command="request-close"])), a[rel="prev"]';
     }
 
     // The close control grows invisibly to the full control height
@@ -233,7 +233,7 @@ $modal-band: "> :is(header, footer), > :where(form:only-child) > :is(header, foo
         color: var(--cirth-muted-color);
       }
 
-      > #{$close-selector} {
+      > :is(#{$close-selector}) {
         // Negative margins absorb the invisible touch-target growth around the
         // md icon so the flex row centers the icon on the title line without
         // float or hardcoded heading metrics. order: 1 keeps legacy .close-first
@@ -358,7 +358,7 @@ $modal-band: "> :is(header, footer), > :where(form:only-child) > :is(header, foo
       // would clip against the scrolling card edge) and no movement; pressed,
       // no wash either (below; specs/depth-and-light.md). Full opacity at
       // rest so the muted ink clears WCAG 1.4.11 (>= 3:1) on every theme.
-      --cirth-box-shadow: 0 0 0 transparent;
+      --cirth-control-box-shadow: 0 0 0 transparent;
       --cirth-focus-halo-width: 0px;
 
       @media (forced-colors: active) {
@@ -390,8 +390,9 @@ $modal-band: "> :is(header, footer), > :where(form:only-child) > :is(header, foo
         :active,
         :focus
       ) {
-        --cirth-box-shadow: 0 0 0 transparent;
+        --cirth-control-box-shadow: 0 0 0 transparent;
 
+        background-color: transparent;
         background-image: none;
 
         &::before {

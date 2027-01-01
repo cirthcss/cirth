@@ -59,8 +59,9 @@ A few interaction hints are applied by attribute rather than by class:
 - `[aria-controls]` gets `cursor: pointer`, a hint that the element toggles
   something else.
 - `[aria-disabled="true"]` and `[disabled]` get `cursor: not-allowed`, and
-  buttons with `aria-disabled="true"` also take the neutral disabled surface
-  and label while staying focusable.
+  buttons and form controls with `aria-disabled="true"` (along with their
+  enclosing or preceding labels) also take the neutral disabled surface and
+  ink while staying focusable.
 - `[hidden]` keeps an element from rendering, and its controls out of the Tab
   order, whatever display a component, control or layout class of Cirth
   gives it. Cirth leaves `hidden="until-found"` to the browser
