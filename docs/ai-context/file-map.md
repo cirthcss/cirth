@@ -13,7 +13,7 @@ Use this to choose first files. Verify identifiers against current source.
 - API reduction: `specs/native-defaults-and-api-reduction.md` (branch
   implementation). Component pages describe the reduced API;
   removed names survive only in historical specs and Upgrading.
-- Shared reviewer briefs: `agents/README.md`; no runtime-specific copies.
+- Shared reviewer briefs and automatic trigger matrix: `agents/README.md` (CSS, token-and-surface, a11y, UX, editorial); no runtime-specific copies.
 
 ## Global page frame
 

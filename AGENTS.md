@@ -75,8 +75,46 @@ review; make routine decisions within the task's authorized scope.
 
 Shared reviewer definitions live in [`agents/`](agents/README.md), at the
 repository root, for any agent or runtime to read. This is the single source
-for the CSS, accessibility, UX and editorial reviewers. Their read-only
-scope and reporting instructions apply when a review is delegated to them.
+for all five read-only reviewers:
+
+- `cirth-css-reviewer`: CSS contracts, cascade, specificity, browser floor,
+  print, RTL, build parity and compiled weight;
+- `cirth-token-and-surface-reviewer`: `--cirth-*` token lifecycle, classless
+  and scoped isolation, `--cirth-surface` propagation, presets (`material`,
+  `metro`, `.editorial`) and DTCG token export;
+- `cirth-a11y-reviewer`: HTML/ARIA semantics, native states, WCAG 2.2 AA/AAA
+  contrast, focus visibility, 44px touch targets, `forced-colors` and reflow;
+- `cirth-ux-reviewer`: native defaults, application composition, recipes and
+  visual outcomes;
+- `cirth-editorial-reviewer`: technical prose, prose-style compliance (no em
+  dashes), spec hygiene and documentation anti-drift.
+
+Invoke the matching reviewers automatically (up to 3 in parallel) before
+proposing a commit or pull request for any non-trivial change:
+
+- `src/components/**`, `src/content/**`, `src/forms/**`, `src/layout/**`,
+  `src/utilities/**`: `cirth-css-reviewer` and `cirth-a11y-reviewer` (add
+  `cirth-ux-reviewer` for visible layout or component changes, and
+  `cirth-token-and-surface-reviewer` when tokens, surfaces or print resets
+  change).
+- `src/theme/**`, `src/presets/**`, `src/cirth.editorial.scss`,
+  `scripts/lib/tokens.js`: `cirth-token-and-surface-reviewer`,
+  `cirth-css-reviewer` and `cirth-a11y-reviewer`.
+- `docs/src/content/demos/**`, `docs/src/pages/recipes/**`:
+  `cirth-ux-reviewer`, `cirth-a11y-reviewer` and `cirth-editorial-reviewer`.
+- `docs/src/pages/**`, `docs/src/_data/**`, `specs/**`:
+  `cirth-editorial-reviewer` (add `cirth-token-and-surface-reviewer` for
+  `tokens.md`, `foundations.js` or `presets.md`).
+- Breaking specs (`💥`): run `cirth-css-reviewer` or
+  `cirth-token-and-surface-reviewer` plus `cirth-a11y-reviewer` before
+  implementation, then all matching reviewers after implementation.
+
+Trivial one-line fixes that do not change CSS contracts, accessibility or
+public prose (for example a typo, an internal comment or a test-only
+adjustment) are exempt. Resolve every `Critico` and `Alto` finding before
+closing the task; read-only reviews supplement and never replace builds,
+automated guards or browser tests. Their read-only scope and reporting
+instructions apply whenever a review is delegated to them.
 
 ## Shared working tree
 

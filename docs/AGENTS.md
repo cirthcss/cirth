@@ -52,3 +52,14 @@ copyable source complete. Preserve the demo boundary: site CSS must not
 make a library specimen appear to support a feature absent from Cirth.
 Document the current artifact separately from proposed removals; a draft
 does not make an existing class disappear from the consumer reference.
+
+## Automatic reviewer delegation
+
+Follow the reviewer matrix in the root [`AGENTS.md`](../AGENTS.md#review-agents)
+before proposing commits on non-trivial documentation changes:
+
+- `docs/src/pages/**` and `docs/src/_data/**`: invoke `cirth-editorial-reviewer`
+  (and `cirth-token-and-surface-reviewer` when touching `tokens.md`,
+  `foundations.js` or `presets.md`).
+- `docs/src/content/demos/**` and `docs/src/pages/recipes/**`: invoke
+  `cirth-ux-reviewer`, `cirth-a11y-reviewer` and `cirth-editorial-reviewer`.
